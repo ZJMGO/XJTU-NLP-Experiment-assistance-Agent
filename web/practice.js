@@ -121,7 +121,7 @@
     if (!analysis.hidden) {
       $('practice-diagnosis').textContent = `先检查：${result.hint}`;
       $('practice-ai-feedback').textContent = result.error_kind === 'length'
-        ? '先缩短表达式，再提交检查。' : '正在读取实验助手的补充建议…';
+        ? '先缩短表达式，再提交检查。' : '正在读取欲证的补充建议…';
       const terms = $('practice-search-terms');
       terms.replaceChildren();
       for (const phrase of result.search_terms) {
@@ -155,7 +155,7 @@
       if (!response.ok) throw Error(result.error || '模型建议暂不可用');
       if (requestId !== serial) return;
       $('practice-ai-feedback').textContent = result.ai_feedback
-        ? `实验助手建议：${result.ai_feedback.replace(/[*`#]/g,'').trim()}`
+        ? `欲证建议：${result.ai_feedback.replace(/[*`#]/g,'').trim()}`
         : result.ai_status || '模型未返回补充建议，请先按程序诊断继续。';
     } catch (error) {
       if (requestId === serial) $('practice-ai-feedback').textContent = `补充建议暂不可用：${error.message}。程序判题结果仍有效。`;

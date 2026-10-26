@@ -30,7 +30,7 @@ TRAINING_SLOT = threading.BoundedSemaphore(1)
 HTML = (ROOT / "web" / "index.html").read_bytes
 STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
-          "/session.css", "/session.js", "/theme.css", "/theme.js"}
+          "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg"}
 
 
 def user_lock(user_id: str) -> threading.RLock:
@@ -179,7 +179,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.redirect("/")
             return self.page((ROOT / "web" / "login.html").read_bytes())
         if route in STATIC and route not in ("/graph.html", "/lab.html"):
-            content_type = "text/css" if route.endswith(".css") else "text/javascript"
+            content_type = ("text/css" if route.endswith(".css") else
+                            "image/svg+xml" if route.endswith(".svg") else "text/javascript")
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes(), content_type)
         if route == "/api/auth/config":
             registered = AUTH.count_users()
@@ -289,7 +290,7 @@ class Handler(BaseHTTPRequestHandler):
                 submission = {"plan": payload.get("plan"), "reflection": payload.get("reflection")}
                 validate_training_submission(submission)
                 if not PROVIDER.configured:
-                    raise AgentUnavailable("实验 Agent 尚未接入模型。仍可根据上方真实指标完成实验记录。")
+                    raise AgentUnavailable("欲证 Agent 尚未接入模型。仍可根据上方真实指标完成实验记录。")
                 probe_text = payload.get("probe_text", "")
                 if not isinstance(probe_text, str) or len(probe_text) > 240:
                     raise ValueError("反例文本须在 240 字以内")
@@ -315,7 +316,7 @@ class Handler(BaseHTTPRequestHandler):
                                           "changed_parameters": comparison["changed_parameters"]})
             if route == "/api/agent":
                 if not PROVIDER.configured:
-                    raise AgentUnavailable("实验 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
+                    raise AgentUnavailable("欲证 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
                 message = payload.get("message", "")
                 if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
                     raise ValueError("问题须为 1–1000 个字符")
