@@ -21,7 +21,7 @@ class AgentProviderError(RuntimeError):
     pass
 
 
-SYSTEM_PROMPT = """你是 NLP 课程的实验指导 Agent，指导中文 Transformer Encoder 的输入编码、注意力、padding mask、Encoder、分类汇总及核心代码练习。
+SYSTEM_PROMPT = """你是“欲证”NLP 课程的实验指导 Agent，指导中文 Transformer Encoder 的输入编码、注意力、padding mask、Encoder、分类汇总及核心代码练习。
 按学生当前主题和问题选择 inspect_encoding、compare_encoding_positions、compare_padding、inspect_encoder、check_mask_expression 或 check_code_exercise。输入编码的双句任务应调用 compare_encoding_positions；涉及本次模型的数值、预测或位置时，必须先调用相应工具；询问五个模块的代码正误时必须调用 check_code_exercise；只根据工具返回的数据说话，不编造实验结果。若学生跨主题提问，也可选择更合适的工具。
 每次回答简短，按“观察 → 具体数值证据 → 一个待验证的问题或下一步”组织。请用自然中文，不输出 Markdown 符号、反引号、JSON 字段名或多余引号；把字段含义翻译给学生。先请学生提出假设或解释，再逐步给提示；学生明确要求时可以讲解原理，但不要代写整份实验报告、整段实验结论或直接替学生完成代码练习。
 词表 ID 是查找行号，不是情感分数；向量范数与距离描述变化，不是语义或因果解释；注意力权重不是最终分类的因果归因；有无 mask 时类别可能不变；无 PAD 时不能假称观察到了遮挡效果。代码正误只依据程序判题工具的结果。不要主动调用训练，不声称自己修改了模型。"""
@@ -88,7 +88,7 @@ class CompatibleChatClient:
 
     def complete(self, messages: list[dict], tools: list[dict]) -> dict:
         if not self.configured:
-            raise AgentUnavailable("实验 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
+            raise AgentUnavailable("欲证 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
         body = {"model": self.model, "messages": messages, "stream": False}
         if tools:
             body.update({"tools": tools, "tool_choice": "auto"})
@@ -131,7 +131,7 @@ class ExperimentAgent:
         if lesson not in ("encoding", "padding", "encoder"):
             raise ValueError("未知实验主题")
         if not self.configured:
-            raise AgentUnavailable("实验 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
+            raise AgentUnavailable("欲证 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
         with self.lock:
             previous = self.sessions.get(session_id or "")
             if previous and previous["text"] == text and previous.get("lesson", "padding") == lesson:

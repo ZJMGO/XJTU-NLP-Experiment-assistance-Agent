@@ -306,3 +306,8 @@ html[data-theme="light"] footer a[style] { color: #6e62bd !important; }
   .theme-toggle-label { display: none; }
   .theme-toggle { padding: 7px 8px; }
 }
+
+.brand-mark img,
+.auth-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+html[data-theme="dark"] .brand-mark { box-shadow: 0 5px 16px #07111f88; }
+html[data-theme="dark"] .auth-mark { box-shadow: 0 10px 22px #07111f88; }

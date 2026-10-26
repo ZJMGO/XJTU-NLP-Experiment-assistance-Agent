@@ -9,7 +9,7 @@
     control.className = 'session-control';
     const name = document.createElement('span');
     name.textContent = result.user.username;
-    name.title = `今日 Agent 剩余 ${result.agent_requests_remaining} 次提问`;
+    name.title = `今日欲证剩余 ${result.agent_requests_remaining} 次提问`;
     const quota = document.createElement('small');
     quota.id = 'session-quota';
     quota.textContent = `${result.agent_requests_remaining} 次`;

@@ -1,4 +1,4 @@
-# 实验 Agent 第一阶段：padding mask 诊断
+# 欲证 Agent 第一阶段：padding mask 诊断
 
 ## 定位与边界
 

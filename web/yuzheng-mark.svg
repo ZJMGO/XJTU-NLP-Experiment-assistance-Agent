@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">欲证图标</title>
+  <desc id="desc">三条证据线汇聚到一个确认点</desc>
+  <defs>
+    <linearGradient id="mark" x1="16" y1="15" x2="80" y2="81" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#24B7B5"/>
+      <stop offset="1" stop-color="#7660D8"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#213A5A" flood-opacity=".24"/>
+    </filter>
+  </defs>
+  <rect x="8" y="8" width="80" height="80" rx="24" fill="url(#mark)" filter="url(#shadow)"/>
+  <path d="M27 28v25M27 53l21 15M48 68l21-15M69 53V28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+  <circle cx="48" cy="68" r="8" fill="#fff"/>
+  <path d="m44.5 68 2.5 2.5 5-5" fill="none" stroke="#7660D8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
