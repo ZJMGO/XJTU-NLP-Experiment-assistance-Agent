@@ -238,6 +238,7 @@ artifacts/server.stdout.log
 artifacts/server.stderr.log
 artifacts/.edge-*/
 artifacts/.github-upload/
+artifacts/*.png
 artifacts/.edge-auth-profile/
 artifacts/.edge-lesson-profile/
 artifacts/.edge-lesson-profile2/
