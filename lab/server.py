@@ -30,7 +30,7 @@ TRAINING_SLOT = threading.BoundedSemaphore(1)
 HTML = (ROOT / "web" / "index.html").read_bytes
 STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
-          "/session.css", "/session.js"}
+          "/session.css", "/session.js", "/theme.css", "/theme.js"}
 
 
 def user_lock(user_id: str) -> threading.RLock:
