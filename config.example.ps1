@@ -1,0 +1,7 @@
+# Copy this file to config.local.ps1 and fill in your own values.
+# Never commit config.local.ps1 or a real API key.
+$env:NLP_AGENT_API_KEY = ""
+$env:NLP_INVITE_CODE = "change-this-invite-code"
+$env:NLP_MAX_USERS = "12"
+$env:NLP_AGENT_DAILY_LIMIT = "40"
+$env:NLP_COOKIE_SECURE = "false" # Set to true when serving over HTTPS.

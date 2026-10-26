@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transformer 数据流 · NLP实验助手agent</title>
+  <link rel="stylesheet" href="/graph.css?v=2">
+  <link rel="stylesheet" href="/session.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="返回 NLP 实验助手"><span class="brand-mark">N</span><span>NLP实验助手agent <small>/ Transformer 数据流</small></span></a>
+    <div class="top-meta"><span>本地 PyTorch</span><span>中文分类 Encoder</span><span>真实推理数据</span></div>
+    <a class="back-link" href="/">← 返回主实验</a>
+  </header>
+  <main class="page">
+    <section class="hero">
+      <div><div class="eyebrow">INTERACTIVE TRANSFORMER EXPLAINER · 中文分类实验</div><h1>看见文本如何<span>穿过 Transformer</span></h1><p>输入真实文本，沿着 Embedding、注意力、Encoder 与分类层追踪这次运行的数值。</p></div>
+      <div class="hero-result"><small>本次输入</small><div id="source-text">正在读取实验数据…</div><strong id="result-chip">等待模型</strong></div>
+    </section>
+    <section class="input-bar" aria-label="运行新的文本"><div class="input-copy"><strong>用这次输入重新演示</strong><small id="input-hint">可直接修改文本；中文按字切分，模型最多读取前 48 个词元。</small></div><textarea id="graph-input" maxlength="240" rows="2" placeholder="输入一段中文评论，运行后查看它的真实数据流"></textarea><div class="input-actions"><button id="run-graph">运行并展示 ↗</button><button id="use-example" class="input-secondary">试用短句示例</button></div></section>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section class="workspace">
+      <aside class="sidebar">
+        <div class="panel-label">观察控制台</div>
+        <div class="stage-counter"><span id="step-number">01</span><span id="step-total">/ 07</span></div>
+        <h2 id="step-title">载入模型中</h2>
+        <p id="step-description">模型数据准备完成后即可播放。</p>
+        <div class="transport"><button id="previous" aria-label="上一步">←</button><button id="play" class="play" aria-label="播放动画">▶ 播放</button><button id="next" aria-label="下一步">→</button></div>
+        <div class="control-group"><label>演示方式</label><div class="mode-switch"><button id="mode-all" class="active">全部词元</button><button id="mode-focus">单个词元</button></div></div>
+        <div class="control-group"><label for="speed">播放速度 <strong id="speed-value">1×</strong></label><input id="speed" type="range" min="0.5" max="3" step="0.25" value="1" aria-label="播放速度"></div>
+        <div id="step-list" class="step-list" aria-label="计算步骤"></div>
+        <div class="control-group"><label for="head">注意力头</label><select id="head"><option value="0">头 1</option><option value="1">头 2</option></select></div>
+        <div class="control-group"><label for="mask">补齐位置</label><select id="mask"><option value="masked">使用 padding mask</option><option value="unmasked">对照：不使用 mask</option></select></div>
+        <div class="sidebar-hint">输入字先用黑色显示。选中矩阵格后，青色标查询字的 Q，金色标被读取字的 K/V；彩色输出仅标记位置，随机排布不代表分类。注意力连线不能单独解释最终分类的因果原因。</div>
+      </aside>
+      <section class="network-panel" aria-label="Transformer 网状数据流">
+        <div class="network-toolbar"><div><span class="live-dot"></span> <strong>本次推理的结构网络</strong><small id="network-subtitle">准备中</small></div><div class="network-actions"><span class="key"><i class="swatch source"></i> 被读取字 K/V</span><span class="key"><i class="swatch query"></i> 查询字 Q</span><span class="key"><i class="swatch pad"></i> 补齐位</span></div></div>
+        <div class="network-scroll"><svg id="network" viewBox="0 0 1540 660" role="img" aria-label="输入字经过 Embedding、QKV、注意力、Encoder、池化和分类"></svg></div>
+        <div class="attention-floating" id="attention-floating" hidden><div class="floating-title"><span>ATTENTION / 局部权重</span><b id="floating-head">头 1</b></div><div id="attention-mini" class="attention-mini"></div><small id="attention-mini-caption">行：查询词元 · 列：被读取词元。点击格子查看计算。</small></div>
+        <div class="network-caption" id="network-caption">点击左侧输入字更换标记；点击注意力输出字查看对应查询。</div>
+      </section>
+    </section>
+    <section class="details"><article class="detail-card"><div class="panel-label">当前计算</div><div id="inspector"></div></article><article class="detail-card"><div class="panel-label">注意力局部矩阵</div><div id="matrix"></div></article></section>
+    <footer>结构参考 <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a> 的交互讲解方式；本页运行本项目的中文分类 Encoder，使用 padding mask。</footer>
+  </main>
+  <script src="/graph.js?v=2"></script>
+  <script src="/session.js"></script>
+</body>
+</html>

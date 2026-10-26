@@ -1,0 +1,8 @@
+cd "C:\Users\ZJMGO\OneDrive\桌面\NLP"
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+
+
+
+
+then open
+http://127.0.0.1:8000

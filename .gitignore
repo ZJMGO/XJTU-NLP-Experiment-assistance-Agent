@@ -218,3 +218,29 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Yuzheng local state and generated previews
+__pycache__/
+*.pyc
+web/_syntax_tmp.js
+artifacts/.edge-test-profile/
+artifacts/.edge-article-profile/
+artifacts/.edge-cdp-profile/
+config.local.ps1
+.env
+PPT制作/.build/
+PPT制作/.preview/
+artifacts/auth.sqlite3
+artifacts/auth.sqlite3-*
+artifacts/users/
+artifacts/experiments.json
+artifacts/server.stdout.log
+artifacts/server.stderr.log
+artifacts/.edge-*/
+artifacts/.github-upload/
+artifacts/.edge-auth-profile/
+artifacts/.edge-lesson-profile/
+artifacts/.edge-lesson-profile2/
+artifacts/.edge-agent-preview3/
+artifacts/.edge-mission-preview/
+artifacts/.edge-mission-preview2/

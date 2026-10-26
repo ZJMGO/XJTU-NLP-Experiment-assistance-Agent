@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NLP 实验助手 agent</title>
+  <link rel="stylesheet" href="/explainer.css">
+  <style>
+    :root{font-family:Inter,"Microsoft YaHei",sans-serif;color:#eaf0ff;background:#0b1020}*{box-sizing:border-box}body{margin:0}header{padding:26px max(24px,5vw);background:linear-gradient(120deg,#1e315e,#131b36 60%,#172d42);border-bottom:1px solid #334569}h1{margin:0;font-size:27px}header p{margin:8px 0 0;color:#aebedf;max-width:850px;line-height:1.7}.wrap{max-width:1550px;margin:auto;padding:24px;display:grid;grid-template-columns:280px minmax(560px,1fr) 300px;gap:18px}.card{background:#151d32;border:1px solid #2d3c5c;border-radius:16px;padding:18px;box-shadow:0 12px 30px #0002}.card h2{font-size:17px;margin:0 0 15px}.card h3{font-size:14px;margin:18px 0 9px;color:#c7d7fa}.muted{color:#aab9d4;font-size:13px;line-height:1.65}label{display:block;font-size:13px;color:#b9c8e6;margin:13px 0 7px}button,select,textarea,input{font:inherit}button{background:#355cbd;color:white;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}button:hover{filter:brightness(1.13)}button:disabled{opacity:.5;cursor:wait}.choice{display:flex;gap:7px}.choice button{flex:1;background:#263452}.choice button.active{background:#456df0}.secondary{background:#263452}textarea,input,select{width:100%;background:#0d1528;color:#eff4ff;border:1px solid #3b4d73;border-radius:9px;padding:10px;outline:none}textarea{min-height:94px;resize:vertical}.full{width:100%;margin-top:12px}.flow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 18px}.node{background:#24324e;color:#eaf0ff;padding:10px;border:1px solid #40577e}.node.active{background:#365fc5;border-color:#82a2ff}.arrow{color:#6f8ab6}.tokens{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.token{background:#253a60;border:1px solid #46628d;padding:6px 8px;border-radius:7px;font-size:12px}.token.pad{opacity:.47}.token b{display:block;color:#9db8ef;font-size:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.metric{background:#202d49;border-radius:9px;padding:11px}.metric strong{display:block;margin-top:5px;font-size:18px}.heat-wrap{overflow:auto;max-width:100%}.heat{border-collapse:separate;border-spacing:3px;font-size:11px}.heat th{color:#aab9d4;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heat td{min-width:30px;height:28px;text-align:center;border-radius:3px;color:white}.heat .pad-label{opacity:.4}.notice{border-left:3px solid #f2bf65;padding:9px 12px;background:#3a312d;color:#ffe3ad;font-size:12px;line-height:1.6;margin:12px 0}.success{border-left-color:#5bdaa3;background:#213e39;color:#c4f7df}.code{background:#0c1427;border-radius:8px;padding:12px;font:12px/1.7 Consolas,monospace;overflow:auto;white-space:pre-wrap}.history{width:100%;border-collapse:collapse;font-size:13px}.history td,.history th{padding:8px;border-bottom:1px solid #31405d;text-align:left}.hidden{display:none}.loader{color:#9eb8ff;margin-top:10px}footer{padding:10px 5vw 35px;color:#8ca2c8;font-size:12px}@media(max-width:1240px){.wrap{grid-template-columns:1fr 1fr}.main{grid-column:span 2}}@media(max-width:650px){.wrap{grid-template-columns:1fr}.main{grid-column:auto}}
+    .graph-entry{margin-top:9px;background:linear-gradient(100deg,#eefaff,#bfeee9);color:#123a51;font-weight:700;border:1px solid #88d9dc;box-shadow:0 4px 18px #58cbd533}
+    .graph-entry:hover{filter:brightness(1.05)}
+    .graph-entry-note{margin:7px 2px 0;color:#a8c8d5;font-size:12px;line-height:1.5}
+  </style>
+  <link rel="stylesheet" href="/main.css">
+  <link rel="stylesheet" href="/session.css">
+</head>
+<body>
+<header class="site-header"><div class="header-copy"><div class="brand-eyebrow">INTERACTIVE NLP LAB · 本地 PyTorch 实验</div><h1>NLP实验助手<span>agent</span></h1><p>从真实中文文本出发，观察模型内部计算、训练结果和分类预测；在实验里验证自己的想法。</p></div><nav class="model-picker" aria-label="选择实验模型"><a class="return-course" href="/">← 返回交互课程</a><span>实验模型</span><button type="button" class="active" data-model="transformer" aria-current="page">Transformer <small>可运行</small></button><button type="button" data-model="bert" disabled title="BERT 模型实验尚未接入">BERT <small>即将加入</small></button></nav></header>
+<div class="wrap">
+  <aside class="card">
+    <h2>实验设置</h2>
+    <label>文本来源</label><div class="choice"><button id="source-example" class="active">教学范例</button><button id="source-custom">自由输入</button></div>
+    <div id="example-box"><label for="example">选择送入同一模型的示例文本</label><select id="example"></select><div id="example-preview" class="muted" aria-live="polite"></div></div>
+    <div id="custom-box" class="hidden"><label for="custom">中文评论（最多 240 字符）</label><textarea id="custom" maxlength="240" placeholder="例如：这部电影前半段很精彩，但结尾有些仓促。"></textarea></div>
+    <label>学习方式</label><div class="choice"><button id="mode-observe" class="active">只观察</button><button id="mode-practice">动手完成</button></div>
+    <button id="run" class="full">运行这条文本</button>
+    <button id="open-graph" class="full graph-entry" disabled>打开本次网状演示 ↗</button>
+    <p class="graph-entry-note">运行完成后点这里，在新页面播放真实数据流。</p>
+    <div id="status" class="loader"></div>
+    <h3>本地训练</h3><p class="muted">2400 条中文评论，正向、中性、负向各 800 条。请一次只改一个参数，比较验证集 Macro-F1 与训练/验证差距。</p>
+    <div class="grid"><div><label for="epochs">训练轮数</label><select id="epochs"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div><div><label for="batch">Batch size</label><select id="batch"><option>16</option><option selected>32</option><option>64</option></select></div></div>
+    <label for="lr">学习率</label><select id="lr"><option value="0.0005">0.0005</option><option value="0.002" selected>0.002</option><option value="0.005">0.005</option></select>
+    <button id="train" class="secondary full">按当前参数重新训练</button>
+    <h3>训练记录</h3><div id="history"></div>
+    <div id="training-tip" class="muted"></div>
+    <h3>实验版本对照</h3><div id="experiments" class="muted"></div>
+  </aside>
+  <main class="card main">
+    <h2>真实数据流</h2><div id="flow" class="flow"></div>
+    <section id="explainer" class="explainer" aria-label="Transformer 内部计算演示"></section>
+    <div id="view"><p class="muted">点击“运行这条文本”，再选择一个节点查看真实数据。</p></div>
+  </main>
+  <aside class="card">
+    <h2>当前节点讲解</h2><div id="explanation" class="muted">运行后点击中间的节点。</div>
+    <div id="practice" class="hidden">
+      <h3>动手题：补全 padding mask</h3>
+      <p class="muted">补齐位置在 key 方向，应该把相应的注意力分数变成一个很小的值。</p>
+      <div class="code">scores = scores.masked_fill(<b>____</b>, -1e9)</div>
+      <label for="answer">填写 Python 布尔表达式</label><input id="answer" spellcheck="false" placeholder="使用 padding_mask[:, ...]">
+      <button id="check" class="full">检查并解锁对照</button><div id="feedback"></div>
+    </div>
+    <div class="notice">热力图是注意力权重，不等于模型作出判断的完整原因。当前模型只在少量中文口语评论上训练。</div>
+  </aside>
+</div>
+<footer>语料：<a href="https://github.com/Xu-913/CCSD" target="_blank" rel="noopener" style="color:#aac5ff">CCSD 中文口语情感数据集</a> · Apache-2.0。矩阵、损失与概率由本机 PyTorch 模型计算。</footer>
+<script src="/explainer.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const state={source:'example',mode:'observe',trace:null,node:'tokens',head:0,cell:[0,0],unmasked:false,unlocked:false,meta:null};
+const exampleTips=['观察短文本如何补齐到 48 个 token，以及 <PAD> 在注意力中的遮挡。','观察含“虽然……但是……”的文本如何逐层处理；注意力图不能证明模型理解了转折。','观察超出 48 个 token 时，哪些内容没有进入模型。'];
+function updateExamplePreview(){const i=+$('example').value,row=state.meta?.examples?.[i];$('example-preview').innerHTML=row?`<p><strong>输入原文：</strong>${esc(row.text)}</p><p><strong>观察重点：</strong>${esc(exampleTips[i]||'查看输入与模型输出。')}</p><p>选择后点击“运行这条文本”。</p>`:''}
+const nodes=[['tokens','分词'],['embedding','Embedding'],['attention','Attention'],['encoder','Encoder'],['prediction','分类'],['training','训练']];
+const explain={
+  tokens:'<h3>知识点：token 与 ID</h3><p>当前实验按<strong>汉字</strong>切分；标点也会成为 token。ID 是 token 在训练词表中的整数编号，用于查嵌入矩阵的某一行。它不是词义分数，也不是句中位置。<code>0</code> 保留给 &lt;PAD&gt;，<code>1</code> 保留给 &lt;UNK&gt;。</p><h3>观察任务</h3><p>找出一个标点的 ID，再看短句补了多少个 &lt;PAD&gt;。思考：按字切分与按词切分会怎样改变序列长度？</p>',
+  embedding:'<h3>知识点：从编号到向量</h3><p>先用 ID 查词嵌入矩阵，再加上对应位置的向量：<code>X = E[token_id] + P[position]</code>。两个字即使 ID 相同，在不同位置得到的输入向量也可能不同。</p><h3>观察任务</h3><p>对照 token 数与矩阵形状中的序列长度。向量维度是模型参数，不能直接读作“情感强度”。</p>',
+  attention:'<h3>知识点：信息如何在字间流动</h3><p><code>Q=XWq，K=XWk，V=XWv</code>；每个头计算 <code>softmax(QKᵀ/√dₖ + mask)V</code>。热力图的行是发起查询的位置，列是可被读取的位置。遮挡 &lt;PAD&gt; 列，防止模型把补齐符号当作正常文本。</p><h3>观察任务</h3><p>点一个真实字到 &lt;PAD&gt; 的格子，再切换有无 mask。展开 Q/K 数值，核对该格子的缩放分数与最终权重。注意力权重不是完整的因果解释。</p>',
+  encoder:'<h3>知识点：表示继续变换</h3><p>注意力输出与输入做残差相加，再经过归一化、前馈网络和第二次残差归一化。最后只平均有效字的位置，得到用于分类的句向量。</p><h3>观察任务</h3><p>比较 Encoder 输出 <code>[1, 长度, 维度]</code> 与池化结果 <code>[1, 维度]</code>。思考：为什么池化也要排除 &lt;PAD&gt;？</p>',
+  prediction:'<h3>知识点：三分类输出</h3><p>线性层把句向量变成正向、中性、负向的 logits；softmax 得到三个概率。预测是概率最大的类别，概率大小不能直接当作解释依据。</p><h3>观察任务</h3><p>更换评论，观察三个概率如何变化。再点“训练 ↺”查看模型如何利用带标签样本更新参数。</p>',
+  training:'<h3>知识点：前向、损失与反向传播</h3><p>一个 batch 先前向得到 logits；交叉熵比较预测与真实标签；<code>loss.backward()</code> 求梯度，优化器据此更新参数。图中梯度范数取自注意力层 Q/K/V 权重，仅表示梯度大小，不表示模型好坏。</p><h3>实验任务</h3><p>只改变一个训练参数，形成 A/B 对照。看训练损失、验证 Macro-F1 与混淆矩阵；训练指标升高而验证指标不升，讨论泛化是否变差。</p>'
+};
+function setActive(a,b,which){$(a).classList.toggle('active',which===a);$(b).classList.toggle('active',which===b)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function api(path,data){let r=await fetch(path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});let v=await r.json();if(!r.ok)throw Error(v.error||'请求失败');return v}
+function history(rows){$('history').innerHTML='<div class="heat-wrap"><table class="history"><tr><th>轮</th><th>损失</th><th>训练准确率</th><th>验证准确率</th><th>Macro-F1</th></tr>'+rows.map(x=>`<tr><td>${x.epoch}</td><td>${x.train_loss}</td><td>${(x.train_accuracy*100).toFixed(1)}%</td><td>${(x.valid_accuracy*100).toFixed(1)}%</td><td>${(x.macro_f1*100).toFixed(1)}%</td></tr>`).join('')+'</table></div>';const last=rows.at(-1);if(last){const gap=last.train_accuracy-last.valid_accuracy;$('training-tip').innerHTML=`<p>末轮训练/验证差距：<strong>${(gap*100).toFixed(1)} 个百分点</strong>。Macro-F1 对三个类别分别算 F1 再取平均。</p><p>末轮混淆矩阵（行：真实；列：预测；顺序为正向、中性、负向）：<br>${last.confusion.map(r=>r.join(' / ')).join('<br>')}</p>`}}
+function experimentTable(rows){$('experiments').innerHTML=rows.length?'<div class="heat-wrap"><table class="history"><tr><th>版本</th><th>轮数</th><th>学习率</th><th>Batch</th><th>Macro-F1</th></tr>'+rows.slice(-6).map(x=>`<tr><td>#${x.run}</td><td>${x.epochs}</td><td>${x.learning_rate}</td><td>${x.batch_size}</td><td>${(x.final.macro_f1*100).toFixed(1)}%</td></tr>`).join('')+'</table></div><p>一次只改一个参数，才能判断是哪项修改产生了差异。</p>':'<p>运行一次训练后，版本将显示在这里。</p>'}
+function trainingView(){const rows=state.meta.history;if(!rows?.length)return '<p>尚无训练记录。</p>';const w=560,h=180,pad=28;const point=(x,y,n)=>`${pad+(w-pad*2)*(n<=1?.5:x/(n-1))},${h-pad-(h-pad*2)*y}`;const line=key=>rows.map((r,i)=>point(i,r[key],rows.length)).join(' ');const last=rows.at(-1);return `<h3>训练与验证指标</h3><svg viewBox="0 0 ${w} ${h}" style="width:100%;background:#0d1528;border-radius:9px"><line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#667b9f"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h-pad}" stroke="#667b9f"/><polyline points="${line('train_accuracy')}" fill="none" stroke="#74b6ff" stroke-width="3"/><polyline points="${line('valid_accuracy')}" fill="none" stroke="#f3bb74" stroke-width="3"/><polyline points="${line('macro_f1')}" fill="none" stroke="#74dfac" stroke-width="3"/></svg><p class="muted">蓝：训练准确率；橙：验证准确率；绿：验证 Macro-F1。每个点是一轮训练结束后的评估。</p><div class="grid"><div class="metric">末轮训练准确率<strong>${(last.train_accuracy*100).toFixed(1)}%</strong></div><div class="metric">末轮验证准确率<strong>${(last.valid_accuracy*100).toFixed(1)}%</strong></div><div class="metric">末轮 Macro-F1<strong>${(last.macro_f1*100).toFixed(1)}%</strong></div><div class="metric">Q/K/V 梯度范数<strong>${last.attention_gradient_norm.toFixed(3)}</strong></div></div><h3>末轮混淆矩阵</h3><p class="muted">行是真实类别，列是预测类别；对角线是预测正确数。</p><table class="history"><tr><th>真实＼预测</th>${state.meta.labels.map(x=>`<th>${x}</th>`).join('')}</tr>${last.confusion.map((row,i)=>`<tr><th>${state.meta.labels[i]}</th>${row.map((v,j)=>`<td style="color:${i===j?'#85e4b8':'#f3bd82'}">${v}</td>`).join('')}</tr>`).join('')}</table><h3>对照任务</h3><div class="notice">保持数据划分和随机种子不变，只调整一个训练参数。比较两次 Macro-F1、训练/验证差距与混淆矩阵，写下观察和可能原因。</div>`}
+function flow(){ $('flow').innerHTML=nodes.map(([key,title],i)=>`<button class="node ${key===state.node?'active':''}" data-node="${key}">${title}</button>${i<nodes.length-1?'<span class="arrow">→</span>':''}`).join('');document.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{state.node=b.dataset.node;flow();render()}) }
+function tokens(t){const count=t.valid.filter(Boolean).length;const real=t.tokens.slice(0,count).map((x,i)=>`<span class="token">${esc(x)}<b>ID ${t.ids[i]} · 有效</b></span>`).join('');const pad=count<t.tokens.length?`<span class="token pad">&lt;PAD&gt; × ${t.tokens.length-count}<b>ID 0 · 补齐</b></span>`:'';return '<div class="tokens">'+real+pad+'</div>'}
+function heat(t){const a=state.unmasked?t.unmasked:t.masked;const matrix=a.attention.weights[state.head];const shown=Math.min(t.tokens.length,Math.max(12,t.valid.filter(Boolean).length+2));let html='<div class="heat-wrap"><table class="heat"><tr><th>查询 ↓ / 被关注 →</th>'+t.tokens.slice(0,shown).map((x,i)=>`<th class="${t.valid[i]?'':'pad-label'}">${esc(x)}</th>`).join('')+'</tr>';for(let i=0;i<shown;i++){html+=`<tr><th class="${t.valid[i]?'':'pad-label'}">${esc(t.tokens[i])}</th>`;for(let j=0;j<shown;j++){let v=matrix[i][j];let selected=state.cell[0]===i&&state.cell[1]===j;html+=`<td data-row="${i}" data-col="${j}" title="点击追溯权重 ${v}" style="cursor:pointer;outline:${selected?'2px solid #f2bf65':'none'};background:rgba(73,120,244,${Math.max(.12,Math.min(1,v*5))})">${v.toFixed(2)}</td>`}html+='</tr>'}return html+'</table></div>'}
+function cellDetail(t){const [i,j]=state.cell;const a=(state.unmasked?t.unmasked:t.masked).attention;const q=a.q[state.head][i],k=a.k[state.head][j];return `<h3>选中格子的真实计算</h3><p class="muted">查询 token「${esc(t.tokens[i])}」→ 被关注 token「${esc(t.tokens[j])}」。Q·K / √16 = ${a.raw_scores[state.head][i][j].toFixed(4)}；${!state.unmasked&&!t.valid[j]?'该列是 PAD，mask 将分数设为极小值；':'再对这一行做 softmax；'}最终权重 ${a.weights[state.head][i][j].toFixed(4)}。</p><details><summary>查看 Q / K 向量</summary><div class="code">Q = [${q.join(', ')}]\nK = [${k.join(', ')}]</div></details>`}
+function render(){const t=state.trace;if(!t&&state.node!=='training')return;let body='';if(state.node==='tokens'){body='<h3>原文</h3><p>'+esc(t.text)+'</p>'+tokens(t)+`<div class="grid"><div class="metric">原始 token 数<strong>${t.original_tokens}</strong></div><div class="metric">未知 token 数<strong>${t.unknown_tokens}</strong></div><div class="metric">最大长度<strong>${t.model.max_length}</strong></div></div>`+(t.truncated?`<div class="notice">原文超出 ${t.model.max_length} token，后面的字或符号已截断。</div>`:'')}
+else if(state.node==='embedding'){body=tokens(t)+`<div class="metric">Embedding 张量形状<strong>${t.masked.embedding_shape.join(' × ')}</strong></div><p class="muted">完整矩阵维度较高，原型先展示每个 token 对应的行与张量形状。</p>`}
+else if(state.node==='attention'){body=`<div class="choice"><button id="head0" class="${state.head===0?'active':''}">头 1</button><button id="head1" class="${state.head===1?'active':''}">头 2</button></div><label>同一组权重的对照</label><div class="choice"><button id="masked" class="${!state.unmasked?'active':''}">有 mask</button><button id="unmasked" class="${state.unmasked?'active':''}" ${state.mode==='practice'&&!state.unlocked?'disabled title="先完成代码题"':''}>无 mask</button></div><p class="muted">Q/K/V 形状：${t.masked.attention.q_shape.join(' × ')}。点击热力图中的格子，追溯 Q、K 和该权重的计算。</p>`+heat(t)+cellDetail(t)+`<div class="notice">切换有无 mask 时，模型权重和输入都相同，只改变是否遮挡 <PAD> 列。</div>`}
+else if(state.node==='encoder'){body=`<div class="grid"><div class="metric">Encoder 输出<strong>${t.masked.encoder_shape.join(' × ')}</strong></div><div class="metric">池化结果<strong>${t.masked.pooled_shape.join(' × ')}</strong></div></div><p class="muted">完整隐藏状态是高维数值；此处优先展示数据形状，后续可加入向量摘要。</p>`}
+else if(state.node==='prediction'){const m=t.masked.probabilities,u=t.unmasked.probabilities,best=m.indexOf(Math.max(...m));body=`<div class="grid">${t.labels.map((label,i)=>`<div class="metric">${label}概率<strong>${(m[i]*100).toFixed(1)}%</strong></div>`).join('')}</div><p class="muted">当前预测：${t.labels[best]}；logits：${t.masked.logits.map(x=>x.toFixed(3)).join('、')}</p><p class="muted">无 mask 时对应类别概率：${(u[best]*100).toFixed(1)}%。预测不保证因 mask 改变。</p>`}
+else {body=trainingView()}
+$('view').innerHTML=body;$('explanation').innerHTML=explain[state.node];if(state.node==='attention'){['head0','head1'].forEach((id,i)=>$(id).onclick=()=>{state.head=i;render()});$('masked').onclick=()=>{state.unmasked=false;render()};$('unmasked').onclick=()=>{state.unmasked=true;render()};document.querySelectorAll('[data-row]').forEach(c=>c.onclick=()=>{state.cell=[+c.dataset.row,+c.dataset.col];render()})}}
+async function run(){const text=state.source==='example'?state.meta.examples[+$('example').value].text:$('custom').value;$('status').textContent='正在运行本地模型…';$('run').disabled=true;$('open-graph').disabled=true;try{state.trace=await api('/api/trace',{text});state.node='attention';state.head=0;state.cell=[0,Math.max(0,state.trace.valid.indexOf(0))];state.unmasked=false;flow();render();window.explainerLoad(state.trace);$('open-graph').disabled=false;$('status').textContent='已生成真实计算轨迹'}catch(e){$('status').textContent=e.message}finally{$('run').disabled=false}}
+function switchSource(value){state.source=value;$('open-graph').disabled=true;setActive('source-example','source-custom','source-'+value);$('example-box').classList.toggle('hidden',value!=='example');$('custom-box').classList.toggle('hidden',value!=='custom')}
+function switchMode(value){state.mode=value;setActive('mode-observe','mode-practice','mode-'+value);$('practice').classList.toggle('hidden',value!=='practice');state.unmasked=false;render()}
+$('source-example').onclick=()=>switchSource('example');$('source-custom').onclick=()=>switchSource('custom');$('mode-observe').onclick=()=>switchMode('observe');$('mode-practice').onclick=()=>switchMode('practice');$('run').onclick=run;
+$('custom').oninput=()=>{$('open-graph').disabled=true};
+$('open-graph').onclick=()=>{if(state.trace&&!window.openTraceGraph(state.trace.text))$('status').textContent='浏览器阻止了新页面，请允许打开后重试。'};
+$('check').onclick=async()=>{try{let r=await api('/api/check',{expression:$('answer').value});state.unlocked=r.correct;$('feedback').innerHTML=`<div class="notice ${r.correct?'success':''}">${esc(r.message)}</div>`;if(r.correct){state.node='attention';flow();render()}}catch(e){$('feedback').textContent=e.message}};
+$('train').onclick=async()=>{const epochs=+$('epochs').value,learning_rate=+$('lr').value,batch_size=+$('batch').value;$('train').disabled=true;$('status').textContent=`正在本地训练 ${epochs} 轮…`;try{let r=await api('/api/train',{epochs,learning_rate,batch_size});state.meta.history=r.history;state.meta.experiments=r.experiments;history(r.history);experimentTable(r.experiments);$('status').textContent='训练完成；可查看指标，或重新运行文本';state.trace=null;$('open-graph').disabled=true;window.explainerClear();state.node='training';flow();render()}catch(e){$('status').textContent=e.message}finally{$('train').disabled=false}};
+(async()=>{try{state.meta=await api('/api/meta');$('example').innerHTML=state.meta.examples.map((x,i)=>`<option value="${i}">${esc(x.title)}</option>`).join('');$('example').onchange=()=>{updateExamplePreview();$('open-graph').disabled=true};updateExamplePreview();history(state.meta.history);experimentTable(state.meta.experiments);flow();await run()}catch(e){$('status').textContent=e.message}})();
+</script>
+<script src="/session.js"></script>
+</body>
+</html>

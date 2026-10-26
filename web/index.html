@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NLP实验助手agent · Transformer 交互实验</title>
+  <link rel="stylesheet" href="/graph.css?v=2">
+  <link rel="stylesheet" href="/article.css">
+  <link rel="stylesheet" href="/course-map.css?v=2">
+  <link rel="stylesheet" href="/training-code.css?v=5">
+  <link rel="stylesheet" href="/practice.css?v=2">
+  <link rel="stylesheet" href="/agent.css">
+  <link rel="stylesheet" href="/session.css">
+</head>
+<body class="home-page" data-default-text="外观好看但电池不耐用" id="top">
+  <header class="topbar home-topbar">
+    <a class="brand" href="#top" aria-label="NLP实验助手agent 首页"><span class="brand-mark">N</span><span>NLP实验助手agent <small>/ 交互实验</small></span></a>
+    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>Transformer</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 1 项</span><p>BPE、Add-One、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <nav class="home-links" aria-label="页面导航"><a href="#agent">实验 Agent</a><a href="#lesson">课程讲解</a><a href="#experiment">训练实验</a><a href="/lab.html">实验控制台 ↗</a></nav>
+  </header>
+  <main class="page">
+    <section class="hero">
+      <div><div class="eyebrow">INTERACTIVE NLP LAB · 实时计算与课程实验</div><h1>看见文本如何<span>穿过 Transformer</span></h1><p>输入中文评论，沿着结构图追踪真实张量；继续向下阅读讲解，再动手做训练与代码实验。</p></div>
+      <div class="hero-result"><small>本次输入</small><div id="source-text">正在读取实验数据…</div><strong id="result-chip">等待模型</strong></div>
+    </section>
+    <section class="input-bar" aria-label="运行新的文本"><div class="input-copy"><strong>输入文本，观察模型</strong><small id="input-hint">中文按字切分，模型最多读取前 48 个词元。</small></div><textarea id="graph-input" maxlength="240" rows="2" placeholder="输入一段中文评论，运行后查看它的真实数据流"></textarea><div class="input-actions"><select id="example-selector" aria-label="选择教学范例"><option value="">选择范例</option></select><button id="run-graph">运行这段文本 ↗</button><button id="use-example" class="input-secondary">短句示例</button></div></section>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section class="workspace" id="interactive-lab">
+      <aside class="sidebar">
+        <div class="panel-label">观察控制台</div>
+        <div class="stage-counter"><span id="step-number">01</span><span id="step-total">/ 07</span></div>
+        <h2 id="step-title">载入模型中</h2>
+        <p id="step-description">模型数据准备完成后即可播放。</p>
+        <div class="transport"><button id="previous" aria-label="上一步">←</button><button id="play" class="play" aria-label="播放动画">▶ 播放</button><button id="next" aria-label="下一步">→</button></div>
+        <div class="control-group"><label>演示方式</label><div class="mode-switch"><button id="mode-all" class="active">全部词元</button><button id="mode-focus">单个词元</button></div></div>
+        <div class="control-group"><label for="speed">播放速度 <strong id="speed-value">1×</strong></label><input id="speed" type="range" min="0.5" max="3" step="0.25" value="1" aria-label="播放速度"></div>
+        <div id="step-list" class="step-list" aria-label="计算步骤"></div>
+        <div class="control-group"><label for="head">注意力头</label><select id="head"><option value="0">头 1</option><option value="1">头 2</option></select></div>
+        <div class="control-group"><label for="mask">补齐位置</label><select id="mask"><option value="masked">使用 padding mask</option><option value="unmasked">对照：不使用 mask</option></select></div>
+        <div class="sidebar-hint">输入字先用黑色显示。选中矩阵格后，青色标查询字的 Q，金色标被读取字的 K/V；彩色输出仅标记位置，随机排布不代表分类。注意力连线不能单独解释最终分类的因果原因。</div>
+      </aside>
+      <section class="network-panel" aria-label="Transformer 网状数据流">
+        <div class="network-toolbar"><div><span class="live-dot"></span> <strong>本次推理的结构网络</strong><small id="network-subtitle">准备中</small></div><div class="network-actions"><span class="key"><i class="swatch source"></i> 被读取字 K/V</span><span class="key"><i class="swatch query"></i> 查询字 Q</span><span class="key"><i class="swatch pad"></i> 补齐位</span></div></div>
+        <div class="network-scroll"><svg id="network" viewBox="0 0 1540 660" role="img" aria-label="输入字经过 Embedding、QKV、注意力、Encoder、池化和分类"></svg></div>
+        <div class="attention-floating" id="attention-floating" hidden><div class="floating-title"><span>ATTENTION / 局部权重</span><b id="floating-head">头 1</b></div><div id="attention-mini" class="attention-mini"></div><small id="attention-mini-caption">行：查询词元 · 列：被读取词元。点击格子查看计算。</small></div>
+        <div class="network-caption" id="network-caption">点击左侧输入字更换标记；点击注意力输出字查看对应查询。</div>
+      </section>
+    </section>
+    <section class="details"><article class="detail-card"><div class="panel-label">当前计算</div><div id="inspector"></div></article><article class="detail-card"><div class="panel-label">注意力局部矩阵</div><div id="matrix"></div></article></section>
+    <section class="agent-shell" id="agent" aria-label="NLP 实验 Agent">
+      <div class="agent-heading"><div><div class="eyebrow">ASK · INSPECT · VERIFY</div><h2>和实验 Agent 一起找证据</h2><p>围绕上方这次运行提问。Agent 会按需调用本地实验工具，用真实结果引导你观察、解释和补全代码。</p></div><span id="agent-status" class="agent-status">检查模型接口中…</span></div>
+      <div class="agent-grid">
+        <section class="agent-chat" aria-label="实验对话">
+          <div id="agent-thread" class="agent-thread" aria-live="polite"><div class="agent-message assistant"><small>实验 Agent</small><p>可以先问：去掉 padding mask 后，这句话的注意力和预测发生了什么？我会把证据定位到上方结构图。</p></div></div>
+          <div class="agent-starters"><button type="button" data-agent-prompt="这句话去掉 padding mask 后，PAD 列的注意力和预测发生了什么？先引导我观察，不要直接给完整结论。">分析 mask 对照</button><button type="button" data-agent-prompt="我不知道 padding mask 的代码该怎么写，请先给我一个提示。">给一个代码提示</button></div>
+          <form id="agent-form" class="agent-form"><label for="agent-question">围绕当前输入和选中词元提问</label><div><textarea id="agent-question" rows="2" maxlength="1000" placeholder="例如：为什么这个位置会读取 PAD？我应该先看哪一行？"></textarea><button id="agent-send" type="submit" disabled>发送给 Agent</button></div></form>
+          <p class="agent-footnote">实验数值来自本地 PyTorch；Agent 的解释来自所配置的大模型。代码对错由程序测试决定。</p>
+        </section>
+        <aside class="agent-evidence" aria-label="实验依据"><div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div></div><div class="agent-lessons" role="group" aria-label="选择实验主题"><button type="button" data-agent-lesson="encoding">① 输入编码</button><button type="button" data-agent-lesson="padding" class="active">② Padding Mask</button><button type="button" data-agent-lesson="encoder">③ Encoder 表示</button></div><p id="agent-lesson-goal" class="agent-lesson-goal">观察有无 mask 时 PAD 注意力与预测的变化。</p><div id="encoding-mission" class="encoding-mission" hidden></div><div class="agent-journal"><label for="agent-hypothesis">第一步 · 先写预测</label><p id="agent-hypothesis-prompt">如果去掉 padding mask，你预计 PAD 列的注意力和最终分类会怎样？</p><textarea id="agent-hypothesis" rows="2" maxlength="500" placeholder="写下你的猜测；不确定也可以写出你想验证的现象。"></textarea><button id="agent-inspect" type="button" disabled>提交预测，查看对照</button><p id="agent-journal-status" role="status">先预测，再看这次运行的实验依据。</p></div><div class="agent-evidence-heading">第二步 · 查看本次运行的数值</div><div id="agent-evidence-body" class="agent-evidence-body">运行上方文本后，写下预测并查看同一模型有无 mask 的真实结果。</div><div class="agent-checklist"><b>读数时核对</b><ul id="agent-checklist"></ul></div><div class="agent-journal reflection"><label for="agent-reflection">第三步 · 用证据解释</label><p id="agent-reflection-prompt">你的预测与结果一致吗？请指出一处具体数值，并解释它说明了什么。</p><textarea id="agent-reflection" rows="3" maxlength="700" placeholder="我原先预计……实际看到……因此我认为……"></textarea><button id="agent-save-reflection" type="button" disabled>记录我的解释</button><div id="agent-journal-result" aria-live="polite"></div></div></aside>
+      </div>
+    </section>
+  </main>
+  <section class="lesson-shell" id="lesson" aria-label="Transformer 课程讲解与实验">
+    <div class="lesson-heading"><div class="eyebrow">READ · EXPERIMENT · VERIFY</div><h2>从结构图走到一次完整实验</h2><p>上方的图显示本次运行；下方把每一步的计算、观察问题和可以动手改变的条件连在一起。</p></div>
+    <div class="lesson-layout">
+      <nav class="lesson-toc" aria-label="课程目录"><strong>本节目录</strong><a href="#overview">01 · 整体结构</a><a href="#embedding">02 · 输入与 Embedding</a><a href="#attention">03 · Self-attention</a><a href="#encoder">04 · Encoder 与 FFN</a><a href="#prediction">05 · 分类输出</a><a href="#experiment">06 · 训练实验</a><a href="#code-lab">07 · 核心代码练习</a><a href="#code-map">08 · 代码与实验对照</a><a class="toc-return" href="#interactive-lab">↑ 返回结构图</a></nav>
+      <div class="lesson-content">
+        <section class="lesson-section" id="overview"><div class="section-number">01 / OVERVIEW</div><h2>这次运行的模型是什么？</h2><p>本实验使用<strong>一层、两个注意力头的中文 Transformer Encoder</strong>，任务是把一条评论判为正向、中性或负向。它先把文本变成整数 ID 和向量，再用注意力在各位置之间交换信息，最后汇总整句并输出三个概率。</p><div class="concept-flow"><button data-show-step="0">文本与 ID</button><span>→</span><button data-show-step="1">Embedding</button><span>→</span><button data-show-step="4">Self-attention</button><span>→</span><button data-show-step="5">Encoder</button><span>→</span><button data-show-step="6">三分类</button></div><div class="live-strip"><span>当前文本</span><strong id="lesson-text">等待模型运行</strong><span id="lesson-model">1 层 · 2 头 · 32 维</span></div><p class="lesson-note">上方的词元颜色和随机排布帮助追踪位置；它们不是模型学出的情感类别。注意力权重也不能单独证明某个字导致了最终预测。</p></section>
+        <section class="lesson-section" id="embedding"><div class="section-number">02 / EMBEDDING</div><h2>文字怎样变成向量？</h2><p>当前版本按汉字切分；标点也会成为词元。词表 ID 只是查表编号。模型查出词向量，再加上该位置的向量，形成进入 Encoder 的表示。</p><div class="formula-card"><span>本次计算</span><code>X[i] = E[token_id[i]] + P[i]</code><small>同一个字出现在不同位置时，输入向量可以不同。</small></div><div class="lesson-facts"><div><small>有效词元</small><strong id="fact-token-count">—</strong></div><div><small>首个词元 / ID</small><strong id="fact-first-token">—</strong></div><div><small>补齐位置</small><strong id="fact-pad-count">—</strong></div></div><div class="observe-card"><b>动手观察</b><p>在上方点一个字，再切到 Embedding。对照它的 ID、词向量、位置向量和相加结果。</p><button data-show-step="1">到结构图看这一步 ↗</button></div></section>
+        <section class="lesson-section" id="attention"><div class="section-number">03 / SELF-ATTENTION</div><h2>一个位置怎样读取其他位置？</h2><p>每个输入位置各自产生 Q、K、V。Q 和 K 的点积经过缩放与 mask，再用 softmax 得到权重；该位置按权重汇总所有 V。我们的 Encoder 使用<strong>padding mask</strong>，遮住补齐列。</p><div class="formula-card purple"><span>本次计算</span><code>Attention(Q,K,V) = softmax(QKᵀ / √dₖ + mask) V</code><small>热力图的行是查询位置，列是被读取的位置。</small></div><div class="lesson-facts"><div><small>注意力头</small><strong id="fact-heads">—</strong></div><div><small>每头维度</small><strong id="fact-head-dim">—</strong></div><div><small>当前选中权重</small><strong id="fact-attention">—</strong></div></div><div class="observe-card violet"><b>动手观察</b><p>选择一个真实字与一个 &lt;PAD&gt; 列，切换有无 mask，比较这格的权重和整行分布。</p><button data-show-step="4">到结构图看注意力 ↗</button></div></section>
+        <section class="lesson-section" id="encoder"><div class="section-number">04 / ENCODER</div><h2>注意力之后还有哪些计算？</h2><p>注意力输出会与输入做残差相加并归一化，随后经过前馈网络 FFN，再做一次残差与归一化。每个位置都有新的上下文表示。</p><div class="formula-card blue"><span>本次计算</span><code>H₁ = Norm(X + Attention(X))<br>H₂ = Norm(H₁ + FFN(H₁))</code><small>本实验隐藏维度为 <b id="fact-hidden-dim">—</b>；FFN 中间维度为 <b id="fact-ffn-dim">—</b>。</small></div><div class="observe-card blue"><b>动手观察</b><p>固定同一个位置，比较注意力后、FFN 输出和 Encoder 输出的向量。颜色只标记位置，向量已经混合了其他字的信息。</p><button data-show-step="5">到结构图看 Encoder ↗</button></div></section>
+        <section class="lesson-section" id="prediction"><div class="section-number">05 / CLASSIFICATION</div><h2>整句话如何得到类别？</h2><p>模型只平均有效词元位置的 Encoder 输出，得到句向量。线性层产生三个 logit，softmax 把它们转为概率，最大者成为预测类别。</p><div class="formula-card mint"><span>本次计算</span><code>sentence = mean(valid H₂)<br>probabilities = softmax(Linear(sentence))</code><small>补齐位置不参与平均；概率大小本身不是原因解释。</small></div><div class="lesson-facts"><div><small>预测类别</small><strong id="fact-label">—</strong></div><div><small>正向</small><strong id="fact-positive">—</strong></div><div><small>中性</small><strong id="fact-neutral">—</strong></div><div><small>负向</small><strong id="fact-negative">—</strong></div></div><div class="observe-card mint"><b>动手观察</b><p>只改动输入中的一个否定词或转折词，重新运行，再比较三类概率。一次只改一个条件，才容易解释差异。</p><button data-show-step="6">到结构图看分类 ↗</button></div></section>
+        <section class="lesson-section" id="experiment">
+          <div class="section-number">06 / TRAINING EXPERIMENT</div><h2>训练参数改变后，模型表现怎样？</h2>
+          <p>这里由服务端 PyTorch 训练当前账号的小型模型。数据划分固定；可单独改变轮数、Batch size、学习率，或只更换初始化种子做重复实验。每次记录改动，再比较验证指标和类别错误。</p>
+          <div class="training-controls"><label>训练轮数<select id="lesson-epochs"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label><label>Batch size<select id="lesson-batch"><option>16</option><option selected>32</option><option>64</option></select></label><label>学习率<select id="lesson-lr"><option value="0.0005">0.0005</option><option value="0.002" selected>0.002</option><option value="0.005">0.005</option></select></label><label>初始化种子<select id="lesson-seed"><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option></select></label><button id="lesson-train">开始训练</button></div>
+          <div class="code-sync-card"><div class="code-sync-head"><strong>你刚改的值进入哪行代码？</strong><a href="#code-map">到 08 查看完整对照 ↗</a></div><div class="code-sync-rows">
+            <button type="button" data-focus-param="epochs"><span>训练轮数</span><code>for epoch in range(1, epochs + 1)</code><b id="sync-epochs">4 轮</b></button>
+            <button type="button" data-focus-param="batch_size"><span>Batch size</span><code>range(0, len(items), batch_size)</code><b id="sync-batch">32 条/批</b></button>
+            <button type="button" data-focus-param="learning_rate"><span>学习率</span><code>AdamW(model.parameters(), lr=learning_rate)</code><b id="sync-lr">0.002</b></button>
+            <button type="button" data-focus-param="init_seed"><span>初始化种子</span><code>torch.manual_seed(init_seed)</code><b id="sync-seed">2026</b></button>
+          </div><p id="code-sync-explain">点击一个参数，查看它在本次训练中的作用和对应代码。</p></div>
+          <p id="lesson-train-status" class="experiment-status" role="status">读取训练记录中…</p><div id="lesson-training-results"></div><a class="secondary-link" href="/lab.html">打开完整实验控制台与版本记录 ↗</a>
+        </section>
+        <section class="lesson-section" id="code-lab">
+          <div class="section-number">07 / CODE PRACTICE</div><h2>沿模型数据流补全关键代码</h2>
+          <p>每题只补一处 PyTorch 表达式。先看输入张量和目标，再写预测；提交后程序用两组固定张量核对形状与数值。出错时先读程序证据，再看针对性的建议。</p>
+          <div class="practice-modules" role="group" aria-label="选择代码练习模块">
+            <button type="button" data-practice-module="embedding">① 输入表示</button>
+            <button type="button" data-practice-module="attention">② 注意力分数</button>
+            <button type="button" data-practice-module="mask" class="active">③ Padding Mask</button>
+            <button type="button" data-practice-module="encoder">④ Encoder 残差</button>
+            <button type="button" data-practice-module="pooling">⑤ 分类前汇总</button>
+          </div>
+          <div class="practice-task">
+            <div class="practice-task-heading"><span id="practice-module-label">③ Padding Mask</span><strong id="practice-goal">要让 PAD 列的注意力分数变得极小</strong></div>
+            <p id="practice-why">遮住补齐位置，避免它们参与有效文字的注意力读取。</p>
+            <div class="practice-context"><div><small>已给出的变量</small><p id="practice-given"></p></div><div><small>目标输出</small><p id="practice-target"></p></div></div>
+            <div class="formula-card dark practice-formula"><span>只填写下划线部分</span><code id="practice-template">scores = scores.masked_fill(______, -1e9)</code><small id="practice-tip">提交后会检查形状和遮挡位置。</small></div>
+            <label class="practice-answer-label" for="lesson-answer">我写的表达式</label>
+            <textarea id="lesson-answer" rows="2" maxlength="180" spellcheck="false" placeholder="只写空白处，不要重复整行代码"></textarea>
+            <div class="practice-actions"><button id="lesson-check" type="button">用固定张量检查</button><span id="practice-status" role="status">写完表达式再检查。</span></div>
+          </div>
+          <div id="practice-result" class="practice-result" hidden aria-live="polite"></div>
+          <div class="practice-trace-actions"><button id="practice-run-real" type="button" disabled>把我的表达式用于当前文本 ↗</button><p>先用固定张量检查，再在当前账号模型上做一次受控前向对照；不会修改权重或训练记录。</p></div>
+          <div id="practice-trace-result" class="practice-trace-result" hidden aria-live="polite"></div>
+          <div class="observe-card practice-observe"><b>验证结果</b><p id="practice-observe-text">检查表达式后，回到上方结构图观察同一个计算步骤。</p><button id="practice-jump" data-show-step="3" type="button">到结构图看 Mask ↗</button></div>
+          <div id="practice-analysis" class="practice-analysis" hidden><h3>错因分析与下一步</h3><p id="practice-diagnosis"></p><p id="practice-ai-feedback"></p><div><strong>建议搜索</strong><div id="practice-search-terms" class="practice-search-terms"></div></div><button id="practice-ask-agent" type="button">带着这个问题问实验 Agent ↗</button></div>
+        </section>
+        <section class="lesson-section" id="code-map">
+          <div class="section-number">08 / EXPERIMENT STUDIO</div><h2>把一次训练变成可检验的实验</h2>
+          <p>先提出会被数据推翻的假设，再选择两次训练作对照。代码示例帮你确认参数改在何处；运行记录、类别错误和单句回放共同帮助你审查结论。</p>
+          <div class="code-map-tabs" role="tablist" aria-label="选择代码示例"><button type="button" id="code-tab-actual" role="tab" aria-selected="true" aria-controls="code-panel-actual" class="active">本站实际执行</button><button type="button" id="code-tab-engineering" role="tab" aria-selected="false" aria-controls="code-panel-engineering">工程调用示例</button></div>
+          <div id="code-panel-actual" class="code-map-panel" role="tabpanel" aria-labelledby="code-tab-actual">
+            <p class="code-map-caption">以下是 <code>lab/train.py</code> 不同位置的关键语句摘录，按功能排列，并非可直接运行的连续代码。当前选择：<strong id="code-current-values">4 轮 · 32 条/批 · 学习率 0.002 · 初始化种子 2026</strong>。训练与验证划分固定，初始化种子可单独改变。</p>
+            <div class="editor-bar"><span class="editor-language">PY</span><span>lab/train.py</span><small>关键语句摘录 · 非连续</small></div>
+            <div class="source-code" aria-label="本项目实际训练代码节选">
+              <div class="source-line" data-code-param="init_seed"><code>torch.manual_seed(init_seed)</code><small>控制初始化的重复实验</small></div>
+              <div class="source-line" data-code-param="batch_size"><code>for start in range(0, len(items), batch_size):</code><small>每批取多少条</small></div>
+              <div class="source-line" data-code-param="learning_rate"><code>optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)</code><small>参数更新的步长</small></div>
+              <div class="source-line"><code>criterion = nn.CrossEntropyLoss()</code><small>预测和标签的差距</small></div>
+              <div class="source-line" data-code-param="epochs"><code>for epoch in range(1, epochs + 1):</code><small>重复遍历训练集</small></div>
+              <div class="source-line"><code>    for ids, valid, labels in batches(train_rows):</code><small>取一批输入</small></div>
+              <div class="source-line"><code>        optimizer.zero_grad()</code><small>清除旧梯度</small></div>
+              <div class="source-line"><code>        logits, _ = model(ids, valid)</code><small>前向计算</small></div>
+              <div class="source-line"><code>        loss = criterion(logits, labels)</code><small>计算损失</small></div>
+              <div class="source-line"><code>        loss.backward()</code><small>计算梯度</small></div>
+              <div class="source-line"><code>        optimizer.step()</code><small>更新参数</small></div>
+            </div>
+          </div>
+          <div id="code-panel-engineering" class="code-map-panel" role="tabpanel" aria-labelledby="code-tab-engineering" hidden>
+            <p class="code-map-caption">以下是使用预训练文本分类模型的接口骨架，页面不会运行这段代码。需另选模型权重、准备分词后的训练与验证数据；小模型实验的参数值不应直接照搬。</p>
+            <div class="editor-bar"><span class="editor-language">PY</span><span>Transformers 接口示例</span><small>静态参考 · 未执行</small></div>
+            <div class="source-code" aria-label="Transformers 工程调用示例">
+              <div class="source-line"><code>from transformers import AutoTokenizer, AutoModelForSequenceClassification</code></div>
+              <div class="source-line"><code>from transformers import TrainingArguments, Trainer</code></div>
+              <div class="source-line"><code>tokenizer = AutoTokenizer.from_pretrained(model_id)</code></div>
+              <div class="source-line"><code>model = AutoModelForSequenceClassification.from_pretrained(model_id, num_labels=3)</code></div>
+              <div class="source-line"><code>args = TrainingArguments(output_dir="./outputs",</code></div>
+              <div class="source-line" data-code-param="learning_rate"><code>    learning_rate=learning_rate,</code><small>需重新选适合预训练模型的值</small></div>
+              <div class="source-line" data-code-param="batch_size"><code>    per_device_train_batch_size=batch_size,</code><small>每台计算设备的批量</small></div>
+              <div class="source-line" data-code-param="epochs"><code>    num_train_epochs=epochs, eval_strategy="epoch")</code></div>
+              <div class="source-line"><code>trainer = Trainer(model=model, args=args, train_dataset=train_dataset,</code></div>
+              <div class="source-line"><code>                  eval_dataset=eval_dataset, processing_class=tokenizer)</code></div>
+              <div class="source-line"><code>trainer.train()</code></div>
+            </div><p class="code-map-caption">接口字段可查阅 <a href="https://huggingface.co/docs/transformers/main_classes/trainer" target="_blank" rel="noopener">Transformers 训练文档</a>；此示例是调用形式，不代表本站使用了 BERT 或预训练权重。</p>
+          </div>
+          <div class="run-compare"><h3>研究问题与假设</h3><p>这份语料三类各 800 条，固定划分为训练 1920 条、验证 480 条。选好两版后，先写下你要检验的说法，再揭示结果。单次固定划分只能提供线索。</p>
+            <div class="compare-plan">
+              <label>我想检验的假设<textarea id="compare-hypothesis" rows="2" maxlength="800" placeholder="例如：在其余设置相同的情况下，降低学习率会……，因为……"></textarea></label>
+              <label>如果假设成立，我预计看到什么证据？<textarea id="compare-prediction" rows="2" maxlength="800" placeholder="写出要看的验证指标、类别表现或训练曲线，不要只写“B 更好”"></textarea></label>
+              <label>什么结果会让我重新考虑这个假设？<textarea id="compare-falsifier" rows="2" maxlength="800" placeholder="例如验证 Macro-F1 没改善，或者某一类 F1 明显下降"></textarea></label>
+            </div>
+            <div class="run-compare-controls"><label>版本 A<select id="compare-run-a" aria-label="选择训练版本 A" disabled></select></label><label>版本 B<select id="compare-run-b" aria-label="选择训练版本 B" disabled></select></label><button id="compare-load" type="button" disabled>锁定预测，读取对照</button></div>
+            <button id="compare-reset-plan" class="compare-reset-plan" type="button" hidden>重新设计这次对照</button>
+            <p id="compare-status" class="experiment-status" role="status">至少运行两次训练后，可以在这里比较。</p><div id="compare-evidence"></div>
+            <div class="run-replay"><h4>构造一条可能推翻直觉的文本</h4><p>单句回放用来找失败现象，不能替代验证集指标。可以写一条含否定、转折或较长上下文的句子，先在上方模型运行，再用 A/B 权重回放它。</p><div class="compare-probe"><textarea id="compare-probe-text" rows="2" maxlength="240" placeholder="自己构造一条测试文本，例如：外观很好看，但是用了两天就坏了"></textarea><button id="compare-probe-run" type="button">送到上方模型运行 ↗</button></div><div class="run-replay-actions"><button id="replay-load" type="button" disabled>用 A/B 权重回放当前文本</button><span id="replay-status" role="status">先运行上方文本，并选择两个可回放的训练版本。</span></div><div id="replay-evidence" hidden></div></div>
+            <div id="compare-exercise" class="compare-exercise" hidden><h4>解释证据，接受 Agent 追问</h4><p>请引用这两版的真实数值，说明哪项观察支持或反对你的假设。Agent 会根据记录挑出一个最值得继续检验的问题，不替你写实验结论。</p>
+              <label>我如何解释结果？<textarea id="compare-observation" rows="3" maxlength="800" placeholder="至少说出一处指标差异和一处各类别或曲线上的变化"></textarea></label>
+              <label>还有什么替代解释或局限？<textarea id="compare-alternative" rows="2" maxlength="800" placeholder="例如改动不止一项、随机初始化、某个类别受损、文本被截断……"></textarea></label>
+              <label>下一次怎么设计实验来区分这些解释？<textarea id="compare-next-test" rows="2" maxlength="800" placeholder="说清固定什么、只改变什么、用哪个指标或失败样例判定"></textarea></label>
+              <button id="compare-check" type="button">请实验 Agent 挑战我的解释</button><p id="compare-feedback" role="status"></p>
+            </div>
+          </div>
+        </section>
+        <footer class="lesson-footer">界面结构参考 <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a>；本页使用本项目的中文分类 Encoder 和服务端 PyTorch。语料来自 <a href="https://github.com/Xu-913/CCSD" target="_blank" rel="noopener">CCSD</a>。</footer>
+      </div>
+    </div>
+  </section>
+  <script src="/graph.js?v=2"></script>
+  <script src="/course-map.js?v=1"></script>
+  <script src="/article.js?v=2"></script>
+  <script src="/practice.js?v=2"></script>
+  <script src="/training-code.js?v=6"></script>
+  <script src="/agent.js"></script>
+  <script src="/encoding-mission.js"></script>
+  <script src="/session.js"></script>
+</body>
+</html>
