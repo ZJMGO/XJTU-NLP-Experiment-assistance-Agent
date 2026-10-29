@@ -13,7 +13,7 @@
       {name:'Word2Vec · Skip-gram', kind:'训练目标', description:'用中心词预测窗口中的邻词，与 CBOW 做对照。'}
     ]},
     {number:'04', name:'上下文建模', idea:'比较词元如何利用句子里的其他位置。', modules:[
-      {name:'RNN', kind:'序列模型', description:'按顺序更新隐藏状态，观察前文如何进入当前表示。'},
+      {name:'RNN', kind:'序列模型', description:'逐词元更新隐藏状态，观察前文如何进入当前表示。', ready:true, href:'/rnn.html'},
       {name:'LSTM', kind:'门控序列模型', description:'观察门控与长距离信息保留。'},
       {name:'Transformer Encoder', kind:'当前完整实验', description:'观察 Q/K/V、Mask、Encoder、分类、代码练习与版本回放。', ready:true},
       {name:'BERT', kind:'预训练模型', description:'预训练模型的输入与微调实验，独立模块待接入。'}
@@ -40,7 +40,7 @@
       const card = create(module.ready ? 'a' : 'button',
         `course-picker-card ${module.ready ? 'available' : 'unavailable'}`);
       if (module.ready) {
-        card.href = '#interactive-lab';
+        card.href = module.href || '#interactive-lab';
         card.setAttribute('aria-current','page');
         card.addEventListener('click', () => close());
       } else {
