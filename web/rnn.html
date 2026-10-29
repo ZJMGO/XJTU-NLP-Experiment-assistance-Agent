@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RNN 递归记忆 · 欲证</title>
+  <link rel="stylesheet" href="/rnn.css">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=2">
+  <script src="/theme.js?v=1"></script>
+</head>
+<body class="rnn-page">
+  <header class="rnn-topbar">
+    <a class="rnn-brand" href="/" aria-label="返回欲证"><img src="/yuzheng-mark.svg" alt=""><span>欲证 <small>/ RNN 递归记忆</small></span></a>
+    <div class="rnn-meta"><span>本地 PyTorch</span><span>单层 Elman RNN · tanh</span><span>中文三分类</span></div>
+    <div class="rnn-nav"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/">返回实验主页</a></div>
+  </header>
+  <main class="rnn-main">
+    <section class="rnn-hero"><div><div class="rnn-eyebrow">RECURRENT STATE · REAL MODEL TRACE</div><h1>一个词元，更新一次记忆</h1><p>输入中文短评，沿序列追踪隐藏状态怎样携带此前信息。</p></div><div class="rnn-result"><small>本次判断</small><strong id="rnn-result">模型运行中…</strong><div id="rnn-source"></div></div></section>
+    <section class="rnn-input"><label for="rnn-text">输入文本</label><textarea id="rnn-text" maxlength="240" rows="2" placeholder="输入一段包含汉字的评论">虽然外观很好看，但是电池不耐用。</textarea><button id="rnn-run" type="button">运行 RNN</button><button id="rnn-example" type="button" class="rnn-secondary">加载转折句</button></section>
+    <div id="rnn-error" class="rnn-error" role="alert" hidden></div>
+    <section class="rnn-workspace">
+      <aside class="rnn-controls"><div class="rnn-kicker">观察控制台</div><div class="rnn-step"><strong id="rnn-step-number">01</strong><span id="rnn-step-total">/ 00</span></div><h2 id="rnn-step-title">等待模型</h2><p id="rnn-step-copy">运行一段文本，查看每一步的递归计算。</p><div class="rnn-transport"><button id="rnn-prev" type="button" aria-label="上一个词元">←</button><button id="rnn-play" type="button" aria-label="播放逐词元演示">▶ 播放</button><button id="rnn-next" type="button" aria-label="下一个词元">→</button></div><label for="rnn-token">当前词元</label><input id="rnn-token" type="range" min="0" max="0" value="0"><div class="rnn-token-name" id="rnn-token-name">—</div><div class="rnn-definition"><b>递归更新</b><code>hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b)</code><span>同一组循环权重在每个位置重复使用。起始状态 h₀ 为零向量。</span></div><div class="rnn-definition rnn-definition-muted"><b>读图提示</b><span>橙色表示当前输入；蓝绿色表示从前一时刻传来的状态。数字是当前训练权重下的真实状态值。</span></div></aside>
+      <section class="rnn-visual"><div class="rnn-visual-head"><div><strong>本次前向推理</strong><small id="rnn-caption">等待输入</small></div><div class="rnn-legend"><span><i class="rnn-swatch input"></i>当前输入 xₜ</span><span><i class="rnn-swatch memory"></i>前一状态 hₜ₋₁</span><span><i class="rnn-swatch output"></i>新状态 hₜ</span></div></div><div class="rnn-svg-wrap"><svg id="rnn-diagram" viewBox="0 0 1120 390" role="img" aria-label="逐词元递归更新隐藏状态"></svg></div><div id="rnn-sequence" class="rnn-sequence" aria-label="选择一个词元查看它的隐藏状态"></div></section>
+    </section>
+    <section class="rnn-evidence"><article><div class="rnn-kicker">当前递归步骤</div><h2 id="rnn-evidence-title">等待输入</h2><p id="rnn-evidence-copy">选择词元后查看这一步的数值证据。</p><div id="rnn-vectors" class="rnn-vectors"></div></article><article><div class="rnn-kicker">句子分类</div><h2>最后状态进入分类层</h2><p>模型取最后一个有效词元的隐藏状态，输出三个类别概率。</p><div id="rnn-probabilities" class="rnn-probabilities"></div><div id="rnn-model-facts" class="rnn-model-facts"></div></article></section>
+    <footer>本页运行本地 PyTorch 单层 RNN。隐藏状态展示的是训练后模型的内部计算，不等于词元对分类结果的因果贡献。</footer>
+  </main>
+  <script src="/rnn.js"></script>
+  <script src="/session.js"></script>
+</body>
+</html>

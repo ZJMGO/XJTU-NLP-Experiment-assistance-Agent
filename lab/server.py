@@ -17,6 +17,7 @@ from .experiment import compare_encoding_positions, compare_padding, inspect_enc
 from .train import train
 from .training_compare import compare_training_runs, replay_training_runs
 from .training_coach import critique_training_plan, validate_training_submission
+from .rnn import load_rnn_checkpoint, trace_rnn
 
 AUTH = AuthStore(AUTH_DB, int(os.getenv("NLP_MAX_USERS", "12")), os.getenv("NLP_INVITE_CODE", ""))
 AGENT_DAILY_LIMIT = int(os.getenv("NLP_AGENT_DAILY_LIMIT", "40"))
@@ -30,7 +31,11 @@ TRAINING_SLOT = threading.BoundedSemaphore(1)
 HTML = (ROOT / "web" / "index.html").read_bytes
 STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
-          "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg"}
+          "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg", "/yuzheng-mark-candidate-02.png",
+          "/rnn.css", "/rnn.js"}
+RNN_MODEL = None
+RNN_VOCAB = None
+RNN_LOCK = threading.RLock()
 
 
 def user_lock(user_id: str) -> threading.RLock:
@@ -136,7 +141,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def page(self, body: bytes, content_type: str = "text/html") -> None:
         self.send_response(200)
-        self.send_header("Content-Type", f"{content_type}; charset=utf-8")
+        charset = "; charset=utf-8" if content_type.startswith("text/") or content_type == "image/svg+xml" else ""
+        self.send_header("Content-Type", f"{content_type}{charset}")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -180,7 +186,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.page((ROOT / "web" / "login.html").read_bytes())
         if route in STATIC and route not in ("/graph.html", "/lab.html"):
             content_type = ("text/css" if route.endswith(".css") else
-                            "image/svg+xml" if route.endswith(".svg") else "text/javascript")
+                            "image/svg+xml" if route.endswith(".svg") else
+                            "image/png" if route.endswith(".png") else "text/javascript")
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes(), content_type)
         if route == "/api/auth/config":
             registered = AUTH.count_users()
@@ -194,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/login.html")
         if route in ("/", "/index.html"):
             return self.page(HTML())
-        if route in ("/graph.html", "/lab.html"):
+        if route in ("/graph.html", "/lab.html", "/rnn.html"):
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route == "/api/auth/me":
             return self.respond(200, {"user": {"username": user["username"]},
@@ -244,6 +251,13 @@ class Handler(BaseHTTPRequestHandler):
                 with user_lock(user["id"]):
                     model, vocab, _ = current_model(user["id"])
                     result = trace(model, vocab, str(payload.get("text", "")))
+                return self.respond(200, result)
+            if route == "/api/rnn/trace":
+                global RNN_MODEL, RNN_VOCAB
+                with RNN_LOCK:
+                    if RNN_MODEL is None:
+                        RNN_MODEL, RNN_VOCAB = load_rnn_checkpoint()
+                    result = trace_rnn(RNN_MODEL, RNN_VOCAB, str(payload.get("text", "")))
                 return self.respond(200, result)
             if route == "/api/experiment/padding":
                 result = compare_current_padding(user["id"], str(payload.get("text", "")),
@@ -374,8 +388,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", 8000), Handler)
-    print("Open http://127.0.0.1:8000", flush=True)
+    port = int(os.getenv("NLP_PORT", "8000"))
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"Open http://127.0.0.1:{port}", flush=True)
     server.serve_forever()
 
 
