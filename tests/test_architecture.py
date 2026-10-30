@@ -1,0 +1,49 @@
+import unittest
+
+from lab.model_registry import (MODEL_REGISTRY, model_for_api, model_pages,
+                                model_static_assets, ready_models)
+from lab.trace_contract import enrich_trace
+
+
+class ArchitectureContractTest(unittest.TestCase):
+    def test_registry_covers_current_model_pages_and_apis(self):
+        self.assertEqual(len(ready_models()), 5)
+        self.assertIn("/rnn.html", model_pages())
+        self.assertEqual(model_for_api("/api/ngram/trace"), "ngram")
+        self.assertEqual({item["id"] for item in ready_models()}, set(MODEL_REGISTRY))
+
+    def test_registry_declares_all_ready_pages_and_assets(self):
+        self.assertEqual(model_static_assets(), {
+            "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js",
+            "/gru.css", "/gru.js", "/ngram.css", "/ngram.js",
+        })
+        self.assertTrue(model_pages().issubset({"/rnn.html", "/lstm.html", "/gru.html", "/ngram.html"}))
+
+    def test_envelope_is_additive_for_recurrent_trace(self):
+        result = enrich_trace({
+            "text": "甲乙", "tokens": ["甲", "乙"], "ids": [2, 3],
+            "truncated": False, "original_tokens": 2, "unknown_tokens": 0,
+            "steps": [{"index": 0, "token": "甲"}],
+            "labels": ["正向", "中性", "负向"], "logits": [1.0, 0.0, -1.0],
+            "probabilities": [0.7, 0.2, 0.1], "hidden_dim": 4,
+        }, "rnn")
+        self.assertEqual(result["trace_version"], 1)
+        self.assertEqual(result["model"]["id"], "rnn")
+        self.assertEqual(result["input"]["valid_length"], 2)
+        self.assertEqual(result["output"]["prediction"], "正向")
+        self.assertEqual(result["hidden_dim"], 4)
+        self.assertEqual(result["steps"][0]["token"], "甲")
+
+    def test_envelope_handles_ngram_without_neural_output(self):
+        result = enrich_trace({
+            "text": "甲", "tokens": ["甲", "<EOS>"], "steps": [],
+            "perplexity": 2.0, "scope": "统计证据",
+        }, "ngram")
+        self.assertEqual(result["model"]["kind"], "statistical")
+        self.assertEqual(result["input"]["valid_length"], 2)
+        self.assertIsNone(result["output"]["prediction"])
+        self.assertEqual(result["scope"], "统计证据")
+
+
+if __name__ == "__main__":
+    unittest.main()

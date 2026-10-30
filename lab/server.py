@@ -21,6 +21,8 @@ from .rnn import load_rnn_checkpoint, trace_rnn
 from .lstm import load_lstm_checkpoint, trace_lstm
 from .gru import load_gru_checkpoint, trace_gru
 from .ngram import trace_ngram
+from .model_registry import model_pages, model_static_assets
+from .trace_contract import enrich_trace
 
 AUTH = AuthStore(AUTH_DB, int(os.getenv("NLP_MAX_USERS", "12")), os.getenv("NLP_INVITE_CODE", ""))
 AGENT_DAILY_LIMIT = int(os.getenv("NLP_AGENT_DAILY_LIMIT", "40"))
@@ -36,7 +38,9 @@ STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
           "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg", "/yuzheng-mark-candidate-02.png",
           "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js", "/gru.css", "/gru.js", "/models.css", "/visual-shell.css", "/sequence-upgrade.css"}
-STATIC.update({"/ngram.css", "/ngram.js"})
+STATIC.update(model_static_assets())
+STATIC.update({"/model-registry.js", "/models.js"})
+MODEL_PAGES = model_pages()
 RNN_MODEL = None
 RNN_VOCAB = None
 RNN_LOCK = threading.RLock()
@@ -211,7 +215,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/login.html")
         if route in ("/", "/index.html"):
             return self.page(HTML())
-        if route in ("/graph.html", "/lab.html", "/models.html", "/rnn.html", "/lstm.html", "/gru.html", "/ngram.html"):
+        if route in ({"/graph.html", "/lab.html", "/models.html"} | MODEL_PAGES):
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route == "/api/auth/me":
             return self.respond(200, {"user": {"username": user["username"]},
@@ -261,32 +265,32 @@ class Handler(BaseHTTPRequestHandler):
                 with user_lock(user["id"]):
                     model, vocab, _ = current_model(user["id"])
                     result = trace(model, vocab, str(payload.get("text", "")))
-                return self.respond(200, result)
+                return self.respond(200, enrich_trace(result, "transformer"))
             if route == "/api/rnn/trace":
                 global RNN_MODEL, RNN_VOCAB
                 with RNN_LOCK:
                     if RNN_MODEL is None:
                         RNN_MODEL, RNN_VOCAB = load_rnn_checkpoint()
                     result = trace_rnn(RNN_MODEL, RNN_VOCAB, str(payload.get("text", "")))
-                return self.respond(200, result)
+                return self.respond(200, enrich_trace(result, "rnn"))
             if route == "/api/lstm/trace":
                 global LSTM_MODEL, LSTM_VOCAB
                 with LSTM_LOCK:
                     if LSTM_MODEL is None:
                         LSTM_MODEL, LSTM_VOCAB = load_lstm_checkpoint()
                     result = trace_lstm(LSTM_MODEL, LSTM_VOCAB, str(payload.get("text", "")))
-                return self.respond(200, result)
+                return self.respond(200, enrich_trace(result, "lstm"))
             if route == "/api/gru/trace":
                 global GRU_MODEL, GRU_VOCAB
                 with GRU_LOCK:
                     if GRU_MODEL is None:
                         GRU_MODEL, GRU_VOCAB = load_gru_checkpoint()
                     result = trace_gru(GRU_MODEL, GRU_VOCAB, str(payload.get("text", "")))
-                return self.respond(200, result)
+                return self.respond(200, enrich_trace(result, "gru"))
             if route == "/api/ngram/trace":
                 result = trace_ngram(str(payload.get("text", "")), payload.get("order", 2),
                                      payload.get("smoothing", True))
-                return self.respond(200, result)
+                return self.respond(200, enrich_trace(result, "ngram"))
             if route == "/api/experiment/padding":
                 result = compare_current_padding(user["id"], str(payload.get("text", "")),
                                                  payload.get("query_index", 0), payload.get("head_index", 0))

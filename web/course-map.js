@@ -1,4 +1,5 @@
 (() => {
+  const readyCount = (window.YUZHENG_MODELS || []).filter(model => model.ready).length;
   const groups = [
     {number:'01', name:'统计语言建模', idea:'先理解计数、条件概率与零概率。', modules:[
       {name:'N-gram + Add-One', kind:'统计语言模型', description:'查看计数、条件概率、零频与困惑度；切换 Add-One 观察平滑效果。', ready:true, href:'/ngram.html'}
@@ -19,10 +20,21 @@
       {name:'BERT', kind:'预训练模型', description:'预训练模型的输入与微调实验，独立模块待接入。'}
     ]}
   ];
+  const registered = Object.fromEntries((window.YUZHENG_MODELS || []).map(model => [model.name, model]));
+  groups.forEach(group => group.modules.forEach(module => {
+    const metadata = registered[module.name];
+    if (!metadata) return;
+    module.ready = metadata.ready;
+    module.href = metadata.page;
+    module.description = metadata.description;
+  }));
 
   const toggle = document.getElementById('course-picker-toggle');
   const panel = document.getElementById('course-picker-panel');
   const target = document.getElementById('course-picker-groups');
+  document.querySelectorAll('.course-picker-intro > span').forEach(node => {
+    node.textContent = `当前开放 ${readyCount || 5} 项`;
+  });
   const create = (tag, className, content) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
