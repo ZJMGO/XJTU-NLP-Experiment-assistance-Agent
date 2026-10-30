@@ -14,8 +14,9 @@
     ]},
     {number:'04', name:'上下文建模', idea:'比较词元如何利用句子里的其他位置。', modules:[
       {name:'RNN', kind:'序列模型', description:'逐词元更新隐藏状态，观察前文如何进入当前表示。', ready:true, href:'/rnn.html'},
-      {name:'LSTM', kind:'门控序列模型', description:'观察门控与长距离信息保留。'},
-      {name:'Transformer Encoder', kind:'当前完整实验', description:'观察 Q/K/V、Mask、Encoder、分类、代码练习与版本回放。', ready:true},
+      {name:'LSTM', kind:'门控序列模型', description:'逐词元观察遗忘、输入、输出三扇门与细胞状态。', ready:true, href:'/lstm.html'},
+      {name:'GRU', kind:'门控序列模型', description:'逐词元比较重置门、更新门与候选隐藏状态。', ready:true, href:'/gru.html'},
+      {name:'Transformer Encoder', kind:'当前完整实验', description:'观察 Q/K/V、Mask、Encoder、分类、代码练习与版本回放。', ready:true, href:'/'},
       {name:'BERT', kind:'预训练模型', description:'预训练模型的输入与微调实验，独立模块待接入。'}
     ]}
   ];
@@ -37,12 +38,18 @@
     section.append(heading,create('p','',group.idea));
     const cards = create('div','course-picker-cards');
     for (const module of group.modules) {
+      const currentPath = location.pathname === '/index.html' ? '/' : location.pathname;
+      const isTransformerSurface = module.href === '/' && ['/graph.html', '/lab.html'].includes(currentPath);
+      const isCurrent = module.ready && module.href && (currentPath === module.href || isTransformerSurface);
       const card = create(module.ready ? 'a' : 'button',
-        `course-picker-card ${module.ready ? 'available' : 'unavailable'}`);
+        `course-picker-card ${module.ready ? 'available' : 'unavailable'}${isCurrent ? ' current' : ''}`);
       if (module.ready) {
         card.href = module.href || '#interactive-lab';
-        card.setAttribute('aria-current','page');
-        card.addEventListener('click', () => close());
+        if (isCurrent) card.setAttribute('aria-current','page');
+        card.addEventListener('click', event => {
+          if (isCurrent) event.preventDefault();
+          close();
+        });
       } else {
         card.type = 'button';
         card.disabled = true;
@@ -50,6 +57,7 @@
       const top = create('span','course-picker-card-top');
       top.append(create('strong','',module.name),create('em','',module.ready ? '可运行' : '待开发'));
       card.append(top,create('small','',module.kind),create('span','course-picker-card-desc',module.description));
+      if (isCurrent) card.querySelector('em').textContent = '当前页面';
       cards.appendChild(card);
     }
     section.appendChild(cards);

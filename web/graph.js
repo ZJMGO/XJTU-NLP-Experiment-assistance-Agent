@@ -198,6 +198,10 @@
     $('attention-mini').innerHTML=html+'</div>';
     $('attention-mini-caption').textContent=app.mode==='focus'?`青色查询「${app.trace.tokens[app.query]}」(${app.query}) 读取金色「${app.trace.tokens[app.tag]}」(${app.tag})，权重 ${fmt(weights[app.query][app.tag])}。行是查询，列是被读取。`:'行是查询，列是被读取。点击格子查看计算。';
   }
+  function revealEvidence(){
+    const drawer=$('evidence-drawer');
+    if(drawer)drawer.open=true;
+  }
 
   function render(){
     if(!app.trace)return;
@@ -224,17 +228,17 @@
   $('speed').oninput=event=>{app.speed=+event.target.value;if(app.timer){stop();startTimer()}render()};
   $('step-list').onclick=event=>{const button=event.target.closest('[data-step]');if(button){stop();app.step=+button.dataset.step;render()}};
   $('head').onchange=event=>{app.head=+event.target.value;render()};$('mask').onchange=event=>{app.masked=event.target.value==='masked';render()};
-  $('network').onclick=event=>{const tag=event.target.closest('[data-tag]'),query=event.target.closest('[data-query]');if(tag){app.mode='focus';app.tag=+tag.dataset.tag;app.query=app.tag;render()}else if(query){app.mode='focus';app.query=+query.dataset.query;render()}};
+  $('network').onclick=event=>{const tag=event.target.closest('[data-tag]'),query=event.target.closest('[data-query]');if(tag){app.mode='focus';app.tag=+tag.dataset.tag;app.query=app.tag;render();revealEvidence()}else if(query){app.mode='focus';app.query=+query.dataset.query;render();revealEvidence()}};
   $('network').onkeydown=event=>{if(event.key!=='Enter'&&event.key!==' ')return;const target=event.target.closest('[data-tag],[data-query]');if(target){event.preventDefault();target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
-  $('matrix').onclick=event=>{const cell=event.target.closest('[data-cell]');if(cell){const [i,j]=cell.dataset.cell.split(',').map(Number);app.mode='focus';app.query=i;app.tag=j;app.step=4;stop();render()}};
-  $('attention-mini').onclick=event=>{const cell=event.target.closest('[data-mini]');if(cell){const [i,j]=cell.dataset.mini.split(',').map(Number);app.mode='focus';app.query=i;app.tag=j;app.step=4;stop();render()}};
+  $('matrix').onclick=event=>{const cell=event.target.closest('[data-cell]');if(cell){const [i,j]=cell.dataset.cell.split(',').map(Number);app.mode='focus';app.query=i;app.tag=j;app.step=4;stop();render();revealEvidence()}};
+  $('attention-mini').onclick=event=>{const cell=event.target.closest('[data-mini]');if(cell){const [i,j]=cell.dataset.mini.split(',').map(Number);app.mode='focus';app.query=i;app.tag=j;app.step=4;stop();render();revealEvidence()}};
   window.showGraphEvidence=(ref,text)=>{
     if(!app.trace||app.trace.text!==text||!ref||!Number.isInteger(ref.step)||ref.step<0||ref.step>=steps.length)return false;
     stop();app.step=ref.step;
     if(Number.isInteger(ref.head_index)&&ref.head_index>=0&&ref.head_index<app.trace.model.heads)app.head=ref.head_index;
     if(Number.isInteger(ref.query_index)&&ref.query_index>=0&&ref.query_index<count()){app.query=ref.query_index;app.mode='focus'}
     if(Number.isInteger(ref.key_index)&&ref.key_index>=0&&ref.key_index<app.trace.model.max_length)app.tag=ref.key_index;
-    app.masked=true;render();$('interactive-lab').scrollIntoView({behavior:'smooth',block:'start'});
+    app.masked=true;render();revealEvidence();$('interactive-lab')?.scrollIntoView({behavior:'smooth',block:'start'});
     return true;
   };
   function runInput(text){
