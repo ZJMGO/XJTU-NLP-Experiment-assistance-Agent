@@ -1,0 +1,89 @@
+/* Shared visual shell for the generated brand mark and model detail pages. */
+.brand-mark img,
+.auth-mark img,
+.rnn-brand-mark img {
+  transform: scale(1.35);
+}
+
+.rnn-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(130deg, #3abac1, #8c6de0);
+  box-shadow: 0 5px 13px #5590bf44;
+}
+
+.rnn-brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+html[data-theme="dark"] .rnn-brand-mark {
+  box-shadow: 0 5px 16px #07111f88;
+}
+
+@media (max-width: 720px) {
+  body:has(> .topbar:not(.home-topbar)) > .topbar {
+    height: auto;
+    min-height: 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  /* graph.html adds the session control asynchronously. A two-row header
+     keeps all of its controls within narrow viewports; the network canvas
+     remains independently scrollable below. */
+  body:has(> .topbar:not(.home-topbar)) > .topbar > .brand {
+    min-width: 0;
+  }
+
+  body:has(> .topbar:not(.home-topbar)) > .topbar > .brand span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body:has(> .topbar:not(.home-topbar)) > .topbar > .course-picker {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+  }
+
+  body:has(> .topbar:not(.home-topbar)) > .topbar > .course-picker .course-picker-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  body:has(> .topbar:not(.home-topbar)) > .topbar > div[style*="display:flex"] {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  body:has(> .topbar:not(.home-topbar)) > .topbar .top-meta {
+    display: none;
+  }
+
+  body:has(> .topbar:not(.home-topbar)) > .topbar > .session-control {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: end;
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  body:has(> .topbar:not(.home-topbar)) > .topbar > .session-control span,
+  body:has(> .topbar:not(.home-topbar)) > .topbar > .session-control small {
+    display: none;
+  }
+}

@@ -4,26 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transformer 数据流 · 欲证</title>
-  <link rel="stylesheet" href="/graph.css?v=2">
+  <link rel="stylesheet" href="/graph.css?v=3">
+  <link rel="stylesheet" href="/course-map.css?v=2">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=2">
+  <link rel="stylesheet" href="/visual-shell.css?v=2">
   <script src="/theme.js?v=1"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="返回欲证"><span class="brand-mark"><img src="/yuzheng-mark.svg" alt=""></span><span>欲证 <small>/ Transformer 数据流</small></span></a>
+    <a class="brand" href="/models.html" aria-label="返回模型实验中心"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ Transformer 数据流</small></span></a>
+    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>Transformer</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 4 项</span><p>BPE、Add-One、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
     <div class="top-meta"><span>本地 PyTorch</span><span>中文分类 Encoder</span><span>真实推理数据</span></div>
-    <div style="display:flex;align-items:center;gap:8px"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a class="back-link" href="/">← 返回主实验</a></div>
+    <div style="display:flex;align-items:center;gap:8px"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a class="back-link" href="/models.html">← 模型实验中心</a></div>
   </header>
   <main class="page">
-    <section class="hero">
+    <section class="hero flow-hero">
       <div><div class="eyebrow">INTERACTIVE TRANSFORMER EXPLAINER · 中文分类实验</div><h1>看见文本如何<span>穿过 Transformer</span></h1><p>输入真实文本，沿着 Embedding、注意力、Encoder 与分类层追踪这次运行的数值。</p></div>
       <div class="hero-result"><small>本次输入</small><div id="source-text">正在读取实验数据…</div><strong id="result-chip">等待模型</strong></div>
     </section>
-    <section class="input-bar" aria-label="运行新的文本"><div class="input-copy"><strong>用这次输入重新演示</strong><small id="input-hint">可直接修改文本；中文按字切分，模型最多读取前 48 个词元。</small></div><textarea id="graph-input" maxlength="240" rows="2" placeholder="输入一段中文评论，运行后查看它的真实数据流"></textarea><div class="input-actions"><button id="run-graph">运行并展示 ↗</button><button id="use-example" class="input-secondary">试用短句示例</button></div></section>
+    <details class="graph-drawer graph-input-drawer">
+      <summary><span>输入文本</span><small id="input-drawer-status">修改文本后重新运行</small></summary>
+      <section class="input-bar" aria-label="运行新的文本"><div class="input-copy"><strong>用这次输入重新演示</strong><small id="input-hint">可直接修改文本；模型最多读取前 48 个词元。</small></div><textarea id="graph-input" maxlength="240" rows="2" placeholder="输入一段中文评论，运行后查看它的真实数据流"></textarea><div class="input-actions"><button id="run-graph">运行并展示 ↗</button><button id="use-example" class="input-secondary">试用短句示例</button></div></section>
+    </details>
     <div id="error" class="error" role="alert" hidden></div>
     <section class="workspace">
-      <aside class="sidebar">
+      <section class="network-panel" aria-label="Transformer 网状数据流">
+        <div class="network-toolbar"><div><span class="live-dot"></span> <strong>本次推理的结构网络</strong><small id="network-subtitle">准备中</small></div><div class="network-actions"><span class="key"><i class="swatch source"></i> 被读取字 K/V</span><span class="key"><i class="swatch query"></i> 查询字 Q</span><span class="key"><i class="swatch pad"></i> 补齐位</span></div></div>
+        <div class="network-scroll"><svg id="network" viewBox="0 0 1540 660" role="img" aria-label="输入字经过 Embedding、QKV、注意力、Encoder、池化和分类"></svg></div>
+        <div class="attention-floating" id="attention-floating" hidden><div class="floating-title"><span>ATTENTION / 局部权重</span><b id="floating-head">头 1</b></div><div id="attention-mini" class="attention-mini"></div><small id="attention-mini-caption">行：查询词元 · 列：被读取词元。点击格子查看计算。</small></div>
+        <div class="network-caption" id="network-caption">点击流程图中的词元或模块，查看对应证据；播放按钮和筛选条件已收起。</div>
+      </section>
+      <details class="graph-drawer control-drawer">
+        <summary><span>播放与筛选</span><small id="control-drawer-status">步骤、速度、注意力头与 mask</small></summary>
+        <aside class="sidebar">
         <div class="panel-label">观察控制台</div>
         <div class="stage-counter"><span id="step-number">01</span><span id="step-total">/ 07</span></div>
         <h2 id="step-title">载入模型中</h2>
@@ -35,18 +49,17 @@
         <div class="control-group"><label for="head">注意力头</label><select id="head"><option value="0">头 1</option><option value="1">头 2</option></select></div>
         <div class="control-group"><label for="mask">补齐位置</label><select id="mask"><option value="masked">使用 padding mask</option><option value="unmasked">对照：不使用 mask</option></select></div>
         <div class="sidebar-hint">输入字先用黑色显示。选中矩阵格后，青色标查询字的 Q，金色标被读取字的 K/V；彩色输出仅标记位置，随机排布不代表分类。注意力连线不能单独解释最终分类的因果原因。</div>
-      </aside>
-      <section class="network-panel" aria-label="Transformer 网状数据流">
-        <div class="network-toolbar"><div><span class="live-dot"></span> <strong>本次推理的结构网络</strong><small id="network-subtitle">准备中</small></div><div class="network-actions"><span class="key"><i class="swatch source"></i> 被读取字 K/V</span><span class="key"><i class="swatch query"></i> 查询字 Q</span><span class="key"><i class="swatch pad"></i> 补齐位</span></div></div>
-        <div class="network-scroll"><svg id="network" viewBox="0 0 1540 660" role="img" aria-label="输入字经过 Embedding、QKV、注意力、Encoder、池化和分类"></svg></div>
-        <div class="attention-floating" id="attention-floating" hidden><div class="floating-title"><span>ATTENTION / 局部权重</span><b id="floating-head">头 1</b></div><div id="attention-mini" class="attention-mini"></div><small id="attention-mini-caption">行：查询词元 · 列：被读取词元。点击格子查看计算。</small></div>
-        <div class="network-caption" id="network-caption">点击左侧输入字更换标记；点击注意力输出字查看对应查询。</div>
-      </section>
+        </aside>
+      </details>
     </section>
-    <section class="details"><article class="detail-card"><div class="panel-label">当前计算</div><div id="inspector"></div></article><article class="detail-card"><div class="panel-label">注意力局部矩阵</div><div id="matrix"></div></article></section>
+    <details id="evidence-drawer" class="graph-drawer evidence-drawer">
+      <summary><span>查看当前计算与注意力矩阵</span><small>选择流程图节点后展开</small></summary>
+      <section class="details"><article class="detail-card"><div class="panel-label">当前计算</div><div id="inspector"></div></article><article class="detail-card"><div class="panel-label">注意力局部矩阵</div><div id="matrix"></div></article></section>
+    </details>
     <footer>结构参考 <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a> 的交互讲解方式；本页运行本项目的中文分类 Encoder，使用 padding mask。</footer>
   </main>
-  <script src="/graph.js?v=2"></script>
+  <script src="/graph.js?v=3"></script>
   <script src="/session.js"></script>
+  <script src="/course-map.js?v=2"></script>
 </body>
 </html>

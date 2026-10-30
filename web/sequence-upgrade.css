@@ -1,0 +1,37 @@
+.rnn-signal-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 13px}
+.rnn-signal-strip article{min-width:0;padding:12px 14px;border:1px solid var(--rnn-line);border-radius:8px;background:linear-gradient(135deg,#fff,#f7fafc)}
+.rnn-signal-strip small,.rnn-signal-strip strong,.rnn-signal-strip span{display:block}
+.rnn-signal-strip small{font-size:10px;color:#8090a5;font-weight:700}
+.rnn-signal-strip strong{font-size:24px;line-height:1.15;color:#2d7f83;margin:5px 0}
+.rnn-signal-strip span{font-size:10px;color:#718199;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnn-signal-strip article:nth-child(2) strong{color:#7560bd}.rnn-signal-strip article:nth-child(3) strong{color:#bf713a}.rnn-signal-strip article:nth-child(4) strong{color:#5375bf}
+html[data-theme="dark"] .rnn-signal-strip article{background:linear-gradient(135deg,#182338,#1e2b43);border-color:#30415f}
+html[data-theme="dark"] .rnn-signal-strip article small,html[data-theme="dark"] .rnn-signal-strip article span{color:#aab9d1}
+html[data-theme="dark"] .rnn-signal-strip article strong{color:#7fd4d0}html[data-theme="dark"] .rnn-signal-strip article:nth-child(2) strong{color:#c7b6fa}html[data-theme="dark"] .rnn-signal-strip article:nth-child(3) strong{color:#f1b477}html[data-theme="dark"] .rnn-signal-strip article:nth-child(4) strong{color:#9bb9ff}
+.rnn-brand-mark img{transform:scale(1.35)}
+.rnn-trace-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:11px 12px;border-top:1px solid #edf0f4;background:#fbfcfe}.rnn-trace-rail article{position:relative;min-width:0;padding:8px 9px 8px 30px;border:1px solid #e1e8f0;border-radius:6px;background:#fff}.rnn-trace-rail b{position:absolute;left:9px;top:9px;color:#347d80;font-size:10px}.rnn-trace-rail strong,.rnn-trace-rail span{display:block}.rnn-trace-rail strong{font-size:10px;color:#344b67}.rnn-trace-rail span{margin-top:3px;font-size:9px;color:#7b8ba0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="dark"] .rnn-trace-rail{border-color:#30415f;background:#111c30}.rnn-trace-rail article{background:#182338;border-color:#40516d}.rnn-trace-rail strong{color:#e2ebfa}.rnn-trace-rail span{color:#aab9d1}.rnn-trace-rail b{color:#72d0ca}
+@media(max-width:720px){.rnn-signal-strip{grid-template-columns:1fr 1fr}.rnn-signal-strip article{padding:10px 11px}.rnn-signal-strip strong{font-size:21px}}
+@media(max-width:720px){.rnn-trace-rail{grid-template-columns:1fr 1fr}.rnn-trace-rail article{padding-left:28px}}
+
+/* Keep the first view focused on the flow diagram. Detail panels stay available
+   through native disclosure controls instead of competing with the diagram. */
+.rnn-more{display:block;margin:10px 0 0;border:1px solid var(--rnn-line,#dfe6ef);border-radius:8px;background:#fff;overflow:hidden}
+.rnn-more>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:37px;padding:9px 12px;cursor:pointer;list-style:none;color:#536783;font-size:11px;font-weight:700}
+.rnn-more>summary::-webkit-details-marker{display:none}
+.rnn-more>summary::after{content:'+';color:#7d8da4;font-size:16px;font-weight:400;line-height:1}
+.rnn-more[open]>summary::after{content:'−'}
+.rnn-more>summary small{margin-left:auto;color:#8b99aa;font-size:10px;font-weight:500}
+.rnn-more[open]>.rnn-signal-strip{margin:0;padding:0 10px 10px}
+.rnn-more[open]>.rnn-evidence{margin:0;padding:0 0 13px}
+.rnn-trace-more{margin:0;border-width:1px 0 0;border-radius:0;background:#fbfcfe}
+.rnn-trace-more>summary{padding:9px 12px;font-size:10px}
+.rnn-method-more{margin-top:10px;border:0;border-top:1px solid #edf0f4;border-radius:0;background:transparent}
+.rnn-method-more>summary{padding:9px 0 4px;font-size:10px}
+.rnn-method-copy .rnn-definition{margin-top:8px}
+html[data-theme="dark"] .rnn-more{border-color:#30415f;background:#182338}
+html[data-theme="dark"] .rnn-more>summary{color:#cbd8eb}
+html[data-theme="dark"] .rnn-more>summary small{color:#9fb1cb}
+html[data-theme="dark"] .rnn-trace-more{background:#111c30;border-color:#30415f}
+html[data-theme="dark"] .rnn-method-more{background:transparent;border-color:#30415f}
+@media(max-width:720px){.rnn-more>summary{min-height:35px;padding:8px 10px}.rnn-more>summary small{font-size:9px}.rnn-more[open]>.rnn-signal-strip{padding-inline:8px}}

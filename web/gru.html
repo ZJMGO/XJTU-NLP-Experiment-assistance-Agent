@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GRU 门控状态 · 欲证</title>
+  <link rel="stylesheet" href="/rnn.css">
+  <link rel="stylesheet" href="/gru.css">
+  <link rel="stylesheet" href="/course-map.css?v=2">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=2">
+  <link rel="stylesheet" href="/visual-shell.css?v=2">
+  <link rel="stylesheet" href="/sequence-upgrade.css?v=2">
+  <script src="/theme.js?v=1"></script>
+</head>
+<body class="rnn-page gru-page">
+  <header class="rnn-topbar">
+    <a class="rnn-brand" href="/models.html" aria-label="返回模型实验中心"><span class="rnn-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ GRU 门控状态</small></span></a>
+    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>GRU</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 4 项</span><p>BPE、Add-One、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <div class="rnn-meta"><span>本地 PyTorch</span><span>单层 GRU · tanh + sigmoid</span><span>中文三分类</span></div>
+    <div class="rnn-nav"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
+  </header>
+  <main class="rnn-main">
+    <section class="rnn-hero"><div><div class="rnn-eyebrow">GATED RECURRENT UNIT · REAL MODEL TRACE</div><h1>用两扇门更新隐藏状态</h1><p>逐词元观察重置门如何生成候选状态，更新门如何平衡旧信息与新信息。</p></div><div class="rnn-result"><small>本次判断</small><strong id="gru-result">模型运行中…</strong><div id="gru-source"></div></div></section>
+    <section class="rnn-input"><label for="gru-text">输入文本</label><textarea id="gru-text" maxlength="240" rows="2" placeholder="输入一段包含汉字的评论">虽然外观很好看，但是电池不耐用。</textarea><button id="gru-run" type="button">运行 GRU</button><button id="gru-example" type="button" class="rnn-secondary">加载门控示例</button></section>
+    <details class="rnn-more rnn-summary-more"><summary><span>本次运行摘要</span><small>词元、维度与状态范数</small></summary><section class="rnn-signal-strip" aria-label="本次运行摘要"><article><small>有效词元</small><strong id="gru-valid-tokens">—</strong><span id="gru-token-note">等待输入</span></article><article><small>隐藏维度</small><strong id="gru-hidden-dim">—</strong><span>每个位置的状态长度</span></article><article><small>当前状态范数</small><strong id="gru-state-norm">—</strong><span id="gru-state-note">选择一个位置查看</span></article><article><small>词表外词元</small><strong id="gru-unknown-tokens">—</strong><span>映射到 &lt;UNK&gt;</span></article></section></details>
+    <div id="gru-error" class="rnn-error" role="alert" hidden></div>
+    <section class="rnn-workspace">
+      <aside class="rnn-controls"><div class="rnn-kicker">观察控制台</div><div class="rnn-step"><strong id="gru-step-number">01</strong><span id="gru-step-total">/ 00</span></div><h2 id="gru-step-title">等待模型</h2><p id="gru-step-copy">运行一段文本，查看每一步的门控计算。</p><div class="rnn-transport"><button id="gru-prev" type="button" aria-label="上一个词元">←</button><button id="gru-play" type="button" aria-label="播放逐词元演示">▶ 播放</button><button id="gru-next" type="button" aria-label="下一个词元">→</button></div><label for="gru-token">当前词元</label><input id="gru-token" type="range" min="0" max="0" value="0"><div class="rnn-token-name" id="gru-token-name">—</div><details class="rnn-more rnn-method-more"><summary>公式与读图提示</summary><div class="rnn-method-copy"><div class="rnn-definition gru-definition"><b>重置门 + 更新门</b><code>h̃ₜ = tanh(Wₓxₜ + rₜ ⊙ Wₕhₜ₋₁)<br>hₜ = (1 − zₜ) ⊙ h̃ₜ + zₜ ⊙ hₜ₋₁</code><span>重置门控制候选状态读取多少旧信息；更新门控制新旧状态的混合比例。</span></div><div class="rnn-definition rnn-definition-muted"><b>读图提示</b><span>橙色表示重置门，蓝绿色表示更新门。更新门越接近 1，当前状态越倾向保留旧隐藏状态。</span></div></div></details></aside>
+      <section class="rnn-visual"><div class="rnn-visual-head"><div><strong>本次前向推理</strong><small id="gru-caption">等待输入</small></div><div class="rnn-legend"><span><i class="gru-swatch reset"></i>重置门 rₜ</span><span><i class="gru-swatch update"></i>更新门 zₜ</span><span><i class="gru-swatch candidate"></i>候选状态 h̃ₜ</span></div></div><div class="rnn-svg-wrap"><svg id="gru-diagram" viewBox="0 0 1120 430" role="img" aria-label="GRU 门控状态更新图"></svg></div><div id="gru-sequence" class="rnn-sequence" aria-label="选择一个词元查看门控状态"></div><details class="rnn-more rnn-trace-more"><summary>查看四步流程解释</summary><div class="rnn-trace-rail"><article><b>01</b><strong>读入词元</strong><span>Embedding 形成 xₜ</span></article><article><b>02</b><strong>重置旧态</strong><span>重置门筛选 hₜ₋₁</span></article><article><b>03</b><strong>生成候选</strong><span>tanh 计算 h̃ₜ</span></article><article><b>04</b><strong>混合输出</strong><span>更新门产生 hₜ</span></article></div></details></section>
+    </section>
+    <details class="rnn-more rnn-evidence-more"><summary><span>查看当前词元数据</span><small>门值、候选状态与分类概率</small></summary><section class="rnn-evidence"><article><div class="rnn-kicker">当前门控步骤</div><h2 id="gru-evidence-title">等待输入</h2><p id="gru-evidence-copy">选择词元后查看门值、候选状态与新隐藏状态的数值证据。</p><div id="gru-gates" class="gru-gates"></div><div id="gru-vectors" class="rnn-vectors"></div></article><article><div class="rnn-kicker">句子分类</div><h2>最后状态进入分类层</h2><p>模型读取最后一个有效词元的隐藏状态，输出三个类别概率。</p><div id="gru-probabilities" class="rnn-probabilities"></div><div id="gru-model-facts" class="rnn-model-facts"></div></article></section></details>
+    <footer>本页运行本地 PyTorch 单层 GRU。门控值展示模型的内部状态，不等于词元对分类结果的因果贡献。</footer>
+  </main>
+  <script src="/gru.js?v=2"></script>
+  <script src="/course-map.js?v=2"></script>
+  <script src="/session.js"></script>
+</body>
+</html>

@@ -18,6 +18,8 @@ from .train import train
 from .training_compare import compare_training_runs, replay_training_runs
 from .training_coach import critique_training_plan, validate_training_submission
 from .rnn import load_rnn_checkpoint, trace_rnn
+from .lstm import load_lstm_checkpoint, trace_lstm
+from .gru import load_gru_checkpoint, trace_gru
 
 AUTH = AuthStore(AUTH_DB, int(os.getenv("NLP_MAX_USERS", "12")), os.getenv("NLP_INVITE_CODE", ""))
 AGENT_DAILY_LIMIT = int(os.getenv("NLP_AGENT_DAILY_LIMIT", "40"))
@@ -32,10 +34,16 @@ HTML = (ROOT / "web" / "index.html").read_bytes
 STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
           "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg", "/yuzheng-mark-candidate-02.png",
-          "/rnn.css", "/rnn.js"}
+          "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js", "/gru.css", "/gru.js", "/models.css", "/visual-shell.css", "/sequence-upgrade.css"}
 RNN_MODEL = None
 RNN_VOCAB = None
 RNN_LOCK = threading.RLock()
+LSTM_MODEL = None
+LSTM_VOCAB = None
+LSTM_LOCK = threading.RLock()
+GRU_MODEL = None
+GRU_VOCAB = None
+GRU_LOCK = threading.RLock()
 
 
 def user_lock(user_id: str) -> threading.RLock:
@@ -201,7 +209,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/login.html")
         if route in ("/", "/index.html"):
             return self.page(HTML())
-        if route in ("/graph.html", "/lab.html", "/rnn.html"):
+        if route in ("/graph.html", "/lab.html", "/models.html", "/rnn.html", "/lstm.html", "/gru.html"):
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route == "/api/auth/me":
             return self.respond(200, {"user": {"username": user["username"]},
@@ -258,6 +266,20 @@ class Handler(BaseHTTPRequestHandler):
                     if RNN_MODEL is None:
                         RNN_MODEL, RNN_VOCAB = load_rnn_checkpoint()
                     result = trace_rnn(RNN_MODEL, RNN_VOCAB, str(payload.get("text", "")))
+                return self.respond(200, result)
+            if route == "/api/lstm/trace":
+                global LSTM_MODEL, LSTM_VOCAB
+                with LSTM_LOCK:
+                    if LSTM_MODEL is None:
+                        LSTM_MODEL, LSTM_VOCAB = load_lstm_checkpoint()
+                    result = trace_lstm(LSTM_MODEL, LSTM_VOCAB, str(payload.get("text", "")))
+                return self.respond(200, result)
+            if route == "/api/gru/trace":
+                global GRU_MODEL, GRU_VOCAB
+                with GRU_LOCK:
+                    if GRU_MODEL is None:
+                        GRU_MODEL, GRU_VOCAB = load_gru_checkpoint()
+                    result = trace_gru(GRU_MODEL, GRU_VOCAB, str(payload.get("text", "")))
                 return self.respond(200, result)
             if route == "/api/experiment/padding":
                 result = compare_current_padding(user["id"], str(payload.get("text", "")),

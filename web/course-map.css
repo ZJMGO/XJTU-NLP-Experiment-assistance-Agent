@@ -27,5 +27,20 @@
 .course-picker-card.available small,.course-picker-card.available .course-picker-card-desc{color:#756693}
 .course-picker-card.available em{color:#7252c1}
 .course-picker-card.available:hover,.course-picker-card.available:focus-visible{outline:2px solid #b79ce8;outline-offset:1px;background:#efe7ff}
+.course-picker-card.available.current{border-color:#347d80;background:#edf8f6;color:#246d6b;box-shadow:inset 3px 0 #347d80}
+.course-picker-card.available.current em{color:#247b78}
 @media(max-width:900px){.course-picker-panel{position:fixed;top:94px;left:16px;right:16px;width:auto;max-height:calc(100vh - 110px)}}
 @media(max-width:640px){.course-picker-panel{top:120px;padding:15px}.course-picker-groups{grid-template-columns:1fr}.course-picker-toggle span:first-child{font-size:0}.course-picker-toggle span:first-child::after{content:"实验选择";font-size:11px}}
+html[data-theme="dark"] .course-picker-toggle{background:#202d46;border-color:#40516d;color:#d5e1f1}
+html[data-theme="dark"] .course-picker-toggle strong{color:#d4c2fa}
+html[data-theme="dark"] .course-picker-toggle[aria-expanded="true"]{background:#30284a;border-color:#8062b8}
+html[data-theme="dark"] .course-picker-panel{background:#182338;border-color:#30415f;box-shadow:0 18px 52px rgba(0,0,0,.35)}
+html[data-theme="dark"] .course-picker-intro{border-color:#30415f}
+html[data-theme="dark"] .course-picker-intro h2,html[data-theme="dark"] .course-picker-group-heading h3{color:#e7edf8}
+html[data-theme="dark"] .course-picker-intro p,html[data-theme="dark"] .course-picker-group>p{color:#aab9d1}
+html[data-theme="dark"] .course-picker-intro>span{background:#30284a;border-color:#8062b8;color:#d4c2fa}
+html[data-theme="dark"] .course-picker-card{background:#101a2d;border-color:#30415f;color:#c5d6ee}
+html[data-theme="dark"] .course-picker-card small,html[data-theme="dark"] .course-picker-card-desc{color:#9fb1cb}
+html[data-theme="dark"] .course-picker-card.available{background:#2e2748;border-color:#8062b8;color:#e2d6fa}
+html[data-theme="dark"] .course-picker-card.available small,html[data-theme="dark"] .course-picker-card.available .course-picker-card-desc{color:#cbbde8}
+html[data-theme="dark"] .course-picker-card.available.current{background:#19383a;border-color:#438c87;color:#d1efec;box-shadow:inset 3px 0 #53a39d}

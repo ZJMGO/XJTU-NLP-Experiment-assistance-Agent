@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LSTM 门控记忆 · 欲证</title>
+  <link rel="stylesheet" href="/rnn.css">
+  <link rel="stylesheet" href="/lstm.css">
+  <link rel="stylesheet" href="/course-map.css?v=2">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=2">
+  <link rel="stylesheet" href="/visual-shell.css?v=2">
+  <link rel="stylesheet" href="/sequence-upgrade.css?v=2">
+  <script src="/theme.js?v=1"></script>
+</head>
+<body class="rnn-page lstm-page">
+  <header class="rnn-topbar">
+    <a class="rnn-brand" href="/models.html" aria-label="返回模型实验中心"><span class="rnn-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ LSTM 门控记忆</small></span></a>
+    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>LSTM</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 4 项</span><p>BPE、Add-One、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <div class="rnn-meta"><span>本地 PyTorch</span><span>单层 LSTM · tanh + sigmoid</span><span>中文三分类</span></div>
+    <div class="rnn-nav"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
+  </header>
+  <main class="rnn-main">
+    <section class="rnn-hero"><div><div class="rnn-eyebrow">LONG MEMORY · REAL MODEL TRACE</div><h1>让信息通过门，留在记忆里</h1><p>逐词元观察遗忘门、输入门和输出门怎样共同更新细胞状态。</p></div><div class="rnn-result"><small>本次判断</small><strong id="lstm-result">模型运行中…</strong><div id="lstm-source"></div></div></section>
+    <section class="rnn-input"><label for="lstm-text">输入文本</label><textarea id="lstm-text" maxlength="240" rows="2" placeholder="输入一段包含汉字的评论">虽然外观很好看，但是电池不耐用。</textarea><button id="lstm-run" type="button">运行 LSTM</button><button id="lstm-example" type="button" class="rnn-secondary">加载长记忆句</button></section>
+    <details class="rnn-more rnn-summary-more"><summary><span>本次运行摘要</span><small>词元、维度与细胞记忆范数</small></summary><section class="rnn-signal-strip" aria-label="本次运行摘要"><article><small>有效词元</small><strong id="lstm-valid-tokens">—</strong><span id="lstm-token-note">等待输入</span></article><article><small>隐藏维度</small><strong id="lstm-hidden-dim">—</strong><span>每个位置的状态长度</span></article><article><small>细胞记忆范数</small><strong id="lstm-state-norm">—</strong><span id="lstm-state-note">选择一个位置查看</span></article><article><small>词表外词元</small><strong id="lstm-unknown-tokens">—</strong><span>映射到 &lt;UNK&gt;</span></article></section></details>
+    <div id="lstm-error" class="rnn-error" role="alert" hidden></div>
+    <section class="rnn-workspace">
+      <aside class="rnn-controls"><div class="rnn-kicker">观察控制台</div><div class="rnn-step"><strong id="lstm-step-number">01</strong><span id="lstm-step-total">/ 00</span></div><h2 id="lstm-step-title">等待模型</h2><p id="lstm-step-copy">运行一段文本，查看每一步的门控计算。</p><div class="rnn-transport"><button id="lstm-prev" type="button" aria-label="上一个词元">←</button><button id="lstm-play" type="button" aria-label="播放逐词元演示">▶ 播放</button><button id="lstm-next" type="button" aria-label="下一个词元">→</button></div><label for="lstm-token">当前词元</label><input id="lstm-token" type="range" min="0" max="0" value="0"><div class="rnn-token-name" id="lstm-token-name">—</div><details class="rnn-more rnn-method-more"><summary>公式与读图提示</summary><div class="rnn-method-copy"><div class="rnn-definition lstm-definition"><b>三扇门 + 一条记忆</b><code>cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ c̃ₜ</code><span>遗忘门保留旧记忆，输入门写入新信息，输出门决定当前暴露多少隐藏状态。</span></div><div class="rnn-definition rnn-definition-muted"><b>读图提示</b><span>紫色、橙色、蓝绿色分别表示遗忘、输入和输出门；门值越接近 1，允许通过的信息越多。</span></div></div></details></aside>
+      <section class="rnn-visual"><div class="rnn-visual-head"><div><strong>本次前向推理</strong><small id="lstm-caption">等待输入</small></div><div class="rnn-legend"><span><i class="lstm-swatch forget"></i>遗忘门 fₜ</span><span><i class="lstm-swatch input"></i>输入门 iₜ</span><span><i class="lstm-swatch output"></i>输出门 oₜ</span></div></div><div class="rnn-svg-wrap"><svg id="lstm-diagram" viewBox="0 0 1120 430" role="img" aria-label="LSTM 门控状态更新图"></svg></div><div id="lstm-sequence" class="rnn-sequence" aria-label="选择一个词元查看门控状态"></div><details class="rnn-more rnn-trace-more"><summary>查看四步流程解释</summary><div class="rnn-trace-rail"><article><b>01</b><strong>读入词元</strong><span>Embedding 形成 xₜ</span></article><article><b>02</b><strong>保留记忆</strong><span>遗忘门筛选 cₜ₋₁</span></article><article><b>03</b><strong>写入细胞</strong><span>输入门融合候选状态</span></article><article><b>04</b><strong>暴露状态</strong><span>输出门产生 hₜ</span></article></div></details></section>
+    </section>
+    <details class="rnn-more rnn-evidence-more"><summary><span>查看当前词元数据</span><small>门值、细胞状态与分类概率</small></summary><section class="rnn-evidence"><article><div class="rnn-kicker">当前门控步骤</div><h2 id="lstm-evidence-title">等待输入</h2><p id="lstm-evidence-copy">选择词元后查看三扇门和细胞状态的数值证据。</p><div id="lstm-gates" class="lstm-gates"></div><div id="lstm-vectors" class="rnn-vectors"></div></article><article><div class="rnn-kicker">句子分类</div><h2>最后状态进入分类层</h2><p>模型读取最后一个有效词元的隐藏状态，输出三个类别概率。</p><div id="lstm-probabilities" class="rnn-probabilities"></div><div id="lstm-model-facts" class="rnn-model-facts"></div></article></section></details>
+    <footer>本页运行本地 PyTorch 单层 LSTM。门控值展示模型的内部状态，不等于词元对分类结果的因果贡献。</footer>
+  </main>
+  <script src="/lstm.js?v=2"></script>
+  <script src="/course-map.js?v=2"></script>
+  <script src="/session.js"></script>
+</body>
+</html>
