@@ -16,14 +16,15 @@
     <nav class="models-nav" aria-label="中心导航"><a href="/">Transformer 主实验</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
   </header>
   <main class="models-main">
-    <section class="models-hero"><div><div class="models-eyebrow">MODEL EXPERIMENT CENTER</div><h1>从同一条文本，比较四种上下文模型</h1><p>这里是欲证的模型入口。选择一个实验，沿着真实 PyTorch 前向轨迹观察状态、门控、注意力和分类结果；Transformer 保留完整课程工作台，其他模型提供独立的逐词元可视化。</p></div><div class="models-stat"><strong>4</strong><span>当前可运行模型实验</span></div></section>
+    <section class="models-hero"><div><div class="models-eyebrow">MODEL EXPERIMENT CENTER</div><h1>从统计计数到上下文模型</h1><p>先用 N-gram 观察“数出来的概率”，再用 RNN、LSTM、GRU 和 Transformer 观察状态、门控与注意力怎样处理同一类序列问题。</p></div><div class="models-stat"><strong>5</strong><span>当前可运行实验</span></div></section>
     <section class="models-grid" aria-label="可运行模型">
       <a class="model-card" href="/"><span class="model-card-mark">T</span><span><h2>Transformer Encoder</h2><p>完整课程工作台：Embedding、Q/K/V、Mask、Encoder、训练与 Agent。</p></span><em>主实验</em></a>
       <a class="model-card" href="/rnn.html"><span class="model-card-mark">R</span><span><h2>RNN</h2><p>逐词元追踪输入向量、前一状态和新隐藏状态。</p></span><em>查看实验</em></a>
       <a class="model-card" href="/lstm.html"><span class="model-card-mark">L</span><span><h2>LSTM</h2><p>观察遗忘门、输入门、输出门和细胞状态怎样协同更新。</p></span><em>查看实验</em></a>
       <a class="model-card" href="/gru.html"><span class="model-card-mark">G</span><span><h2>GRU</h2><p>比较重置门、更新门、候选状态与最终隐藏状态。</p></span><em>查看实验</em></a>
+      <a class="model-card" href="/ngram.html"><span class="model-card-mark">N</span><span><h2>N-gram + Add-One</h2><p>查看上下文计数、条件概率、零频和困惑度。</p></span><em>统计实验</em></a>
     </section>
-    <div class="models-note">推荐路径：先在 Transformer 主实验中理解完整数据流，再用 RNN、LSTM 和 GRU 对照“状态如何随词元更新”。四个模型使用各自训练得到的词表与权重，分类概率不能直接当作模型间的严格排名。</div>
+    <div class="models-note">推荐路径：先用 N-gram 理解计数、条件概率和 Add-One，再进入 Transformer 主实验，最后用 RNN、LSTM 和 GRU 对照状态如何随词元更新。统计模型没有神经网络权重；不同实验的概率和指标不能直接排名。</div>
     <footer class="models-footer">欲证 / NLP 实验证据工作台 · 统一模型入口</footer>
   </main>
   <script src="/session.js"></script>

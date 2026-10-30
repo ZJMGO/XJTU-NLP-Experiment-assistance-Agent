@@ -1,6 +1,6 @@
 # 欲证｜NLP 课程实验智能体
 
-面向有 Conda / PyTorch 基础的 NLP 学生。平台把模型结构与真实运行数据、代码练习、训练对照和欲证 Agent 连在一起，帮助学生提出预测、动手验证并解释结果。当前可运行的实验包括小型 Transformer Encoder、单层 tanh RNN、单层 LSTM 和单层 GRU 的**中文三分类情感分析**；依据上传的实验说明书或课件安排实验路径属于后续规划。
+面向有 Conda / PyTorch 基础的 NLP 学生。平台把统计计数、模型结构与真实运行数据、代码练习、训练对照和欲证 Agent 连在一起，帮助学生提出预测、动手验证并解释结果。当前可运行的实验包括 N-gram + Add-One 统计语言模型，以及小型 Transformer Encoder、单层 tanh RNN、单层 LSTM 和单层 GRU 的**中文序列实验**；依据上传的实验说明书或课件安排实验路径属于后续规划。
 
 品牌候选图标二已作为统一品牌位图资源加入仓库，并用于登录页、首页和各模型可视化页面：
 
@@ -41,7 +41,7 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 
 - 首页 `/` 采用“上方实时结构图、下方分模块课程讲解”的长页面：输入真实文本，查看对应张量与权重，然后阅读 Embedding、Self-attention、Encoder、分类、训练与代码实验。讲解中的按钮可跳回对应计算步骤；训练和代码题直接调用本地接口。
 - 原实验控制台保留在 `/lab.html`，仍提供教学范例 / 自由输入、观察 / 动手、训练版本记录和详细热力图。独立网状页保留在 `/graph.html`。
-- 顶部“模型与实验选择”展开课程实验地图：N-gram 与 Add-One 平滑、BPE、Embedding、Word2Vec 的 CBOW/Skip-gram、RNN/LSTM/GRU、Transformer Encoder 和 BERT。Transformer Encoder、RNN、LSTM 与 GRU 独立实验可运行。RNN 页面逐词元展示输入向量、前一隐藏状态、新隐藏状态和分类概率；LSTM 与 GRU 页面展示各自的门控计算及隐藏状态。Add-One 是 N-gram 的平滑方法，BPE 是切分方法，Embedding 是表示组件，CBOW/Skip-gram 是 Word2Vec 的训练目标；这些条目按知识关系组织，不假装它们是可互换的网络层。
+- 顶部“模型与实验选择”展开课程实验地图：N-gram 与 Add-One 平滑、BPE、Embedding、Word2Vec 的 CBOW/Skip-gram、RNN/LSTM/GRU、Transformer Encoder 和 BERT。N-gram + Add-One、Transformer Encoder、RNN、LSTM 与 GRU 独立实验可运行。N-gram 页面展示逐位置上下文计数、条件概率、零频和困惑度；RNN 页面逐词元展示输入向量、前一隐藏状态、新隐藏状态和分类概率；LSTM 与 GRU 页面展示各自的门控计算及隐藏状态。Add-One 是 N-gram 的平滑方法，BPE 是切分方法，Embedding 是表示组件，CBOW/Skip-gram 是 Word2Vec 的训练目标；这些条目按知识关系组织，不假装它们是可互换的网络层。工程状态和新增模块 checklist 见 [开发路线图](docs/开发路线图.md)。
 - 真实分词、Token ID、padding mask、逐头注意力权重与预测概率。
 - 交互式计算回放：点击汉字、目标位置、注意力头和计算步骤，查看本次推理的 Embedding、Q/K/V、分数、mask、softmax、V 汇总、Encoder 输出及分类概率；支持逐步播放。
 - 首页输入区提供课程范例和自由输入，默认载入 10 字短句。旧控制台的「固定短句示例 · 新页面」会明确改用示例；「当前文本 · 网状图」则将真实实验轨迹传入独立网状页。首页及网状页均覆盖模型最多 48 个有效 token；更长输入按模型原规则截断并提示。超过 16 个 token 时，全体模式每个查询只绘制权重最高的 4 条连线，完整权重仍在矩阵中。

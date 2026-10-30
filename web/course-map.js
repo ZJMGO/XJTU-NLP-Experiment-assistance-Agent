@@ -1,8 +1,7 @@
 (() => {
   const groups = [
     {number:'01', name:'统计语言建模', idea:'先理解计数、条件概率与零概率。', modules:[
-      {name:'N-gram', kind:'语言模型', description:'给定前面的词元，估计下一个词元的概率。'},
-      {name:'Add-One 平滑', kind:'估计方法', description:'处理未见过的 N-gram，观察概率和困惑度怎样变化。'}
+      {name:'N-gram + Add-One', kind:'统计语言模型', description:'查看计数、条件概率、零频与困惑度；切换 Add-One 观察平滑效果。', ready:true, href:'/ngram.html'}
     ]},
     {number:'02', name:'文本切分', idea:'决定文本以什么单位进入模型。', modules:[
       {name:'BPE', kind:'子词切分方法', description:'逐步合并高频相邻符号，观察词表与序列长度。'}
