@@ -7,17 +7,23 @@ from lab.trace_contract import enrich_trace
 
 class ArchitectureContractTest(unittest.TestCase):
     def test_registry_covers_current_model_pages_and_apis(self):
-        self.assertEqual(len(ready_models()), 5)
+        self.assertEqual(len(ready_models()), 9)
         self.assertIn("/rnn.html", model_pages())
         self.assertEqual(model_for_api("/api/ngram/trace"), "ngram")
+        self.assertEqual(model_for_api("/api/word2vec/trace"), "word2vec")
+        self.assertEqual(model_for_api("/api/embedding/trace"), "embedding")
+        self.assertEqual(model_for_api("/api/bert/trace"), "bert")
+        self.assertIn("/bert.html", model_pages())
         self.assertEqual({item["id"] for item in ready_models()}, set(MODEL_REGISTRY))
 
     def test_registry_declares_all_ready_pages_and_assets(self):
         self.assertEqual(model_static_assets(), {
             "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js",
-            "/gru.css", "/gru.js", "/ngram.css", "/ngram.js",
+            "/gru.css", "/gru.js", "/ngram.css", "/ngram.js", "/bpe.css", "/bpe.js",
+            "/word2vec.css", "/word2vec.js", "/embedding.css", "/embedding.js",
+            "/bert.css", "/bert.js",
         })
-        self.assertTrue(model_pages().issubset({"/rnn.html", "/lstm.html", "/gru.html", "/ngram.html"}))
+        self.assertTrue(model_pages().issubset({"/rnn.html", "/lstm.html", "/gru.html", "/ngram.html", "/bpe.html", "/word2vec.html", "/embedding.html", "/bert.html"}))
 
     def test_envelope_is_additive_for_recurrent_trace(self):
         result = enrich_trace({
@@ -43,6 +49,17 @@ class ArchitectureContractTest(unittest.TestCase):
         self.assertEqual(result["input"]["valid_length"], 2)
         self.assertIsNone(result["output"]["prediction"])
         self.assertEqual(result["scope"], "统计证据")
+
+    def test_envelope_handles_bpe_tokens_and_steps(self):
+        result = enrich_trace({
+            "text": "甲乙", "tokens": ["甲乙"], "initial_tokens": ["甲", "乙"],
+            "steps": [{"index": 0, "tokens": ["甲", "乙"]}],
+            "scope": "切分证据",
+        }, "bpe")
+        self.assertEqual(result["model"]["id"], "bpe")
+        self.assertEqual(result["input"]["tokens"], ["甲乙"])
+        self.assertEqual(result["input"]["valid_length"], 1)
+        self.assertIsNone(result["output"]["prediction"])
 
 
 if __name__ == "__main__":

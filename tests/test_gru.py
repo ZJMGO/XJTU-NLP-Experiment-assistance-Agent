@@ -22,7 +22,13 @@ class GRUTraceTest(unittest.TestCase):
         for index, step in enumerate(result["steps"]):
             expected = [round(float(value), 4) for value in states[0, index].tolist()]
             self.assertEqual(step["hidden"], expected)
-            self.assertEqual(step["hidden"], step["reconstructed_hidden"])
+            # Batched and per-step projections can straddle a four-decimal
+            # rounding boundary despite agreeing at float32 precision.
+            torch.testing.assert_close(
+                torch.tensor(step["hidden"], dtype=torch.float64),
+                torch.tensor(step["reconstructed_hidden"], dtype=torch.float64),
+                rtol=0, atol=1e-4 + 1e-12,
+            )
             if index:
                 self.assertEqual(step["previous_hidden"], result["steps"][index - 1]["hidden"])
         self.assertAlmostEqual(sum(result["probabilities"]), 1.0, places=4)

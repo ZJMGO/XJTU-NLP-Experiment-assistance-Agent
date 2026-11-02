@@ -22,9 +22,13 @@ $logDirectory = Join-Path $projectRoot "artifacts"
 New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
 $stdoutLog = Join-Path $logDirectory "server.stdout.log"
 $stderrLog = Join-Path $logDirectory "server.stderr.log"
-$pythonPath = (Get-Command python -ErrorAction Stop).Source
+$venvPython = Join-Path $projectRoot ".venv\Scripts\python.exe"
+$pythonPath = if (Test-Path -LiteralPath $venvPython) { $venvPython } else { (Get-Command python -ErrorAction Stop).Source }
+# Keep local inference modest on classroom laptops; explicit settings take precedence.
+if (-not $env:OMP_NUM_THREADS) { $env:OMP_NUM_THREADS = "2" }
+if (-not $env:MKL_NUM_THREADS) { $env:MKL_NUM_THREADS = "2" }
 
-$process = Start-Process -FilePath $pythonPath -ArgumentList "-m", "lab.server" `
+$process = Start-Process -FilePath $pythonPath -ArgumentList "-X", "utf8", "-m", "lab.server" `
     -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru `
     -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
 

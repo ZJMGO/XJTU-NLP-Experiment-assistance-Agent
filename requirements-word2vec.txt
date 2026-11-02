@@ -1,0 +1,2 @@
+# Optional dependency for the word-level Word2Vec visualization.
+jieba>=0.42.1,<0.43

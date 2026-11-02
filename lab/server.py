@@ -20,7 +20,12 @@ from .training_coach import critique_training_plan, validate_training_submission
 from .rnn import load_rnn_checkpoint, trace_rnn
 from .lstm import load_lstm_checkpoint, trace_lstm
 from .gru import load_gru_checkpoint, trace_gru
+from .sequence_training import training_history
 from .ngram import trace_ngram
+from .bpe import trace_bpe
+from .word2vec import trace_word2vec
+from .embedding import trace_embedding_checkpoint
+from .bert import BertUnavailable, trace_bert
 from .model_registry import model_pages, model_static_assets
 from .trace_contract import enrich_trace
 
@@ -37,7 +42,8 @@ HTML = (ROOT / "web" / "index.html").read_bytes
 STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
           "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg", "/yuzheng-mark-candidate-02.png",
-          "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js", "/gru.css", "/gru.js", "/models.css", "/visual-shell.css", "/sequence-upgrade.css"}
+          "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js", "/gru.css", "/gru.js", "/models.css", "/visual-shell.css", "/sequence-upgrade.css",
+          "/sequence-lesson.css", "/sequence-lesson.js"}
 STATIC.update(model_static_assets())
 STATIC.update({"/model-registry.js", "/models.js"})
 MODEL_PAGES = model_pages()
@@ -213,6 +219,21 @@ class Handler(BaseHTTPRequestHandler):
             if route.startswith("/api/"):
                 return self.respond(401, {"error": "请先登录。"})
             return self.redirect("/login.html")
+        training_sources = {
+            "/source/rnn_train.py": ROOT / "lab" / "rnn_train.py",
+            "/source/lstm_train.py": ROOT / "lab" / "lstm_train.py",
+            "/source/gru_train.py": ROOT / "lab" / "gru_train.py",
+        }
+        if route in training_sources:
+            return self.page(training_sources[route].read_bytes(), "text/plain")
+        if route in {"/api/rnn/training-history", "/api/lstm/training-history", "/api/gru/training-history"}:
+            model_id = route.split("/")[2]
+            try:
+                return self.respond(200, training_history(model_id))
+            except FileNotFoundError as error:
+                return self.respond(404, {"error": str(error)})
+            except ValueError as error:
+                return self.respond(400, {"error": str(error)})
         if route in ("/", "/index.html"):
             return self.page(HTML())
         if route in ({"/graph.html", "/lab.html", "/models.html"} | MODEL_PAGES):
@@ -266,6 +287,16 @@ class Handler(BaseHTTPRequestHandler):
                     model, vocab, _ = current_model(user["id"])
                     result = trace(model, vocab, str(payload.get("text", "")))
                 return self.respond(200, enrich_trace(result, "transformer"))
+            if route == "/api/embedding/trace":
+                with user_lock(user["id"]):
+                    checkpoint, _ = ensure_user_checkpoint(user["id"], USER_ROOT)
+                    result = trace_embedding_checkpoint(
+                        checkpoint,
+                        str(payload.get("text", "")),
+                        payload.get("position_mode", "sequence"),
+                        payload.get("fixed_position"),
+                    )
+                return self.respond(200, enrich_trace(result, "embedding"))
             if route == "/api/rnn/trace":
                 global RNN_MODEL, RNN_VOCAB
                 with RNN_LOCK:
@@ -291,6 +322,24 @@ class Handler(BaseHTTPRequestHandler):
                 result = trace_ngram(str(payload.get("text", "")), payload.get("order", 2),
                                      payload.get("smoothing", True))
                 return self.respond(200, enrich_trace(result, "ngram"))
+            if route == "/api/bpe/trace":
+                result = trace_bpe(str(payload.get("text", "")), payload.get("merges", 8))
+                return self.respond(200, enrich_trace(result, "bpe"))
+            if route == "/api/word2vec/trace":
+                result = trace_word2vec(
+                    window=payload.get("window", 2),
+                    epochs=payload.get("epochs", 20),
+                    learning_rate=payload.get("learning_rate", 0.1),
+                    target_word=payload.get("target_word"),
+                )
+                return self.respond(200, enrich_trace(result, "word2vec"))
+            if route == "/api/bert/trace":
+                result = trace_bert(
+                    str(payload.get("text", "")),
+                    payload.get("layer", 6),
+                    payload.get("head", 0),
+                )
+                return self.respond(200, enrich_trace(result, "bert"))
             if route == "/api/experiment/padding":
                 result = compare_current_padding(user["id"], str(payload.get("text", "")),
                                                  payload.get("query_index", 0), payload.get("head_index", 0))
@@ -409,6 +458,8 @@ class Handler(BaseHTTPRequestHandler):
         except AuthError as exc:
             return self.respond(exc.status, {"error": str(exc)})
         except AgentUnavailable as exc:
+            return self.respond(503, {"error": str(exc)})
+        except BertUnavailable as exc:
             return self.respond(503, {"error": str(exc)})
         except AgentProviderError as exc:
             return self.respond(502, {"error": str(exc)})

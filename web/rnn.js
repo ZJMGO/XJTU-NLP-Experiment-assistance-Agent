@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const app = { trace: null, index: 0 };
+  const app = { trace: null, index: 0, timer: null };
   const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = value => Number(value).toFixed(3);
   const norm = values => Math.sqrt(values.reduce((sum, value) => sum + value * value, 0));
@@ -91,7 +91,28 @@
     if (!app.trace) return;
     const trace = app.trace;
     if (!trace.steps?.length) return;
-    setText('rnn-caption', `${trace.steps.length} 个时间步 · 点击列或热图查看状态 · 横向滚动查看完整链路`);
+    const selected = trace.steps[app.index], last = app.index === trace.steps.length - 1;
+    setText('rnn-caption', `${trace.steps.length} 个时间步 · 点击列或热图查看状态 · 当前 ${app.index + 1}/${trace.steps.length}`);
+    setText('rnn-step-number', String(app.index + 1).padStart(2, '0'));
+    setText('rnn-step-total', `/ ${String(trace.steps.length).padStart(2, '0')}`);
+    setText('rnn-step-title', `${selected.token} · 位置 ${selected.index}`);
+    setText('rnn-token-name', `${selected.token} · ID ${selected.token_id} · ${app.index + 1}/${trace.steps.length}`);
+    setText('rnn-step-copy', last ? '这是最后一个有效词元；当前隐藏状态将用于整句分类。' : '当前词元向量与前一隐藏状态共同计算新状态，并传递到下一个位置。');
+    const slider = $('rnn-token');
+    if (slider) { slider.max = String(trace.steps.length - 1); slider.value = String(app.index); }
+    const prev = $('rnn-prev'), next = $('rnn-next'), play = $('rnn-play');
+    if (prev) prev.disabled = app.index === 0;
+    if (next) next.disabled = last;
+    if (play) play.textContent = app.timer ? 'Ⅱ 暂停' : '▶ 播放';
+    setText('rnn-valid-tokens', trace.steps.length);
+    setText('rnn-token-note', trace.truncated ? `原文 ${trace.original_tokens} 个，已截断` : '未截断');
+    setText('rnn-hidden-dim', trace.hidden_dim);
+    setText('rnn-state-norm', norm(selected.hidden).toFixed(3));
+    setText('rnn-state-note', `位置 ${app.index} · ${selected.token}`);
+    setText('rnn-unknown-tokens', trace.unknown_tokens);
+    const prediction = trace.probabilities.indexOf(Math.max(...trace.probabilities));
+    setText('rnn-result', `${trace.labels[prediction]} · ${(trace.probabilities[prediction] * 100).toFixed(1)}%`);
+    setText('rnn-source', trace.text);
     renderDiagram();
   }
 
@@ -112,8 +133,10 @@
     catch (error) { if ($('rnn-error')) { $('rnn-error').hidden = false; $('rnn-error').textContent = error.message; } setText('rnn-caption', '运行失败'); renderStatus(error.message, 'rnn-error-label'); }
     finally { if (runButton) { runButton.disabled = false; runButton.removeAttribute('aria-busy'); runButton.textContent = '运行 RNN'; } }
   }
+  function stop() { if (app.timer) { clearInterval(app.timer); app.timer = null; } }
   function selectIndex(index, restoreFocus = false) {
     if (!app.trace?.steps?.length) return;
+    stop();
     app.index = Math.max(0, Math.min(app.trace.steps.length - 1, index));
     render();
     if (restoreFocus) {
@@ -127,6 +150,19 @@
     svg.querySelectorAll('.rnn-time-column,.rnn-heat-cell-wrap').forEach(node => node.classList.toggle('is-hovered', active && Number(node.dataset.rnnIndex) === index));
   }
   $('rnn-run')?.addEventListener('click', () => run($('rnn-text').value)); $('rnn-example')?.addEventListener('click', () => { $('rnn-text').value = '虽然外观很好看，但是电池不耐用。'; run($('rnn-text').value); });
+  $('rnn-prev')?.addEventListener('click', () => selectIndex(app.index - 1));
+  $('rnn-next')?.addEventListener('click', () => selectIndex(app.index + 1));
+  $('rnn-token')?.addEventListener('input', event => selectIndex(Number(event.target.value)));
+  $('rnn-play')?.addEventListener('click', () => {
+    if (!app.trace) return;
+    if (app.timer) { stop(); render(); return; }
+    if (app.index === app.trace.steps.length - 1) app.index = 0;
+    app.timer = setInterval(() => {
+      if (app.index >= app.trace.steps.length - 1) { stop(); render(); return; }
+      app.index += 1; render();
+    }, 1150);
+    render();
+  });
   $('rnn-diagram')?.addEventListener('click', event => { const node = event.target.closest('[data-rnn-index]'); if (!node) return; selectIndex(Number(node.dataset.rnnIndex)); });
   $('rnn-diagram')?.addEventListener('pointerover', event => { const node = event.target.closest('[data-rnn-index]'); if (node) setHover(Number(node.dataset.rnnIndex), true); });
   $('rnn-diagram')?.addEventListener('pointerout', event => { const node = event.target.closest('[data-rnn-index]'); if (!node || (event.relatedTarget && node.contains(event.relatedTarget))) return; setHover(Number(node.dataset.rnnIndex), false); });

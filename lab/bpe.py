@@ -1,0 +1,134 @@
+"""Small deterministic byte-pair encoding trace for the course visualizer.
+
+The experiment uses character symbols so that the Chinese teaching corpus can be
+shown without an external tokenizer.  The learned merge list is computed from
+the fixed CCSD text and then replayed on the submitted text.
+"""
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "chinese_sentiment_2400.jsonl"
+MAX_CHARS = 240
+MAX_MERGES = 24
+SYMBOL_RE = re.compile(r"[\u4e00-\u9fff]|[a-z]+|[0-9]+|[^\s]", re.I)
+
+
+def tokenize(text: str) -> list[str]:
+    """Return display symbols; ASCII runs are split into characters for merges."""
+    symbols: list[str] = []
+    for token in SYMBOL_RE.findall(text.lower()):
+        symbols.extend(token if token.isascii() and len(token) > 1 else [token])
+    return symbols
+
+
+@lru_cache(maxsize=1)
+def load_training_texts() -> tuple[str, ...]:
+    if not DATA.exists():
+        raise FileNotFoundError("缺少语料，请先运行 python scripts/prepare_data.py")
+    rows = [json.loads(line) for line in DATA.read_text(encoding="utf-8").splitlines() if line]
+    return tuple(str(row["text"]) for row in rows)
+
+
+def _pairs(symbols: list[str]) -> Counter[tuple[str, str]]:
+    return Counter(zip(symbols, symbols[1:]))
+
+
+def _merge_once(symbols: list[str], pair: tuple[str, str]) -> list[str]:
+    merged: list[str] = []
+    index = 0
+    while index < len(symbols):
+        if index + 1 < len(symbols) and (symbols[index], symbols[index + 1]) == pair:
+            merged.append(symbols[index] + symbols[index + 1])
+            index += 2
+        else:
+            merged.append(symbols[index])
+            index += 1
+    return merged
+
+
+def _vocabulary(sequences: list[list[str]]) -> set[str]:
+    return {symbol for sequence in sequences for symbol in sequence}
+
+
+def learn_merges(texts: tuple[str, ...], limit: int) -> tuple[list[dict], set[str]]:
+    sequences = [tokenize(text) for text in texts]
+    sequences = [sequence for sequence in sequences if sequence]
+    merges: list[dict] = []
+    for rank in range(limit):
+        counts: Counter[tuple[str, str]] = Counter()
+        for sequence in sequences:
+            counts.update(_pairs(sequence))
+        if not counts:
+            break
+        pair, count = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[0]
+        before_vocab = len(_vocabulary(sequences))
+        sequences = [_merge_once(sequence, pair) for sequence in sequences]
+        after_vocab = len(_vocabulary(sequences))
+        merges.append({
+            "rank": rank + 1,
+            "pair": list(pair),
+            "count": count,
+            "vocabulary_before": before_vocab,
+            "vocabulary_after": after_vocab,
+        })
+    return merges, _vocabulary(sequences)
+
+
+def trace_bpe(text: str, merges: int = 8) -> dict:
+    if not isinstance(text, str) or not text.strip() or len(text) > MAX_CHARS:
+        raise ValueError(f"请输入 1–{MAX_CHARS} 个字符的文本")
+    if isinstance(merges, bool) or not isinstance(merges, int) or not 0 <= merges <= MAX_MERGES:
+        raise ValueError(f"BPE 合并次数须为 0–{MAX_MERGES}")
+    initial = tokenize(text)
+    if not initial:
+        raise ValueError("未识别到可用 token")
+    learned, learned_vocab = learn_merges(load_training_texts(), merges)
+    current = list(initial)
+    steps = [{
+        "index": 0,
+        "rank": 0,
+        "pair": None,
+        "count": None,
+        "tokens": list(current),
+        "sequence_length": len(current),
+        "vocabulary_size": len(set(current)),
+    }]
+    for item in learned:
+        pair = tuple(item["pair"])
+        count = _pairs(current).get(pair, 0)
+        before = list(current)
+        current = _merge_once(current, pair)
+        steps.append({
+            "index": item["rank"],
+            "rank": item["rank"],
+            "pair": list(pair),
+            "count": count,
+            "tokens_before": before,
+            "tokens": list(current),
+            "sequence_length": len(current),
+            "vocabulary_size": len(set(current)),
+        })
+    initial_pairs = [{"pair": list(pair), "count": count}
+                     for pair, count in sorted(_pairs(initial).items(),
+                                               key=lambda item: (-item[1], item[0]))[:12]]
+    return {
+        "text": text,
+        "tokens": current,
+        "initial_tokens": initial,
+        "merges": merges,
+        "applied_merges": learned,
+        "steps": steps,
+        "initial_pairs": initial_pairs,
+        "vocabulary_size": len(learned_vocab),
+        "input_vocabulary_size": len(set(current)),
+        "initial_sequence_length": len(initial),
+        "final_sequence_length": len(current),
+        "training_sentences": len(load_training_texts()),
+        "scope": "BPE 在固定 CCSD 中文口语评论语料上学习高频相邻符号合并；本页只展示切分证据，不代表词元语义。",
+    }

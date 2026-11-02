@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BERT 预训练表示 · 欲证</title>
+  <link rel="stylesheet" href="/bert.css?v=2">
+  <link rel="stylesheet" href="/course-map.css?v=2">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=2">
+  <link rel="stylesheet" href="/visual-shell.css?v=2">
+  <script src="/theme.js?v=1"></script>
+  <script src="/model-registry.js?v=1"></script>
+</head>
+<body class="bert-page">
+  <header class="bert-topbar">
+    <a class="bert-brand" href="/models.html" aria-label="返回模型实验中心"><span class="bert-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ BERT 预训练表示</small></span></a>
+    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>BERT</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>预训练模型实验</span><p>BERT 使用双向上下文编码；本页通过遮盖预测查看预训练表示，不把预测词当作分类结论。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <div class="bert-meta"><span>中文 WordPiece</span><span>双向 Encoder</span><span>遮盖词元预测</span></div>
+    <nav class="bert-nav" aria-label="页面操作"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></nav>
+  </header>
+
+  <main class="bert-main">
+    <section class="bert-hero">
+      <div><div class="bert-eyebrow">PRETRAINED ENCODER · MASKED LANGUAGE MODEL</div><h1>一个遮盖位置，如何读懂双向上下文？</h1><p>查看中文 BERT 的 WordPiece 切分、词与位置表示、指定层和注意力头的真实注意力，以及遮盖位置的候选词分布。</p></div>
+      <div class="bert-result"><small>当前遮盖位置</small><strong id="bert-result-token">等待模型</strong><div id="bert-result-note">google-bert/bert-base-chinese</div></div>
+    </section>
+
+    <section class="bert-input" aria-label="BERT 输入与观察设置">
+      <label class="bert-input-text" for="bert-text"><span>输入文本</span><textarea id="bert-text" maxlength="240" rows="2" spellcheck="false">我今天心情很[MASK]。</textarea><small>保留且只使用一个 <code>[MASK]</code>；最多 240 个字符。Tokenizer 按实际切分校验 48 个词元上限（含 [CLS]、[SEP]）。</small></label>
+      <div class="bert-input-actions">
+        <label>观察 Encoder 层<select id="bert-layer" aria-label="选择注意力层" aria-describedby="bert-inspection-note"></select></label>
+        <label>观察注意力头<select id="bert-head" aria-label="选择注意力头" aria-describedby="bert-inspection-note"></select></label>
+        <button id="bert-run" type="button">运行 BERT</button>
+        <button id="bert-example" type="button" class="bert-secondary">载入例句</button>
+      </div>
+      <p class="bert-inspection-note" id="bert-inspection-note">层与头只选择同一次完整推理中要观察的注意力，不会改变最终的遮盖候选；修改文本后点击“运行 BERT”再比较预测。</p>
+    </section>
+    <p id="bert-run-status" class="bert-run-status" role="status" aria-live="polite">CPU 单句推理，不执行训练；切换层或头时优先复用最近的计算结果。</p>
+    <div id="bert-error" class="bert-error" role="alert" hidden><span id="bert-error-message"></span><small>输入会保留在上方。修正输入或确认服务端模型已就绪后，可以重新运行。</small><button id="bert-retry" type="button">重试</button></div>
+
+    <section class="bert-summary" aria-label="本次运行摘要">
+      <article><small>模型序列词元</small><strong id="bert-token-count">—</strong><span id="bert-token-note">含 [CLS] 与 [SEP]，上限 48</span></article>
+      <article><small>遮盖位置</small><strong id="bert-mask-index">—</strong><span>包含 [CLS] 的序列位置</span></article>
+      <article><small>注意力层 / 头</small><strong id="bert-layer-note">—</strong><span id="bert-head-note">完整注意力轨迹</span></article>
+      <article><small>最高候选</small><strong id="bert-top-token">—</strong><span id="bert-top-probability">等待遮盖预测</span></article>
+    </section>
+
+    <section class="bert-flow" id="bert-flow" aria-label="BERT 计算路径">
+      <div class="bert-flow-step"><span>01</span><strong>WordPiece</strong><small>token + ID</small></div><b aria-hidden="true">→</b>
+      <div class="bert-flow-step"><span>02</span><strong>输入表示</strong><small>词 + 位置 + 类型</small></div><b aria-hidden="true">→</b>
+      <div class="bert-flow-step bert-flow-encoder"><span>03</span><strong>12 层双向 Encoder</strong><small>Self-attention + FFN</small><div class="bert-layer-stack" id="bert-layer-stack" aria-label="12 层 Encoder"></div></div><b aria-hidden="true">→</b>
+      <div class="bert-flow-step bert-flow-mask"><span>04</span><strong>MLM 预测头</strong><small>[MASK] → 候选词</small></div>
+    </section>
+
+    <section class="bert-token-panel" aria-label="WordPiece 输入证据">
+      <div class="bert-section-heading"><div><div class="bert-kicker">TOKENIZATION TRACE</div><h2>句子如何进入模型</h2><p>词元序列含边界符；相邻显示单元不保证对应完整中文词。</p></div><div class="bert-legend"><span><i class="bert-swatch special"></i>特殊词元</span><span><i class="bert-swatch masked"></i>遮盖位置</span><span><i class="bert-swatch focus"></i>查询位置</span></div></div>
+      <div class="bert-token-scroll"><div id="bert-tokens" class="bert-tokens" aria-live="polite"><div class="bert-empty">运行后显示 WordPiece 及其整数 ID。</div></div></div>
+      <div class="bert-token-footer"><span id="bert-tokenizer-note">词元 ID 是词表索引，不代表大小或语义顺序。</span><label>注意力查询行<select id="bert-query-token" aria-label="选择注意力查询词元" disabled><option>等待运行</option></select></label></div>
+    </section>
+
+    <section class="bert-analysis" aria-label="BERT 内部表示与预测">
+      <article class="bert-panel bert-embedding-panel" id="bert-embedding-panel">
+        <header><div><div class="bert-kicker">INPUT EMBEDDING</div><h2>遮盖位置的输入表示</h2></div><span class="bert-index">01</span></header>
+        <p>三个向量先逐维相加，再经 LayerNorm 后输入 Encoder；推理模式下 Dropout 关闭。下表展示前 16 维。</p>
+        <div class="bert-formula"><span>Encoder 输入</span><code>LayerNorm(word + position + token type)</code></div>
+        <div class="bert-vector-table-wrap"><table class="bert-vector-table"><thead><tr><th>分量</th><th>前 16 维</th></tr></thead><tbody id="bert-embedding-components"><tr><td colspan="2">等待模型运行</td></tr></tbody></table></div>
+        <div class="bert-dim-legend"><span>每格 = 一个维度</span><span>每行按自身最大绝对值缩放；跨行请比较数值</span></div>
+      </article>
+
+      <article class="bert-panel bert-prediction-panel">
+        <header><div><div class="bert-kicker">MASKED LANGUAGE MODEL</div><h2>[MASK] 的候选词</h2></div><span class="bert-index">02</span></header>
+        <p>MLM head 将遮盖位置的最终表示投影回词表；候选是模型分布，不是唯一正确答案。</p>
+        <div id="bert-predictions" class="bert-predictions"><div class="bert-empty">运行后显示 top-k 预测。</div></div>
+        <div id="bert-prediction-note" class="bert-prediction-note">比较候选之间的概率差距，并结合输入上下文判断。</div>
+      </article>
+    </section>
+
+    <section class="bert-analysis bert-analysis-lower" aria-label="层表示与注意力矩阵">
+      <article class="bert-panel bert-hidden-panel">
+        <header><div><div class="bert-kicker">REPRESENTATION THROUGH DEPTH</div><h2>表示如何随层变化</h2></div><span class="bert-index">03</span></header>
+        <p>追踪同一个遮盖位置从输入嵌入到第 12 层输出的向量范数与前 16 维。</p>
+        <div id="bert-hidden-layers" class="bert-hidden-layers"><div class="bert-empty">等待各层隐藏状态。</div></div>
+        <div class="bert-hidden-dim-head"><strong id="bert-hidden-label">第 12 层表示</strong><small>前 16 维</small></div>
+        <div id="bert-hidden-dimensions" class="bert-hidden-dimensions"><div class="bert-empty">选择层查看表示维度</div></div>
+      </article>
+
+      <article class="bert-panel bert-attention-panel" id="bert-attention-panel">
+        <header><div><div class="bert-kicker">BIDIRECTIONAL SELF-ATTENTION</div><h2>指定层与头的注意力</h2></div><span class="bert-index">04</span></header>
+        <p id="bert-attention-description">矩阵的行是查询位置，列是被关注位置。BERT 不使用 GPT 式因果遮挡。</p>
+        <div class="bert-attention-controls"><span id="bert-attention-meta">等待注意力矩阵</span><span class="bert-attention-scale"><i></i>当前矩阵内由低到高</span></div>
+        <p class="bert-attention-note">颜色按当前矩阵的最大权重缩放，格内数字为实际注意力权重；跨层、跨头时请比较数字。</p>
+        <div class="bert-attention-scroll"><div id="bert-attention" class="bert-attention"><div class="bert-empty">运行后显示本次注意力矩阵。</div></div></div>
+        <div id="bert-attention-readout" class="bert-attention-readout">选择查询行后，可读取它在当前头中的权重分布。</div>
+      </article>
+    </section>
+
+    <section class="bert-lesson" id="bert-lesson" aria-label="BERT 课程讲解与观察任务">
+      <div class="bert-lesson-heading"><div><div class="bert-eyebrow">READ · INSPECT · QUESTION</div><h2>从遮盖预测读懂双向预训练</h2><p>把词元化、输入表示、层间状态和预测分布连接起来，逐步核对这次运行的真实数值。</p></div><a href="#bert-flow">↑ 返回计算路径</a></div>
+      <div class="bert-lesson-layout">
+        <nav class="bert-lesson-toc" aria-label="课程目录"><strong>本节目录</strong><a href="#bert-token-lesson">01 · WordPiece</a><a href="#bert-embedding-lesson">02 · 输入表示</a><a href="#bert-attention-lesson">03 · 双向注意力</a><a href="#bert-mlm-lesson">04 · 遮盖预测</a><a href="#bert-observation">05 · 观察任务</a></nav>
+        <div class="bert-lesson-content">
+          <section class="bert-lesson-section" id="bert-token-lesson"><div class="bert-section-number">01 / WORDPIECE</div><h3>中文句子怎样变成词元？</h3><p>预训练词表把文本映射为 WordPiece ID，并在序列两端加入 [CLS] 与 [SEP]。ID 只是查表索引；[MASK] 是预训练任务中的特殊输入符号。</p><div class="bert-concept-flow"><span>原始文本</span><b>→</b><span>WordPiece</span><b>→</b><span>整数 ID</span><b>→</b><span>Embedding 查表</span></div><div class="bert-live-strip"><span>当前输入</span><strong id="bert-lesson-token-count">等待运行</strong><span id="bert-lesson-mask">等待遮盖位置</span></div></section>
+          <section class="bert-lesson-section" id="bert-embedding-lesson"><div class="bert-section-number">02 / INPUT REPRESENTATION</div><h3>Embedding 是怎样组合的？</h3><p>每个输入位置将词元、位置与句段类型向量相加，再经过 LayerNorm 形成首层 Encoder 的输入。单句任务中 token type 通常相同；它编码序列段落身份，不等于词性。推理模式下 Dropout 关闭。</p><div class="bert-formula"><span>本次输入</span><code>h₀ = LayerNorm(Eword + Eposition + Esegment)</code></div><div class="bert-observe"><b>核对一个位置</b><p id="bert-lesson-embedding">选择 [MASK] 的输入向量，比较归一化前的和与首层输入。</p><button type="button" data-bert-jump="bert-embedding-panel">查看向量证据 ↗</button></div></section>
+          <section class="bert-lesson-section" id="bert-attention-lesson"><div class="bert-section-number">03 / BIDIRECTIONAL ENCODER</div><h3>双向上下文在哪里？</h3><p>Encoder 的每个位置都可关注输入中的左右两侧词元。注意力权重描述某个层和头在一次前向计算中的分配；经过多层、残差与非线性后，它不是词语对最终判断的因果贡献。</p><div class="bert-bidirectional"><span>左侧上下文</span><b>↔</b><strong>[MASK]</strong><b>↔</b><span>右侧上下文</span></div><div class="bert-observe"><b>动手观察</b><p id="bert-lesson-attention">运行后切换注意力查询行，比较 [MASK] 位置与其他词元的关注分布。</p><button type="button" data-bert-jump="bert-attention-panel">查看注意力矩阵 ↗</button></div></section>
+          <section class="bert-lesson-section" id="bert-mlm-lesson"><div class="bert-section-number">04 / MASKED LANGUAGE MODELING</div><h3>MLM 目标怎样训练上下文表示？</h3><p>预训练时，部分词元被遮盖，模型根据上下文预测原词。本页固定一个 [MASK]，展示真实 checkpoint 的词表分布；不执行微调，也不把候选词当成情感标签。</p><div class="bert-formula bert-formula-accent"><span>遮盖预测</span><code>P(token | left context, right context)</code><small>候选概率来自当前模型的 MLM head。</small></div><div class="bert-live-strip"><span>当前最高候选</span><strong id="bert-lesson-prediction">等待预测</strong><span id="bert-lesson-confidence">等待概率</span></div></section>
+          <section class="bert-lesson-section bert-observation-section" id="bert-observation"><div class="bert-section-number">05 / CONTROLLED OBSERVATION</div><h3>提出一个可核对的问题</h3><p>先保持输入不变，逐一切换观察层或注意力头，比较注意力分布；候选词仍来自同一次完整 12 层推理，因此排序应保持不变。再只修改一处上下文并重新运行，观察候选概率怎样变化。</p><div class="bert-observation-prompt"><b>观察提示</b><span>同一 [MASK] 在浅层和深层中的表示范数是否单调变化？注意力最集中的位置是否总是最相关的词？</span></div></section>
+        </div>
+      </div>
+    </section>
+
+    <footer>模型：google-bert/bert-base-chinese。页面展示预训练模型的词元、表示、注意力和遮盖预测证据；当前不做微调。不同模型的注意力权重、候选概率和分类指标不应直接排名。</footer>
+  </main>
+  <script src="/bert.js?v=2"></script>
+  <script src="/course-map.js?v=2"></script>
+  <script src="/session.js"></script>
+</body>
+</html>

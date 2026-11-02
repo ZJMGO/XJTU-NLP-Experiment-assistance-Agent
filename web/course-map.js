@@ -2,27 +2,26 @@
   const readyCount = (window.YUZHENG_MODELS || []).filter(model => model.ready).length;
   const groups = [
     {number:'01', name:'统计语言建模', idea:'先理解计数、条件概率与零概率。', modules:[
-      {name:'N-gram + Add-One', kind:'统计语言模型', description:'查看计数、条件概率、零频与困惑度；切换 Add-One 观察平滑效果。', ready:true, href:'/ngram.html'}
+      {id:'ngram', name:'N-gram + Add-One', kind:'统计语言模型', description:'查看计数、条件概率、零频与困惑度；切换 Add-One 观察平滑效果。', ready:true, href:'/ngram.html'}
     ]},
     {number:'02', name:'文本切分', idea:'决定文本以什么单位进入模型。', modules:[
-      {name:'BPE', kind:'子词切分方法', description:'逐步合并高频相邻符号，观察词表与序列长度。'}
+      {id:'bpe', name:'BPE', kind:'子词切分方法', description:'逐步合并高频相邻符号，观察子词序列与词表规模。'}
     ]},
     {number:'03', name:'词表示', idea:'让离散词元对应可学习的向量。', modules:[
-      {name:'Embedding', kind:'表示组件', description:'按词表 ID 查向量；当前可在 Transformer 内观察，独立实验待开发。'},
-      {name:'Word2Vec · CBOW', kind:'训练目标', description:'用窗口中的上下文预测中心词，观察样本与词向量。'},
-      {name:'Word2Vec · Skip-gram', kind:'训练目标', description:'用中心词预测窗口中的邻词，与 CBOW 做对照。'}
+      {id:'embedding', name:'Embedding', kind:'表示组件', description:'按词表 ID 查向量；当前可在 Transformer 内观察，独立实验待开发。'},
+      {id:'word2vec', name:'Word2Vec · CBOW / Skip-gram', kind:'成对训练目标', description:'在同一词级语料和窗口上训练两种目标，对照样本、损失与邻近词。', ready:true, href:'/word2vec.html'}
     ]},
     {number:'04', name:'上下文建模', idea:'比较词元如何利用句子里的其他位置。', modules:[
-      {name:'RNN', kind:'序列模型', description:'逐词元更新隐藏状态，观察前文如何进入当前表示。', ready:true, href:'/rnn.html'},
-      {name:'LSTM', kind:'门控序列模型', description:'逐词元观察遗忘、输入、输出三扇门与细胞状态。', ready:true, href:'/lstm.html'},
-      {name:'GRU', kind:'门控序列模型', description:'逐词元比较重置门、更新门与候选隐藏状态。', ready:true, href:'/gru.html'},
-      {name:'Transformer Encoder', kind:'当前完整实验', description:'观察 Q/K/V、Mask、Encoder、分类、代码练习与版本回放。', ready:true, href:'/'},
-      {name:'BERT', kind:'预训练模型', description:'预训练模型的输入与微调实验，独立模块待接入。'}
+      {id:'rnn', name:'RNN', kind:'序列模型', description:'逐词元更新隐藏状态，观察前文如何进入当前表示。', ready:true, href:'/rnn.html'},
+      {id:'lstm', name:'LSTM', kind:'门控序列模型', description:'逐词元观察遗忘、输入、输出三扇门与细胞状态。', ready:true, href:'/lstm.html'},
+      {id:'gru', name:'GRU', kind:'门控序列模型', description:'逐词元比较重置门、更新门与候选隐藏状态。', ready:true, href:'/gru.html'},
+      {id:'transformer', name:'Transformer Encoder', kind:'当前完整实验', description:'观察 Q/K/V、Mask、Encoder、分类、代码练习与版本回放。', ready:true, href:'/'},
+      {id:'bert', name:'BERT', kind:'预训练模型', description:'查看 WordPiece、输入表示、双向注意力与遮盖词候选概率。'}
     ]}
   ];
-  const registered = Object.fromEntries((window.YUZHENG_MODELS || []).map(model => [model.name, model]));
+  const registered = Object.fromEntries((window.YUZHENG_MODELS || []).map(model => [model.id, model]));
   groups.forEach(group => group.modules.forEach(module => {
-    const metadata = registered[module.name];
+    const metadata = registered[module.id];
     if (!metadata) return;
     module.ready = metadata.ready;
     module.href = metadata.page;
@@ -33,7 +32,7 @@
   const panel = document.getElementById('course-picker-panel');
   const target = document.getElementById('course-picker-groups');
   document.querySelectorAll('.course-picker-intro > span').forEach(node => {
-    node.textContent = `当前开放 ${readyCount || 5} 项`;
+    node.textContent = `当前开放 ${readyCount} 项`;
   });
   const create = (tag, className, content) => {
     const node = document.createElement(tag);
