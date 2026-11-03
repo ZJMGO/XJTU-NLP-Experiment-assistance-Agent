@@ -31,6 +31,15 @@
   const toggle = document.getElementById('course-picker-toggle');
   const panel = document.getElementById('course-picker-panel');
   const target = document.getElementById('course-picker-groups');
+  if (!toggle || !panel || !target) return;
+  panel.setAttribute('role', 'dialog');
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.className = 'course-picker-close';
+  dismiss.setAttribute('aria-label', '关闭模型与实验选择');
+  dismiss.textContent = '×';
+  panel.prepend(dismiss);
+  dismiss.addEventListener('click', () => { close(); toggle.focus(); });
   document.querySelectorAll('.course-picker-intro > span').forEach(node => {
     node.textContent = `当前开放 ${readyCount} 项`;
   });
@@ -79,11 +88,29 @@
     toggle.setAttribute('aria-expanded','false');
   }
 
+  // Anchor vertically to the current header, but center within the viewport.
+  // A panel centered on a left-aligned picker can extend past the window edge.
+  function positionPanel() {
+    const bottom = toggle.getBoundingClientRect().bottom;
+    panel.style.setProperty('--course-panel-top', `${Math.max(12, Math.round(bottom + 10))}px`);
+  }
+
+  const focusFirstCard = () => {
+    const first = panel.querySelector('a.course-picker-card, button.course-picker-card:not(:disabled)');
+    if (first) first.focus();
+  };
+
   toggle.addEventListener('click', () => {
     const opening = panel.hidden;
     panel.hidden = !opening;
     toggle.setAttribute('aria-expanded',String(opening));
+    if (opening) {
+      positionPanel();
+      requestAnimationFrame(focusFirstCard);
+    }
   });
+  window.addEventListener('resize', () => { if (!panel.hidden) positionPanel(); });
+  window.addEventListener('scroll', () => { if (!panel.hidden) positionPanel(); }, {passive:true});
   document.addEventListener('click', event => {
     if (!panel.hidden && !event.target.closest('.course-picker')) close();
   });

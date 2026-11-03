@@ -18,11 +18,19 @@ class BpeTraceTest(unittest.TestCase):
         merges, vocabulary = learn_merges(("甲乙甲乙", "甲乙丙"), 1)
         self.assertEqual(merges[0]["pair"], ["甲", "乙"])
         self.assertIn("甲乙", vocabulary)
+        self.assertTrue({"甲", "乙", "丙"}.issubset(vocabulary))
         with patch("lab.bpe.load_training_texts", return_value=("甲乙甲乙", "甲乙丙")):
             result = trace_bpe("甲乙丙", 1)
         self.assertEqual(result["initial_tokens"], ["甲", "乙", "丙"])
         self.assertEqual(result["tokens"], ["甲乙", "丙"])
         self.assertEqual(result["steps"][1]["pair"], ["甲", "乙"])
+        self.assertEqual(result["steps"][1]["training_count"], 3)
+        self.assertEqual(result["steps"][1]["input_count"], 1)
+        self.assertEqual(result["steps"][1]["replacement_count"], 1)
+        self.assertEqual(result["applied_merges"][0]["training_count"], 3)
+        self.assertEqual(result["applied_merges"][0]["input_count"], 1)
+        self.assertEqual(result["vocabulary_size"], 4)
+        self.assertEqual(result["input_vocabulary_size"], 2)
         self.assertEqual(result["final_sequence_length"], 2)
 
     def test_rejects_invalid_merge_count_and_empty_text(self):
@@ -30,6 +38,33 @@ class BpeTraceTest(unittest.TestCase):
             trace_bpe("甲", 25)
         with self.assertRaises(ValueError):
             trace_bpe("   ")
+
+    def test_skips_learned_pairs_that_do_not_occur_in_input(self):
+        with patch("lab.bpe.load_training_texts", return_value=("甲乙甲乙",)):
+            result = trace_bpe("丙丁", 1)
+        self.assertEqual(result["applied_merges"], [])
+        self.assertEqual(len(result["steps"]), 1)
+        self.assertEqual(result["skipped_merges"][0]["training_count"], 2)
+        self.assertEqual(result["skipped_merges"][0]["input_count"], 0)
+        self.assertEqual(len(result["learned_merges"]), 1)
+
+    def test_counts_overlapping_pairs_separately_from_replacements(self):
+        with patch("lab.bpe.load_training_texts", return_value=("甲甲甲",)):
+            result = trace_bpe("甲甲甲", 1)
+        step = result["steps"][1]
+        self.assertEqual(step["training_count"], 2)
+        self.assertEqual(step["input_count"], 2)
+        self.assertEqual(step["replacement_count"], 1)
+        self.assertEqual(result["tokens"], ["甲甲", "甲"])
+
+    def test_zero_rule_limit_retains_initial_state_and_base_vocabulary(self):
+        with patch("lab.bpe.load_training_texts", return_value=("甲乙",)):
+            result = trace_bpe("丙丁", 0)
+        self.assertEqual(result["learned_merges"], [])
+        self.assertEqual(result["skipped_merges"], [])
+        self.assertEqual(len(result["steps"]), 1)
+        self.assertEqual(result["vocabulary_size"], 2)
+        self.assertEqual(result["tokens"], ["丙", "丁"])
 
 
 class BpeEndpointTest(unittest.TestCase):

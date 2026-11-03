@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 import torch
 from torch import nn
@@ -15,6 +15,90 @@ from torch import nn
 from lab import bert, server as app
 from lab.auth import AuthStore
 from lab.trace_contract import enrich_trace
+
+
+class BertLoadingTest(unittest.TestCase):
+    def setUp(self):
+        self.tokenizer = Mock()
+        self.model = Mock()
+        self.auto_tokenizer = Mock()
+        self.auto_model = Mock()
+        self.auto_tokenizer.from_pretrained.return_value = self.tokenizer
+        self.auto_model.from_pretrained.return_value = self.model
+        runtime = SimpleNamespace(AutoTokenizer=self.auto_tokenizer,
+                                  AutoModelForMaskedLM=self.auto_model)
+        patches = (
+            patch.dict("sys.modules", {"transformers": runtime}),
+            patch.object(bert, "_MODEL", None),
+            patch.object(bert, "_TOKENIZER", None),
+        )
+        for item in patches:
+            item.start()
+            self.addCleanup(item.stop)
+
+    def test_complete_cache_loads_without_network_and_is_reused(self):
+        result = bert.load_bert()
+        self.assertEqual(result, (self.model, self.tokenizer))
+        self.auto_tokenizer.from_pretrained.assert_called_once_with(
+            bert.MODEL_ID, local_files_only=True)
+        self.auto_model.from_pretrained.assert_called_once_with(
+            bert.MODEL_ID, use_safetensors=True, attn_implementation="eager",
+            local_files_only=True)
+        self.model.to.assert_called_once_with("cpu")
+        self.model.eval.assert_called_once_with()
+        self.assertEqual(bert.load_bert(), result)
+        self.assertEqual(self.auto_model.from_pretrained.call_count, 1)
+
+    def test_missing_tokenizer_retries_with_downloads_enabled(self):
+        self.auto_tokenizer.from_pretrained.side_effect = [
+            OSError("tokenizer is not cached"), self.tokenizer,
+        ]
+        self.assertEqual(bert.load_bert(), (self.model, self.tokenizer))
+        self.assertEqual(self.auto_tokenizer.from_pretrained.call_args_list, [
+            call(bert.MODEL_ID, local_files_only=True),
+            call(bert.MODEL_ID, local_files_only=False),
+        ])
+        self.auto_model.from_pretrained.assert_called_once_with(
+            bert.MODEL_ID, use_safetensors=True, attn_implementation="eager",
+            local_files_only=False)
+
+    def test_incomplete_model_cache_reloads_both_components_with_downloads(self):
+        self.auto_model.from_pretrained.side_effect = [
+            OSError("weights are not cached"), self.model,
+        ]
+        self.assertEqual(bert.load_bert(), (self.model, self.tokenizer))
+        self.assertEqual(self.auto_tokenizer.from_pretrained.call_args_list, [
+            call(bert.MODEL_ID, local_files_only=True),
+            call(bert.MODEL_ID, local_files_only=False),
+        ])
+        self.assertEqual(self.auto_model.from_pretrained.call_args_list, [
+            call(bert.MODEL_ID, use_safetensors=True, attn_implementation="eager",
+                 local_files_only=True),
+            call(bert.MODEL_ID, use_safetensors=True, attn_implementation="eager",
+                 local_files_only=False),
+        ])
+
+    def test_failed_download_reports_unavailable_without_caching_partial_load(self):
+        error = OSError("checkpoint unavailable")
+        self.auto_model.from_pretrained.side_effect = error
+        with self.assertRaises(bert.BertUnavailable) as failure:
+            bert.load_bert()
+        self.assertIs(failure.exception.__cause__, error)
+        self.assertIsNone(bert._MODEL)
+        self.assertIsNone(bert._TOKENIZER)
+        self.model.to.assert_not_called()
+
+    def test_runtime_error_does_not_trigger_an_unrelated_download(self):
+        error = ValueError("invalid model configuration")
+        self.auto_model.from_pretrained.side_effect = error
+        with self.assertRaises(bert.BertUnavailable) as failure:
+            bert.load_bert()
+        self.assertIs(failure.exception.__cause__, error)
+        self.auto_model.from_pretrained.assert_called_once_with(
+            bert.MODEL_ID, use_safetensors=True, attn_implementation="eager",
+            local_files_only=True)
+        self.assertIsNone(bert._MODEL)
+        self.assertIsNone(bert._TOKENIZER)
 
 
 class FakeTokenizer:

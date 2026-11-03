@@ -1,4 +1,6 @@
 /* Shared visual shell for the generated brand mark and model detail pages. */
+[hidden] { display: none !important; }
+:is(.rnn-hero, .bpe-hero, .ngram-hero, .w2v-hero, .em-hero, .bert-hero, .models-hero) h1 { text-wrap: balance; }
 .brand-mark img,
 .auth-mark img,
 .rnn-brand-mark img {
@@ -23,6 +25,18 @@
   height: 100%;
   object-fit: contain;
 }
+
+/* Shared header guardrails. Each model page owns its palette, but header
+   controls keep the same sizing and overflow behaviour everywhere. */
+:where(.models-topbar, .topbar, .rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) { min-width: 0; }
+:where(.models-topbar, .topbar, .rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) > * { min-width: 0; }
+:where(.rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) .course-picker { min-width: 0; }
+:where(.rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) .course-picker-toggle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+:where(.rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) .course-picker-toggle strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.theme-toggle, .course-picker-toggle, .models-nav a, :where(.rnn-nav, .bpe-nav, .ngram-nav, .w2v-nav, .em-nav, .bert-nav) a { min-height: 32px; }
+.theme-toggle { line-height: 1.2; transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease; }
+.theme-toggle:focus-visible, .course-picker-toggle:focus-visible, .models-nav a:focus-visible, :where(.rnn-nav, .bpe-nav, .ngram-nav, .w2v-nav, .em-nav, .bert-nav) a:focus-visible { outline: 2px solid #7d9ed8; outline-offset: 2px; }
+.theme-toggle:active, .course-picker-toggle:active { transform: translateY(1px); }
 
 html[data-theme="dark"] .rnn-brand-mark {
   box-shadow: 0 5px 16px #07111f88;
@@ -86,4 +100,48 @@ html[data-theme="dark"] .rnn-brand-mark {
   body:has(> .topbar:not(.home-topbar)) > .topbar > .session-control small {
     display: none;
   }
+
+  :where(.rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) .course-picker-toggle { white-space: nowrap; }
+}
+
+.course-picker-panel { scrollbar-gutter: stable; }
+
+@media (max-width: 720px) {
+  :is(.rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 90px;
+    padding: 10px 12px;
+  }
+  :is(.rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) > .course-picker {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    margin: 0;
+  }
+  :is(.rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) .course-picker-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+  :is(.rnn-meta, .bpe-meta, .ngram-meta, .w2v-meta, .em-meta, .bert-meta) { display: none; }
+  :is(.rnn-nav, .bpe-nav, .ngram-nav, .w2v-nav, .em-nav, .bert-nav) {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    gap: 8px;
+  }
+  :is(.rnn-brand, .bpe-brand, .ngram-brand, .w2v-brand, .em-brand, .bert-brand) { gap: 8px; }
+  :is(.rnn-brand, .bpe-brand, .ngram-brand, .w2v-brand, .em-brand, .bert-brand) > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :is(.rnn-brand, .bpe-brand, .ngram-brand, .w2v-brand, .em-brand, .bert-brand) small { display: none; }
+  :is(.rnn-nav, .bpe-nav, .ngram-nav, .w2v-nav, .em-nav, .bert-nav) a { display:flex;align-items:center;font-size:10px;white-space:nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle, .course-picker-toggle, .model-card { transition: none !important; }
 }

@@ -30,7 +30,12 @@ _TRACE_CACHE: OrderedDict[tuple[int, int, str], tuple[dict, tuple[Any, ...]]] = 
 
 
 def load_bert() -> tuple[Any, Any]:
-    """Load the pretrained tokenizer and masked language model once, on CPU."""
+    """Load BERT once on CPU, preferring a complete local checkpoint.
+
+    A normal ``from_pretrained`` call may contact the Hub even when all files
+    are cached. Avoid that lookup for a working cache, but retain the usual
+    download behaviour when the tokenizer or model files are missing.
+    """
     global _MODEL, _TOKENIZER
     with _MODEL_LOCK:
         if _MODEL is not None and _TOKENIZER is not None:
@@ -41,11 +46,24 @@ def load_bert() -> tuple[Any, Any]:
             raise BertUnavailable(
                 "BERT 实验需要安装依赖：python -m pip install -r requirements-bert.txt"
             ) from error
-        try:
-            tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-            model = AutoModelForMaskedLM.from_pretrained(
-                MODEL_ID, use_safetensors=True, attn_implementation="eager"
+        def read_checkpoint(local_files_only: bool) -> tuple[Any, Any]:
+            tokenizer = AutoTokenizer.from_pretrained(
+                MODEL_ID, local_files_only=local_files_only
             )
+            model = AutoModelForMaskedLM.from_pretrained(
+                MODEL_ID, use_safetensors=True, attn_implementation="eager",
+                local_files_only=local_files_only,
+            )
+            return model, tokenizer
+
+        try:
+            try:
+                model, tokenizer = read_checkpoint(local_files_only=True)
+            except OSError:
+                # Transformers reports absent/incomplete cached files with
+                # OSError. Only that case warrants a network-enabled retry;
+                # other runtime/configuration errors should remain visible.
+                model, tokenizer = read_checkpoint(local_files_only=False)
             model.to("cpu")
             model.eval()
         except Exception as error:

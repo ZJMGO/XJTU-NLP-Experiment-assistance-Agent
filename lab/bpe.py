@@ -57,8 +57,12 @@ def _vocabulary(sequences: list[list[str]]) -> set[str]:
 
 
 def learn_merges(texts: tuple[str, ...], limit: int) -> tuple[list[dict], set[str]]:
+    """Learn ordered corpus rules and retain the cumulative tokenizer vocabulary."""
     sequences = [tokenize(text) for text in texts]
     sequences = [sequence for sequence in sequences if sequence]
+    # A tokenizer retains its base symbols and all learned merged symbols,
+    # even when a symbol disappears from the final training sequences.
+    vocabulary = _vocabulary(sequences)
     merges: list[dict] = []
     for rank in range(limit):
         counts: Counter[tuple[str, str]] = Counter()
@@ -67,17 +71,20 @@ def learn_merges(texts: tuple[str, ...], limit: int) -> tuple[list[dict], set[st
         if not counts:
             break
         pair, count = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[0]
-        before_vocab = len(_vocabulary(sequences))
+        before_vocab = len(vocabulary)
         sequences = [_merge_once(sequence, pair) for sequence in sequences]
-        after_vocab = len(_vocabulary(sequences))
+        vocabulary.add("".join(pair))
+        after_vocab = len(vocabulary)
         merges.append({
             "rank": rank + 1,
             "pair": list(pair),
             "count": count,
+            "training_count": count,
+            "merged_token": "".join(pair),
             "vocabulary_before": before_vocab,
             "vocabulary_after": after_vocab,
         })
-    return merges, _vocabulary(sequences)
+    return merges, vocabulary
 
 
 def trace_bpe(text: str, merges: int = 8) -> dict:
@@ -88,31 +95,48 @@ def trace_bpe(text: str, merges: int = 8) -> dict:
     initial = tokenize(text)
     if not initial:
         raise ValueError("未识别到可用 token")
-    learned, learned_vocab = learn_merges(load_training_texts(), merges)
+    training_texts = load_training_texts()
+    learned, learned_vocab = learn_merges(training_texts, merges)
     current = list(initial)
     steps = [{
         "index": 0,
         "rank": 0,
         "pair": None,
         "count": None,
+        "training_count": None,
+        "input_count": None,
+        "replacement_count": 0,
         "tokens": list(current),
         "sequence_length": len(current),
         "vocabulary_size": len(set(current)),
+        "input_vocabulary_size": len(set(current)),
     }]
+    applied: list[dict] = []
+    skipped: list[dict] = []
     for item in learned:
         pair = tuple(item["pair"])
         count = _pairs(current).get(pair, 0)
+        if count <= 0:
+            skipped.append({**item, "input_count": 0, "replacement_count": 0})
+            continue
         before = list(current)
         current = _merge_once(current, pair)
+        replacements = len(before) - len(current)
+        applied.append({**item, "input_count": count, "replacement_count": replacements})
         steps.append({
-            "index": item["rank"],
+            "index": len(applied),
             "rank": item["rank"],
             "pair": list(pair),
+            "merged_token": "".join(pair),
             "count": count,
+            "training_count": item["training_count"],
+            "input_count": count,
+            "replacement_count": replacements,
             "tokens_before": before,
             "tokens": list(current),
             "sequence_length": len(current),
             "vocabulary_size": len(set(current)),
+            "input_vocabulary_size": len(set(current)),
         })
     initial_pairs = [{"pair": list(pair), "count": count}
                      for pair, count in sorted(_pairs(initial).items(),
@@ -122,13 +146,16 @@ def trace_bpe(text: str, merges: int = 8) -> dict:
         "tokens": current,
         "initial_tokens": initial,
         "merges": merges,
-        "applied_merges": learned,
+        "learned_merges": learned,
+        "applied_merges": applied,
+        "skipped_merges": skipped,
         "steps": steps,
         "initial_pairs": initial_pairs,
         "vocabulary_size": len(learned_vocab),
+        "initial_training_vocabulary_size": learned[0]["vocabulary_before"] if learned else len(learned_vocab),
         "input_vocabulary_size": len(set(current)),
         "initial_sequence_length": len(initial),
         "final_sequence_length": len(current),
-        "training_sentences": len(load_training_texts()),
+        "training_sentences": len(training_texts),
         "scope": "BPE 在固定 CCSD 中文口语评论语料上学习高频相邻符号合并；本页只展示切分证据，不代表词元语义。",
     }
