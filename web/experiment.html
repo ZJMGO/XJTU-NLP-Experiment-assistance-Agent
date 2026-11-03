@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>零频与平滑 · 课程实验</title>
+  <link rel="stylesheet" href="/ngram-guide.css?v=2">
+  <link rel="stylesheet" href="/ngram-guide-workbench.css?v=1">
+  <link rel="stylesheet" href="/experiment-workbench.css?v=1">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=2">
+  <script src="/theme.js?v=1"></script>
+</head>
+<body>
+  <header class="experiment-topbar topbar"><a href="/experiments.html">← 课程实验列表</a><strong>课程实验 · 01</strong><nav><a href="/models.html">模型讲解与自由探索 ↗</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
+  <main class="experiment-shell">
+    <div class="experiment-heading"><span>CONTROLLED EXPERIMENT · N-GRAM</span><h1>零频与平滑：一个未见组合会发生什么？</h1><p>这是一节完整实验。指导书、准备、动手、验收与报告有各自的位置；模型讲解页仍是单独的学习资源。</p><div id="experiment-progress-pill" class="experiment-progress-pill">正在读取个人进度…</div></div>
+    <div class="experiment-workbody">
+      <nav class="experiment-nav" aria-label="本节实验栏目">
+        <button type="button" data-card="guide"><span>01 · 实验指导</span><small>目标、条件与步骤</small></button>
+        <button type="button" data-card="preview"><span>02 · 实验准备</span><small>前置知识与材料</small></button>
+        <button type="button" data-card="inlab"><span>03 · 动手实践</span><small>运行、取证与迁移</small></button>
+        <button type="button" data-card="acceptance"><span>04 · 验收与反思</span><small>证据和结论边界</small></button>
+        <button type="button" data-card="report"><span>05 · 实验报告</span><small>个人记录与导出</small></button>
+      </nav>
+      <div class="experiment-panels">
+        <section class="experiment-panel" id="card-guide" data-panel="guide">
+          <div class="panel-kicker">01 / 实验指导</div><h2>今天要证实什么？</h2><p class="panel-lead">固定语料、输入文本和 Bigram 阶数，只改变 Add-One 平滑开关。比较一个未见组合与一个已见组合的计数和概率，并说明单句结果能支持什么。</p>
+          <div class="experiment-facts"><div><small>研究问题</small><b>未见组合为什么令序列概率归零？</b></div><div><small>唯一主变量</small><b>Add-One：关闭 / 打开</b></div><div><small>预计用时</small><b>20–25 分钟</b></div></div>
+          <h3>实验路线</h3><ol class="experiment-route"><li><b>先预测</b><span>在看到运行结果前写下预期和想查的证据。</span></li><li><b>做对照</b><span>同一句运行两次，只切换平滑。</span></li><li><b>读证据</b><span>找到两类组合，核对计数并亲自算一个概率。</span></li><li><b>解释与复验</b><span>区分观察和推断，换句检验结论边界。</span></li></ol>
+          <div class="experiment-callout">完成标准：能说明两次运行只改了什么，引用两处真实计数，解释 Add-One 的作用与代价，且不把单句困惑度当成泛化结论。</div>
+          <button type="button" class="experiment-primary" data-open-card="preview">先做实验准备 →</button>
+        </section>
+        <section class="experiment-panel" id="card-preview" data-panel="preview" hidden>
+          <div class="panel-kicker">02 / 实验准备</div><h2>开始前，先确认三个概念</h2><p class="panel-lead">这部分帮助你判断是否需要回看知识点。准备情况不会替代后面的实验运行。</p>
+          <div class="preview-list"><article><b>① Bigram 看什么？</b><p>当前目标词元与前一个词元组成一个局部组合。</p></article><article><b>② 未见组合和未见上下文有何不同？</b><p>前者可满足“上下文出现过、组合没有”；后者连分母的上下文计数都是 0。</p></article><article><b>③ 困惑度能说明什么？</b><p>在同一词元划分和输入下，它反映模型给该序列的概率；它不衡量语义理解。</p></article></div>
+          <details class="experiment-resource"><summary>需要补基础？查看独立的 N-gram 模型讲解</summary><p>知识讲解是单独页面；返回后，这里的实验进度仍会保留。</p><a href="/ngram.html#ngram-overview">打开 N-gram 知识页 ↗</a></details>
+          <div class="experiment-callout">本节使用固定中文评论语料。自由输入在动手阶段会先检查词表覆盖；含 OOV 的文本不会用于本节的困惑度对照。</div>
+          <button type="button" class="experiment-primary" data-open-card="inlab">进入动手实践 →</button>
+        </section>
+        <section class="experiment-panel experiment-inlab" id="card-inlab" data-panel="inlab" hidden>
+          <div class="panel-kicker">03 / 动手实践</div><h2>沿实验步骤完成一组对照</h2><p class="panel-lead">这里运行真实模型统计并保存你的预测和证据。可随时切到“实验指导”回看任务。</p>
+          <div class="guide-layout"><aside class="guide-side"><h2>当前实验的八步路径</h2><ol id="guide-steps"></ol></aside><section class="guide-card" id="guide-task"><div class="guide-card-head"><span id="guide-stage-label">正在读取进度…</span><button id="guide-reset" type="button">重新开始本节</button></div><div class="guide-progress"><i id="guide-progress-bar"></i></div><p class="guide-stage-goal" id="guide-stage-goal">正在读取实验任务…</p><div id="guide-content" aria-live="polite"><div class="guide-skeleton" aria-label="正在读取实验任务"><span></span><span></span><span></span></div></div><div id="guide-error" class="guide-error" role="alert" hidden></div></section><aside class="guide-rail" aria-label="本次运行的证据与笔记"><section class="guide-rail-card"><small>固定条件</small><h2>同一句、同一 Bigram</h2><p>只切换 Add-One 开关。</p></section><section class="guide-rail-card"><small>实时证据</small><div id="guide-live-evidence">运行后显示关键数据。</div></section><section class="guide-rail-card"><small>我的过程记录</small><div id="guide-live-journal">先留下预测，再运行模型。</div></section></aside></div>
+        </section>
+        <section class="experiment-panel" id="card-acceptance" data-panel="acceptance" hidden><div class="panel-kicker">04 / 验收与反思</div><h2>用证据检查自己是否真正完成实验</h2><p class="panel-lead">本页展示已经发生的操作与尚缺的环节，不根据一段自由文字自动宣布“完全掌握”。</p><div id="experiment-acceptance" class="experiment-checklist">正在读取实验记录…</div><button type="button" class="experiment-primary" data-open-card="inlab">返回动手实践 →</button></section>
+        <section class="experiment-panel" id="card-report" data-panel="report" hidden><div class="panel-kicker">05 / 实验报告</div><h2>把一次运行写成可复核的记录</h2><p class="panel-lead">记录包含预测、唯一变量、真实数值、迁移结果和结论边界。正文由学生自己写，平台只附运行证据。</p><div id="experiment-report">完成动手实践后，这里会出现你的实验记录。</div><button type="button" class="experiment-primary" data-open-card="inlab">返回动手实践 →</button></section>
+      </div>
+    </div>
+  </main>
+  <script src="/experiment-workbench.js?v=1"></script>
+  <script src="/ngram-guide.js?v=3"></script>
+  <script src="/session.js?v=2"></script>
+</body>
+</html>

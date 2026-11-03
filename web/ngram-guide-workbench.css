@@ -1,0 +1,54 @@
+/* Keep the current task, evidence, and student notes in one workbench. */
+.guide-wrap{max-width:1420px;padding-top:24px}
+.guide-top{flex-wrap:wrap}
+.guide-hero{padding:22px 28px}
+.guide-hero h1{font-size:27px}
+.guide-hero p{font-size:14px}
+.guide-conditions{margin-top:12px}
+.guide-layout{grid-template-columns:210px minmax(0,1fr) 258px;gap:16px;margin-top:17px;align-items:start}
+.guide-side{position:sticky;top:18px}
+.guide-side li{padding:5px 0}
+.guide-card{min-height:480px}
+.guide-card-head{margin-bottom:12px}
+.guide-progress{height:6px;border-radius:9px;background:#e6eff0;overflow:hidden}
+.guide-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#26877e,#65bbb0);transition:width .25s ease}
+.guide-stage-goal{margin:10px 0 22px!important;font-size:12px!important;color:#73869a!important}
+.guide-rail{display:grid;gap:12px;position:sticky;top:18px}
+.guide-rail-card{padding:16px;border:1px solid #dce7ee;border-radius:13px;background:#fff}
+.guide-rail-card small{display:block;color:#318b83;font-size:11px;font-weight:800;letter-spacing:.08em}
+.guide-rail-card h2{margin:8px 0;font-size:15px}
+.guide-rail-card p,.guide-rail-card div,.guide-rail-card a{color:#63778c;font-size:12px;line-height:1.65}
+.guide-rail-card summary{cursor:pointer;color:#367b75;font-size:12px;font-weight:700}
+.guide-rail-card a{color:#227b71}
+.guide-rail-card .metric{margin-top:10px;padding:9px;border-radius:8px;background:#f2f8f7}
+.guide-rail-card .metric b,.guide-rail-card .metric span{display:block}
+.guide-rail-card .metric b{color:#265c5b;font-size:15px}
+.guide-rail-card .metric span{font-size:11px;color:#718898}
+.guide-rail-card .journal-item{padding:9px 0;border-top:1px solid #e4ecef;white-space:pre-wrap;word-break:break-word}
+.guide-rail-card .journal-item:first-child{border-top:0}
+.guide-rail-card .journal-item b{display:block;color:#315a60;font-size:11px}
+.guide-token-strip{display:flex;gap:6px;overflow-x:auto;padding:12px 2px;margin:12px 0;border-bottom:1px solid #e3ecf0}
+.guide-token-strip button{flex:0 0 auto;min-width:40px;margin:0;padding:8px 6px;border:1px solid #d7e5eb;border-radius:8px;background:#f7fafb;color:#455f72;cursor:pointer}
+.guide-token-strip button:hover,.guide-token-strip button.active{border-color:#27857d;background:#eaf7f4;color:#185f59}
+.guide-token-strip small{display:block;font-size:10px;color:#8ba0aa}
+.guide-inspector{padding:12px 15px;border:1px solid #cfe5e0;border-radius:9px;background:#f3faf8;color:#426c6b;font-size:13px;line-height:1.7}
+.guide-inspector b{color:#236e68}
+.guide-hint-list{display:grid;gap:7px;margin-top:9px}
+.guide-hint-card{padding:11px 13px;border:1px solid #d5e5e1;border-radius:9px;background:#f6faf9;color:#476b6c;font-size:13px;line-height:1.65}
+.guide-hint-card b{display:block;margin-bottom:3px;color:#257a72;font-size:11px}
+.guide-skeleton{display:grid;gap:17px;padding:24px 0}
+.guide-skeleton span{height:17px;border-radius:8px;background:linear-gradient(90deg,#edf4f4,#f8fbfb,#edf4f4);background-size:200% 100%;animation:guide-loading 1.4s linear infinite}
+.guide-skeleton span:nth-child(1){width:48%;height:25px}
+.guide-skeleton span:nth-child(2){width:89%}
+.guide-skeleton span:nth-child(3){width:72%}
+@keyframes guide-loading{to{background-position:-200% 0}}
+.guide-card button:focus-visible,.guide-token-strip button:focus-visible,.guide-side a:focus-visible{outline:3px solid #7dc8bd;outline-offset:2px}
+html[data-theme="dark"] .guide-rail-card{background:#182338;border-color:#30415f}
+html[data-theme="dark"] .guide-rail-card h2,html[data-theme="dark"] .guide-rail-card .metric b,html[data-theme="dark"] .guide-rail-card .journal-item b{color:#dcecf3}
+html[data-theme="dark"] .guide-rail-card .metric,html[data-theme="dark"] .guide-inspector,html[data-theme="dark"] .guide-hint-card,html[data-theme="dark"] .guide-token-strip button{background:#202d46;border-color:#40516d;color:#c3d7e4}
+html[data-theme="dark"] .guide-rail-card .journal-item,html[data-theme="dark"] .guide-token-strip{border-color:#30415f}
+html[data-theme="dark"] .guide-progress{background:#2a3a50}
+html[data-theme="dark"] .guide-stage-goal{color:#a8bbce!important}
+@media(max-width:1160px){.guide-layout{grid-template-columns:190px minmax(0,1fr)}.guide-rail{grid-column:2;position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.guide-layout{grid-template-columns:1fr}.guide-side,.guide-rail{grid-column:1;position:static}.guide-rail{grid-template-columns:1fr 1fr}.guide-card{min-height:0}.guide-hero h1{font-size:25px}}
+@media(max-width:520px){.guide-rail{grid-template-columns:1fr}.guide-wrap{padding-left:12px;padding-right:12px}.guide-hero{padding:17px}.guide-card{padding:18px}.guide-side{padding:15px}}

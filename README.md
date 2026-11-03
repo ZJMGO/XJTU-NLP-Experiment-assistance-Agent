@@ -29,7 +29,7 @@ if (-not (Test-Path config.local.ps1)) { Copy-Item config.example.ps1 config.loc
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-该脚本会加载 `config.local.ps1`，优先使用项目 `.venv` 的 Python，在后台启动服务并把运行日志写入 `artifacts/server.stdout.log` 与 `artifacts/server.stderr.log`。若 8000 端口上的服务已经运行，脚本只显示访问地址，不会重复启动；更改后端代码后需重启服务。
+该脚本会加载 `config.local.ps1`，优先使用项目 `.venv` 的 Python，在后台启动服务并把运行日志写入 `artifacts/server.stdout.log` 与 `artifacts/server.stderr.log`。若 8000 端口上的服务已经运行，普通启动只显示访问地址；更改后端代码后，运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart` 重新加载代码。`-Restart` 只会停止确认是 `python -m lab.server` 的占用进程。
 
 然后打开 http://127.0.0.1:8000 。首次使用时还没有账号，请先点“注册”，使用 `config.local.ps1` 中的 `NLP_INVITE_CODE` 创建自己的账号，之后再用账号和密码登录。默认最多注册 12 人，每个账号每天最多提问 Agent 40 次；可通过 `NLP_MAX_USERS` 和 `NLP_AGENT_DAILY_LIMIT` 调整。小型分类实验的语料子集和初始模型权重已附带；若需要重新制作，运行 `.\.venv\Scripts\python.exe scripts/prepare_data.py` 和 `.\.venv\Scripts\python.exe -m lab.train`。每个账号首次使用时复制一份初始模型；当前模型和训练记录保存在 `artifacts/users/<账号ID>/`，每次新训练的独立权重保存在其 `runs/` 目录。同一时刻只运行一个训练任务，其他训练请求会提示稍后重试。
 
@@ -42,6 +42,8 @@ BERT 服务最多保留最近两条输入的计算结果；同一输入切换层
 首页的“欲证 Agent”面板采用“先写预测 → 查看本次运行数值 → 自己解释 → 获取针对性提示”的流程。右侧可切换输入编码、Padding Mask、Encoder 表示三个实验主题，分别读取真实的分词与词表 ID、词向量加位置向量、有无 mask 的注意力对照，以及注意力和 FFN 前后的表示。大模型按问题调用对应的本地实验工具，也可用程序检查学生填写的 mask 代码。模型在服务端运行工具，网页只接收回答和可定位到结构图的证据。欲证回答以安全的文本节点展示，常见强调和代码格式会正常渲染。目前预测和解释只保留在当前页面会话，尚未建立教师可查看的持久实验记录。当前默认接入 DeepSeek 的 OpenAI 兼容接口，单机开发或小组演示由**运行服务的团队成员**在 `config.local.ps1` 填写密钥；学生只输入课程账号与密码。
 
 “输入编码”现有一节可独立完成的引导任务：先用简短概念卡了解 ID、词向量和位置向量；预测同一字换位置后的变化；读取当前账号模型两次真实前向推理的 ID、完整向量距离和单维相加；根据错误选项获得具体提示；最后换一个字完成迁移练习。选择“不确定”也能继续，点击案例链接可跳到结构图中的对应输入向量。概念选择由程序核对，学生的自由文字暂不自动判分，也不持久保存。
+
+课程实验从 `/experiments.html` 进入，与 `/models.html` 的模型讲解和自由探索分开。首节 N-gram / Add-One 在 `/experiment.html`，工作台分为实验指导、实验准备、动手实践、验收与反思、实验报告五栏；目前后续实验仅展示规划入口。旧 `/ngram-guide.html` 会跳转到新工作台。首节学生按“预测 → 未平滑基线 → Add-One 对照 → 选取两处计数证据并计算 → 解释 → 换句复验 → 归档”完成任务；服务端固定 Bigram、语料与首句，只切换平滑，核对所选位置及概率。动手实践栏可逐词元查看计数；验收栏显示已完成的过程，报告栏汇集学生文字和运行证据。进度、已查看的提示和实验记录按账号保存在 `artifacts/users/<账号ID>/ngram_lesson.json`；模型知识页可单独打开，返回实验后进度保留。自由输入先检查训练词表覆盖，OOV 文本不会用于困惑度对照。解释阶段可选用已配置的大模型依据核对过的证据追问，消耗该账号的 Agent 调用额度；未配置密钥仍可用分层提示完成实验。开放式解释由学生自己写，当前不自动判定其科学性。
 
 默认地址是 `https://api.deepseek.com`，默认模型名为 `deepseek-flash`；如更换服务，可设置 `NLP_AGENT_BASE_URL` 和 `NLP_AGENT_MODEL`。配置需要在**启动服务前**加载。未配置密钥时，Agent 对话按钮不可用，但“查看有无 mask 对照”仍会调用本地模型并显示可跳转的证据。Agent 不会自动重训模型。
 

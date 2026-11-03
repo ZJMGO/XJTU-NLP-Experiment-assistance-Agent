@@ -1,3 +1,5 @@
+param([switch]$Restart)
+
 $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $projectRoot
@@ -14,8 +16,23 @@ if (-not $env:NLP_INVITE_CODE) {
 
 $existing = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($existing) {
-    Write-Host "Server is already running: http://127.0.0.1:8000"
-    exit 0
+    if (-not $Restart) {
+        Write-Host "Server is already running: http://127.0.0.1:8000"
+        Write-Host "After backend code changes, run: powershell -ExecutionPolicy Bypass -File `"$($MyInvocation.MyCommand.Path)`" -Restart"
+        exit 0
+    }
+    $serverProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$($existing.OwningProcess)"
+    if (-not $serverProcess -or $serverProcess.CommandLine -notmatch '(?i)-m\s+lab\.server(?:\s|$)') {
+        throw "Port 8000 is occupied by another process; refusing to stop it."
+    }
+    Stop-Process -Id $existing.OwningProcess -ErrorAction Stop
+    for ($attempt = 0; $attempt -lt 20; $attempt++) {
+        if (-not (Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue)) { break }
+        Start-Sleep -Milliseconds 150
+    }
+    if (Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue) {
+        throw "The previous server is still using port 8000."
+    }
 }
 
 $logDirectory = Join-Path $projectRoot "artifacts"

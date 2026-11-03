@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课程实验 · 欲证</title>
+  <link rel="stylesheet" href="/experiments.css?v=1">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=2">
+  <script src="/theme.js?v=1"></script>
+</head>
+<body>
+  <header class="experiments-topbar topbar"><a class="experiments-brand" href="/experiments.html">课程实验</a><nav><a href="/models.html">模型讲解与自由探索 ↗</a><a href="/">平台首页</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
+  <main class="experiments-main">
+    <div class="experiments-intro"><span>COURSE EXPERIMENTS</span><h1>从问题出发，完成一次可核对的实验</h1><p>每节实验有自己的指导、准备、动手、验收和报告。模型知识页作为学习资源单独打开；实验进度留在这里。</p></div>
+    <section class="experiment-list" aria-label="课程实验列表">
+      <a class="experiment-entry available" href="/experiment.html#/guide"><span class="entry-index">01</span><div><div class="entry-heading"><h2>零频与平滑：一个未见组合会发生什么？</h2><span class="entry-status" id="ngram-course-status">可开始</span></div><p>固定句子和 Bigram，只改变 Add-One；先预测，再运行、取证、解释和换句复验。</p><div class="entry-tags"><span>N-gram · Add-One</span><span>20–25 分钟</span><span>有真实运行记录</span></div></div><strong aria-hidden="true">→</strong></a>
+      <div class="experiment-entry planned"><span class="entry-index">02</span><div><div class="entry-heading"><h2>词元是如何合并出来的？</h2><span class="entry-status">指导书设计中</span></div><p>围绕 BPE 的规则学习、词表变化与新文本迁移设计对照实验。</p><div class="entry-tags"><span>BPE</span></div></div></div>
+      <div class="experiment-entry planned"><span class="entry-index">03</span><div><div class="entry-heading"><h2>上下文如何训练出词向量？</h2><span class="entry-status">指导书设计中</span></div><p>构造 CBOW 与 Skip-gram 样本，区分输入表示与训练目标。</p><div class="entry-tags"><span>Embedding · Word2Vec</span></div></div></div>
+      <div class="experiment-entry planned"><span class="entry-index">04</span><div><div class="entry-heading"><h2>前文变化会传到多远？</h2><span class="entry-status">指导书设计中</span></div><p>用等长文本对照追踪顺序模型的状态和门控。</p><div class="entry-tags"><span>RNN · LSTM · GRU</span></div></div></div>
+      <div class="experiment-entry planned"><span class="entry-index">05</span><div><div class="entry-heading"><h2>Padding Mask 改变了哪一处计算？</h2><span class="entry-status">指导书设计中</span></div><p>固定模型权重与文本，对照 PAD 列注意力和分类输出。</p><div class="entry-tags"><span>Transformer Encoder</span></div></div></div>
+      <div class="experiment-entry planned"><span class="entry-index">06</span><div><div class="entry-heading"><h2>右侧上下文如何影响遮盖词预测？</h2><span class="entry-status">指导书设计中</span></div><p>固定掩码位置和候选词，分析不同上下文下的预测证据。</p><div class="entry-tags"><span>BERT MLM</span></div></div></div>
+    </section>
+    <p class="experiments-footnote">灰色条目是教学任务规划，模型运行页已单独开放，不代表这些实验指导书已经完成。</p>
+  </main>
+  <script src="/experiments.js?v=1"></script>
+  <script src="/session.js?v=2"></script>
+</body>
+</html>

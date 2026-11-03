@@ -29,7 +29,7 @@
     $('lesson-perplexity-note').textContent=`${t.steps.length} 个目标词元，包含句末 <EOS>。`;
   }
   function move(delta){if(!app.trace)return;stop();app.index=Math.max(0,Math.min(app.trace.steps.length-1,app.index+delta));render()}
-  async function run(text){stop();if(!text.trim()){$('ngram-error').hidden=false;$('ngram-error').textContent='请输入一段文本';return}$('ngram-error').hidden=true;$('ngram-run').disabled=true;$('ngram-perplexity').textContent='正在统计…';try{const response=await fetch('/api/ngram/trace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,order:Number($('ngram-order').value),smoothing:$('ngram-smoothing').checked})});const result=await response.json();if(!response.ok)throw new Error(result.error||'统计失败');app.trace=result;app.index=0;$('ngram-position').max=String(result.steps.length-1);render()}catch(error){$('ngram-error').hidden=false;$('ngram-error').textContent=error.message;$('ngram-perplexity').textContent='运行失败'}finally{$('ngram-run').disabled=false}}
+  async function run(text, targetIndex=0){stop();if(!text.trim()){$('ngram-error').hidden=false;$('ngram-error').textContent='请输入一段文本';return}$('ngram-error').hidden=true;$('ngram-run').disabled=true;$('ngram-perplexity').textContent='正在统计…';try{const response=await fetch('/api/ngram/trace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,order:Number($('ngram-order').value),smoothing:$('ngram-smoothing').checked})});const result=await response.json();if(!response.ok)throw new Error(result.error||'统计失败');app.trace=result;app.index=Math.max(0,Math.min(result.steps.length-1,targetIndex));$('ngram-position').max=String(result.steps.length-1);render()}catch(error){$('ngram-error').hidden=false;$('ngram-error').textContent=error.message;$('ngram-perplexity').textContent='运行失败'}finally{$('ngram-run').disabled=false}}
   $('ngram-run').addEventListener('click',()=>run($('ngram-text').value));$('ngram-example').addEventListener('click',()=>{$('ngram-text').value='虽然外观很好看，但是电池不耐用。';run($('ngram-text').value)});
   $('ngram-prev').addEventListener('click',()=>move(-1));$('ngram-next').addEventListener('click',()=>move(1));$('ngram-position').addEventListener('input',event=>{stop();app.index=Number(event.target.value);render()});
   $('ngram-play').addEventListener('click',()=>{if(!app.trace)return;if(app.timer){stop();render();return}if(app.index===app.trace.steps.length-1)app.index=0;app.timer=setInterval(()=>{if(app.index>=app.trace.steps.length-1){stop();render();return}app.index++;render()},1000);render()});
@@ -50,5 +50,8 @@
   });
   document.querySelectorAll('[data-ngram-jump]').forEach(button=>button.addEventListener('click',()=>document.getElementById(button.dataset.ngramJump)?.scrollIntoView({behavior:'smooth',block:'start'})));
   $('ngram-text').addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();run($('ngram-text').value)}});
-  run($('ngram-text').value);
+  const params=new URLSearchParams(location.search),linkedText=params.get('text');
+  if(linkedText&&linkedText.length<=240){$('ngram-text').value=linkedText;const order=Number(params.get('order'));if([1,2,3].includes(order))$('ngram-order').value=String(order);if(['0','1'].includes(params.get('smoothing')))$('ngram-smoothing').checked=params.get('smoothing')==='1';}
+  const linkedIndex=Number(params.get('index'));
+  run($('ngram-text').value,Number.isInteger(linkedIndex)&&linkedIndex>=0?linkedIndex:0);
 })();
