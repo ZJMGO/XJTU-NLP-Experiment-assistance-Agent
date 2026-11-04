@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const app = {trace:null, index:0, timer:null};
+  const app = {trace:null, index:0, timer:null, serial:0};
   const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = value => Number(value).toFixed(3);
   const norm = values => Math.sqrt(values.reduce((sum,value)=>sum+value*value,0));
@@ -35,14 +35,16 @@
     $('gru-probabilities').innerHTML=t.labels.map((label,index)=>`<div class="rnn-probability"><span>${esc(label)}</span><div><i style="width:${(t.probabilities[index]*100).toFixed(1)}%"></i></div><b>${(t.probabilities[index]*100).toFixed(1)}%</b></div>`).join('');
     $('gru-model-facts').innerHTML=`<span>${t.hidden_dim} 维隐藏状态</span><span>${t.parameter_count.toLocaleString()} 个参数</span><span>${t.unknown_tokens} 个未知词元</span>`;
     $('gru-result').textContent=`${t.labels[t.probabilities.indexOf(Math.max(...t.probabilities))]} · ${(Math.max(...t.probabilities)*100).toFixed(1)}%`;$('gru-source').textContent=t.text;
+    document.dispatchEvent(new CustomEvent('nlp-sequence-view',{detail:{trace:t,query:app.index}}));
   }
   function revealEvidence(){const panel=document.querySelector('.rnn-evidence-more');if(panel)panel.open=true}
   function move(delta){if(!app.trace)return;stop();app.index=Math.max(0,Math.min(app.trace.steps.length-1,app.index+delta));revealEvidence();render()}
-  async function run(text){stop();if(!text.trim()){$('gru-error').hidden=false;$('gru-error').textContent='请输入包含汉字的中文文本';$('gru-result').textContent='等待输入';$('gru-source').textContent='';return}$('gru-error').hidden=true;$('gru-run').disabled=true;$('gru-result').textContent='正在运行模型…';try{const response=await fetch('/api/gru/trace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});const result=await response.json();if(!response.ok)throw new Error(result.error||'模型运行失败');app.trace=result;app.index=0;$('gru-token').max=String(result.steps.length-1);render()}catch(error){$('gru-error').hidden=false;$('gru-error').textContent=error.message;$('gru-result').textContent='运行失败'}finally{$('gru-run').disabled=false}}
+  async function run(text){const serial=++app.serial;stop();app.trace=null;app.index=0;$('gru-sequence').replaceChildren();$('gru-diagram').replaceChildren();$('gru-token').max='0';$('gru-token').value='0';$('gru-prev').disabled=true;$('gru-next').disabled=true;$('gru-play').disabled=true;$('gru-result').textContent='等待新运行';$('gru-source').textContent='';document.dispatchEvent(new CustomEvent('nlp-sequence-run-start'));if(!text.trim()){$('gru-error').hidden=false;$('gru-error').textContent='请输入包含汉字的中文文本';$('gru-result').textContent='等待输入';$('gru-run').disabled=false;return}$('gru-error').hidden=true;$('gru-run').disabled=true;$('gru-result').textContent='正在运行模型…';try{const response=await fetch('/api/gru/trace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});const result=await response.json();if(serial!==app.serial)return;if(!response.ok)throw new Error(result.error||'模型运行失败');app.trace=result;app.index=0;$('gru-token').max=String(result.steps.length-1);$('gru-play').disabled=false;render()}catch(error){if(serial!==app.serial)return;$('gru-error').hidden=false;$('gru-error').textContent=error.message;$('gru-result').textContent='运行失败'}finally{if(serial===app.serial)$('gru-run').disabled=false}}
   $('gru-run').addEventListener('click',()=>run($('gru-text').value));$('gru-example').addEventListener('click',()=>{$('gru-text').value='前几天还觉得系统很流畅，后来使用中却频繁卡顿。';run($('gru-text').value)});
   $('gru-prev').addEventListener('click',()=>move(-1));$('gru-next').addEventListener('click',()=>move(1));$('gru-token').addEventListener('input',event=>{stop();app.index=Number(event.target.value);revealEvidence();render()});
   $('gru-play').addEventListener('click',()=>{if(!app.trace)return;if(app.timer){stop();render();return}if(app.index===app.trace.steps.length-1)app.index=0;app.timer=setInterval(()=>{if(app.index>=app.trace.steps.length-1){stop();render();return}app.index++;render()},1150);render()});
   $('gru-sequence').addEventListener('click',event=>{const button=event.target.closest('[data-gru-index]');if(button){stop();app.index=Number(button.dataset.gruIndex);revealEvidence();render()}});
   $('gru-text').addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();run($('gru-text').value)}});
+  window.pauseSequenceDemo=stop;
   run($('gru-text').value);
 })();

@@ -1,0 +1,320 @@
+/* RNN's course and evidence workbench use the same shell tokens as Transformer. */
+.rnn-page .agent-shell,
+.rnn-page .rnn-course {
+  margin: 40px 0 0;
+  padding: 32px;
+  border: 1px solid var(--visual-line);
+  border-radius: var(--visual-radius, 14px);
+  background: var(--visual-surface);
+  color: var(--visual-ink);
+  scroll-margin-top: var(--visual-header-offset, 88px);
+}
+.rnn-page .agent-shell { background: linear-gradient(135deg, var(--visual-surface), var(--visual-accent-soft)); }
+.rnn-page .agent-heading { gap: 24px; margin-bottom: 24px; }
+.rnn-page .agent-heading > div { min-width: 0; }
+.rnn-page .agent-heading h2,
+.rnn-page .rnn-course-heading h2 { color: var(--visual-ink); font-size: 28px; line-height: 1.4; letter-spacing: -.025em; margin: 8px 0 10px; }
+.rnn-page .agent-heading p { max-width: 820px; font-size: 14px; line-height: 1.8; color: var(--visual-muted); }
+.rnn-page .rnn-course-eyebrow,
+.rnn-page .rnn-section-number { color: var(--visual-accent); font-size: 11px; font-weight: 800; line-height: 1.6; letter-spacing: .12em; }
+.rnn-page .agent-grid { grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); gap: 20px; align-items: start; }
+.rnn-page :is(.agent-chat, .agent-evidence) { min-width: 0; background: var(--visual-surface); border-color: var(--visual-line); border-radius: 14px; }
+.rnn-page .agent-status { max-width: 100%; flex: 0 1 auto; white-space: normal; line-height: 1.6; background: var(--visual-accent-soft); border-color: var(--visual-line); color: var(--visual-accent); }
+.rnn-page .agent-status.offline { background: var(--visual-soft); border-color: var(--visual-line); color: var(--visual-muted); }
+.rnn-page .agent-thread { min-height: 300px; max-height: 520px; padding: 22px; gap: 14px; scrollbar-width: thin; }
+.rnn-page .agent-message { padding: 14px 16px; background: var(--visual-soft); color: var(--visual-ink); overflow-wrap: anywhere; }
+.rnn-page .agent-message.user { background: var(--visual-accent-soft); color: var(--visual-ink); }
+.rnn-page .agent-message small { font-size: 11px; color: var(--visual-accent); }
+.rnn-page .agent-message p,
+.rnn-page .agent-message-body p { font-size: 14px; line-height: 1.8; }
+.rnn-page .agent-message-body strong { color: var(--visual-ink); }
+.rnn-page .agent-message-body code { background: var(--visual-canvas); color: var(--visual-accent); }
+.rnn-page .agent-starters { padding: 0 22px 18px; gap: 8px; }
+.rnn-page .agent-starters button { min-height: 34px; padding: 7px 12px; font-size: 12px; border-color: var(--visual-line); background: var(--visual-accent-soft); color: var(--visual-accent); cursor: pointer; }
+.rnn-page .agent-form { padding: 18px 22px 16px; border-color: var(--visual-line); }
+.rnn-page .agent-form label { font-size: 12px; color: var(--visual-muted); }
+.rnn-page .agent-form > div { align-items: flex-end; }
+.rnn-page .agent-form textarea,
+.rnn-page .agent-journal textarea,
+.rnn-page .rnn-course textarea,
+.rnn-page .rnn-course select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--visual-line);
+  border-radius: 9px;
+  background: var(--visual-canvas);
+  color: var(--visual-ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.rnn-page :is(.agent-form textarea, .agent-journal textarea, .rnn-course textarea) { display: block; resize: vertical; min-height: 72px; }
+.rnn-page :is(.agent-form textarea, .agent-journal textarea, .rnn-course textarea)::placeholder { color: var(--visual-muted); opacity: .8; }
+.rnn-page :is(.agent-form button, .agent-journal button, .rnn-action-row > button, .rnn-training-controls > button, .rnn-version-controls > button) {
+  min-height: 40px;
+  padding: 10px 14px;
+  border: 1px solid #7559c5;
+  border-radius: 9px;
+  background: #7559c5;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rnn-page :is(.agent-shell, .rnn-course) button:disabled { opacity: .5; cursor: not-allowed; }
+.rnn-page :is(.agent-shell, .rnn-course) :is(button, textarea, select, a):focus-visible { outline: 2px solid #a58cdd; outline-offset: 3px; }
+.rnn-page .agent-footnote { padding: 0 22px 20px; font-size: 12px; line-height: 1.7; color: var(--visual-muted); }
+.rnn-page .agent-evidence-head { padding: 19px 20px; border-color: var(--visual-line); }
+.rnn-page .agent-evidence-head small { font-size: 10px; color: var(--visual-accent); }
+.rnn-page .agent-evidence-head h3 { font-size: 17px; line-height: 1.5; color: var(--visual-ink); }
+.rnn-page .rnn-evidence-mark { padding: 5px 9px; border: 1px solid var(--visual-line); border-radius: 7px; background: var(--visual-accent-soft); color: var(--visual-accent); font-size: 11px; font-weight: 800; }
+.rnn-page .agent-lessons { padding: 16px 20px 10px; gap: 7px; }
+.rnn-page .agent-lessons button { min-height: 40px; padding: 8px 4px; font-size: 12px; border-color: var(--visual-line); background: var(--visual-soft); color: var(--visual-muted); }
+.rnn-page :is(.agent-lessons button.active, .agent-lessons button[aria-pressed="true"]) { background: var(--visual-accent-soft); border-color: var(--visual-accent); color: var(--visual-accent); box-shadow: none; }
+.rnn-page .agent-lesson-goal { padding: 0 20px 16px; font-size: 13px; line-height: 1.75; color: var(--visual-muted); }
+.rnn-page .agent-journal { padding: 18px 20px; border-color: var(--visual-line); }
+.rnn-page .agent-journal label { font-size: 13px; line-height: 1.6; color: var(--visual-ink); }
+.rnn-page .agent-journal p { font-size: 12px; line-height: 1.75; color: var(--visual-muted); }
+.rnn-page .agent-journal :is(#agent-journal-status, #agent-journal-result) { color: var(--visual-muted); font-size: 12px; line-height: 1.75; }
+.rnn-page .agent-evidence-heading { padding: 18px 20px 0; font-size: 13px; color: var(--visual-ink); }
+.rnn-page .agent-evidence-body { min-height: 140px; padding: 16px 20px 20px; font-size: 13px; line-height: 1.8; color: var(--visual-muted); }
+.rnn-page .agent-checklist { margin: 0 20px 20px; padding: 14px; background: var(--visual-accent-soft); border-color: var(--visual-line); font-size: 12px; line-height: 1.8; color: var(--visual-muted); }
+.rnn-page .agent-checklist b { color: var(--visual-accent); }
+.rnn-page :is(.evidence-input, .evidence-metrics strong) { color: var(--visual-ink); }
+.rnn-page .evidence-metrics > div { min-width: 0; background: var(--visual-soft); border-color: var(--visual-line); }
+.rnn-page .evidence-metrics small { color: var(--visual-muted); font-size: 11px; line-height: 1.6; }
+.rnn-page .evidence-metrics strong { font-size: 17px; overflow-wrap: anywhere; }
+.rnn-page .evidence-note { color: var(--visual-muted); font-size: 12px; line-height: 1.8; }
+.rnn-page .evidence-vectors { background: var(--visual-canvas); border-color: var(--visual-line); color: var(--visual-ink); font-size: 12px; line-height: 1.9; }
+.rnn-page .evidence-jumps button { background: var(--visual-soft); border-color: var(--visual-line); color: var(--visual-accent); font-size: 12px; }
+
+/* Eight sections share the visual hierarchy of the Transformer course. */
+.rnn-page .rnn-course-heading { max-width: 900px; margin: 0 auto 44px; text-align: center; }
+.rnn-page .rnn-course-heading h2 { font-size: 32px; margin: 10px 0 14px; }
+.rnn-page .rnn-course-heading p { color: var(--visual-muted); font-size: 15px; line-height: 1.9; margin: 0; }
+.rnn-page .rnn-course-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 40px; }
+.rnn-page .rnn-course-toc { position: sticky; top: var(--visual-header-offset, 88px); align-self: start; display: grid; gap: 6px; }
+.rnn-page .rnn-course-toc strong { font-size: 11px; line-height: 1.6; letter-spacing: .1em; color: var(--visual-accent); padding: 0 10px 10px; }
+.rnn-page .rnn-course-toc a { display: block; min-height: 36px; padding: 8px 10px; border-left: 2px solid var(--visual-line); color: var(--visual-muted); text-decoration: none; font-size: 13px; line-height: 1.6; }
+.rnn-page .rnn-course-toc a:hover,
+.rnn-page .rnn-course-toc a.active,
+.rnn-page .rnn-course-toc a[aria-current] { border-color: var(--visual-accent); background: var(--visual-accent-soft); color: var(--visual-accent); }
+.rnn-page .rnn-course-toc a.rnn-toc-return { margin-top: 8px; color: var(--visual-accent); }
+.rnn-page .rnn-course-content { min-width: 0; }
+.rnn-page .rnn-course-section { margin: 0 0 38px; padding: 0 0 38px; border-bottom: 1px solid var(--visual-line); scroll-margin-top: var(--visual-header-offset, 88px); }
+.rnn-page .rnn-course-section:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+.rnn-page .rnn-course-section h3 { margin: 9px 0 16px; color: var(--visual-ink); font-size: 24px; line-height: 1.4; letter-spacing: -.02em; }
+.rnn-page .rnn-course-section > p { max-width: 890px; margin: 0 0 22px; color: var(--visual-muted); font-size: 15px; line-height: 1.9; }
+.rnn-page .rnn-course :is(p, strong, code) { overflow-wrap: anywhere; }
+.rnn-page .rnn-course p > code { padding: 2px 4px; border-radius: 4px; background: var(--visual-soft); color: var(--visual-accent); font-size: .9em; }
+.rnn-page .rnn-concept-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 24px 0; }
+.rnn-page .rnn-concept-flow span { padding: 10px 13px; border: 1px solid var(--visual-line); border-radius: 9px; background: var(--visual-accent-soft); color: var(--visual-accent); font-size: 12px; line-height: 1.5; font-weight: 700; }
+.rnn-page .rnn-concept-flow b { color: var(--visual-muted); font-size: 14px; font-weight: 500; }
+.rnn-page .rnn-live-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding: 16px 18px; border: 1px solid var(--visual-line); border-radius: 12px; background: var(--visual-soft); }
+.rnn-page .rnn-live-strip > span { color: var(--visual-muted); font-size: 12px; line-height: 1.7; }
+.rnn-page .rnn-live-strip > strong { flex: 1; min-width: 180px; color: var(--visual-ink); font-size: 14px; line-height: 1.8; }
+.rnn-page .rnn-live-strip > .rnn-model-version { color: var(--visual-accent); font-weight: 700; }
+.rnn-page .rnn-note,
+.rnn-page .rnn-course-section > .rnn-note { color: var(--visual-muted); font-size: 12px; line-height: 1.85; margin: 14px 0; }
+.rnn-page .rnn-formula-card { padding: 19px 21px; margin: 22px 0; border-left: 3px solid #72b4b0; border-radius: 0 12px 12px 0; background: var(--visual-soft); }
+.rnn-page .rnn-formula-card > span { display: block; margin-bottom: 11px; color: var(--visual-muted); font-size: 10px; font-weight: 800; line-height: 1.6; letter-spacing: .1em; }
+.rnn-page .rnn-formula-card code { display: block; color: var(--visual-ink); font: 14px/1.9 Consolas, "Microsoft YaHei", monospace; }
+.rnn-page .rnn-formula-card small { display: block; color: var(--visual-muted); font-size: 12px; line-height: 1.8; margin-top: 10px; }
+.rnn-page .rnn-formula-card.purple { background: var(--visual-accent-soft); border-color: var(--visual-accent); }
+.rnn-page .rnn-formula-card.blue { border-color: #789cd6; }
+.rnn-page .rnn-formula-card.dark { background: #172238; border-color: #a58cdd; }
+.rnn-page .rnn-formula-card.dark > span { color: #b9a8e4; }
+.rnn-page .rnn-formula-card.dark code { color: #edf1fc; }
+.rnn-page .rnn-course-facts,
+.rnn-page .rnn-metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 18px 0; }
+.rnn-page .rnn-course-facts > div,
+.rnn-page .rnn-metric { min-width: 0; padding: 15px 16px; border: 1px solid var(--visual-line); border-radius: 11px; background: var(--visual-surface); }
+.rnn-page :is(.rnn-course-facts, .rnn-metric) small { display: block; color: var(--visual-muted); font-size: 12px; line-height: 1.65; }
+.rnn-page :is(.rnn-course-facts, .rnn-metric) strong { display: block; margin-top: 7px; color: var(--visual-ink); font-size: 20px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.rnn-page .rnn-metric > span { display: block; color: var(--visual-muted); font-size: 11px; line-height: 1.6; margin-top: 5px; }
+.rnn-page .rnn-live-calculation { margin: 18px 0; padding: 17px 19px; border: 1px solid var(--visual-line); border-radius: 10px; background: var(--visual-canvas); }
+.rnn-page .rnn-live-calculation small { display: block; margin-bottom: 8px; color: var(--visual-muted); font-size: 12px; }
+.rnn-page .rnn-live-calculation code { color: var(--visual-ink); font: 13px/1.9 Consolas, "Microsoft YaHei", monospace; white-space: pre-wrap; }
+.rnn-page .rnn-observe { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-top: 22px; padding: 17px 19px; border: 1px solid var(--visual-line); border-radius: 12px; background: var(--visual-soft); }
+.rnn-page .rnn-observe.purple { background: var(--visual-accent-soft); }
+.rnn-page .rnn-observe b { color: var(--visual-accent); font-size: 12px; }
+.rnn-page .rnn-observe p { flex: 1; min-width: 200px; margin: 0; color: var(--visual-muted); font-size: 13px; line-height: 1.85; }
+.rnn-page .rnn-observe button,
+.rnn-page .rnn-jump { padding: 9px 11px; min-height: 36px; border: 1px solid var(--visual-line); border-radius: 8px; background: var(--visual-surface); color: var(--visual-accent); font-size: 12px; font-weight: 700; line-height: 1.5; cursor: pointer; }
+.rnn-page .rnn-jump { margin-top: 4px; }
+.rnn-page .rnn-source-link { display: inline-flex; align-items: center; min-height: 36px; margin: 4px 12px 0 0; color: var(--visual-accent); font-size: 12px; line-height: 1.6; text-decoration: none; }
+.rnn-page .rnn-source-link:hover { text-decoration: underline; }
+.rnn-page .rnn-field,
+.rnn-page .rnn-input-pair label { display: grid; gap: 8px; margin-top: 18px; color: var(--visual-ink); font-size: 13px; font-weight: 700; line-height: 1.7; }
+.rnn-page .rnn-input-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.rnn-page .rnn-input-pair label { margin-top: 0; }
+.rnn-page .rnn-action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.rnn-page .rnn-action-row > :is(p, span) { flex: 1; min-width: 180px; margin: 0; }
+.rnn-page .rnn-status { color: var(--visual-muted); font-size: 12px; line-height: 1.8; margin: 14px 0; }
+.rnn-page .rnn-experiment-output:empty { display: none; }
+.rnn-page .rnn-experiment-output { min-width: 0; margin-top: 18px; }
+.rnn-page .rnn-training-controls { display: grid; grid-template-columns: repeat(4, minmax(90px, 1fr)) auto; gap: 12px; align-items: end; margin: 22px 0; }
+.rnn-page :is(.rnn-training-controls, .rnn-version-controls) label { display: grid; min-width: 0; gap: 7px; color: var(--visual-muted); font-size: 12px; line-height: 1.7; }
+.rnn-page .rnn-course select { min-height: 42px; padding: 9px 10px; font-size: 13px; }
+.rnn-page .rnn-training-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.rnn-page .rnn-training-guide > div { min-width: 0; padding: 17px 18px; border: 1px solid var(--visual-line); border-radius: 11px; background: var(--visual-soft); }
+.rnn-page .rnn-training-guide small { display: block; color: var(--visual-accent); font-size: 11px; font-weight: 700; }
+.rnn-page .rnn-training-guide strong { display: block; margin-top: 7px; color: var(--visual-ink); font-size: 14px; line-height: 1.6; }
+.rnn-page .rnn-training-guide p { margin: 8px 0 0; color: var(--visual-muted); font-size: 12px; line-height: 1.8; }
+.rnn-page .rnn-practice-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 14px; }
+.rnn-page .rnn-practice-tabs button { padding: 10px 12px; min-height: 40px; border: 1px solid var(--visual-line); border-radius: 9px; background: var(--visual-soft); color: var(--visual-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+.rnn-page :is(.rnn-practice-tabs button.active, .rnn-practice-tabs button[aria-pressed="true"]) { background: var(--visual-accent-soft); border-color: var(--visual-accent); color: var(--visual-accent); }
+.rnn-page .rnn-practice-task { padding: 22px; border: 1px solid var(--visual-line); border-radius: 12px; background: var(--visual-canvas); }
+.rnn-page .rnn-practice-heading > span { color: var(--visual-accent); font-size: 11px; font-weight: 700; line-height: 1.6; }
+.rnn-page .rnn-practice-heading h4 { color: var(--visual-ink); font-size: 19px; line-height: 1.5; margin: 8px 0; }
+.rnn-page .rnn-practice-task > p { margin: 10px 0 16px; color: var(--visual-muted); font-size: 14px; line-height: 1.8; }
+.rnn-page .rnn-practice-given { padding: 15px 17px; border: 1px solid var(--visual-line); border-radius: 9px; background: var(--visual-surface); }
+.rnn-page .rnn-practice-given small { color: var(--visual-accent); font-size: 11px; font-weight: 700; }
+.rnn-page .rnn-practice-given p { color: var(--visual-muted); font-size: 13px; line-height: 1.8; margin: 8px 0 0; }
+.rnn-page #rnn-practice-answer { font-family: Consolas, "Microsoft YaHei", monospace; }
+.rnn-page .rnn-version-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 14px; align-items: end; margin: 20px 0; }
+
+/* Result components are shared by input experiments, training and version comparisons. */
+.rnn-page .rnn-result-grid,
+.rnn-page .rnn-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+.rnn-page .rnn-outcome-card,
+.rnn-page .rnn-chart { min-width: 0; padding: 18px; border: 1px solid var(--visual-line); border-radius: 11px; background: var(--visual-surface); }
+.rnn-page .rnn-outcome-card h4,
+.rnn-page .rnn-chart h4 { color: var(--visual-ink); font-size: 15px; line-height: 1.6; margin: 0 0 12px; }
+.rnn-page .rnn-outcome-card p { margin: 8px 0; color: var(--visual-muted); font-size: 13px; line-height: 1.8; }
+.rnn-page :is(.rnn-outcome-card, .rnn-chart) > small { color: var(--visual-muted); font-size: 12px; line-height: 1.7; }
+.rnn-page .rnn-outcome-card > strong { color: var(--visual-accent); font-size: 21px; line-height: 1.5; }
+.rnn-page .rnn-table-wrap { max-width: 100%; overflow-x: auto; margin: 18px 0; border: 1px solid var(--visual-line); border-radius: 10px; background: var(--visual-surface); }
+.rnn-page :is(.rnn-table-wrap, #rnn-training-content, #rnn-version-results, #rnn-practice-result) table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.7; color: var(--visual-muted); font-variant-numeric: tabular-nums; }
+.rnn-page :is(.rnn-table-wrap, #rnn-training-content, #rnn-version-results, #rnn-practice-result) :is(th, td) { padding: 10px 12px; border-bottom: 1px solid var(--visual-line); text-align: left; white-space: nowrap; }
+.rnn-page :is(.rnn-table-wrap, #rnn-training-content, #rnn-version-results, #rnn-practice-result) th { color: var(--visual-ink); background: var(--visual-soft); font-size: 11px; font-weight: 700; }
+.rnn-page :is(.rnn-table-wrap, #rnn-training-content, #rnn-version-results, #rnn-practice-result) tr:last-child td { border-bottom: 0; }
+.rnn-page :is(.rnn-chart, #rnn-training-content) svg { display: block; max-width: 100%; height: auto; margin: 12px 0; overflow: visible; }
+.rnn-page .rnn-chart svg text { fill: var(--visual-muted); font-size: 11px; }
+.rnn-page .rnn-chart svg line { stroke: var(--visual-line); }
+.rnn-page .rnn-chart svg polyline { fill: none; stroke: var(--visual-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.rnn-page .rnn-chart svg circle { fill: var(--visual-accent); }
+.rnn-page .rnn-probability-list { display: grid; gap: 10px; margin: 12px 0; }
+.rnn-page .rnn-probability-list > div { display: grid; grid-template-columns: 40px minmax(0, 1fr) 58px; align-items: center; gap: 10px; color: var(--visual-muted); font-size: 12px; }
+.rnn-page .rnn-probability-list b { color: var(--visual-ink); text-align: right; font-variant-numeric: tabular-nums; }
+.rnn-page .rnn-probability-list meter { width: 100%; min-width: 0; height: 10px; border: 0; border-radius: 8px; background: var(--visual-soft); }
+.rnn-page .rnn-probability-list meter::-webkit-meter-bar { border: 0; border-radius: 8px; background: var(--visual-soft); }
+.rnn-page .rnn-probability-list meter::-webkit-meter-optimum-value { border-radius: 8px; background: #8063d0; }
+.rnn-page .rnn-probability-list meter::-moz-meter-bar { border-radius: 8px; background: #8063d0; }
+.rnn-page .rnn-vector-details { margin: 16px 0; }
+.rnn-page .rnn-vector-details summary { cursor: pointer; color: var(--visual-accent); font-size: 12px; }
+.rnn-page .rnn-evidence-jump { min-height: 36px; padding: 8px 11px; border: 1px solid var(--visual-line); border-radius: 8px; color: var(--visual-accent); background: var(--visual-soft); font: inherit; font-size: 12px; cursor: pointer; }
+.rnn-page table caption { padding: 12px; text-align: left; font-size: 12px; color: var(--visual-muted); }
+.rnn-page .rnn-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 9px; background: var(--visual-soft); color: var(--visual-ink); font: 12px/1.9 Consolas, "Microsoft YaHei", monospace; }
+.rnn-page .rnn-empty { padding: 16px 18px; border: 1px dashed var(--visual-line); border-radius: 10px; color: var(--visual-muted); font-size: 13px; line-height: 1.8; background: var(--visual-soft); }
+.rnn-page .rnn-success,
+.rnn-page .rnn-error-note { padding: 13px 16px; border: 1px solid var(--visual-line); border-left: 3px solid #4c9d88; border-radius: 8px; background: var(--visual-soft); color: var(--visual-ink); font-size: 13px; line-height: 1.8; }
+.rnn-page .rnn-error-note { border-left-color: #d38d63; }
+.rnn-page .rnn-probabilities { display: grid; gap: 11px; margin: 20px 0; }
+.rnn-page :is(.agent-shell, .rnn-course) .rnn-prob-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 58px; gap: 11px; align-items: center; color: var(--visual-muted); font-size: 13px; line-height: 1.6; }
+.rnn-page :is(.agent-shell, .rnn-course) .rnn-prob-track { height: 8px; border-radius: 6px; overflow: hidden; background: var(--visual-soft); }
+.rnn-page :is(.agent-shell, .rnn-course) .rnn-prob-fill { display: block; height: 100%; border-radius: inherit; background: #8063d0; }
+.rnn-page :is(.agent-shell, .rnn-course) .rnn-prob-row strong { color: var(--visual-ink); text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+.rnn-page .rnn-workbench-footer { margin: 26px 0 0; color: var(--visual-muted); font-size: 12px; line-height: 1.85; }
+
+/* The LSTM and GRU evidence desk reuses the RNN/Transformer workbench tokens. */
+.rnn-page .sequence-agent-shell .agent-chat,
+.rnn-page .sequence-agent-shell .agent-evidence { box-shadow: 0 10px 30px rgba(31, 44, 64, .035); }
+.rnn-page .sequence-agent-shell .agent-message-body { min-width: 0; }
+.rnn-page .sequence-agent-shell .agent-message-body p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.rnn-page .sequence-agent-shell .agent-evidence-body > .rnn-metric-grid { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
+.rnn-page .sequence-agent-shell .rnn-metric { padding: 12px 13px; }
+.rnn-page .sequence-agent-shell .rnn-metric strong { font-size: 17px; }
+.rnn-page .sequence-agent-shell .agent-evidence-body .rnn-vector-details summary { min-height: 36px; display: flex; align-items: center; }
+.rnn-page .sequence-agent-shell .agent-evidence-body .rnn-table-wrap { max-width: 100%; }
+.rnn-page .sequence-agent-shell .agent-evidence-body .rnn-probability-list { margin-top: 18px; }
+.rnn-page .sequence-agent-shell .agent-journal-result { color: var(--visual-accent); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
+.rnn-page .sequence-agent-shell [data-sequence-journal-status] { min-height: 1.75em; }
+.rnn-page .sequence-agent-shell [data-sequence-evidence] { overflow-wrap: anywhere; }
+.rnn-page .sequence-agent-shell [data-sequence-evidence] .evidence-input { margin-top: 0; color: var(--visual-ink); font-weight: 700; }
+.rnn-page .sequence-agent-shell [data-sequence-evidence] .evidence-note { margin-bottom: 0; }
+.rnn-page .sequence-agent-shell:not(:has([data-sequence-trace-ready="true"])) [data-sequence-inspect] { opacity: .55; }
+
+@media (max-width: 720px) {
+  .rnn-page .sequence-agent-shell .agent-heading { gap: 12px; }
+  .rnn-page .sequence-agent-shell .agent-status { align-self: flex-start; }
+  .rnn-page .sequence-agent-shell .agent-lessons { grid-template-columns: minmax(0, 1fr); }
+  .rnn-page .sequence-agent-shell .agent-lessons button { min-height: 42px; text-align: left; padding: 9px 11px; }
+  .rnn-page .sequence-agent-shell .agent-evidence-body .rnn-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rnn-page .sequence-agent-shell .agent-form textarea,
+  .rnn-page .sequence-agent-shell .agent-journal textarea { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .rnn-page .sequence-agent-shell .agent-evidence-body .rnn-metric-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 1100px) {
+  .rnn-page .rnn-course-layout { grid-template-columns: 160px minmax(0, 1fr); gap: 28px; }
+  .rnn-page .rnn-training-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rnn-page .rnn-training-controls > button { grid-column: 1 / -1; justify-self: start; }
+  .rnn-page .rnn-version-controls { grid-template-columns: 1fr 1fr; }
+  .rnn-page .rnn-version-controls > button { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 960px) {
+  .rnn-page .agent-grid { grid-template-columns: minmax(0, 1fr); }
+  .rnn-page .agent-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .rnn-page .agent-thread { min-height: 230px; }
+  .rnn-page .rnn-course-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .rnn-page .rnn-course-toc { position: static; display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 22px; border-bottom: 1px solid var(--visual-line); }
+  .rnn-page .rnn-course-toc strong { flex-basis: 100%; padding-left: 0; padding-bottom: 6px; }
+  .rnn-page .rnn-course-toc a { padding: 7px 10px; border: 1px solid var(--visual-line); border-radius: 7px; font-size: 12px; }
+  .rnn-page .rnn-course-toc a.rnn-toc-return { margin-top: 0; }
+}
+@media (max-width: 720px) {
+  .rnn-page .agent-shell,
+  .rnn-page .rnn-course { padding: 22px 16px; margin-top: 28px; }
+  .rnn-page .agent-heading h2,
+  .rnn-page .rnn-course-heading h2 { font-size: 24px; }
+  .rnn-page .agent-heading p,
+  .rnn-page .rnn-course-heading p { font-size: 14px; line-height: 1.85; }
+  .rnn-page .agent-heading { margin-bottom: 20px; }
+  .rnn-page .agent-grid { gap: 16px; }
+  .rnn-page .agent-form > div { flex-direction: column; align-items: stretch; }
+  .rnn-page .agent-thread { padding: 17px; }
+  .rnn-page .agent-starters { padding: 0 17px 16px; }
+  .rnn-page .agent-form { padding: 17px; }
+  .rnn-page .agent-footnote { padding: 0 17px 18px; }
+  .rnn-page .agent-evidence-head,
+  .rnn-page .agent-journal { padding: 17px; }
+  .rnn-page .agent-lessons { padding: 14px 17px 10px; }
+  .rnn-page .agent-lesson-goal { padding: 0 17px 15px; }
+  .rnn-page .agent-evidence-heading { padding: 17px 17px 0; }
+  .rnn-page .agent-evidence-body { padding: 14px 17px 18px; }
+  .rnn-page .agent-checklist { margin: 0 17px 17px; }
+  .rnn-page .rnn-course-heading { text-align: left; margin-bottom: 28px; }
+  .rnn-page .rnn-course-section { margin-bottom: 28px; padding-bottom: 28px; }
+  .rnn-page .rnn-course-section h3 { font-size: 21px; }
+  .rnn-page .rnn-course-section > p { font-size: 14px; line-height: 1.9; }
+  .rnn-page .rnn-input-pair,
+  .rnn-page .rnn-training-guide,
+  .rnn-page .rnn-result-grid,
+  .rnn-page .rnn-chart-grid { grid-template-columns: minmax(0, 1fr); }
+  .rnn-page .rnn-training-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rnn-page .rnn-course-facts,
+  .rnn-page .rnn-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rnn-page .rnn-formula-card { padding: 16px; }
+  .rnn-page .rnn-formula-card code { font-size: 13px; }
+  .rnn-page .rnn-observe { padding: 16px; gap: 10px; }
+  .rnn-page .rnn-observe p { min-width: 100%; }
+  .rnn-page .rnn-practice-task { padding: 17px; }
+  .rnn-page .rnn-live-strip { padding: 14px 16px; }
+  .rnn-page .rnn-live-strip > strong { min-width: 100%; }
+}
+@media (max-width: 420px) {
+  .rnn-page .rnn-course-facts > div,
+  .rnn-page .rnn-metric { padding: 12px; }
+  .rnn-page :is(.rnn-course-facts, .rnn-metric) strong { font-size: 18px; }
+  .rnn-page .rnn-version-controls { grid-template-columns: minmax(0, 1fr); }
+  .rnn-page .rnn-version-controls > button { grid-column: 1; justify-self: stretch; white-space: normal; }
+  .rnn-page .rnn-training-controls > button { justify-self: stretch; }
+  .rnn-page .rnn-practice-tabs { gap: 6px; }
+  .rnn-page .rnn-practice-tabs button { padding: 9px; font-size: 11px; }
+}

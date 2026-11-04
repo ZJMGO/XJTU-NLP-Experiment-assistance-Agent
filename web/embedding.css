@@ -43,4 +43,14 @@ html[data-theme="dark"] .em-error{background:#3b2b28;border-color:#805a50;color:
 .em-input-copy,.em-input textarea,.em-input-actions{min-width:0}
 .em-input-actions label{min-width:0}
 .em-result{max-width:390px}
+.em-agent-saved{margin:12px 0 0;color:#68788c;font-size:12px;line-height:1.7}
+.em-agent-saved summary{cursor:pointer;color:#345f80;font-weight:800}
+.em-saved-list{display:grid;gap:9px;margin-top:10px}
+.em-saved-list article{min-width:0;padding:12px;border:1px solid #dce5ed;border-radius:6px;background:#f7f9fb}
+.em-saved-list small{color:#8492a3;overflow-wrap:anywhere}
+.em-saved-list p{margin:6px 0 0;overflow-wrap:anywhere}
+html[data-theme="dark"] .em-agent-saved{color:#aab9d1}
+html[data-theme="dark"] .em-agent-saved summary{color:#a8cce6}
+html[data-theme="dark"] .em-saved-list article{background:#202d46;border-color:#40516d;color:#cbd8eb}
+html[data-theme="dark"] .em-saved-list small{color:#aab9d1}
 @media(max-width:540px){.em-result{max-width:none}.em-vector-card{padding:10px}.em-vector-card code,html[data-theme="dark"] .em-vector-card code{font-size:11px}}

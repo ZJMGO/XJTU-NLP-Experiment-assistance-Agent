@@ -9,7 +9,8 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-from .agent import AgentProviderError, AgentUnavailable, CompatibleChatClient, ExperimentAgent
+from .agent import (AgentProviderError, AgentUnavailable, CompatibleChatClient,
+                    EvidenceExperimentAgent, ExperimentAgent, RNNExperimentAgent, EVIDENCE_LESSONS)
 from .auth import AUTH_DB, SESSION_SECONDS, USER_ROOT, AuthError, AuthStore, ensure_user_checkpoint, user_paths, user_run_checkpoint
 from .core import EXAMPLES, HEADS, LABELS, ROOT, check_mask_answer, encode, load_checkpoint, trace
 from .code_practice import grade_exercise, trace_student_expression
@@ -18,9 +19,11 @@ from .train import train
 from .training_compare import compare_training_runs, replay_training_runs
 from .training_coach import critique_training_plan, validate_training_submission
 from .rnn import load_rnn_checkpoint, trace_rnn
-from .lstm import load_lstm_checkpoint, trace_lstm
-from .gru import load_gru_checkpoint, trace_gru
+from .lstm import CHECKPOINT as LSTM_CHECKPOINT, load_lstm_checkpoint, trace_lstm
+from .gru import CHECKPOINT as GRU_CHECKPOINT, load_gru_checkpoint, trace_gru
 from .sequence_training import training_history
+from .rnn_workbench import rnn_meta, trace_user_rnn, train_user_rnn, compare_user_rnn_runs
+from .rnn_practice import grade_rnn_exercise
 from .ngram import trace_ngram
 from .ngram_lesson import advance_lesson, load_lesson
 from .bpe import trace_bpe
@@ -38,13 +41,16 @@ PROVIDER = CompatibleChatClient()
 STATE_LOCK = threading.RLock()
 USER_LOCKS: dict[str, threading.RLock] = {}
 AGENTS: dict[str, ExperimentAgent] = {}
+RNN_AGENTS: dict[str, RNNExperimentAgent] = {}
+EVIDENCE_AGENTS: dict[str, EvidenceExperimentAgent] = {}
 TRAINING_SLOT = threading.BoundedSemaphore(1)
 HTML = (ROOT / "web" / "index.html").read_bytes
 STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
           "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg", "/yuzheng-mark-candidate-02.png",
           "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js", "/gru.css", "/gru.js", "/models.css", "/visual-shell.css", "/sequence-upgrade.css",
-          "/sequence-lesson.css", "/sequence-lesson.js"}
+          "/sequence-lesson.css", "/sequence-lesson.js", "/sequence-workbench.js",
+          "/rnn-workbench.css", "/rnn-workbench.js"}
 STATIC.update(model_static_assets())
 STATIC.update({"/model-registry.js", "/models.js"})
 STATIC.update({"/ngram-guide.css", "/ngram-guide-workbench.css", "/ngram-guide.js"})
@@ -59,6 +65,134 @@ LSTM_LOCK = threading.RLock()
 GRU_MODEL = None
 GRU_VOCAB = None
 GRU_LOCK = threading.RLock()
+
+
+def evidence_agent_for(user_id: str) -> EvidenceExperimentAgent:
+    with STATE_LOCK:
+        if user_id not in EVIDENCE_AGENTS:
+            EVIDENCE_AGENTS[user_id] = EvidenceExperimentAgent(PROVIDER)
+        return EVIDENCE_AGENTS[user_id]
+
+
+def current_course_evidence(user_id: str, model_id: str, text: str,
+                            query_index: int, settings: dict) -> dict:
+    """Recompute and compact the selected page's evidence on the server."""
+    allowed_settings = {
+        "bert": {"layer", "head"}, "bpe": {"merges"},
+        "ngram": {"order", "smoothing"},
+        "embedding": {"position_mode", "fixed_position"},
+        "word2vec": {"window", "epochs", "learning_rate", "target_word"},
+        "lstm": set(), "gru": set(),
+    }
+    if (model_id not in allowed_settings or not isinstance(settings, dict)
+            or set(settings) - allowed_settings[model_id]):
+        raise ValueError("模型实验设置无效")
+    if isinstance(query_index, bool) or not isinstance(query_index, int) or query_index < 0:
+        raise ValueError("实验观察位置无效")
+
+    if model_id == "bert":
+        layer, head = settings.get("layer", 6), settings.get("head", 0)
+        if (isinstance(layer, bool) or not isinstance(layer, int)
+                or isinstance(head, bool) or not isinstance(head, int)):
+            raise ValueError("BERT 层或注意力头设置无效")
+        result = trace_bert(text, layer, head)
+        if not 0 <= query_index < len(result["tokens"]):
+            raise ValueError("注意力查询位置无效")
+        return {"model": model_id, "text": text, "tokens": result["tokens"],
+                "mask_index": result["mask_index"], "query_index": query_index,
+                "selected_layer": layer, "selected_head": head,
+                "query_attention": result["attention"][query_index],
+                "predictions": result["masked_predictions"], "scope": result["scope"]}
+    if model_id == "bpe":
+        merges = settings.get("merges", 8)
+        if isinstance(merges, bool) or not isinstance(merges, int):
+            raise ValueError("BPE 合并次数设置无效")
+        result = trace_bpe(text, merges)
+        if isinstance(query_index, bool) or not isinstance(query_index, int) or not 0 <= query_index < len(result["steps"]):
+            raise ValueError("BPE 合并步骤位置无效")
+        return {"model": model_id, "text": text, "merges": result["merges"],
+                "selected_step": result["steps"][query_index], "applied_merges": result["applied_merges"],
+                "final_tokens": result["tokens"], "initial_sequence_length": result["initial_sequence_length"],
+                "final_sequence_length": result["final_sequence_length"], "scope": result["scope"]}
+    if model_id == "ngram":
+        order, smoothing = settings.get("order", 2), settings.get("smoothing", True)
+        if isinstance(order, bool) or not isinstance(order, int) or not isinstance(smoothing, bool):
+            raise ValueError("N-gram 阶数或平滑设置无效")
+        result = trace_ngram(text, order, smoothing)
+        if isinstance(query_index, bool) or not isinstance(query_index, int) or not 0 <= query_index < len(result["steps"]):
+            raise ValueError("N-gram 预测位置无效")
+        return {"model": model_id, "text": text, "order": result["order"],
+                "smoothing": result["smoothing"], "selected_step": result["steps"][query_index],
+                "perplexity": result["perplexity"], "zero_probability_steps": result["zero_probability_steps"],
+                "scope": result["scope"]}
+    if model_id == "embedding":
+        position_mode = settings.get("position_mode", "sequence")
+        fixed_position = settings.get("fixed_position")
+        if (position_mode not in ("sequence", "fixed")
+                or (fixed_position is not None and
+                    (isinstance(fixed_position, bool) or not isinstance(fixed_position, int)))):
+            raise ValueError("Embedding 位置设置无效")
+        with user_lock(user_id):
+            checkpoint, _ = ensure_user_checkpoint(user_id, USER_ROOT)
+            result = trace_embedding_checkpoint(checkpoint, text,
+                                                position_mode, fixed_position)
+        if not 0 <= query_index < result["valid_length"]:
+            raise ValueError("Embedding 词元位置无效")
+        return {"model": model_id, "text": text, "model_info": result["model"],
+                "token": result["tokens"][query_index], "token_id": result["ids"][query_index],
+                "position": result["positions"][query_index], "position_mode": result["position_mode"],
+                "token_vector": result["token_vectors"][query_index],
+                "position_vector": result["position_vectors"][query_index],
+                "combined_vector": result["combined"][query_index],
+                "initialization": ({"available": result["initialization"]["available"],
+                                    "vector": result["initialization"]["vectors"][query_index]}
+                                   if result["initialization"]["available"] else {"available": False}),
+                "scope": result["scope"]}
+    if model_id == "word2vec":
+        window, epochs, learning_rate = (settings.get("window", 2), settings.get("epochs", 20),
+                                         settings.get("learning_rate", 0.1))
+        target_word = settings.get("target_word")
+        if (isinstance(window, bool) or not isinstance(window, int)
+                or isinstance(epochs, bool) or not isinstance(epochs, int)
+                or isinstance(learning_rate, bool) or not isinstance(learning_rate, (int, float))
+                or (target_word is not None and not isinstance(target_word, str))):
+            raise ValueError("Word2Vec 训练设置无效")
+        result = trace_word2vec(window, epochs, learning_rate, target_word)
+        if query_index >= len(result["aligned_samples"]):
+            raise ValueError("Word2Vec 训练样例位置无效")
+        return {"model": model_id, "window": result["window"], "epochs": result["epochs"],
+                "learning_rate": result["learning_rate"], "target_word": result["target_word"],
+                "training_sample_count": result["training_sample_count"],
+                "selected_sample": result["aligned_samples"][query_index],
+                "loss_summary": {kind: {"first": values[0], "last": values[-1]}
+                                 for kind, values in result["loss_history"].items()},
+                "nearest_neighbors": {kind: values[:3]
+                                      for kind, values in result["nearest_neighbors"].items()},
+                "scope": result["scope"]}
+    if model_id in ("lstm", "gru"):
+        if model_id == "lstm":
+            global LSTM_MODEL, LSTM_VOCAB
+            with LSTM_LOCK:
+                if LSTM_MODEL is None:
+                    LSTM_MODEL, LSTM_VOCAB = load_lstm_checkpoint()
+                result = trace_lstm(LSTM_MODEL, LSTM_VOCAB, text)
+        else:
+            global GRU_MODEL, GRU_VOCAB
+            with GRU_LOCK:
+                if GRU_MODEL is None:
+                    GRU_MODEL, GRU_VOCAB = load_gru_checkpoint()
+                result = trace_gru(GRU_MODEL, GRU_VOCAB, text)
+        if not 0 <= query_index < len(result["steps"]):
+            raise ValueError("循环模型词元位置无效")
+        checkpoint = LSTM_CHECKPOINT if model_id == "lstm" else GRU_CHECKPOINT
+        model_info = checkpoint.stat()
+        return {"model": model_id, "text": text, "selected_step": result["steps"][query_index],
+                "labels": result["labels"], "probabilities": result["probabilities"],
+                "readout_index": len(result["steps"]) - 1,
+                "checkpoint_version": {"path": checkpoint.name, "size": model_info.st_size,
+                                        "modified_ns": model_info.st_mtime_ns},
+                "scope": result.get("scope", "当前固定 checkpoint 的一次前向计算。")}
+    raise ValueError("未知模型")
 
 
 def user_lock(user_id: str) -> threading.RLock:
@@ -171,6 +305,28 @@ def agent_for(user_id: str) -> ExperimentAgent:
         return AGENTS[user_id]
 
 
+def current_rnn_trace(user_id: str, text: str) -> dict:
+    with user_lock(user_id):
+        result = trace_user_rnn(user_id, text, root=USER_ROOT)
+    version = result["model_run"]
+    result["run"] = {"id": version, "label": "初始版本" if version == 0 else f"训练版本 {version}"}
+    return result
+
+
+def current_rnn_meta(user_id: str) -> dict:
+    with user_lock(user_id):
+        return rnn_meta(user_id, root=USER_ROOT)
+
+
+def rnn_agent_for(user_id: str) -> RNNExperimentAgent:
+    with STATE_LOCK:
+        if user_id not in RNN_AGENTS:
+            RNN_AGENTS[user_id] = RNNExperimentAgent(
+                lambda text, uid=user_id: current_rnn_trace(uid, text),
+                lambda uid=user_id: current_rnn_meta(uid), PROVIDER)
+        return RNN_AGENTS[user_id]
+
+
 class Handler(BaseHTTPRequestHandler):
     def respond(self, status: int, data: dict, extra_headers: dict[str, str] | None = None) -> None:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -245,13 +401,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(401, {"error": "请先登录。"})
             return self.redirect("/login.html")
         training_sources = {
+            "/source/rnn_workbench.py": ROOT / "lab" / "rnn_workbench.py",
             "/source/rnn_train.py": ROOT / "lab" / "rnn_train.py",
             "/source/lstm_train.py": ROOT / "lab" / "lstm_train.py",
             "/source/gru_train.py": ROOT / "lab" / "gru_train.py",
         }
         if route in training_sources:
             return self.page(training_sources[route].read_bytes(), "text/plain")
-        if route in {"/api/rnn/training-history", "/api/lstm/training-history", "/api/gru/training-history"}:
+        if route in ("/api/rnn/meta", "/api/rnn/training-history"):
+            try:
+                return self.respond(200, current_rnn_meta(user["id"]))
+            except FileNotFoundError as error:
+                return self.respond(404, {"error": str(error)})
+            except (ValueError, KeyError, RuntimeError) as error:
+                return self.respond(400, {"error": f"RNN 训练记录不可用：{error}"})
+        if route in {"/api/lstm/training-history", "/api/gru/training-history"}:
             model_id = route.split("/")[2]
             try:
                 return self.respond(200, training_history(model_id))
@@ -282,6 +446,12 @@ class Handler(BaseHTTPRequestHandler):
                                                   "language": "Chinese", "source": "https://github.com/Xu-913/CCSD"}})
         if route == "/api/agent/status":
             return self.respond(200, {"configured": PROVIDER.configured,
+                                      "evidence_endpoint": "/api/evidence/agent",
+                                      "models": {
+                                          **{model: {"lessons": list(lessons), "endpoint": "/api/evidence/agent"}
+                                             for model, lessons in EVIDENCE_LESSONS.items()},
+                                          "rnn": {"lessons": ["encoding", "recurrence", "classification", "training"],
+                                                  "tools": ["inspect_rnn_step", "compare_rnn_inputs", "inspect_rnn_training"]}},
                                       "lessons": ["input_encoding", "padding_mask_comparison", "encoder_representation"],
                                       "tools": ["compare_padding", "check_mask_expression", "check_code_exercise", "inspect_encoding", "inspect_encoder", "compare_encoding_positions"]})
         return self.respond(404, {"error": "未知地址"})
@@ -312,6 +482,60 @@ class Handler(BaseHTTPRequestHandler):
             if route == "/api/auth/logout":
                 AUTH.logout(self.session_token())
                 return self.respond(200, {"ok": True}, {"Set-Cookie": self.cookie("", 0)})
+            if route == "/api/evidence/agent":
+                allowed_fields = {"model", "lesson", "text", "query_index", "settings",
+                                  "evidence", "message", "session_id", "comparison_text",
+                                  "comparison_query_index"}
+                if set(payload) - allowed_fields:
+                    raise ValueError("实验请求包含未定义字段")
+                model_id = payload.get("model")
+                lesson = payload.get("lesson")
+                text = payload.get("text")
+                query_index = payload.get("query_index")
+                settings = payload.get("settings")
+                evidence = payload.get("evidence")
+                message = payload.get("message")
+                session_id = payload.get("session_id")
+                comparison_text = payload.get("comparison_text")
+                comparison_query_index = payload.get("comparison_query_index")
+                if not isinstance(model_id, str) or not isinstance(lesson, str):
+                    raise ValueError("请指定有效模型和实验主题")
+                if model_id not in EVIDENCE_LESSONS or lesson not in EVIDENCE_LESSONS[model_id]:
+                    raise ValueError("未知模型实验主题")
+                if not isinstance(text, str) or not 1 <= len(text.strip()) <= 240:
+                    raise ValueError("实验文本须为 1–240 个字符")
+                if (isinstance(query_index, bool) or not isinstance(query_index, int)
+                        or query_index < 0):
+                    raise ValueError("实验观察位置无效")
+                if not isinstance(settings, dict) or not isinstance(evidence, dict):
+                    raise ValueError("实验设置与当前证据须为 JSON 对象")
+                if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
+                    raise ValueError("问题须为 1–1000 个字符")
+                if session_id is not None and (not isinstance(session_id, str) or len(session_id) > 64):
+                    raise ValueError("对话会话标识无效")
+                if comparison_text is not None:
+                    if model_id != "bert" or not isinstance(comparison_text, str) or not 1 <= len(comparison_text.strip()) <= 240:
+                        raise ValueError("仅 BERT 支持有效的 1–240 字符对照文本")
+                    if (isinstance(comparison_query_index, bool)
+                            or not isinstance(comparison_query_index, int)
+                            or comparison_query_index < 0):
+                        raise ValueError("BERT 对照查询位置无效")
+                elif comparison_query_index is not None:
+                    raise ValueError("缺少 BERT 对照文本")
+                agent = evidence_agent_for(user["id"])
+                if not agent.configured:
+                    raise AgentUnavailable("欲证 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
+                AUTH.consume_agent_request(user["id"], AGENT_DAILY_LIMIT)
+                # The browser trace is useful as conversational context only. Re-run
+                # the selected model here and make this verified result authoritative.
+                verified = current_course_evidence(user["id"], model_id, text.strip(), query_index, settings)
+                if comparison_text is not None:
+                    comparison = current_course_evidence(user["id"], model_id,
+                                                         comparison_text.strip(),
+                                                         comparison_query_index, settings)
+                    verified = {"current": verified, "comparison": comparison}
+                result = agent.ask(model_id, lesson, text.strip(), evidence, verified, message, session_id)
+                return self.respond(200, result)
             if route == "/api/trace":
                 with user_lock(user["id"]):
                     model, vocab, _ = current_model(user["id"])
@@ -328,12 +552,45 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 return self.respond(200, enrich_trace(result, "embedding"))
             if route == "/api/rnn/trace":
-                global RNN_MODEL, RNN_VOCAB
-                with RNN_LOCK:
-                    if RNN_MODEL is None:
-                        RNN_MODEL, RNN_VOCAB = load_rnn_checkpoint()
-                    result = trace_rnn(RNN_MODEL, RNN_VOCAB, str(payload.get("text", "")))
+                result = current_rnn_trace(user["id"], payload.get("text", ""))
                 return self.respond(200, enrich_trace(result, "rnn"))
+            if route == "/api/rnn/evidence":
+                result = rnn_agent_for(user["id"]).inspect_step(
+                    payload.get("text", ""), payload.get("query_index", 0), payload.get("lesson", "recurrence"))
+                return self.respond(200, result)
+            if route == "/api/rnn/practice/check":
+                return self.respond(200, grade_rnn_exercise(payload.get("module"), payload.get("expression")))
+            if route == "/api/rnn/compare":
+                with user_lock(user["id"]):
+                    result = compare_user_rnn_runs(user["id"], payload.get("run_a"), payload.get("run_b"),
+                                                   payload.get("text"), root=USER_ROOT)
+                return self.respond(200, result)
+            if route == "/api/rnn/train":
+                if not TRAINING_SLOT.acquire(blocking=False):
+                    return self.respond(429, {"error": "已有训练正在运行，请稍后重试。"})
+                try:
+                    with user_lock(user["id"]):
+                        result = train_user_rnn(user["id"], payload.get("epochs", 2),
+                                                payload.get("learning_rate", .003), payload.get("batch_size", 32),
+                                                payload.get("init_seed", 2026), root=USER_ROOT)
+                    rnn_agent = rnn_agent_for(user["id"])
+                    with rnn_agent.lock:
+                        rnn_agent.sessions.clear()
+                    return self.respond(200, result)
+                finally:
+                    TRAINING_SLOT.release()
+            if route == "/api/rnn/agent":
+                if not PROVIDER.configured:
+                    raise AgentUnavailable("欲证 Agent 尚未接入模型；仍可使用本地 RNN 证据、训练和代码练习。")
+                message = payload.get("message", "")
+                if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
+                    raise ValueError("问题须为 1–1000 个字符")
+                agent = rnn_agent_for(user["id"])
+                agent.inspect_step(payload.get("text", ""), payload.get("query_index", 0), payload.get("lesson", "recurrence"))
+                AUTH.consume_agent_request(user["id"], AGENT_DAILY_LIMIT)
+                result = agent.ask(message, payload.get("text", ""), payload.get("query_index", 0),
+                                   payload.get("session_id"), payload.get("lesson", "recurrence"))
+                return self.respond(200, result)
             if route == "/api/lstm/trace":
                 global LSTM_MODEL, LSTM_VOCAB
                 with LSTM_LOCK:

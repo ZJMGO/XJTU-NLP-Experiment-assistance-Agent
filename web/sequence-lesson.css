@@ -7,4 +7,80 @@
 .lstm-page .sequence-lesson{--lesson-accent:#7761aa;--lesson-accent-soft:#f3f0fa}.lstm-page .sequence-formula-row pre{color:#62518d}.gru-page .sequence-lesson{--lesson-accent:#248c88;--lesson-accent-soft:#edf7f5}
 html[data-theme="dark"] .sequence-lesson{background:#111c30;color:#e7edf8;border-color:#30415f}html[data-theme="dark"] .sequence-lesson-heading h2,html[data-theme="dark"] .sequence-section-title h3{color:#e7edf8}html[data-theme="dark"] .sequence-lesson-heading p,html[data-theme="dark"] .sequence-lesson-copy{color:#afbdd2}html[data-theme="dark"] .sequence-model-mark{background:#19383a;border-color:#3c7774;color:#a6e2dd}html[data-theme="dark"] .sequence-lesson-nav{background:#182338ed;border-color:#30415f}html[data-theme="dark"] .sequence-lesson-nav a{color:#b8c7dc}html[data-theme="dark"] .sequence-lesson-section{border-color:#30415f}html[data-theme="dark"] .sequence-formula-row{background:#193438}html[data-theme="dark"] .sequence-formula-row pre{color:#b8e6df}html[data-theme="dark"] .sequence-formula-row p,html[data-theme="dark"] .sequence-stages span{color:#b0c0d3}html[data-theme="dark"] .sequence-stages article,html[data-theme="dark"] .sequence-pair-results article,html[data-theme="dark"] .sequence-deltas,html[data-theme="dark"] .sequence-training-facts>div,html[data-theme="dark"] .sequence-chart-wrap,html[data-theme="dark"] .sequence-table-wrap,html[data-theme="dark"] .sequence-command{background:#182338;border-color:#30415f}html[data-theme="dark"] .sequence-stages strong,html[data-theme="dark"] .sequence-training-facts strong,html[data-theme="dark"] .sequence-command b,html[data-theme="dark"] .sequence-chart-wrap>strong{color:#e0eafa}html[data-theme="dark"] .sequence-lesson textarea{background:#101a2d;border-color:#40516d;color:#e7edf8}html[data-theme="dark"] .sequence-pair-results article>p,html[data-theme="dark"] .sequence-probability-list b,html[data-theme="dark"] .sequence-deltas>b{color:#d0dced}html[data-theme="dark"] .sequence-probability-list>div,html[data-theme="dark"] .sequence-table-wrap th,html[data-theme="dark"] .sequence-table-wrap td{color:#b8c7dc;border-color:#30415f}html[data-theme="dark"] .sequence-command code{background:#101a2d;color:#a6e2dd}html[data-theme="dark"] .sequence-lesson-nav .sequence-return,html[data-theme="dark"] .sequence-command>a{color:#91d8d0}
 @media(max-width:720px){.sequence-lesson{margin-top:24px;padding:28px 12px 32px}.sequence-lesson-heading{align-items:flex-start}.sequence-lesson-heading h2{font-size:23px}.sequence-model-mark{width:48px;height:48px;flex-basis:48px}.sequence-lesson-nav{overflow:auto;white-space:nowrap}.sequence-lesson-nav a{padding:8px}.sequence-lesson-nav .sequence-return{display:none}.sequence-formula-row{grid-template-columns:1fr;gap:8px}.sequence-stages{grid-template-columns:1fr 1fr}.sequence-probe-grid,.sequence-pair-results,.sequence-chart-grid{grid-template-columns:1fr}.sequence-training-facts{grid-template-columns:1fr 1fr}.sequence-section-title h3{font-size:17px}.sequence-command code{width:100%}}
-.sequence-lesson textarea{font:inherit;font-size:12px;line-height:1.6}
+.sequence-lesson textarea{font-family:inherit;font-size:14px;line-height:1.7}
+
+/* Reading sections share the Transformer lesson's type scale and spacing.
+   Dense tensor and graph labels above remain independently sized. */
+.sequence-lesson{padding-block:64px 56px;--lesson-ink:var(--lesson-accent)}
+.sequence-lesson-heading{margin-bottom:32px;align-items:center}
+.sequence-lesson-heading h2{font-size:32px;line-height:1.3}
+.sequence-lesson-heading p,.sequence-lesson-copy{font-size:15px;line-height:1.9}
+.sequence-lesson-heading p{max-width:820px}
+.sequence-lesson-eyebrow,.sequence-section-title>span{font-size:11px;line-height:1.6}
+.sequence-lesson-nav{top:var(--visual-header-offset,12px);margin-bottom:8px;border-radius:12px}
+.sequence-lesson-nav a{min-height:40px;font-size:12px}
+.sequence-lesson-nav b{font-size:11px}
+.sequence-lesson-section{padding:38px 0 44px;scroll-margin-top:calc(var(--visual-header-offset,12px) + 72px)}
+.sequence-section-title h3{font-size:24px;line-height:1.4}
+.sequence-lesson-copy{max-width:940px;margin:16px 0 22px}
+.sequence-formula-row{padding:20px 22px;border-radius:0 12px 12px 0}
+.sequence-formula-row pre{min-width:0;font-size:14px;line-height:1.85;overflow-wrap:anywhere}
+.sequence-formula-row p{font-size:13px;line-height:1.8}
+.sequence-stages{gap:12px;margin-top:18px}
+.sequence-stages article{padding:17px;border-radius:12px}
+.sequence-stages strong{font-size:14px;line-height:1.6}
+.sequence-stages span{font-size:12px;line-height:1.8}
+.sequence-stages small,.sequence-training-facts small,.sequence-pair-results article>small{font-size:11px;line-height:1.6}
+.sequence-caution,.sequence-result-caveat,.sequence-checkpoint-note,.sequence-training-note{font-size:12px;line-height:1.8}
+.sequence-probe-grid{gap:14px}
+.sequence-probe-grid label,.sequence-hypothesis,.sequence-reflection{font-size:12px;line-height:1.6;min-width:0}
+.sequence-lesson textarea{min-height:76px;border-radius:9px}
+.sequence-probe-actions button{min-height:40px;padding:10px 16px;border-radius:9px;font-size:13px}
+.sequence-probe-actions span,.sequence-local-note,.sequence-training-status{font-size:12px;line-height:1.8}
+.sequence-pair-results{gap:14px;margin-top:20px}
+.sequence-pair-results article{padding:18px;border-radius:12px}
+.sequence-pair-results article>p{font-size:14px;line-height:1.8}
+.sequence-prediction span{font-size:13px}
+.sequence-probability-list>div{font-size:12px;grid-template-columns:42px minmax(0,1fr) 56px}
+.sequence-deltas{font-size:12px;line-height:1.8;border-radius:10px;padding:14px 16px}
+.sequence-training-facts{gap:12px}
+.sequence-training-facts>div{padding:15px;border-radius:10px}
+.sequence-training-facts strong{font-size:18px;line-height:1.5}
+.sequence-chart-grid{gap:14px;margin-top:16px}
+.sequence-chart-wrap{padding:16px;border-radius:12px}
+.sequence-chart-wrap>strong{font-size:13px}
+.sequence-chart-wrap small{font-size:11px;line-height:1.7}
+.sequence-table-wrap{border-radius:10px}
+.sequence-table-wrap table{font-size:12px}
+.sequence-table-wrap th,.sequence-table-wrap td{padding:12px 15px;white-space:nowrap}
+.sequence-command{padding:18px;border-radius:12px}
+.sequence-command b{font-size:13px}
+.sequence-command span,.sequence-command>a{font-size:12px;line-height:1.7}
+.sequence-command code{font-size:12px;line-height:1.7;max-width:100%}
+.sequence-lesson-eyebrow,.sequence-section-title>span,.sequence-lesson-nav b,.sequence-stages small,.sequence-prediction strong,.sequence-deltas span strong{color:var(--lesson-ink)}
+html[data-theme="dark"] .sequence-lesson{--lesson-ink:#91d8d0}
+html[data-theme="dark"] .lstm-page .sequence-lesson{--lesson-ink:#cfb9f4}
+html[data-theme="dark"] .sequence-probe-grid label,html[data-theme="dark"] .sequence-hypothesis,html[data-theme="dark"] .sequence-reflection{color:#c4d2e6}
+html[data-theme="dark"] .sequence-training-status,html[data-theme="dark"] .sequence-probe-actions span,html[data-theme="dark"] .sequence-local-note,html[data-theme="dark"] .sequence-training-facts small,html[data-theme="dark"] .sequence-pair-results article>small,html[data-theme="dark"] .sequence-chart-wrap small,html[data-theme="dark"] .sequence-checkpoint-note,html[data-theme="dark"] .sequence-training-note,html[data-theme="dark"] .sequence-command span{color:#adbed5}
+html[data-theme="dark"] .sequence-training-status.is-error{color:#f2a0a0}
+html[data-theme="dark"] .sequence-caution,html[data-theme="dark"] .sequence-result-caveat{color:#d7bf98}
+html[data-theme="dark"] .sequence-prediction{border-color:#30415f}
+html[data-theme="dark"] .sequence-prediction span{color:#c4d2e6}
+html[data-theme="dark"] .sequence-probability-list>div>div{background:#2b3a55}
+html[data-theme="dark"] .sequence-chart-wrap line{stroke:#40516d}
+html[data-theme="dark"] .sequence-chart-wrap svg>text{fill:#adbed5}
+@media(max-width:720px){
+  .sequence-lesson{padding-block:40px 38px}
+  .sequence-lesson-heading{gap:14px;margin-bottom:22px}
+  .sequence-lesson-heading h2{font-size:26px}
+  .sequence-lesson-heading p,.sequence-lesson-copy{font-size:14px;line-height:1.85}
+  .sequence-lesson-section{padding:28px 0 32px}
+  .sequence-section-title h3{font-size:21px}
+  .sequence-lesson-nav{max-width:100%;overscroll-behavior-x:contain;scrollbar-width:thin}
+  .sequence-lesson-nav a{flex:0 0 auto;padding:8px 10px}
+  .sequence-formula-row{padding:16px}
+  .sequence-formula-row pre{font-size:13px}
+  .sequence-stages article{padding:14px}
+  .sequence-stages span{font-size:12px}
+  .sequence-chart-wrap{padding:14px}
+}

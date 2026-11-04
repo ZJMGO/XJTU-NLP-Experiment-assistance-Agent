@@ -1,6 +1,8 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const state = {trace:null, request:0, busy:false, query:0, hiddenLayer:12};
+  const state = {trace:null, request:0, busy:false, query:0, hiddenLayer:12,
+    experiment:null, experimentRequest:0, experimentBusy:false, agentConfigured:false,
+    agentBusy:false, agentSession:null, agentRequest:0};
   const MAX_SEQUENCE_TOKENS = 48;
   const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const list = value => Array.isArray(value) ? value : [];
@@ -27,6 +29,7 @@
     $('bert-layer').disabled = state.busy || dirty || !state.trace;
     $('bert-head').disabled = state.busy || dirty || !state.trace;
     $('bert-query-token').disabled = state.busy || !state.trace;
+    syncExperimentControls();
     if (state.busy) return;
     const status = $('bert-run-status');
     status.dataset.status = dirty ? 'edited' : 'ready';
@@ -37,6 +40,51 @@
     } else {
       status.textContent = '等待有效输入。只运行短文本的 CPU 前向推理，不进行训练。';
     }
+  }
+
+  function syncExperimentControls() {
+    const hasTrace = Boolean(state.trace && !inputChanged());
+    const hasComparison = Boolean(state.experiment && state.experiment.source === state.trace && !inputChanged());
+    const locked = state.busy || state.experimentBusy;
+    $('bert-run').disabled = locked;
+    $('bert-example').disabled = locked;
+    $('bert-retry').disabled = locked;
+    $('bert-text').disabled = locked;
+    $('bert-layer').disabled = locked || !hasTrace;
+    $('bert-head').disabled = locked || !hasTrace;
+    $('bert-query-token').disabled = locked || !hasTrace;
+    $('bert-experiment-run').disabled = state.busy || state.experimentBusy || !hasTrace;
+    $('bert-experiment-text').disabled = locked;
+    $('bert-experiment-hypothesis').disabled = locked;
+    $('bert-experiment-run').textContent = state.experimentBusy ? '正在运行对照…' : '提交预测并运行对照';
+    $('bert-experiment-reflection').disabled = locked || !hasComparison;
+    $('bert-experiment-save').disabled = locked || !hasComparison;
+    $('bert-agent-question').disabled = locked || state.agentBusy || !hasComparison || !state.agentConfigured;
+    $('bert-agent-send').disabled = locked || state.agentBusy || !hasComparison || !state.agentConfigured;
+    $('bert-agent-send').textContent = state.agentBusy ? '欲证思考中…' : '发送给欲证';
+    document.querySelectorAll('[data-bert-prompt]').forEach(button => {
+      button.disabled = locked || state.agentBusy || !hasComparison || !state.agentConfigured;
+    });
+  }
+
+  function resetExperiment(message = '运行后，这里会并列显示 A / B 的候选概率与变化。') {
+    state.experimentRequest++;
+    state.experimentBusy = false;
+    state.experiment = null;
+    state.agentSession = null;
+    state.agentRequest++;
+    state.agentBusy = false;
+    $('bert-experiment-result').innerHTML = `<div class="bert-empty">${esc(message)}</div>`;
+    $('bert-experiment-status').textContent = state.trace && !inputChanged()
+      ? '写下预测，再提交一条上下文对照。'
+      : '等待上方 BERT 推理完成。';
+    $('bert-agent-thread').replaceChildren();
+    addAgentMessage('assistant', '先完成上方的预测与上下文对照，再围绕两次运行的候选分布、词元切分或注意力读数提问。');
+    $('bert-agent-question').value = '';
+    if (state.agentConfigured) $('bert-agent-status').textContent = '模型已接入 · 完成新的 A / B 对照后可提问';
+    $('bert-experiment-reflection').value = '';
+    $('bert-experiment-reflection-status').textContent = '';
+    syncExperimentControls();
   }
 
   function setBusy(busy, inspecting = false) {
@@ -94,6 +142,8 @@
     $('bert-lesson-prediction').textContent = '等待预测';
     $('bert-lesson-confidence').textContent = '等待概率';
     document.querySelectorAll('[data-layer-stack]').forEach(node => node.classList.remove('selected'));
+    $('bert-experiment-a').textContent = '等待 BERT 成功运行';
+    resetExperiment('A 未成功运行，暂时无法建立上下文对照。');
   }
 
   function validateInput(text) {
@@ -122,12 +172,14 @@
   }
 
   async function fetchTrace({inspect = false} = {}) {
-    if (state.busy) return;
+    if (state.busy || state.experimentBusy) return;
     if (inspect && (!state.trace || inputChanged())) { syncRunStatus(); return; }
     const text = $('bert-text').value;
     const previous = state.trace;
     const request = ++state.request;
     setBusy(true, inspect);
+    resetExperiment('正在更新 A，旧对照已清除。');
+    $('bert-experiment-status').textContent = 'A 正在更新，成功后可提交新的上下文对照。';
     let response = null;
     try {
       validateInput(text);
@@ -149,6 +201,8 @@
         state.hiddenLayer = Number.isInteger(result.selected_layer) ? result.selected_layer : 12;
       }
       render(result);
+      $('bert-experiment-a').textContent = result.text;
+      resetExperiment('A 已更新。先写下预测，再改写 B 中的上下文并运行对照。');
     } catch (error) {
       if (request === state.request) showError(readableError(error, response));
     } finally {
@@ -328,6 +382,191 @@
     $('bert-tokenizer-note').textContent = `${trace.model?.checkpoint || 'google-bert/bert-base-chinese'} · 词元 ID 是词表索引，不代表大小或语义顺序。`;
   }
 
+  function addAgentMessage(role, content) {
+    const item = document.createElement('div');
+    item.className = `bert-agent-message ${role}`;
+    const label = document.createElement('small');
+    label.textContent = role === 'user' ? '你' : '欲证 Agent';
+    const body = document.createElement('div');
+    String(content).split(/\n+/).filter(Boolean).forEach(line => {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      body.appendChild(paragraph);
+    });
+    item.append(label, body);
+    const thread = $('bert-agent-thread');
+    thread.appendChild(item);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function attentionSummary(trace) {
+    const query = Number(trace.mask_index);
+    return list(trace.attention?.[query]).map((value, index) => ({
+      index, token:list(trace.tokens)[index], weight:Number(value) || 0
+    })).sort((a, b) => b.weight - a.weight).slice(0, 4);
+  }
+
+  function compactTrace(trace) {
+    return {
+      text:trace.text, token_count:list(trace.tokens).length, mask_index:trace.mask_index,
+      selected_layer:trace.selected_layer, selected_head:trace.selected_head,
+      predictions:list(trace.masked_predictions).slice(0, 4).map(item => ({
+        token:item.token, id:item.id, probability:Number(Number(item.probability).toFixed(6))
+      })),
+      mask_attention:attentionSummary(trace).map(item => ({
+        ...item, weight:Number(item.weight.toFixed(6))
+      }))
+    };
+  }
+
+  function renderExperiment() {
+    const experiment = state.experiment;
+    if (!experiment) return;
+    const first = experiment.source;
+    const second = experiment.comparison;
+    const predictionsA = list(first.masked_predictions);
+    const predictionsB = list(second.masked_predictions);
+    const key = item => `${item.id ?? ''}:${item.token}`;
+    const candidates = [...new Map([...predictionsA.slice(0, 4), ...predictionsB.slice(0, 4)].map(item => [key(item), item])).values()];
+    const lookup = (rows, candidate) => rows.find(item => key(item) === key(candidate));
+    const delta = (a, b) => `${b >= a ? '+' : ''}${((b - a) * 100).toFixed(2)} 个百分点`;
+    const rows = candidates.map(candidate => {
+      const a = lookup(predictionsA, candidate);
+      const b = lookup(predictionsB, candidate);
+      return `<tr><th scope="row">${esc(candidate.token)}</th><td>${a ? pct(a.probability) : '未入 top-k'}</td><td>${b ? pct(b.probability) : '未入 top-k'}</td><td>${a && b ? delta(Number(a.probability), Number(b.probability)) : '未完整返回该候选，不能计算差值'}</td></tr>`;
+    }).join('');
+    const summary = (trace, name) => {
+      const top = list(trace.masked_predictions)[0];
+      const attended = attentionSummary(trace).slice(0, 3).map(item => `${item.token} ${fmt(item.weight)}`).join(' · ');
+      return `<div class="bert-experiment-summary"><div class="bert-live-strip"><span>${name} · top-1</span><strong>${esc(top?.token ?? '—')}</strong><span>${top ? pct(top.probability) : '无候选'}</span></div><p>${esc(trace.text)}</p><small>${list(trace.tokens).length} 个词元 · [MASK] 位于 ${esc(trace.mask_index)} · 该行较高注意力：${esc(attended || '未返回')}</small></div>`;
+    };
+    $('bert-experiment-result').innerHTML = `<div class="bert-experiment-prediction"><small>已提交的预测</small><p>${esc(experiment.hypothesis)}</p></div>${summary(first, 'A')}${summary(second, 'B')}<div class="bert-experiment-table"><table class="bert-vector-table"><caption>同一候选在 A / B 的概率对照</caption><thead><tr><th scope="col">候选词</th><th scope="col">A 概率</th><th scope="col">B 概率</th><th scope="col">B − A</th></tr></thead><tbody>${rows}</tbody></table></div><p class="bert-experiment-boundary">同一第 ${esc(first.selected_layer)} 层、头 ${Number(first.selected_head) + 1} 的切片用于注意力观察；MLM 候选始终来自完整 12 层。top-k 外候选的概率不等于 0；注意力也不表示因果贡献。</p>`;
+  }
+
+  async function runExperiment() {
+    if (state.busy || state.experimentBusy || !state.trace || inputChanged()) return;
+    const hypothesis = $('bert-experiment-hypothesis').value.trim();
+    const text = $('bert-experiment-text').value.trim();
+    if (hypothesis.length < 8) {
+      $('bert-experiment-status').textContent = '先写下至少 8 个字符的预测或待验证问题，再运行对照。';
+      $('bert-experiment-hypothesis').focus();
+      return;
+    }
+    try { validateInput(text); } catch (error) {
+      $('bert-experiment-status').textContent = error.message;
+      $('bert-experiment-text').focus();
+      return;
+    }
+    if (text === state.trace.text.trim()) {
+      $('bert-experiment-status').textContent = 'A 与 B 相同。请只改变一处上下文，再比较候选分布。';
+      $('bert-experiment-text').focus();
+      return;
+    }
+    const source = state.trace;
+    resetExperiment('预测已提交，正在用相同层和头读取 B 的前向轨迹…');
+    const ticket = ++state.experimentRequest;
+    state.experimentBusy = true;
+    $('bert-experiment-status').textContent = '正在运行 B；保持模型权重与观察层、头不变。';
+    syncExperimentControls();
+    let response = null;
+    try {
+      response = await fetch('/api/bert/trace', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({text, layer:Number(source.selected_layer), head:Number(source.selected_head)})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'BERT 对照推理失败');
+      if (ticket !== state.experimentRequest || source !== state.trace || inputChanged()) return;
+      if (list(result.tokens).length > MAX_SEQUENCE_TOKENS || !list(result.masked_predictions).length) {
+        throw new Error('对照未返回有效的词元与候选分布，请缩短 B 的输入后重试。');
+      }
+      state.experiment = {source, comparison:result, hypothesis, reflection:''};
+      renderExperiment();
+      $('bert-experiment-status').textContent = 'A / B 对照已完成。核对同一候选的概率差，再记录解释。';
+      $('bert-agent-thread').replaceChildren();
+      addAgentMessage('assistant', '这次对照已就绪。先核对 A / B 中同一个候选的概率与 [MASK] 位置，再问我一个具体的证据问题。');
+    } catch (error) {
+      if (ticket === state.experimentRequest) {
+        const message = readableError(error, response);
+        $('bert-experiment-status').textContent = message;
+        $('bert-experiment-result').innerHTML = `<div class="bert-empty">${esc(message)}</div>`;
+      }
+    } finally {
+      if (ticket === state.experimentRequest) {
+        state.experimentBusy = false;
+        syncExperimentControls();
+      }
+    }
+  }
+
+  async function loadAgentStatus() {
+    try {
+      const response = await fetch('/api/agent/status');
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || '读取 Agent 状态失败');
+      state.agentConfigured = Boolean(result.configured && result.models?.bert);
+      $('bert-agent-status').textContent = state.agentConfigured
+        ? '模型已接入 · 完成 A / B 对照后可围绕证据追问'
+        : '欲证 Agent 未接入 · 仍可完成本地对照与解释记录';
+      $('bert-agent-status').classList.toggle('offline', !state.agentConfigured);
+    } catch (error) {
+      state.agentConfigured = false;
+      $('bert-agent-status').textContent = `Agent 状态不可用 · ${readableError(error)}`;
+      $('bert-agent-status').classList.add('offline');
+    }
+    syncExperimentControls();
+  }
+
+  async function sendAgent(message) {
+    const question = String(message || '').trim();
+    const experiment = state.experiment;
+    if (!question || !experiment || experiment.source !== state.trace || inputChanged()
+        || !state.agentConfigured || state.agentBusy || state.busy || state.experimentBusy) return;
+    const source = experiment.source;
+    const comparison = experiment.comparison;
+    const payload = {
+      model:'bert', lesson:'prediction', text:source.text,
+      query_index:Number(source.mask_index),
+      comparison_text:comparison.text, comparison_query_index:Number(comparison.mask_index),
+      settings:{layer:Number(source.selected_layer), head:Number(source.selected_head)},
+      evidence:{hypothesis:experiment.hypothesis.slice(0, 180), current:compactTrace(source), comparison:compactTrace(comparison)},
+      message:question, session_id:state.agentSession
+    };
+    const body = JSON.stringify(payload);
+    if (new TextEncoder().encode(body).byteLength > 7800) {
+      $('bert-agent-status').textContent = '问题与证据超过请求大小，请缩短提问后重试。';
+      return;
+    }
+    const ticket = ++state.agentRequest;
+    state.agentBusy = true;
+    addAgentMessage('user', question);
+    $('bert-agent-question').value = '';
+    $('bert-agent-status').textContent = '欲证正在核对两次运行的证据…';
+    syncExperimentControls();
+    let response = null;
+    try {
+      response = await fetch('/api/evidence/agent', {method:'POST', headers:{'Content-Type':'application/json'}, body});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || '欲证 Agent 暂时无法回答。');
+      if (ticket !== state.agentRequest || experiment !== state.experiment || source !== state.trace) return;
+      state.agentSession = result.session_id || null;
+      addAgentMessage('assistant', result.reply || 'Agent 未返回文本回复。');
+      $('bert-agent-status').textContent = '模型已接入 · 可继续核对本次 A / B 对照';
+      document.dispatchEvent(new CustomEvent('nlp-agent-used'));
+    } catch (error) {
+      if (ticket === state.agentRequest) {
+        const message = readableError(error, response);
+        addAgentMessage('assistant', message);
+        $('bert-agent-status').textContent = '本次提问未完成，可保留实验记录后重试。';
+      }
+    } finally {
+      if (ticket === state.agentRequest) {
+        state.agentBusy = false;
+        syncExperimentControls();
+      }
+    }
+  }
+
   $('bert-run').addEventListener('click',() => fetchTrace());
   $('bert-retry').addEventListener('click',() => fetchTrace());
   $('bert-example').addEventListener('click',() => {
@@ -337,6 +576,56 @@
   $('bert-layer').addEventListener('change',() => fetchTrace({inspect:true}));
   $('bert-head').addEventListener('change',() => fetchTrace({inspect:true}));
   $('bert-text').addEventListener('input',syncRunStatus);
+  $('bert-text').addEventListener('input',() => {
+    if (state.experiment || state.experimentBusy || state.agentBusy) {
+      resetExperiment('当前 A 已变更，旧对照不再与主页面输入对应。');
+      $('bert-experiment-status').textContent = 'A 输入已修改；先运行 BERT 更新 A，再提交新的对照。';
+      $('bert-agent-thread').replaceChildren();
+      addAgentMessage('assistant', 'A 输入已修改。运行新的 BERT 轨迹后，再创建并讨论一组新的对照。');
+    }
+  });
+  ['bert-experiment-text', 'bert-experiment-hypothesis'].forEach(id => $(id).addEventListener('input', () => {
+    if (!state.experiment && !state.experimentBusy && !state.agentBusy) return;
+    resetExperiment('B 的输入或预测已修改，请重新提交后读取对照证据。');
+    $('bert-experiment-status').textContent = '当前草稿与上次对照不同，请重新运行以对应本次预测。';
+  }));
+  $('bert-experiment-run').addEventListener('click', runExperiment);
+  $('bert-experiment-save').addEventListener('click', () => {
+    if (!state.experiment || state.experiment.source !== state.trace || inputChanged()) return;
+    const reflection = $('bert-experiment-reflection').value.trim();
+    if (reflection.length < 12) {
+      $('bert-experiment-reflection-status').textContent = '请写下至少 12 个字符，并引用一项具体候选概率或注意力数值。';
+      $('bert-experiment-reflection').focus();
+      return;
+    }
+    state.experiment.reflection = reflection;
+    const title = document.createElement('strong');
+    title.textContent = '解释已记录在本页';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = reflection;
+    const note = document.createElement('small');
+    note.textContent = '这份记录对应当前 A / B 和已提交的预测；刷新页面或重新运行后会清除。';
+    $('bert-experiment-reflection-status').replaceChildren(title, paragraph, note);
+  });
+  $('bert-experiment-reflection').addEventListener('input', () => {
+    if (!state.experiment?.reflection) return;
+    state.experiment.reflection = '';
+    $('bert-experiment-reflection-status').textContent = '解释已修改，请再次点击记录以保存当前文字。';
+  });
+  $('bert-agent-form').addEventListener('submit', event => {
+    event.preventDefault();
+    sendAgent($('bert-agent-question').value);
+  });
+  document.querySelectorAll('[data-bert-prompt]').forEach(button => button.addEventListener('click', () => {
+    $('bert-agent-question').value = button.dataset.bertPrompt;
+    $('bert-agent-question').focus();
+  }));
+  $('bert-agent-question').addEventListener('keydown', event => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      sendAgent($('bert-agent-question').value);
+    }
+  });
   $('bert-query-token').addEventListener('change',event => {
     state.query = Number(event.target.value);
     if (state.trace && !state.busy) { renderTokens(state.trace); renderAttention(state.trace); }
@@ -372,5 +661,6 @@
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); fetchTrace(); }
   });
   initSelectors();
+  loadAgentStatus();
   fetchTrace();
 })();

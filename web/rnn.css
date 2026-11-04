@@ -34,3 +34,6 @@ html[data-theme="dark"] .rnn-selection-note rect{filter:drop-shadow(0 5px 10px r
 .rnn-logits{font-family:Inter,"Microsoft YaHei",sans-serif;font-size:8px;fill:#6d8b76}
 html[data-theme="dark"] .rnn-section-rule{stroke:#3b4d67}html[data-theme="dark"] .rnn-prob-row.is-predicted .rnn-prob-label,html[data-theme="dark"] .rnn-prob-row.is-predicted .rnn-prob-value{fill:#bde0dc}html[data-theme="dark"] .rnn-prob-row.is-predicted .rnn-prob-fill{fill:#2fa39e}
 html[data-theme="dark"] .rnn-logits{fill:#a7c8ae}
+
+/* Result values keep the same emphasis as the shared model-page statistics. */
+html[data-theme="dark"] .rnn-result strong{color:#91d8cb}

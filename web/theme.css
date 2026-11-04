@@ -190,6 +190,35 @@ html[data-theme="dark"] .lane-shape,
 html[data-theme="dark"] .param-note,
 html[data-theme="dark"] .focus-value text { fill: #c8b8f3; }
 html[data-theme="dark"] .network-node.query text { fill: #8be3e5; }
+
+/* SVG states need their own surfaces; changing only label colors leaves
+   inactive nodes and the selected lane with light backgrounds. */
+html[data-theme="dark"] .lane-back { fill: transparent; stroke: #30415f; }
+html[data-theme="dark"] .lane-back.active { fill: #29243e; stroke: #8b78bf; }
+html[data-theme="dark"] .network-node.mixed-node:not(.colored) circle {
+  fill: #202d46;
+  stroke: #697f9f;
+}
+html[data-theme="dark"] .network-node.mixed-node.query circle { stroke: #8be3e5; }
+html[data-theme="dark"] .network-node.mixed-node.colored text { fill: #fff; }
+html[data-theme="dark"] .network-node.input-node.tagged text { fill: #39280e; }
+html[data-theme="dark"] .key,
+html[data-theme="dark"] .network-toolbar small,
+html[data-theme="dark"] .attention-floating small,
+html[data-theme="dark"] .mini-label { color: #aab9d1; }
+html[data-theme="dark"] .floating-title { color: #c8b8f3; }
+html[data-theme="dark"] .floating-title b { color: #d0dcef; }
+html[data-theme="dark"] .fact {
+  background: #202d46;
+  border-color: #3a4c6b;
+}
+html[data-theme="dark"] .network-caption { background: #182338; }
+html[data-theme="dark"] .learned-weights,
+html[data-theme="dark"] .weight-row { border-color: #3a4c6b; }
+html[data-theme="dark"] .learned-weights h4,
+html[data-theme="dark"] .weight-row { color: #dce7f7; }
+html[data-theme="dark"] .weight-row span { color: #aab9d1; }
+html[data-theme="dark"] #network [fill="#e9edf3"] { fill: #273750; }
 html[data-theme="dark"] .auth-card { background: #182338; border-color: #30415f; color: #e7edf8; }
 html[data-theme="dark"] .card-head h2 { color: #eef4ff; }
 html[data-theme="dark"] .card-head p,

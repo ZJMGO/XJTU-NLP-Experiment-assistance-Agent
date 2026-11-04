@@ -28,3 +28,15 @@ html[data-theme="dark"] .w2v-error{background:#3b2b28;border-color:#805a50;color
 .w2v-neighbor-word{font-size:12px}
 .w2v-neighbor-score{font-size:11px}
 .w2v-definition code,.w2v-objective-formulas code{font-size:12px;line-height:1.65}
+.word2vec-page .agent-lessons.agent-lessons-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w2v-agent-saved{margin:12px 0 0;color:#68788c;font-size:12px;line-height:1.7}
+.w2v-agent-saved summary{cursor:pointer;color:#286e67;font-weight:800}
+.w2v-saved-list{display:grid;gap:9px;margin-top:10px}
+.w2v-saved-list article{padding:12px;border:1px solid #dfe9e5;border-radius:6px;background:#f8fbfa}
+.w2v-saved-list small{color:#8492a3}
+.w2v-saved-list p{margin:6px 0 0;overflow-wrap:anywhere}
+html[data-theme="dark"] .w2v-agent-saved{color:#aab9d1}
+html[data-theme="dark"] .w2v-agent-saved summary{color:#bde0dc}
+html[data-theme="dark"] .w2v-saved-list article{background:#202d46;border-color:#40516d;color:#cbd8eb}
+html[data-theme="dark"] .w2v-saved-list small{color:#aab9d1}
+@media(max-width:520px){.word2vec-page .agent-lessons.agent-lessons-four button:last-child{grid-column:auto}}

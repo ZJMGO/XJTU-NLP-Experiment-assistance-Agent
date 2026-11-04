@@ -83,3 +83,62 @@ html[data-theme="dark"] .bert-meta span{background:#202d46;border-color:#40516d;
 html[data-theme="dark"] .bert-error{color:#f0b99f}
 .bert-page :is(button,a,select):focus-visible{outline:2px solid #7cb8a7;outline-offset:3px}
 @media(max-width:760px){.bert-topbar{gap:8px}.bert-topbar .course-picker{order:4;flex:0 0 100%}.bert-topbar .course-picker-toggle{width:100%;justify-content:space-between}.bert-meta{display:none}.bert-nav{gap:8px}.bert-brand{min-width:0}.bert-brand>span:last-child{overflow:hidden;text-overflow:ellipsis}.bert-brand small{display:none}.bert-main{padding-top:22px}.bert-hero h1{font-size:26px}.bert-input,.bert-panel,.bert-token-panel{padding:15px}.bert-input{gap:14px}.bert-flow{padding:10px}.bert-flow-step{padding:10px}.bert-summary article{padding:12px}.bert-result{min-height:80px}.bert-lesson{padding:18px 15px}.bert-lesson-toc{gap:10px 14px}.bert-lesson-toc a{font-size:11px}}
+
+/* Evidence-led context comparison and Agent workspace. */
+.bert-experiment-grid{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);gap:14px;margin-top:16px}
+.bert-experiment-controls,.bert-experiment-result,.bert-agent-chat,.bert-agent-journal{min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel)}
+.bert-experiment-controls{display:grid;align-content:start;gap:9px}
+.bert-experiment-source{display:grid;gap:5px;margin-bottom:4px;padding:10px 12px;border-left:2px solid var(--green);background:#f1f8f5}
+.bert-experiment-source small,.bert-agent-journal-heading small{color:var(--green);font-size:9px;font-weight:750}
+.bert-experiment-source strong{color:#385c53;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.bert-experiment-controls>label,.bert-agent-form>label{color:#536c66;font-size:10px;font-weight:700;line-height:1.5}
+.bert-experiment-controls textarea,.bert-agent-form textarea,.bert-agent-journal textarea{display:block;width:100%;min-width:0;resize:vertical;padding:9px 10px;border:1px solid #cfddda;border-radius:4px;background:#fbfdfc;color:var(--ink);font-family:inherit;font-size:12px;line-height:1.65}
+.bert-experiment-controls textarea:focus,.bert-agent-form textarea:focus,.bert-agent-journal textarea:focus{outline:2px solid #7cb8a7;outline-offset:1px}
+.bert-experiment-hint{color:var(--muted);font-size:9px;line-height:1.6}
+.bert-experiment-controls>button,.bert-agent-form button,.bert-agent-journal>button{min-height:35px;padding:7px 11px;border:1px solid var(--green);border-radius:4px;background:var(--green);color:#fff;font-family:inherit;font-size:10px;font-weight:650;line-height:1.4;cursor:pointer}
+.bert-experiment-controls>button:disabled,.bert-agent-form button:disabled,.bert-agent-journal>button:disabled{opacity:.52;cursor:not-allowed}
+.bert-experiment-controls>[role=status],.bert-agent-status,.bert-agent-journal>[role=status]{min-height:18px;margin:0;color:var(--muted);font-size:9px;line-height:1.6}
+.bert-experiment-result{display:grid;align-content:start;gap:9px}
+.bert-experiment-result>.bert-empty{min-height:160px;border:1px dashed var(--line);background:#f8fbf9}
+.bert-experiment-prediction{padding:9px 11px;border-left:2px solid var(--purple);background:var(--purple-soft)}
+.bert-experiment-prediction small{color:#6d5c93;font-size:9px;font-weight:700}
+.bert-experiment-prediction p{margin:5px 0 0;color:#554a70;font-size:11px;line-height:1.65}
+.bert-experiment-summary{min-width:0;padding:9px 10px;border:1px solid var(--line);background:#fbfdfc}
+.bert-experiment-summary .bert-live-strip{margin:0;padding:7px 8px}
+.bert-experiment-summary>p{margin:7px 0 3px;color:var(--ink);font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.bert-experiment-summary>small{color:var(--muted);font-size:9px;line-height:1.55}
+.bert-experiment-table{overflow-x:auto;border:1px solid var(--line)}
+.bert-experiment-table table{min-width:440px}
+.bert-experiment-boundary{margin:0;padding:8px 10px;border-left:2px solid var(--gold);background:var(--gold-soft);color:#806631;font-size:9px;line-height:1.65}
+.bert-agent-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr);gap:14px;margin-top:14px}
+.bert-agent-chat{display:grid;align-content:start;gap:10px}
+.bert-agent-thread{display:grid;align-content:start;gap:8px;min-height:190px;max-height:360px;overflow-y:auto;padding:10px;border:1px solid var(--line);background:#f8fbf9;overscroll-behavior:contain}
+.bert-agent-message{max-width:92%;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.bert-agent-message.user{justify-self:end;border-color:#c9dfd8;background:#edf7f3}
+.bert-agent-message>small{color:var(--green);font-size:9px;font-weight:750}
+.bert-agent-message>p{margin:4px 0 0;color:var(--ink);font-size:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.bert-agent-starters{display:flex;flex-wrap:wrap;gap:6px}
+.bert-agent-starters button{min-height:30px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#f7faf8;color:#54736a;font-family:inherit;font-size:9px;font-weight:600;line-height:1.4;text-align:left;cursor:pointer}
+.bert-agent-form{display:grid;gap:6px;padding-top:9px;border-top:1px solid var(--line)}
+.bert-agent-form>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:7px}
+.bert-agent-form textarea{min-height:58px}
+.bert-agent-form button{min-width:90px}
+.bert-agent-status.offline{color:#a45b43}
+.bert-agent-journal{display:grid;align-content:start;gap:9px;background:#fbfaf7}
+.bert-agent-journal-heading{display:grid;gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.bert-agent-journal-heading strong{color:var(--ink);font-size:12px}
+.bert-agent-journal>p{margin:0;color:var(--muted);font-size:10px;line-height:1.7}
+.bert-agent-journal textarea{min-height:115px;background:#fff}
+.bert-agent-journal>[role=status]:empty{display:none}
+html[data-theme="dark"] .bert-experiment-source{background:#203630}
+html[data-theme="dark"] .bert-experiment-source strong,html[data-theme="dark"] .bert-experiment-controls>label,html[data-theme="dark"] .bert-agent-form>label,html[data-theme="dark"] .bert-agent-message>p,html[data-theme="dark"] .bert-agent-journal-heading strong{color:#dce8e2}
+html[data-theme="dark"] .bert-experiment-controls textarea,html[data-theme="dark"] .bert-agent-form textarea,html[data-theme="dark"] .bert-agent-journal textarea{border-color:#435750;background:#152320;color:#e0e9e6}
+html[data-theme="dark"] .bert-experiment-result>.bert-empty,html[data-theme="dark"] .bert-experiment-summary,html[data-theme="dark"] .bert-agent-thread,html[data-theme="dark"] .bert-agent-starters button{border-color:var(--line);background:#152320;color:#c5d7d0}
+html[data-theme="dark"] .bert-experiment-prediction p{color:#d4c9ec}
+html[data-theme="dark"] .bert-experiment-summary>p{color:var(--ink)}
+html[data-theme="dark"] .bert-experiment-boundary{color:#e1c681}
+html[data-theme="dark"] .bert-agent-message{border-color:var(--line);background:#1d302b}
+html[data-theme="dark"] .bert-agent-message.user{border-color:#42695d;background:#203a32}
+html[data-theme="dark"] .bert-agent-journal{border-color:var(--line);background:#202a29}
+@media(max-width:900px){.bert-experiment-grid,.bert-agent-grid{grid-template-columns:minmax(0,1fr)}.bert-experiment-result>.bert-empty{min-height:110px}}
+@media(max-width:560px){.bert-experiment-controls,.bert-experiment-result,.bert-agent-chat,.bert-agent-journal{padding:12px}.bert-agent-form>div{grid-template-columns:minmax(0,1fr)}.bert-agent-form button{width:100%}.bert-agent-message{max-width:100%}.bert-agent-starters button{flex:1 1 100%}.bert-experiment-table table{min-width:400px}}

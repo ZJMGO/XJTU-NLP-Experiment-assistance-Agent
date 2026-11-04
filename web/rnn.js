@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const app = { trace: null, index: 0, timer: null };
+  const app = { trace: null, index: 0, timer: null, serial: 0, loading: false };
   const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = value => Number(value).toFixed(3);
   const norm = values => Math.sqrt(values.reduce((sum, value) => sum + value * value, 0));
@@ -114,14 +114,24 @@
     setText('rnn-result', `${trace.labels[prediction]} · ${(trace.probabilities[prediction] * 100).toFixed(1)}%`);
     setText('rnn-source', trace.text);
     renderDiagram();
+    document.dispatchEvent(new CustomEvent('nlp-rnn-view', {detail: {trace, query: app.index}}));
   }
 
   async function run(text) {
+    const requestId = ++app.serial;
+    stop();
+    app.trace = null;
+    app.loading = true;
+    setText('rnn-result', '等待本次运行');
+    setText('rnn-source', text);
+    document.dispatchEvent(new CustomEvent('nlp-rnn-run-start'));
     if (!text.trim()) {
       const message = '请输入包含汉字的中文文本';
       if ($('rnn-error')) { $('rnn-error').hidden = false; $('rnn-error').textContent = message; }
       setText('rnn-caption', '等待输入');
       renderStatus(message, 'rnn-error-label');
+      app.loading = false;
+      setText('rnn-result', '输入无效');
       return;
     }
     const runButton = $('rnn-run');
@@ -129,9 +139,24 @@
     if (runButton) { runButton.disabled = true; runButton.setAttribute('aria-busy', 'true'); runButton.textContent = '运行中…'; }
     setText('rnn-caption', '正在生成 RNN trace…');
     renderStatus('正在生成 RNN trace…', 'rnn-loading-label');
-    try { const response = await fetch('/api/rnn/trace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }); const result = await response.json(); if (!response.ok) throw new Error(result.error || '模型运行失败'); app.trace = result; app.index = 0; render(); }
-    catch (error) { if ($('rnn-error')) { $('rnn-error').hidden = false; $('rnn-error').textContent = error.message; } setText('rnn-caption', '运行失败'); renderStatus(error.message, 'rnn-error-label'); }
-    finally { if (runButton) { runButton.disabled = false; runButton.removeAttribute('aria-busy'); runButton.textContent = '运行 RNN'; } }
+    try {
+      const response = await fetch('/api/rnn/trace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+      const result = await response.json();
+      if (requestId !== app.serial) return;
+      if (!response.ok) throw new Error(result.error || '模型运行失败');
+      app.trace = result; app.index = 0; app.loading = false; render();
+      return result;
+    } catch (error) {
+      if (requestId !== app.serial) return;
+      if ($('rnn-error')) { $('rnn-error').hidden = false; $('rnn-error').textContent = error.message; }
+      setText('rnn-result', '本次运行失败');
+      setText('rnn-caption', '运行失败'); renderStatus(error.message, 'rnn-error-label');
+    } finally {
+      if (requestId === app.serial) {
+        app.loading = false;
+        if (runButton) { runButton.disabled = false; runButton.removeAttribute('aria-busy'); runButton.textContent = '运行 RNN'; }
+      }
+    }
   }
   function stop() { if (app.timer) { clearInterval(app.timer); app.timer = null; } }
   function selectIndex(index, restoreFocus = false) {
@@ -168,5 +193,14 @@
   $('rnn-diagram')?.addEventListener('pointerout', event => { const node = event.target.closest('[data-rnn-index]'); if (!node || (event.relatedTarget && node.contains(event.relatedTarget))) return; setHover(Number(node.dataset.rnnIndex), false); });
   $('rnn-diagram')?.addEventListener('keydown', event => { const node = event.target.closest('[data-rnn-index]'); if (!node) return; const index = Number(node.dataset.rnnIndex); if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); selectIndex(index + (event.key === 'ArrowRight' ? 1 : -1), true); } else if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); selectIndex(event.key === 'End' ? app.trace.steps.length - 1 : 0, true); } else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectIndex(index); } });
   $('rnn-text')?.addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); run($('rnn-text').value); } });
+  window.getRNNView = () => ({trace: app.trace, query: app.index, loading: app.loading});
+  window.showRNNToken = (index, expectedText, expectedRun) => {
+    if (!app.trace || (expectedText !== undefined && expectedText !== app.trace.text) ||
+        (expectedRun !== undefined && expectedRun !== app.trace.model_run)) return false;
+    selectIndex(index);
+    return true;
+  };
+  window.pauseRNN = () => { stop(); if (app.trace) render(); };
+  window.runRNNText = text => { $('rnn-text').value = text; return run(text); };
   run($('rnn-text')?.value || '虽然外观很好看，但是电池不耐用。');
 })();

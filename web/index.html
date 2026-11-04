@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>欲证 · Transformer 交互实验</title>
-  <link rel="stylesheet" href="/graph.css?v=2">
+  <link rel="stylesheet" href="/graph.css?v=4">
   <link rel="stylesheet" href="/article.css?v=3">
   <link rel="stylesheet" href="/course-map.css?v=3">
   <link rel="stylesheet" href="/training-code.css?v=5">
   <link rel="stylesheet" href="/practice.css?v=2">
   <link rel="stylesheet" href="/agent.css?v=3">
   <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=2">
-  <link rel="stylesheet" href="/visual-shell.css?v=3">
+  <link rel="stylesheet" href="/theme.css?v=3">
+  <link rel="stylesheet" href="/visual-shell.css?v=5">
   <script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=1"></script>
 </head>
 <body class="home-page" data-default-text="外观好看但电池不耐用" id="top">
-  <header class="topbar home-topbar">
-    <a class="brand" href="#top" aria-label="欲证首页"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ 交互实验</small></span></a>
+  <header class="topbar home-topbar model-topbar">
+    <a class="brand model-topbar-brand" href="#top" aria-label="欲证首页"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ 交互实验</small></span></a>
     <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>Transformer</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" role="dialog" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 4 项</span><p>BPE、Add-One、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
-    <nav class="home-links" aria-label="页面导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型讲解</a><a href="#agent">欲证 Agent</a><a href="#lesson">课程讲解</a><a href="#experiment">训练实验</a><a href="/lab.html">实验控制台 ↗</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
+    <nav class="home-links" aria-label="页面导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型讲解</a><a href="#agent">欲证 Agent</a><a href="#lesson">课程讲解</a><a href="#experiment">训练实验</a><a href="/lab.html">切换到旧版页面 ↗</a></nav>
+    <div class="model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></div>
   </header>
   <main class="page">
     <section class="hero">
@@ -84,7 +85,7 @@
             <button type="button" data-focus-param="learning_rate"><span>学习率</span><code>AdamW(model.parameters(), lr=learning_rate)</code><b id="sync-lr">0.002</b></button>
             <button type="button" data-focus-param="init_seed"><span>初始化种子</span><code>torch.manual_seed(init_seed)</code><b id="sync-seed">2026</b></button>
           </div><p id="code-sync-explain">点击一个参数，查看它在本次训练中的作用和对应代码。</p></div>
-          <p id="lesson-train-status" class="experiment-status" role="status">读取训练记录中…</p><div id="lesson-training-results"></div><a class="secondary-link" href="/lab.html">打开完整实验控制台与版本记录 ↗</a>
+          <p id="lesson-train-status" class="experiment-status" role="status">读取训练记录中…</p><div id="lesson-training-results"></div><a class="secondary-link" href="/lab.html">切换到旧版页面，查看实验与版本记录 ↗</a>
         </section>
         <section class="lesson-section" id="code-lab">
           <div class="section-number">07 / CODE PRACTICE</div><h2>沿模型数据流补全关键代码</h2>
