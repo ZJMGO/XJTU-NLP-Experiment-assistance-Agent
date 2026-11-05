@@ -1,9 +1,0 @@
-从任意 PowerShell 目录启动：
-powershell -ExecutionPolicy Bypass -File "C:\Users\ZJMGO\OneDrive\桌面\NLP\start.ps1"
-
-修改后端代码后，从任意目录重启：
-powershell -ExecutionPolicy Bypass -File "C:\Users\ZJMGO\OneDrive\桌面\NLP\start.ps1" -Restart
-
-打开：
-http://127.0.0.1:8000
-N-gram 引导实验：http://127.0.0.1:8000/ngram-guide.html
