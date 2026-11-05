@@ -8,4 +8,5 @@ window.YUZHENG_MODELS = Object.freeze([
   {id:'embedding', name:'Embedding', kind:'输入表示组件', page:'/embedding.html', api:'/api/embedding/trace', ready:true, mark:'E', description:'从当前账号 Transformer checkpoint 查词表 ID、真实向量行与位置相加。', action:'表示实验'},
   {id:'word2vec', name:'Word2Vec · CBOW / Skip-gram', kind:'词向量训练目标', page:'/word2vec.html', api:'/api/word2vec/trace', ready:true, mark:'W', description:'在同一词级语料和窗口上训练 CBOW 与 Skip-gram，对照样本、损失和邻近词。', action:'词向量实验'},
   {id:'bert', name:'BERT · Masked Language Model', kind:'预训练双向 Encoder', page:'/bert.html', api:'/api/bert/trace', ready:true, mark:'B', description:'追踪中文 BERT 的 WordPiece、输入表示、双向注意力与遮盖词预测。', action:'遮盖预测实验'},
+  {id:'grammar', name:'句法文法 · CFG / CSG', kind:'形式语言与句法分析', page:'/grammar.html', api:'/api/grammar/trace', ready:true, mark:'G', description:'逐步查看上下文无关与上下文有关文法的产生式、推导和语言边界。', action:'句法实验'},
 ]);

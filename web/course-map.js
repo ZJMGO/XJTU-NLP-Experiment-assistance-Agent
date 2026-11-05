@@ -17,6 +17,9 @@
       {id:'gru', name:'GRU', kind:'门控序列模型', description:'逐词元比较重置门、更新门与候选隐藏状态。', ready:true, href:'/gru.html'},
       {id:'transformer', name:'Transformer Encoder', kind:'当前完整实验', description:'观察 Q/K/V、Mask、Encoder、分类、代码练习与版本回放。', ready:true, href:'/'},
       {id:'bert', name:'BERT', kind:'预训练模型', description:'查看 WordPiece、输入表示、双向注意力与遮盖词候选概率。'}
+    ]},
+    {number:'05', name:'形式语言与句法', idea:'用产生式和推导轨迹判断字符串属于什么语言。', modules:[
+      {id:'grammar', name:'句法文法 · CFG / CSG', kind:'形式文法', description:'对照上下文无关与上下文有关规则，逐步检查字符串的推导证据。', ready:true, href:'/grammar.html'}
     ]}
   ];
   const registered = Object.fromEntries((window.YUZHENG_MODELS || []).map(model => [model.id, model]));

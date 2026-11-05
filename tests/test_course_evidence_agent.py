@@ -44,6 +44,16 @@ class CourseEvidenceAgentTest(unittest.TestCase):
         self.assertEqual(request["verified_current_evidence"], verified)
         self.assertEqual(request["student_evidence_snapshot"], {"probability": 999})
 
+    def test_grammar_agent_accepts_cfg_epsilon_and_keeps_scope_explicit(self):
+        client = CapturingClient()
+        agent = EvidenceExperimentAgent(client)
+        result = agent.ask("grammar", "cfg-derivation", "", {},
+                           {"accepted": True, "language": "aⁿbⁿ"}, "空串为什么属于 CFG？")
+        prompt = json.loads(client.calls[0][0][1]["content"])
+        self.assertEqual(result["reply"], "观察本次真实 trace，再解释你的预测。")
+        self.assertEqual(prompt["current_text"], "")
+        self.assertEqual(prompt["verified_current_evidence"]["accepted"], True)
+
     def test_word2vec_verified_payload_is_compact_and_position_specific(self):
         full_trace = {
             "window": 2, "epochs": 4, "learning_rate": .1, "target_word": "好",
@@ -89,6 +99,19 @@ class CourseEvidenceAgentTest(unittest.TestCase):
                 app.current_course_evidence("user", "bert", "我[MASK]", 4,
                                              {"layer": 7, "head": 3})
 
+    def test_grammar_evidence_recomputes_epsilon_and_both_comparison_traces(self):
+        epsilon = app.current_course_evidence("user", "grammar", "", 0,
+                                              {"grammar": "cfg"}, lesson="cfg-derivation")
+        self.assertTrue(epsilon["accepted"])
+        self.assertEqual(epsilon["selected_step"]["rule"], "S → ε")
+        paired = app.current_course_evidence("user", "grammar", "aabb", 1,
+                                             {"grammar": "cfg"}, lesson="comparison")
+        self.assertTrue(paired["comparison"]["cfg"]["accepted"])
+        self.assertFalse(paired["comparison"]["csg"]["accepted"])
+        with self.assertRaisesRegex(ValueError, "主题与当前文法不匹配"):
+            app.current_course_evidence("user", "grammar", "aabb", 0,
+                                        {"grammar": "csg"}, lesson="cfg-derivation")
+
 
 class CourseEvidenceAgentHttpTest(unittest.TestCase):
     def setUp(self):
@@ -120,11 +143,11 @@ class CourseEvidenceAgentHttpTest(unittest.TestCase):
         self.server.server_close()
         self.thread.join(timeout=10)
 
-    def request(self, payload, status=200, token=None):
+    def request(self, payload, status=200, token=None, route="/api/evidence/agent"):
         headers = {"Content-Type": "application/json"}
         if token is not None:
             headers["Cookie"] = f"nlp_session={token}"
-        request = Request(self.base + "/api/evidence/agent",
+        request = Request(self.base + route,
                           data=json.dumps(payload, ensure_ascii=False).encode(),
                           headers=headers, method="POST")
         try:
@@ -135,6 +158,38 @@ class CourseEvidenceAgentHttpTest(unittest.TestCase):
             data = response.read()
             self.assertEqual(response.status, status, data.decode("utf-8", errors="replace"))
             return json.loads(data)
+
+    def test_grammar_evidence_endpoint_allows_epsilon_and_recomputes_comparison(self):
+        evidence = self.request({"grammar": "cfg", "lesson": "cfg-derivation",
+                                 "text": "", "query_index": 0},
+                                token=self.token, route="/api/grammar/evidence")
+        self.assertTrue(evidence["accepted"])
+        paired = self.request({"grammar": "cfg", "lesson": "comparison",
+                               "text": "aabb", "query_index": 1},
+                              token=self.token, route="/api/grammar/evidence")
+        self.assertFalse(paired["comparison"]["csg"]["accepted"])
+        invalid = self.request({"grammar": "cfg", "lesson": "csg-context",
+                                "text": "aabb", "query_index": 0},
+                               status=400, token=self.token, route="/api/grammar/evidence")
+        self.assertIn("不匹配", invalid["error"])
+        self.assertIn("登录", self.request({"grammar": "cfg", "text": "", "query_index": 0},
+                                           status=401, route="/api/grammar/evidence")["error"])
+
+    def test_grammar_agent_allows_epsilon_and_rejects_mismatched_lesson_before_quota(self):
+        payload = {"model": "grammar", "lesson": "cfg-derivation", "text": "",
+                   "query_index": 0, "settings": {"grammar": "csg"},
+                   "evidence": {"browser": "untrusted"}, "message": "空串为何属于 CFG？"}
+        mismatch = self.request(payload, status=400, token=self.token)
+        self.assertIn("不匹配", mismatch["error"])
+        payload["settings"] = {"grammar": "cfg"}
+        verified = {"grammar": "cfg", "accepted": True, "language": "aⁿbⁿ"}
+        with patch.object(app, "current_course_evidence", return_value=verified) as recompute:
+            result = self.request(payload, token=self.token)
+        self.assertEqual(result["reply"], "观察本次真实 trace，再解释你的预测。")
+        recompute.assert_called_once_with(self.user_id, "grammar", "", 0,
+                                          {"grammar": "cfg"}, lesson="cfg-derivation")
+        prompt = json.loads(self.client.calls[0][0][1]["content"])
+        self.assertEqual(prompt["verified_current_evidence"], verified)
 
     def test_endpoint_recomputes_evidence_and_enforces_login_and_quota(self):
         payload = {"model": "bpe", "lesson": "merges", "text": "这家店很好", "query_index": 0,

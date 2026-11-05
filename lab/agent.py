@@ -225,6 +225,7 @@ EVIDENCE_LESSONS = {
     "word2vec": ("cbow", "skipgram", "comparison"),
     "lstm": ("encoding", "memory", "classification"),
     "gru": ("encoding", "gates", "classification"),
+    "grammar": ("cfg-derivation", "csg-context", "comparison"),
 }
 
 
@@ -244,7 +245,9 @@ class EvidenceExperimentAgent:
             verified_evidence: dict, message: str, session_id: str | None = None) -> dict:
         if model not in EVIDENCE_LESSONS or lesson not in EVIDENCE_LESSONS[model]:
             raise ValueError("未知模型实验主题")
-        if not isinstance(text, str) or not text.strip() or len(text) > 240:
+        if (not isinstance(text, str) or len(text) > 240
+                or (model == "grammar" and text and not text.strip())
+                or (model != "grammar" and not text.strip())):
             raise ValueError("实验文本须为 1–240 个字符")
         if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
             raise ValueError("问题须为 1–1000 个字符")
@@ -269,7 +272,8 @@ class EvidenceExperimentAgent:
                   "用自然中文，不输出 JSON 字段名、反引号或多余 Markdown，不代写完整实验报告。"
                   "BERT 注意力权重不等于因果归因；Embedding 的 ID 是查表行号；BPE 合并只改变分词粒度，不表征语义；"
                   "N-gram 概率是固定语料计数结果；Word2Vec 相似度和小语料损失不证明一般语义；"
-                  "LSTM/GRU 门值描述当前 checkpoint 的一次前向计算，不证明单词的因果贡献。")
+                  "LSTM/GRU 门值描述当前 checkpoint 的一次前向计算，不证明单词的因果贡献；"
+                  "形式文法回答的是本页所列示例语言的成员资格，不是通用自然语言句法分析；能力比较只使用服务端重算的两份文法证据。")
         with self.lock:
             previous = self.sessions.get(session_id or "")
             if previous and previous["identity"] == identity:

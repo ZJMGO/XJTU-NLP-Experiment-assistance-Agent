@@ -101,6 +101,12 @@ MODEL_REGISTRY = {
         "assets": ["/bert.css", "/bert.js"],
         "description": "追踪中文 BERT 的 WordPiece、输入表示、双向注意力与遮盖词预测。",
     },
+    "grammar": {
+        "id": "grammar", "name": "句法文法 · CFG / CSG", "kind": "formal-grammar",
+        "page": "/grammar.html", "api": "/api/grammar/trace", "ready": True,
+        "mark": "G", "assets": ["/grammar.css", "/grammar.js"],
+        "description": "逐步查看上下文无关与上下文有关文法的产生式、推导和语言边界。",
+    },
 }
 
 

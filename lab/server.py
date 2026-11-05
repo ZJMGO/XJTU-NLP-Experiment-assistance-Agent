@@ -30,6 +30,7 @@ from .bpe import trace_bpe
 from .word2vec import trace_word2vec
 from .embedding import trace_embedding_checkpoint
 from .bert import BertUnavailable, trace_bert
+from .grammar import trace_grammar
 from .model_registry import model_pages, model_static_assets
 from .trace_contract import enrich_trace
 
@@ -75,14 +76,15 @@ def evidence_agent_for(user_id: str) -> EvidenceExperimentAgent:
 
 
 def current_course_evidence(user_id: str, model_id: str, text: str,
-                            query_index: int, settings: dict) -> dict:
+                            query_index: int, settings: dict,
+                            lesson: str | None = None) -> dict:
     """Recompute and compact the selected page's evidence on the server."""
     allowed_settings = {
         "bert": {"layer", "head"}, "bpe": {"merges"},
         "ngram": {"order", "smoothing"},
         "embedding": {"position_mode", "fixed_position"},
         "word2vec": {"window", "epochs", "learning_rate", "target_word"},
-        "lstm": set(), "gru": set(),
+        "lstm": set(), "gru": set(), "grammar": {"grammar"},
     }
     if (model_id not in allowed_settings or not isinstance(settings, dict)
             or set(settings) - allowed_settings[model_id]):
@@ -125,6 +127,28 @@ def current_course_evidence(user_id: str, model_id: str, text: str,
                 "smoothing": result["smoothing"], "selected_step": result["steps"][query_index],
                 "perplexity": result["perplexity"], "zero_probability_steps": result["zero_probability_steps"],
                 "scope": result["scope"]}
+    if model_id == "grammar":
+        grammar = settings.get("grammar", "cfg")
+        lesson_grammar = {"cfg-derivation": "cfg", "csg-context": "csg"}.get(lesson)
+        if lesson_grammar and grammar != lesson_grammar:
+            raise ValueError("实验主题与当前文法不匹配")
+        result = trace_grammar(grammar, text)
+        if not 0 <= query_index < len(result["steps"]):
+            raise ValueError("文法推导步骤位置无效")
+        evidence = {"model": model_id, "grammar": grammar, "text": text,
+                    "accepted": result["accepted"], "language": result["language"],
+                    "selected_step": result["steps"][query_index],
+                    "step_index": query_index, "counts": result["counts"],
+                    "scope": result["scope"]}
+        if lesson == "comparison":
+            evidence["comparison"] = {
+                kind: {"grammar": kind, "language": trace["language"],
+                       "accepted": trace["accepted"], "counts": trace["counts"],
+                       "steps": len(trace["derivation"]), "reason": trace["reason"]}
+                for kind in ("cfg", "csg")
+                for trace in (trace_grammar(kind, text),)
+            }
+        return evidence
     if model_id == "embedding":
         position_mode = settings.get("position_mode", "sequence")
         fixed_position = settings.get("fixed_position")
@@ -502,13 +526,19 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("请指定有效模型和实验主题")
                 if model_id not in EVIDENCE_LESSONS or lesson not in EVIDENCE_LESSONS[model_id]:
                     raise ValueError("未知模型实验主题")
-                if not isinstance(text, str) or not 1 <= len(text.strip()) <= 240:
+                valid_text = (isinstance(text, str) and len(text) <= 240
+                              and (bool(text.strip()) or (model_id == "grammar" and text == "")))
+                if not valid_text:
                     raise ValueError("实验文本须为 1–240 个字符")
                 if (isinstance(query_index, bool) or not isinstance(query_index, int)
                         or query_index < 0):
                     raise ValueError("实验观察位置无效")
                 if not isinstance(settings, dict) or not isinstance(evidence, dict):
                     raise ValueError("实验设置与当前证据须为 JSON 对象")
+                expected_grammar = {"cfg-derivation": "cfg", "csg-context": "csg"}.get(lesson)
+                if (model_id == "grammar" and expected_grammar
+                        and settings.get("grammar", "cfg") != expected_grammar):
+                    raise ValueError("实验主题与当前文法不匹配")
                 if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
                     raise ValueError("问题须为 1–1000 个字符")
                 if session_id is not None and (not isinstance(session_id, str) or len(session_id) > 64):
@@ -528,13 +558,18 @@ class Handler(BaseHTTPRequestHandler):
                 AUTH.consume_agent_request(user["id"], AGENT_DAILY_LIMIT)
                 # The browser trace is useful as conversational context only. Re-run
                 # the selected model here and make this verified result authoritative.
-                verified = current_course_evidence(user["id"], model_id, text.strip(), query_index, settings)
+                verified = (current_course_evidence(user["id"], model_id, text, query_index,
+                                                    settings, lesson=lesson)
+                            if model_id == "grammar" else
+                            current_course_evidence(user["id"], model_id, text.strip(),
+                                                    query_index, settings))
                 if comparison_text is not None:
                     comparison = current_course_evidence(user["id"], model_id,
                                                          comparison_text.strip(),
                                                          comparison_query_index, settings)
                     verified = {"current": verified, "comparison": comparison}
-                result = agent.ask(model_id, lesson, text.strip(), evidence, verified, message, session_id)
+                result = agent.ask(model_id, lesson, text if model_id == "grammar" else text.strip(),
+                                   evidence, verified, message, session_id)
                 return self.respond(200, result)
             if route == "/api/trace":
                 with user_lock(user["id"]):
@@ -635,6 +670,19 @@ class Handler(BaseHTTPRequestHandler):
                     payload.get("head", 0),
                 )
                 return self.respond(200, enrich_trace(result, "bert"))
+            if route == "/api/grammar/trace":
+                result = trace_grammar(payload.get("grammar", "cfg"), payload.get("text", ""))
+                return self.respond(200, enrich_trace(result, "grammar"))
+            if route == "/api/grammar/evidence":
+                lesson = payload.get("lesson")
+                if lesson is not None and lesson not in EVIDENCE_LESSONS["grammar"]:
+                    raise ValueError("未知模型实验主题")
+                result = current_course_evidence(
+                    user["id"], "grammar", payload.get("text", ""),
+                    payload.get("query_index", 0), {"grammar": payload.get("grammar", "cfg")},
+                    lesson=lesson,
+                )
+                return self.respond(200, result)
             if route == "/api/experiment/padding":
                 result = compare_current_padding(user["id"], str(payload.get("text", "")),
                                                  payload.get("query_index", 0), payload.get("head_index", 0))

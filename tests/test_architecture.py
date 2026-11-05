@@ -7,12 +7,13 @@ from lab.trace_contract import enrich_trace
 
 class ArchitectureContractTest(unittest.TestCase):
     def test_registry_covers_current_model_pages_and_apis(self):
-        self.assertEqual(len(ready_models()), 9)
+        self.assertEqual(len(ready_models()), 10)
         self.assertIn("/rnn.html", model_pages())
         self.assertEqual(model_for_api("/api/ngram/trace"), "ngram")
         self.assertEqual(model_for_api("/api/word2vec/trace"), "word2vec")
         self.assertEqual(model_for_api("/api/embedding/trace"), "embedding")
         self.assertEqual(model_for_api("/api/bert/trace"), "bert")
+        self.assertEqual(model_for_api("/api/grammar/trace"), "grammar")
         self.assertIn("/bert.html", model_pages())
         self.assertEqual({item["id"] for item in ready_models()}, set(MODEL_REGISTRY))
 
@@ -22,8 +23,9 @@ class ArchitectureContractTest(unittest.TestCase):
             "/gru.css", "/gru.js", "/ngram.css", "/ngram.js", "/bpe.css", "/bpe.js",
             "/word2vec.css", "/word2vec.js", "/embedding.css", "/embedding.js",
             "/bert.css", "/bert.js",
+            "/grammar.css", "/grammar.js",
         })
-        self.assertTrue(model_pages().issubset({"/rnn.html", "/lstm.html", "/gru.html", "/ngram.html", "/bpe.html", "/word2vec.html", "/embedding.html", "/bert.html"}))
+        self.assertTrue(model_pages().issubset({"/rnn.html", "/lstm.html", "/gru.html", "/ngram.html", "/bpe.html", "/word2vec.html", "/embedding.html", "/bert.html", "/grammar.html"}))
 
     def test_envelope_is_additive_for_recurrent_trace(self):
         result = enrich_trace({

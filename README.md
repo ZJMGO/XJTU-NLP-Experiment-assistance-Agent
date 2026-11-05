@@ -1,6 +1,6 @@
 # 欲证｜NLP 课程实验智能体
 
-面向有 Python / PyTorch 基础的 NLP 学生。平台把统计计数、模型结构与真实运行数据、代码练习、训练对照和欲证 Agent 连在一起，帮助学生提出预测、动手验证并解释结果。当前可运行的实验包括 N-gram + Add-One 统计语言模型、BPE 子词切分、Embedding 输入表示、Word2Vec 训练目标、小型 Transformer Encoder、单层 tanh RNN、单层 LSTM、单层 GRU 的**中文序列实验**，以及 BERT 遮盖词元预测；依据上传的实验说明书或课件安排实验路径属于后续规划。
+面向有 Python / PyTorch 基础的 NLP 学生。平台把统计计数、模型结构与真实运行数据、代码练习、训练对照和欲证 Agent 连在一起，帮助学生提出预测、动手验证并解释结果。当前可运行的实验包括 N-gram + Add-One 统计语言模型、BPE 子词切分、Embedding 输入表示、Word2Vec 训练目标、小型 Transformer Encoder、单层 tanh RNN、单层 LSTM、单层 GRU 的**中文序列实验**、BERT 遮盖词元预测，以及比较 CFG / CSG 示例文法的产生式与成员判断；依据上传的实验说明书或课件安排实验路径属于后续规划。
 
 品牌候选图标二已作为统一品牌位图资源加入仓库，并用于登录页、首页和各模型可视化页面：
 
@@ -53,7 +53,7 @@ BERT 服务最多保留最近两条输入的计算结果；同一输入切换层
 
 - 首页 `/` 采用“上方实时结构图、下方分模块课程讲解”的长页面：输入真实文本，查看对应张量与权重，然后阅读 Embedding、Self-attention、Encoder、分类、训练与代码实验。讲解中的按钮可跳回对应计算步骤；训练和代码题直接调用本地接口。
 - 原实验控制台保留在 `/lab.html`，仍提供教学范例 / 自由输入、观察 / 动手、训练版本记录和详细热力图。独立网状页保留在 `/graph.html`。
-- 顶部“模型与实验选择”展开课程实验地图：N-gram 与 Add-One 平滑、BPE、Embedding、Word2Vec 的 CBOW/Skip-gram、RNN/LSTM/GRU、Transformer Encoder 和 BERT。N-gram + Add-One、BPE、Embedding、Word2Vec、Transformer Encoder、RNN、LSTM 与 GRU 独立实验可运行。N-gram 页面展示逐位置上下文计数、条件概率、零频和困惑度；BPE 页面展示高频 pair、逐步合并、子词序列和长度对照；Embedding 页面在 `/api/embedding/trace` 读取当前账号 Transformer checkpoint 的真实词表与权重，展示 ID、词向量行、位置向量和逐维相加；Word2Vec 页面在相同词级语料和上下文窗口上训练 CBOW 与 Skip-gram，并展示样本、损失和邻近词；RNN 页面逐词元展示输入向量、前一隐藏状态、新隐藏状态和分类概率；LSTM 与 GRU 页面展示各自的门控计算及隐藏状态。旧 checkpoint 如果没有 `init_seed`，Embedding 页面不展示训练前的推测数值。Word2Vec 使用 jieba 分词和小型 CCSD 情感评论子集，结果用于观察训练目标，不作为通用词义质量排名。Add-One 是 N-gram 的平滑方法，BPE 是切分方法，Embedding 是表示组件，CBOW/Skip-gram 是 Word2Vec 的训练目标；这些条目按知识关系组织，不假装它们是可互换的网络层。工程状态和新增模块 checklist 见 [开发路线图](docs/开发路线图.md)。
+- 顶部“模型与实验选择”展开课程实验地图：N-gram 与 Add-One 平滑、BPE、Embedding、Word2Vec 的 CBOW/Skip-gram、RNN/LSTM/GRU、Transformer Encoder、BERT，以及 CFG / CSG 形式语言实验。N-gram + Add-One、BPE、Embedding、Word2Vec、Transformer Encoder、RNN、LSTM、GRU 和句法文法独立实验可运行。N-gram 页面展示逐位置上下文计数、条件概率、零频和困惑度；BPE 页面展示高频 pair、逐步合并、子词序列和长度对照；Embedding 页面在 `/api/embedding/trace` 读取当前账号 Transformer checkpoint 的真实词表与权重，展示 ID、词向量行、位置向量和逐维相加；Word2Vec 页面在相同词级语料和上下文窗口上训练 CBOW 与 Skip-gram，并展示样本、损失和邻近词；RNN 页面逐词元展示输入向量、前一隐藏状态、新隐藏状态和分类概率；LSTM 与 GRU 页面展示各自的门控计算及隐藏状态；`/grammar.html` 用有界示例推导 `aⁿbⁿ` 与 `aⁿbⁿcⁿ`，比较单个非终结符左部与上下文规则，并不宣称是通用自然语言句法分析器。旧 checkpoint 如果没有 `init_seed`，Embedding 页面不展示训练前的推测数值。Word2Vec 使用 jieba 分词和小型 CCSD 情感评论子集，结果用于观察训练目标，不作为通用词义质量排名。Add-One 是 N-gram 的平滑方法，BPE 是切分方法，Embedding 是表示组件，CBOW/Skip-gram 是 Word2Vec 的训练目标；这些条目按知识关系组织，不假装它们是可互换的网络层。工程状态和新增模块 checklist 见 [开发路线图](docs/开发路线图.md)。
 - BERT 独立实验位于 `/bert.html`，通过 `/api/bert/trace` 读取真实预训练 checkpoint 的遮盖预测。输入表示区区分词元、位置、句段向量相加后的原始值与 LayerNorm 后的 `hidden_states[0]`；候选概率不是情感分类准确率，注意力不是因果归因。
 - 真实分词、Token ID、padding mask、逐头注意力权重与预测概率。
 - 交互式计算回放：点击汉字、目标位置、注意力头和计算步骤，查看本次推理的 Embedding、Q/K/V、分数、mask、softmax、V 汇总、Encoder 输出及分类概率；支持逐步播放。
