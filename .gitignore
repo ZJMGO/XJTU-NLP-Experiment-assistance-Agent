@@ -228,8 +228,8 @@ artifacts/.edge-article-profile/
 artifacts/.edge-cdp-profile/
 config.local.ps1
 .env
-PPT制作/.build/
-PPT制作/.preview/
+presentations/.build/
+presentations/.preview/
 artifacts/auth.sqlite3
 artifacts/auth.sqlite3-*
 artifacts/users/

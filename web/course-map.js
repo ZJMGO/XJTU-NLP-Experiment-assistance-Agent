@@ -46,6 +46,9 @@
   document.querySelectorAll('.course-picker-intro > span').forEach(node => {
     node.textContent = `当前开放 ${readyCount} 项`;
   });
+  document.querySelectorAll('.course-picker-intro > p').forEach(node => {
+    node.textContent = '按知识关系浏览已开放实验，查看各模型的计算过程与证据。';
+  });
   const create = (tag, className, content) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
