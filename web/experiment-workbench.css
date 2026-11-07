@@ -54,6 +54,13 @@ body{background:#f4f7fb}
 .experiment-check{display:grid;grid-template-columns:25px 1fr;gap:11px;padding:13px 15px;border:1px solid #e0e9ee;border-radius:9px;background:#fbfcfd;color:#6c8092;font-size:13px}
 .experiment-check.done{border-color:#c5e6dc;background:#f2faf6;color:#326d66}
 .experiment-check b{font-size:16px}
+.experiment-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.experiment-evidence article{padding:14px;border:1px solid #dce8ed;border-radius:10px;background:#f8fbfb}
+.experiment-evidence small,.experiment-evidence b,.experiment-evidence span{display:block}
+.experiment-evidence small{color:#347e77;font-size:11px;font-weight:700}
+.experiment-evidence b{margin:6px 0;color:#2d5364;font-size:15px}
+.experiment-evidence span,.experiment-evidence p{color:#63788a;font-size:12px;line-height:1.65}
+.experiment-review-questions{display:grid;gap:10px;margin:14px 0 24px;padding-left:22px;color:#506a7b;font-size:13px;line-height:1.8}
 .experiment-report-record{white-space:pre-wrap;word-break:break-word;max-width:780px;padding:18px;border:1px solid #dce8ed;border-radius:10px;background:#f8fbfb;color:#426075;font-size:13px;line-height:1.8}
 .experiment-secondary{margin-left:10px;padding:10px 13px;border:1px solid #cee3dd;border-radius:8px;background:#f6fbf9;color:#26796f;cursor:pointer}
 html[data-theme="dark"] body{background:#101827;color:#e4edf7}
@@ -62,7 +69,9 @@ html[data-theme="dark"] .experiment-nav button.active{background:#1b3b3a;border-
 html[data-theme="dark"] .experiment-heading,html[data-theme="dark"] .experiment-route li{border-color:#30415f}
 html[data-theme="dark"] .experiment-heading p,html[data-theme="dark"] .panel-lead,html[data-theme="dark"] .preview-list p{color:#afc0d1}
 html[data-theme="dark"] .experiment-facts div,html[data-theme="dark"] .preview-list article,html[data-theme="dark"] .experiment-check,html[data-theme="dark"] .experiment-report-record{background:#202d46;border-color:#40516d;color:#d2e0ee}
+html[data-theme="dark"] .experiment-evidence article{background:#202d46;border-color:#40516d}
+html[data-theme="dark"] .experiment-evidence b,html[data-theme="dark"] .experiment-evidence span,html[data-theme="dark"] .experiment-review-questions{color:#d2e0ee}
 html[data-theme="dark"] .experiment-facts b,html[data-theme="dark"] .preview-list b,html[data-theme="dark"] .experiment-route li b{color:#bddfd9}
 html[data-theme="dark"] .experiment-callout,html[data-theme="dark"] .experiment-resource,html[data-theme="dark"] .experiment-check.done{background:#1d3b3a;border-color:#3d8077;color:#c5e8e1}
 @media(max-width:1000px){.experiment-inlab .guide-layout{grid-template-columns:1fr}.experiment-inlab .guide-card,.experiment-inlab .guide-rail{grid-column:1}.experiment-inlab .guide-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.experiment-workbody{grid-template-columns:1fr}.experiment-nav{position:static;display:flex;overflow:auto;padding-bottom:5px}.experiment-nav button{flex:0 0 155px}.experiment-panel{padding:20px;min-height:0}.experiment-heading h1{font-size:24px}.experiment-facts{grid-template-columns:1fr}.experiment-inlab .guide-rail{grid-template-columns:1fr}.experiment-topbar{flex-wrap:wrap}.experiment-route li{grid-template-columns:1fr;gap:3px}}
+@media(max-width:760px){.experiment-workbody{grid-template-columns:1fr}.experiment-nav{position:static;display:flex;overflow:auto;padding-bottom:5px}.experiment-nav button{flex:0 0 155px}.experiment-panel{padding:20px;min-height:0}.experiment-heading h1{font-size:24px}.experiment-facts,.experiment-evidence{grid-template-columns:1fr}.experiment-inlab .guide-rail{grid-template-columns:1fr}.experiment-topbar{flex-wrap:wrap}.experiment-route li{grid-template-columns:1fr;gap:3px}}
