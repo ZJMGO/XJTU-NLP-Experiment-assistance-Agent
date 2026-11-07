@@ -63,6 +63,31 @@ def _index(value: object, steps: list, label: str) -> int:
     return value
 
 
+def record_lesson_error(root: Path, user_id: str, action: str, message: str) -> dict:
+    """Keep only recent, program-verified failures for step-specific coaching."""
+    state = load_lesson(root, user_id)
+    event = {"stage": state["stage"], "action": str(action)[:40], "message": str(message)[:200]}
+    history = state.setdefault("recent_errors", [])
+    if history and all(history[-1].get(key) == event[key] for key in event):
+        history[-1]["count"] = min(20, history[-1].get("count", 1) + 1)
+    else:
+        history.append(event)
+    state["recent_errors"] = history[-8:]
+    return _save(root, user_id, state)
+
+
+def record_lesson_coach_turn(root: Path, user_id: str, stage: int, student_text: str,
+                             feedback: str, source: str) -> dict:
+    state = load_lesson(root, user_id)
+    if state["stage"] != stage:
+        return state
+    history = state.setdefault("coach_history", [])
+    history.append({"stage": stage, "student_text": student_text[:500],
+                    "feedback": feedback[:600], "source": source})
+    state["coach_history"] = history[-6:]
+    return _save(root, user_id, state)
+
+
 def advance_lesson(root: Path, user_id: str, payload: dict) -> dict:
     action = payload.get("action")
     if action == "reset":
@@ -83,6 +108,14 @@ def advance_lesson(root: Path, user_id: str, payload: dict) -> dict:
         state["baseline"] = {"id": uuid.uuid4().hex[:12], "trace": _trace(FIRST_TEXT, False)}
         state["stage"] = 2
     elif action == "compare" and stage == 2:
+        before = state["baseline"]["trace"]
+        baseline_index = _index(payload.get("baseline_index"), before["steps"], "基线零频")
+        observed = before["steps"][baseline_index]
+        if observed["count"] != 0 or observed["context_count"] <= 0:
+            raise ValueError("请先选一个组合计数为 0、上下文计数大于 0 的基线位置；上下文也未见过是另一种情况")
+        state["baseline_observation"] = {"index": baseline_index, "context": observed["context"],
+                                         "token": observed["token"], "count": observed["count"],
+                                         "context_count": observed["context_count"]}
         state["comparison"] = {"id": uuid.uuid4().hex[:12], "trace": _trace(state["text"], True)}
         state["stage"] = 3
     elif action == "evidence" and stage == 3:
@@ -134,6 +167,17 @@ def advance_lesson(root: Path, user_id: str, payload: dict) -> dict:
         state["transfer"]["after"] = _trace(candidate, True)
         state["stage"] = 7
     elif action == "finish" and stage == 7:
+        transfer = state["transfer"]
+        before = transfer["before"]
+        after = transfer["after"]
+        chosen = _index(payload.get("transfer_index"), before["steps"], "迁移证据")
+        first = before["steps"][chosen]
+        second = after["steps"][chosen]
+        state["transfer_observation"] = {
+            "index": chosen, "context": first["context"], "token": first["token"],
+            "count": first["count"], "context_count": first["context_count"],
+            "before": first["probability"], "after": second["probability"],
+        }
         state["reflection"] = _text(payload.get("reflection"), "实验记录", 30, 1200)
         state["stage"] = 8
     else:
