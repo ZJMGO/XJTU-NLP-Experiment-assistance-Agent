@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 
 from lab import server as app
 from lab.auth import AuthStore
-from lab.ngram_lesson import FIRST_TEXT, TRANSFER_TEXT, advance_lesson, load_lesson, record_lesson_coach_turn
+from lab.ngram_lesson import FIRST_TEXT, TRANSFER_TEXT, advance_lesson, load_lesson, record_lesson_coach_turn, record_lesson_error
 
 
 class GuidedNgramLessonTest(unittest.TestCase):
@@ -83,6 +83,20 @@ class GuidedNgramLessonTest(unittest.TestCase):
             record_lesson_coach_turn(root, "student-a", 2, "错误步骤", "不应保存。", "rule")
             self.assertEqual(len(load_lesson(root, "student-a")["coach_history"]), 1)
 
+    def test_error_context_uses_verified_selected_position_and_deduplicates(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            advance_lesson(root, "student-a", {"action": "predict", "prediction": "我要先检查计数。"})
+            advance_lesson(root, "student-a", {"action": "baseline"})
+            for _ in range(2):
+                state = record_lesson_error(root, "student-a", "compare", "所选位置不是组合零频",
+                                            {"baseline_index": 3})
+            event = state["recent_errors"][-1]
+            self.assertEqual(event["attempted_positions"]["baseline_index"]["index"], 3)
+            self.assertGreater(event["attempted_positions"]["baseline_index"]["count"], 0)
+            self.assertEqual(event["count"], 2)
+            self.assertNotIn("recent_errors", load_lesson(root, "student-b"))
+
     def test_lesson_api_requires_login_and_restores_progress(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
@@ -129,6 +143,7 @@ class GuidedNgramLessonTest(unittest.TestCase):
                     self.assertEqual(saved["stage"], 2)
                     self.assertEqual(saved["recent_errors"][-1]["action"], "compare")
                     self.assertIn("组合计数", saved["recent_errors"][-1]["message"])
+                    self.assertEqual(saved["recent_errors"][-1]["attempted_positions"]["baseline_index"]["index"], 3)
                     with patch.object(app, "PROVIDER", Mock(configured=False)):
                         with request("/api/lesson/ngram/coach", {"question": "我为什么选错了位置？"}, token) as response:
                             coaching = json.load(response)
@@ -173,6 +188,16 @@ class GuidedNgramLessonTest(unittest.TestCase):
             fallback = app.ngram_lesson_feedback("student", state, {"question": "我为什么算不对？"})
         self.assertEqual(fallback["source"], "rule")
         self.assertIn("分母", fallback["feedback"])
+
+    def test_coach_does_not_treat_previous_step_error_as_current(self):
+        state = {"stage": 4, "evidence": {"unseen": {"count": 0}, "seen": {"count": 3}},
+                 "recent_errors": [{"stage": 3, "action": "evidence", "message": "旧步骤的概率计算错误"}]}
+        provider = Mock(configured=True)
+        provider.complete.return_value = {"content": "请解释已见组合的分母变化。"}
+        with patch.object(app, "PROVIDER", provider), patch.object(app.AUTH, "consume_agent_request"):
+            app.ngram_lesson_feedback("student", state, {"question": "现在如何解释分母？"})
+        prompt = provider.complete.call_args.args[0][1]["content"]
+        self.assertNotIn("旧步骤的概率计算错误", prompt)
 
 
 if __name__ == "__main__":

@@ -27,6 +27,8 @@ class BpeTraceTest(unittest.TestCase):
         self.assertEqual(result["steps"][1]["training_count"], 3)
         self.assertEqual(result["steps"][1]["input_count"], 1)
         self.assertEqual(result["steps"][1]["replacement_count"], 1)
+        self.assertEqual(result["steps"][1]["merge_positions_before"], [0])
+        self.assertEqual(result["steps"][1]["merge_positions_after"], [0])
         self.assertEqual(result["applied_merges"][0]["training_count"], 3)
         self.assertEqual(result["applied_merges"][0]["input_count"], 1)
         self.assertEqual(result["vocabulary_size"], 4)
@@ -55,7 +57,19 @@ class BpeTraceTest(unittest.TestCase):
         self.assertEqual(step["training_count"], 2)
         self.assertEqual(step["input_count"], 2)
         self.assertEqual(step["replacement_count"], 1)
+        self.assertEqual(step["merge_positions_before"], [0])
+        self.assertEqual(step["merge_positions_after"], [0])
         self.assertEqual(result["tokens"], ["甲甲", "甲"])
+
+    def test_reports_each_non_overlapping_merge_position(self):
+        with patch("lab.bpe.load_training_texts", return_value=("甲甲甲甲甲",)):
+            result = trace_bpe("甲甲甲甲甲", 1)
+        step = result["steps"][1]
+        self.assertEqual(step["input_count"], 4)
+        self.assertEqual(step["replacement_count"], 2)
+        self.assertEqual(step["merge_positions_before"], [0, 2])
+        self.assertEqual(step["merge_positions_after"], [0, 1])
+        self.assertEqual(step["tokens"], ["甲甲", "甲甲", "甲"])
 
     def test_zero_rule_limit_retains_initial_state_and_base_vocabulary(self):
         with patch("lab.bpe.load_training_texts", return_value=("甲乙",)):
@@ -65,6 +79,7 @@ class BpeTraceTest(unittest.TestCase):
         self.assertEqual(len(result["steps"]), 1)
         self.assertEqual(result["vocabulary_size"], 2)
         self.assertEqual(result["tokens"], ["丙", "丁"])
+        self.assertEqual(result["unknown_input_symbols"], ["丁", "丙"])
 
 
 class BpeEndpointTest(unittest.TestCase):

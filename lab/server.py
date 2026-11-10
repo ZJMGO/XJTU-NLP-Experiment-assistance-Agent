@@ -284,7 +284,7 @@ def ngram_lesson_feedback(user_id: str, state: dict, payload: dict) -> dict:
         raise ValueError("每段解释不能超过 500 字")
     if not question.strip() and not any(value.strip() for value in draft.values()):
         raise ValueError("请写下你卡住的问题，或先写一段解释再请助教追问")
-    recent_errors = state.get("recent_errors", [])[-3:]
+    recent_errors = [event for event in state.get("recent_errors", []) if event.get("stage") == stage][-3:]
     evidence = state.get("evidence")
     baseline = state.get("baseline", {}).get("trace", {})
     comparison = state.get("comparison", {}).get("trace", {})
@@ -684,7 +684,7 @@ class Handler(BaseHTTPRequestHandler):
                         result = advance_lesson(USER_ROOT, user["id"], payload)
                     except ValueError as error:
                         if payload.get("action") not in ("hint", "reset"):
-                            record_lesson_error(USER_ROOT, user["id"], payload.get("action", ""), str(error))
+                            record_lesson_error(USER_ROOT, user["id"], payload.get("action", ""), str(error), payload)
                         raise
                 return self.respond(200, result)
             if route == "/api/lesson/ngram/coach":

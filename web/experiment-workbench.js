@@ -13,10 +13,23 @@
       button.setAttribute('aria-current', button.dataset.card === active ? 'page' : 'false');
     });
     document.querySelectorAll('[data-panel]').forEach(panel => {panel.hidden = panel.dataset.panel !== active;});
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      document.querySelector(`[data-card="${active}"]`)?.scrollIntoView({block:'nearest',inline:'center'});
+    }
     window.scrollTo({top:0,behavior:'auto'});
   }
   function renderProgress(state) {
     $('experiment-progress-pill').textContent = state.stage === 8 ? '已完成 · 可回看报告' : state.stage > 0 ? `进行中 · 动手实践第 ${state.stage + 1} / 8 步` : '尚未开始 · 从实验指导进入';
+    const observed = state.evidence?.unseen || state.baseline_observation;
+    const textSample = state.transfer?.text && state.stage >= 6 ? state.transfer.text : state.text;
+    const flow = [
+      ['输入', textSample ? `${textSample.slice(0, 10)}${textSample.length > 10 ? '…' : ''}` : '等待运行文本'],
+      ['计数', observed ? `${observed.context.join('')} → ${observed.token} · ${observed.count}/${observed.context_count}` : state.baseline ? '基线已运行，待定位位置' : '等待逐位置计数'],
+      ['概率', state.evidence ? `${state.evidence.unseen.before} → ${state.evidence.unseen.after}` : state.comparison ? '两组概率已就绪' : '等待有无平滑对照'],
+      ['解释', state.stage === 8 ? '结论与复验已记录' : state.explanation ? '解释已写，继续复验' : '待用证据说明原因'],
+    ];
+    const currentFlow = state.stage < 2 ? 0 : state.stage === 2 ? 1 : state.stage === 3 ? 2 : 3;
+    $('experiment-dataflow').innerHTML = flow.map(([name, value], index) => `<div class="experiment-flow-node ${state.stage === 8 || index < currentFlow ? 'is-done' : index === currentFlow ? 'is-current' : ''}" ${index === currentFlow && state.stage < 8 ? 'aria-current="step"' : ''}><small>0${index + 1} · ${name}</small><strong>${esc(value)}</strong></div>`).join('');
     const nextTitles = ['保存运行前预测','运行无平滑基线','找出基线中的零频位置并运行 Add-One','核对未见与已见组合的计数、概率','解释结果及局限','写下换句预测','运行第二条文本的对照','完成实验记录'];
     $('experiment-next-action').innerHTML = state.stage < 8
       ? `<div><b>当前待完成：动手实践第 ${state.stage + 1} 步</b><span>${nextTitles[state.stage]}。下面的流程清单只显示进度，操作请到“动手实践”完成。</span></div><button type="button" class="experiment-primary" data-open-card="inlab">继续第 ${state.stage + 1} 步 →</button>`

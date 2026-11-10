@@ -59,17 +59,24 @@
   function inspect(index) {
     const a = state.baseline.trace.steps[index], b = state.comparison?.trace.steps[index];
     const box = $('guide-inspector');
+    const kind = a.context_count === 0 ? 'unseen-context' : a.count === 0 ? 'zero' : 'seen';
+    const kindLabel = kind === 'unseen-context' ? '上下文未见' : kind === 'zero' ? '组合零频' : '已见组合';
+    box.dataset.kind = kind;
     document.querySelectorAll('[data-inspect-index]').forEach(button => button.classList.toggle('active', Number(button.dataset.inspectIndex) === index));
     const detail = b ? `无平滑概率 ${a.probability} → Add-One 概率 ${b.probability}` : `基线概率 ${a.probability}；${a.count === 0 && a.context_count > 0 ? '这是本步要找的组合零频' : a.context_count === 0 ? '上下文也未见过，请再找一处' : '这是已见组合，请再找一处'}`;
     const actions = b ? `<button class="secondary" type="button" data-assign="unseen" data-index="${index}">引用为未见组合</button><button class="secondary" type="button" data-assign="seen" data-index="${index}">引用为已见组合</button>` : `<button class="secondary" type="button" data-assign="baseline" data-index="${index}">选为基线零频证据</button>`;
-    box.innerHTML = `<b>索引 ${index} · ${esc(a.context.join(''))} → ${esc(a.token)}</b><br>组合计数 ${a.count}，上下文计数 ${a.context_count}<br>${detail}<br>${actions}`;
+    box.innerHTML = `<span class="guide-evidence-type">${kindLabel}</span><b>索引 ${index} · ${esc(a.context.join(''))} → ${esc(a.token)}</b><br>组合计数 ${a.count}，上下文计数 ${a.context_count}<br>${detail}<br>${actions}`;
     box.hidden = false;
   }
   function inspectTransfer(index) {
     const before = state.transfer.before.steps[index], after = state.transfer.after.steps[index];
+    const box = $('guide-transfer-inspector');
+    const kind = before.context_count === 0 ? 'unseen-context' : before.count === 0 ? 'zero' : 'seen';
+    const kindLabel = kind === 'unseen-context' ? '上下文未见' : kind === 'zero' ? '组合零频' : '已见组合';
+    box.dataset.kind = kind;
     document.querySelectorAll('[data-transfer-index]').forEach(button => button.classList.toggle('active', Number(button.dataset.transferIndex) === index));
-    $('guide-transfer-inspector').innerHTML = `<b>索引 ${index} · ${esc(before.context.join(''))} → ${esc(before.token)}</b><br>组合计数 ${before.count}，上下文计数 ${before.context_count}<br>无平滑概率 ${before.probability} → Add-One 概率 ${after.probability}<br><button class="secondary" type="button" data-select-transfer="${index}">引用此位置作为复验证据</button>`;
-    $('guide-transfer-inspector').hidden = false;
+    box.innerHTML = `<span class="guide-evidence-type">${kindLabel}</span><b>索引 ${index} · ${esc(before.context.join(''))} → ${esc(before.token)}</b><br>组合计数 ${before.count}，上下文计数 ${before.context_count}<br>无平滑概率 ${before.probability} → Add-One 概率 ${after.probability}<br><button class="secondary" type="button" data-select-transfer="${index}">引用此位置作为复验证据</button>`;
+    box.hidden = false;
   }
   function addHint(stage, level) {
     const card = document.createElement('div'); card.className = 'guide-hint-card';
@@ -256,7 +263,27 @@
       const result = await response.json(); if (!response.ok) throw new Error(result.error || '保存失败');
       state = result; hintLevel = 0; render(); publish();
       $('guide-task').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-    } catch (error) { showError(error.message); }
+    } catch (error) {
+      showError(error.message);
+      try {
+        const response = await fetch('/api/lesson/ngram');
+        if (response.ok) {
+          const saved = await response.json();
+          if (saved.stage === state.stage) {
+            state = saved;
+            const errors = (saved.recent_errors || []).filter(item => item.stage === saved.stage);
+            const context = $('guide-coach-context');
+            if (context && errors.length) {
+              const latest = errors.at(-1);
+              const attempted = Object.values(latest.attempted_positions || {})[0];
+              const location = attempted ? `你选的索引 ${attempted.index}（${attempted.context.join('')} → ${attempted.token}）组合计数 ${attempted.count}、上下文计数 ${attempted.context_count}。` : '';
+              context.textContent = `本步骤已记录 ${errors.length} 类程序提示，最近一次：${latest.message}。${location}你可以把疑问发给下方助教。`;
+            }
+            publish();
+          }
+        }
+      } catch (_) { /* Keep the original error visible if progress cannot be refreshed. */ }
+    }
     finally { busy = false; if (activeButton?.isConnected) activeButton.textContent = previousLabel; document.querySelectorAll('#guide-content button, #guide-reset').forEach(b => b.disabled = false); }
   }
   $('guide-reset').addEventListener('click', () => { if (confirm('重新开始会清除本节已有记录。确定吗？')) submit('reset'); });

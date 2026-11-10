@@ -1,0 +1,112 @@
+/* Visual hierarchy for the guided experiment. Colors mark learning roles, not model labels. */
+body{background:radial-gradient(circle at 8% 4%,#e8f5f1 0,transparent 28%),radial-gradient(circle at 94% 18%,#f7efff 0,transparent 26%),#f6f8fb}
+.experiment-topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.91);backdrop-filter:blur(15px);box-shadow:0 4px 20px rgba(28,53,73,.04)}
+.experiment-shell{max-width:1430px;padding-top:24px}
+.experiment-heading{position:relative;isolation:isolate;overflow:hidden;padding:28px 34px;border:1px solid #dbe8e5;border-radius:23px;background:linear-gradient(115deg,#fff 36%,#f2faf7 75%,#fbf6ff);box-shadow:0 18px 50px rgba(33,72,78,.06)}
+.experiment-heading::after{content:"";position:absolute;z-index:-1;width:350px;height:350px;right:-105px;top:-165px;border:1px solid rgba(45,140,128,.16);border-radius:50%;box-shadow:0 0 0 40px rgba(50,151,136,.035),0 0 0 90px rgba(111,91,178,.025)}
+.experiment-heading>span{color:#248a7b}
+.experiment-heading h1{max-width:800px;margin:9px 0 11px;color:#19344e;font-size:clamp(27px,3vw,38px);line-height:1.26;letter-spacing:-.035em}
+.experiment-heading p{font-size:14px}
+.experiment-progress-pill{margin-top:17px;padding:8px 12px;border:1px solid #c8e9df;background:#e8f7f2;font-size:12px}
+.experiment-workbody{grid-template-columns:210px minmax(0,1fr);gap:25px;margin-top:25px}
+.experiment-nav{top:82px;gap:4px;padding:9px 0 9px 20px}
+.experiment-nav::before{content:"";position:absolute;left:7px;top:23px;bottom:23px;width:2px;background:linear-gradient(#77c5b8,#dacbf0)}
+.experiment-nav button{position:relative;border:0;background:transparent;border-radius:13px;padding:14px 17px;color:#4f6678;transition:transform .22s ease,background .22s ease,box-shadow .22s ease}
+.experiment-nav button::before{content:"";position:absolute;left:-18px;top:24px;width:10px;height:10px;border:2px solid #aac4c5;border-radius:50%;background:#f6f8fb;transition:background .2s,transform .2s,border-color .2s}
+.experiment-nav button:hover{background:#fff;transform:translateX(4px);box-shadow:0 9px 20px rgba(32,68,79,.05)}
+.experiment-nav button.active{border:0;background:#1f6465;color:#fff;box-shadow:0 12px 23px rgba(29,104,104,.2)}
+.experiment-nav button.active::before{border-color:#2e988c;background:#2e988c;transform:scale(1.15)}
+.experiment-nav button.active small{color:#cce9e4}
+.experiment-nav span{font-size:14px}
+.experiment-nav small{margin-top:5px;font-size:11px}
+.experiment-panel{min-height:0;padding:37px 39px;border-color:#e0e9ee;border-radius:22px;box-shadow:0 22px 54px rgba(24,56,73,.055)}
+.experiment-panel h2{color:#203c56;font-size:clamp(23px,2.2vw,29px);letter-spacing:-.025em}
+.experiment-panel h3{color:#2b4b62}
+.panel-lead{font-size:14px}
+.experiment-facts{gap:13px;margin:26px 0 31px}
+.experiment-facts div{min-height:92px;padding:18px;border:1px solid transparent;border-radius:14px;box-shadow:0 6px 18px rgba(47,72,91,.025)}
+.experiment-facts div:nth-child(1){background:#edf8f5;border-color:#d2eae2}
+.experiment-facts div:nth-child(2){background:#f5f0ff;border-color:#e6dcf8}
+.experiment-facts div:nth-child(3){background:#fff7eb;border-color:#f4e6cc}
+.experiment-facts div:nth-child(1) b{color:#246f66}
+.experiment-facts div:nth-child(2) b{color:#6956a0}
+.experiment-facts div:nth-child(3) b{color:#9b6837}
+.experiment-route{counter-reset:route;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}
+.experiment-route li{counter-increment:route;display:flex;flex-direction:column;gap:6px;min-height:125px;padding:16px;border:1px solid #e2eaf0;border-radius:14px;background:#fbfcfd;transition:transform .2s ease,box-shadow .2s ease}
+.experiment-route li::before{content:counter(route,decimal-leading-zero);color:#6d9c9d;font-size:12px;font-weight:800;letter-spacing:.08em}
+.experiment-route li:hover{transform:translateY(-3px);box-shadow:0 12px 25px rgba(33,72,78,.08)}
+.experiment-route li:nth-child(2){border-top:3px solid #9887d3}
+.experiment-route li:nth-child(3){border-top:3px solid #e6af69}
+.experiment-route li:nth-child(4){border-top:3px solid #6ab5a8}
+.experiment-route li b{color:#2d5264;font-size:14px}
+.experiment-callout{border-radius:9px;background:#edf7f4}
+.experiment-primary{border-radius:10px;background:linear-gradient(125deg,#247f75,#196b72);box-shadow:0 8px 18px rgba(27,108,105,.16);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.experiment-primary:hover{transform:translateY(-2px);box-shadow:0 13px 23px rgba(27,108,105,.22);filter:brightness(1.03)}
+.experiment-primary:focus-visible,.experiment-nav button:focus-visible,.experiment-dataflow:focus-visible{outline:3px solid #84cfc1;outline-offset:3px}
+.preview-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:25px 0}
+.preview-list article{padding:19px;min-height:150px;background:#fbfcfe;border-top:3px solid #69b6aa}
+.preview-list article:nth-child(2){border-top-color:#9b88d5}
+.preview-list article:nth-child(3){border-top-color:#e6ac68}
+.prep-check{background:#fbfcfe}
+.prep-resources article{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.prep-resources article:hover{transform:translateY(-3px);border-color:#b6d6d0;box-shadow:0 12px 25px rgba(35,70,80,.07)}
+.experiment-dataflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 29px}
+.experiment-flow-node{position:relative;min-width:0;min-height:86px;padding:13px 15px 13px 18px;border:1px solid #e0e9ee;border-radius:13px;background:#f8fafb;animation:experiment-flow-enter .45s ease both}
+.experiment-flow-node:nth-child(2){animation-delay:.06s}.experiment-flow-node:nth-child(3){animation-delay:.12s}.experiment-flow-node:nth-child(4){animation-delay:.18s}
+.experiment-flow-node:not(:last-child)::after{content:"→";position:absolute;z-index:1;right:-16px;top:29px;color:#98b5b9;font-size:18px}
+.experiment-flow-node small,.experiment-flow-node strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.experiment-flow-node small{margin-bottom:9px;color:#7f95a5;font-size:11px;font-weight:800;letter-spacing:.03em}
+.experiment-flow-node strong{color:#445f70;font-size:13px}
+.experiment-flow-node.is-done{border-color:#d3e9e3;background:#f2faf7}
+.experiment-flow-node.is-current{border-color:#5eafa4;background:linear-gradient(130deg,#e9f8f4,#fff);box-shadow:0 8px 22px rgba(51,140,128,.12)}
+.experiment-flow-node.is-current::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:5px;background:#2b9789}
+.experiment-flow-node.is-current small{color:#277f75}
+.experiment-inlab .guide-layout{gap:22px;margin-top:10px;grid-template-columns:minmax(0,1fr) 235px}
+.experiment-inlab .guide-side{padding:5px 0 15px;border:0;border-bottom:1px solid #e5ecf0;border-radius:0;background:transparent}
+.experiment-inlab .guide-side h2{color:#8194a3;font-size:11px;letter-spacing:.06em}
+.experiment-inlab .guide-side ol{gap:6px;padding:0;list-style:none}
+.experiment-inlab .guide-side li{padding:7px 9px;border-radius:7px;background:#f4f7f9;color:#7d8f9e;font-size:11px}
+.experiment-inlab .guide-side li.done{background:#eff8f4;color:#2e786d}
+.experiment-inlab .guide-side li.active{background:#286f6e;color:#fff}
+.experiment-inlab .guide-card{padding:5px 2px 15px 0;min-height:0;border:0;border-radius:0;background:transparent}
+.experiment-inlab .guide-rail-card{background:#f8fafc;border-color:#e2eaf0}
+.guide-stage-support{padding:15px 17px;background:#f2f9f6;border:0;border-left:3px solid #52ad9f}
+.guide-stage-support dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px}
+.guide-stage-support dl>div{grid-template-columns:52px minmax(0,1fr)}
+.experiment-inlab .guide-card button.primary{background:linear-gradient(120deg,#247f75,#196b72);box-shadow:0 7px 17px rgba(29,109,105,.12)}
+.guide-token-strip button{transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+.guide-token-strip button:hover{transform:translateY(-3px);box-shadow:0 6px 14px rgba(32,74,85,.1)}
+.guide-token-strip button.active{transform:translateY(-2px);box-shadow:0 0 0 3px rgba(52,150,137,.13),0 7px 18px rgba(35,111,109,.1)}
+.guide-inspector[data-kind="zero"]{border-color:#e9c58d;background:#fff8ed;color:#785b32}
+.guide-inspector[data-kind="zero"] b{color:#936436}
+.guide-inspector[data-kind="seen"]{border-color:#b7d0e5;background:#f2f8fd;color:#476c89}
+.guide-inspector[data-kind="seen"] b{color:#316c9c}
+.guide-inspector[data-kind="unseen-context"]{border-color:#d8d5e5;background:#f7f5fb;color:#6d657e}
+.guide-evidence-type{display:inline-block;margin:0 9px 8px 0;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,.65);font-size:11px;font-weight:800;letter-spacing:.02em}
+@keyframes experiment-flow-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+html[data-theme="dark"] body{background:radial-gradient(circle at 6% 4%,#193431,transparent 28%),radial-gradient(circle at 92% 14%,#2b2446,transparent 26%),#101827}
+html[data-theme="dark"] .experiment-topbar{background:rgba(19,30,46,.92)}
+html[data-theme="dark"] .experiment-heading{background:linear-gradient(115deg,#1a2d3d,#183934 72%,#27243e);border-color:#385561}
+html[data-theme="dark"] .experiment-heading h1,html[data-theme="dark"] .experiment-panel h2,html[data-theme="dark"] .experiment-panel h3{color:#e9f2f8}
+html[data-theme="dark"] .experiment-nav::before{background:linear-gradient(#3f8b84,#61547e)}
+html[data-theme="dark"] .experiment-nav button{background:transparent;color:#c0cfdb}
+html[data-theme="dark"] .experiment-nav button:hover{background:#223750}
+html[data-theme="dark"] .experiment-nav button.active{background:#257a72;color:#fff}
+html[data-theme="dark"] .experiment-nav button::before{background:#172539;border-color:#627e88}
+html[data-theme="dark"] .experiment-nav button.active::before{background:#48b9a9;border-color:#48b9a9}
+html[data-theme="dark"] .experiment-facts div,html[data-theme="dark"] .experiment-route li,html[data-theme="dark"] .experiment-flow-node,html[data-theme="dark"] .experiment-inlab .guide-rail-card{background:#202d46;border-color:#3d526a;color:#d4e2ea}
+html[data-theme="dark"] .experiment-flow-node.is-current{background:#1b3e3b;border-color:#4ba699}
+html[data-theme="dark"] .experiment-flow-node.is-done{background:#1c3438;border-color:#3a726c}
+html[data-theme="dark"] .experiment-flow-node strong,html[data-theme="dark"] .experiment-route li b{color:#dcebf0}
+html[data-theme="dark"] .experiment-inlab .guide-side{background:transparent;border-color:#3a4b61}
+html[data-theme="dark"] .experiment-inlab .guide-side li{background:#223047;color:#b6c8d5}
+html[data-theme="dark"] .experiment-inlab .guide-side li.active{background:#2a8279;color:#fff}
+html[data-theme="dark"] .experiment-inlab .guide-side li.done{background:#1d3d3a;color:#a9ddd3}
+html[data-theme="dark"] .experiment-inlab .guide-card{background:transparent}
+html[data-theme="dark"] .guide-stage-support{background:#1d3b3a;border-color:#50a99a}
+html[data-theme="dark"] .guide-inspector[data-kind="zero"]{background:#423625;border-color:#9e7543;color:#f0d9af}
+html[data-theme="dark"] .guide-inspector[data-kind="seen"]{background:#203a50;border-color:#527ba0;color:#cee4f3}
+html[data-theme="dark"] .guide-inspector[data-kind="unseen-context"]{background:#302b43;border-color:#655b82;color:#e0d7f0}
+@media(max-width:1100px){.experiment-route,.experiment-dataflow{grid-template-columns:repeat(2,minmax(0,1fr))}.experiment-flow-node:nth-child(2)::after{display:none}.preview-list{grid-template-columns:1fr}}
+@media(max-width:760px){.experiment-shell{padding-top:15px}.experiment-heading{padding:23px}.experiment-heading::after{opacity:.55}.experiment-workbody{grid-template-columns:minmax(0,1fr);gap:12px}.experiment-nav{position:static;top:auto;display:flex;max-width:100%;overflow-x:auto;padding:0 0 7px;gap:8px}.experiment-nav::before,.experiment-nav button::before{display:none}.experiment-nav button{flex:0 0 150px;border:1px solid #e0e8ed;background:#fff}.experiment-nav button.active{background:#1f6465;color:#fff}.experiment-panel{min-width:0;padding:23px}.experiment-route,.experiment-dataflow{grid-template-columns:1fr}.experiment-route li{min-height:0}.experiment-flow-node{min-height:70px}.experiment-flow-node::after{display:none}.guide-stage-support dl{grid-template-columns:1fr}.experiment-inlab .guide-layout{grid-template-columns:minmax(0,1fr);gap:13px}}
+@media(prefers-reduced-motion:reduce){.experiment-flow-node{animation:none}.experiment-nav button,.experiment-primary,.experiment-route li,.prep-resources article,.guide-token-strip button{transition:none}}

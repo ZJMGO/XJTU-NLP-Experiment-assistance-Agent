@@ -63,12 +63,34 @@ def _index(value: object, steps: list, label: str) -> int:
     return value
 
 
-def record_lesson_error(root: Path, user_id: str, action: str, message: str) -> dict:
+def record_lesson_error(root: Path, user_id: str, action: str, message: str,
+                        payload: dict | None = None) -> dict:
     """Keep only recent, program-verified failures for step-specific coaching."""
     state = load_lesson(root, user_id)
     event = {"stage": state["stage"], "action": str(action)[:40], "message": str(message)[:200]}
+    payload = payload or {}
+    trace = state.get("baseline", {}).get("trace", {})
+    steps = trace.get("steps", [])
+    attempted = {}
+    fields = ("baseline_index",) if action == "compare" else ("unseen_index", "seen_index") if action == "evidence" else ()
+    for field in fields:
+        index = payload.get(field)
+        if isinstance(index, int) and not isinstance(index, bool) and 0 <= index < len(steps):
+            step = steps[index]
+            attempted[field] = {"index": index, "context": step["context"], "token": step["token"],
+                                "count": step["count"], "context_count": step["context_count"]}
+    if attempted:
+        event["attempted_positions"] = attempted
+    if action == "evidence":
+        try:
+            submitted_probability = float(payload.get("probability"))
+        except (TypeError, ValueError):
+            pass
+        else:
+            if math.isfinite(submitted_probability) and 0 <= submitted_probability <= 1:
+                event["submitted_probability"] = submitted_probability
     history = state.setdefault("recent_errors", [])
-    if history and all(history[-1].get(key) == event[key] for key in event):
+    if history and all(history[-1].get(key) == value for key, value in event.items()):
         history[-1]["count"] = min(20, history[-1].get("count", 1) + 1)
     else:
         history.append(event)

@@ -52,6 +52,24 @@ def _merge_once(symbols: list[str], pair: tuple[str, str]) -> list[str]:
     return merged
 
 
+def _merge_with_positions(symbols: list[str], pair: tuple[str, str]) -> tuple[list[str], list[int], list[int]]:
+    """Replay one rule and record the exact non-overlapping merge locations."""
+    merged: list[str] = []
+    before_positions: list[int] = []
+    after_positions: list[int] = []
+    index = 0
+    while index < len(symbols):
+        if index + 1 < len(symbols) and (symbols[index], symbols[index + 1]) == pair:
+            before_positions.append(index)
+            after_positions.append(len(merged))
+            merged.append(symbols[index] + symbols[index + 1])
+            index += 2
+        else:
+            merged.append(symbols[index])
+            index += 1
+    return merged, before_positions, after_positions
+
+
 def _vocabulary(sequences: list[list[str]]) -> set[str]:
     return {symbol for sequence in sequences for symbol in sequence}
 
@@ -97,6 +115,7 @@ def trace_bpe(text: str, merges: int = 8) -> dict:
         raise ValueError("未识别到可用 token")
     training_texts = load_training_texts()
     learned, learned_vocab = learn_merges(training_texts, merges)
+    unknown_input_symbols = sorted(set(initial) - learned_vocab)
     current = list(initial)
     steps = [{
         "index": 0,
@@ -120,8 +139,8 @@ def trace_bpe(text: str, merges: int = 8) -> dict:
             skipped.append({**item, "input_count": 0, "replacement_count": 0})
             continue
         before = list(current)
-        current = _merge_once(current, pair)
-        replacements = len(before) - len(current)
+        current, before_positions, after_positions = _merge_with_positions(current, pair)
+        replacements = len(after_positions)
         applied.append({**item, "input_count": count, "replacement_count": replacements})
         steps.append({
             "index": len(applied),
@@ -133,6 +152,8 @@ def trace_bpe(text: str, merges: int = 8) -> dict:
             "input_count": count,
             "replacement_count": replacements,
             "tokens_before": before,
+            "merge_positions_before": before_positions,
+            "merge_positions_after": after_positions,
             "tokens": list(current),
             "sequence_length": len(current),
             "vocabulary_size": len(set(current)),
@@ -154,6 +175,7 @@ def trace_bpe(text: str, merges: int = 8) -> dict:
         "vocabulary_size": len(learned_vocab),
         "initial_training_vocabulary_size": learned[0]["vocabulary_before"] if learned else len(learned_vocab),
         "input_vocabulary_size": len(set(current)),
+        "unknown_input_symbols": unknown_input_symbols,
         "initial_sequence_length": len(initial),
         "final_sequence_length": len(current),
         "training_sentences": len(training_texts),

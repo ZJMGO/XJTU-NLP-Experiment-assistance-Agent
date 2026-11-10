@@ -40,3 +40,24 @@ html[data-theme="dark"] .bpe-agent .agent-message.user{background:#3b2d20;color:
 html[data-theme="dark"] .bpe-agent .agent-evidence-metrics b,html[data-theme="dark"] .bpe-agent .evidence-note,html[data-theme="dark"] .bpe-saved-list small{color:#aab9d1}html[data-theme="dark"] .bpe-agent .agent-evidence-metrics strong,html[data-theme="dark"] .bpe-agent .agent-checklist b,html[data-theme="dark"] .bpe-agent-saved summary{color:#f0c08b}
 @media(max-width:900px){.bpe-agent .agent-heading{align-items:flex-start}.bpe-agent .agent-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.bpe-agent{padding:18px 13px}.bpe-agent .agent-heading h2{font-size:23px}.bpe-agent .agent-evidence-metrics{grid-template-columns:1fr 1fr}.bpe-agent .agent-lessons{grid-template-columns:1fr 1fr}}
+
+/* Replay makes learned-but-skipped rules and exact replacement positions visible. */
+.bpe-scope-note{display:flex;gap:12px;align-items:baseline;margin:-7px 0 18px;padding:11px 14px;border:1px solid #eadbc6;border-left:3px solid #d69b56;border-radius:9px;background:#fffaf2;color:#6d5b48;font-size:12px;line-height:1.6}
+.bpe-scope-note b{flex:0 0 auto;color:#9a6535}
+.bpe-merge-flow{grid-template-columns:minmax(0,1fr) 20px minmax(135px,.6fr) 20px minmax(0,1fr);gap:7px}
+.bpe-flow-card{min-width:0}.bpe-flow-tokens{display:flex;flex-wrap:wrap;align-content:center;gap:5px;min-height:47px;max-height:170px;overflow:auto;margin:8px 0}
+.bpe-flow-token{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:31px;min-height:37px;padding:5px 7px;border:1px solid #dce5eb;border-radius:7px;background:#fff;color:#52677d;font-size:12px;font-weight:800;line-height:1.15;animation:bpe-token-enter .3s ease both}
+.bpe-flow-token small{margin-top:3px;font:9px Consolas,monospace;color:#91a0ac}
+.bpe-flow-token.existing{border-color:#d7c9ef;background:#f6f1ff;color:#725aad}
+.bpe-flow-token.pair{border-color:#e8af71;background:#fff0de;color:#a4662b;box-shadow:0 3px 9px #d5924b2b}
+.bpe-flow-token.created{border-color:#70bdaf;background:#e7f8f3;color:#207d70;box-shadow:0 4px 12px #49a59330;animation:bpe-created-enter .5s ease both}
+.bpe-token{cursor:default;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.bpe-token:hover{transform:translateY(-2px);box-shadow:0 7px 15px #354f6614}
+.bpe-token.existing{border-color:#d7c9ef;background:#f7f3ff;color:#705aab}.bpe-token.new{border-color:#70bdaf;background:#e7f8f3;color:#207d70;box-shadow:0 4px 14px #49a59328;animation:bpe-created-enter .5s ease both}
+.bpe-table-scroll{max-height:285px}.bpe-table-scroll tr.selected{background:#eef8f5}.bpe-table-scroll tr.bpe-rule-skip{color:#8795a3}.bpe-table-scroll td button{padding:3px 5px;border:0;border-radius:5px;background:#e8f6f1;color:#247b70;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}.bpe-table-scroll td button:hover,.bpe-table-scroll td button:focus-visible{outline:2px solid #68b8a9;outline-offset:1px}
+.bpe-rule-badge{display:inline-block;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:800;white-space:nowrap}.bpe-rule-badge.hit{background:#e6f5ef;color:#27786b}.bpe-rule-badge.skip{background:#f1f3f6;color:#8493a0}
+.bpe-pair-row em{margin-left:5px;font-size:9px;font-style:normal;color:#448d7f}.bpe-pair-row:not(.selected) em{opacity:.75}
+html[data-theme="dark"] .bpe-scope-note{background:#332d26;border-color:#69533a;color:#dfcdb5}html[data-theme="dark"] .bpe-scope-note b{color:#f0c08b}html[data-theme="dark"] .bpe-flow-token{background:#24334b;border-color:#46556d;color:#dde7f3}html[data-theme="dark"] .bpe-flow-token.existing,html[data-theme="dark"] .bpe-token.existing{background:#302948;border-color:#675986;color:#dfd4f3}html[data-theme="dark"] .bpe-flow-token.pair{background:#493624;border-color:#a27441;color:#f3d4aa}html[data-theme="dark"] .bpe-flow-token.created,html[data-theme="dark"] .bpe-token.new{background:#1e403b;border-color:#4eaa95;color:#c6eee3}html[data-theme="dark"] .bpe-table-scroll tr.selected{background:#1f3c3a}html[data-theme="dark"] .bpe-table-scroll td button,html[data-theme="dark"] .bpe-rule-badge.hit{background:#20433c;color:#b7e7d7}html[data-theme="dark"] .bpe-rule-badge.skip{background:#2b3549;color:#aab8ca}
+@keyframes bpe-token-enter{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}@keyframes bpe-created-enter{from{opacity:.4;transform:translateY(8px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:900px){.bpe-merge-flow{grid-template-columns:minmax(0,1fr) 20px minmax(130px,.55fr) 20px minmax(0,1fr)}}
+@media(max-width:640px){.bpe-scope-note{display:block}.bpe-scope-note b{display:block;margin-bottom:3px}.bpe-merge-flow{grid-template-columns:1fr}.bpe-flow-arrow{transform:rotate(90deg)}.bpe-flow-tokens{min-height:0}}
+@media(prefers-reduced-motion:reduce){.bpe-flow-token,.bpe-token{animation:none;transition:none}}

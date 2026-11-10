@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const demoText = '外观好看但电池不耐用';
   const params = new URLSearchParams(location.search);
-  let currentText = params.get('text') || document.body.dataset.defaultText || '';
+  let currentText = params.get('text') || document.body.dataset.defaultText || (document.body.classList.contains('graph-standalone') ? demoText : '');
   let requestSerial = 0;
   let autoplay = params.get('play') === '1';
   const steps = [
@@ -14,7 +14,7 @@
     ['Encoder', '注意力输出经过残差、归一化、FFN 和第二次残差归一化。'],
     ['池化与分类', '只池化有效位置，线性层和 softmax 给出三类情感概率。']
   ];
-  const app = {trace:null,step:0,tag:0,query:0,head:0,masked:true,timer:null,snapshot:false,mode:params.get('mode')==='focus'?'focus':'all',speed:1,layout:[]};
+  const app = {trace:null,step:0,tag:0,query:0,head:0,masked:true,timer:null,snapshot:false,mode:params.get('mode')==='focus'?'focus':'all',speed:1,layout:[],centeredStep:-1};
   const palette = ['#e17761','#25a6aa','#8268d8','#d79a2f','#618cda','#cc74a7','#4baf75','#af75d1','#d57949','#3a9aa2','#a48637','#7092cb','#b46a91','#68a66d','#ab7a51','#5d81a7'];
   const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = value => Number(value).toFixed(4);
@@ -42,7 +42,7 @@
     if(!trace || !Array.isArray(trace.tokens) || !trace.masked?.attention?.weights) return error('模型没有返回可用的计算轨迹。');
     const keepLayout=app.trace?.text===trace.text&&app.layout.length===trace.valid.filter(Boolean).length;
     if(keepLayout&&fromSnapshot){app.trace=trace;app.snapshot=true;render();return}
-    app.trace=trace;app.snapshot=fromSnapshot;app.step=autoplay?0:Math.max(0,Math.min(steps.length-1,Number(params.get('step'))||0));app.head=0;app.masked=true;
+    app.trace=trace;app.snapshot=fromSnapshot;app.step=autoplay?0:Math.max(0,Math.min(steps.length-1,Number(params.get('step'))||0));app.head=0;app.masked=true;app.centeredStep=-1;
     $('graph-input').value=trace.text;
     const n=count();app.tag=Math.max(0,trace.tokens.slice(0,n).indexOf('不'));app.query=app.tag;
     if(!keepLayout)shuffleLayout(n);
@@ -215,15 +215,39 @@
     $('mode-all').classList.toggle('active',app.mode==='all');$('mode-focus').classList.toggle('active',app.mode==='focus');
     $('speed-value').textContent=`${app.speed}×`;$('speed').value=String(app.speed);
     $('step-list').innerHTML=steps.map(([name],index)=>`<button data-step="${index}" class="${index===app.step?'active':''}"><b>${index+1}</b>${name}</button>`).join('');
+    const deck=$('flow-deck-stages');
+    if(deck){
+      $('flow-deck-count').textContent=`${String(app.step+1).padStart(2,'0')} / ${String(steps.length).padStart(2,'0')}`;
+      $('flow-deck-title').textContent=steps[app.step][0];
+      $('flow-deck-description').textContent=steps[app.step][1];
+      $('flow-deck-play').textContent=app.timer?'Ⅱ 暂停':'▶ 播放';
+      $('flow-deck-play').setAttribute('aria-label',app.timer?'暂停数据流':'播放数据流');
+      $('flow-deck-prev').disabled=app.step===0;
+      $('flow-deck-next').disabled=app.step===steps.length-1;
+      deck.innerHTML=steps.map(([name],index)=>`<button type="button" data-flow-step="${index}" class="${index===app.step?'active':index<app.step?'done':''}" ${index===app.step?'aria-current="step"':''}><span class="flow-stage-dot">${index<app.step?'✓':index+1}</span><span>${esc(name)}</span></button>`).join('');
+    }
     $('network-subtitle').textContent=`${count()} 个有效 token · ${app.mode==='all'?'全部推进':'单个词元'}${count()>16&&app.mode==='all'?' · 每查询 Top 4 连线':''} · ${app.speed}× · 头 ${app.head+1}`;
     $('network-caption').textContent=app.mode==='all'?`所有 ${count()} 个有效词元同时经过各阶段。${count()>16?'为保持可读，每个查询只画权重最高的 4 条连线；下方矩阵保留全部权重。':''}Self-attention 的随机排布和颜色只是视觉标记，不代表情感类别。点击任意输入字可追踪它。`:`青色 Q 来自查询「${t.tokens[app.query]}」(${app.query})，金色 K/V 来自被读取的「${t.tokens[app.tag]}」(${app.tag})；高亮连线对应所选格 w[${app.query},${app.tag}]。颜色仅标记位置。`;
     $('network').setAttribute('viewBox',`0 0 1540 ${plotHeight()}`);
     $('network').style.setProperty('--flow-duration',`${1.7/app.speed}s`);
     $('network').innerHTML=lanes()+paths()+nodes()+focusValues()+movingDot();inspector();matrix();miniMatrix();
+    if(app.centeredStep!==app.step){
+      const scroll=document.querySelector('.network-scroll');
+      const centers=[80,292,490,720,720,973,1350];
+      const x=centers[app.step]*$('network').getBoundingClientRect().width/1540;
+      scroll.scrollTo({left:Math.max(0,x-scroll.clientWidth*.42),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      app.centeredStep=app.step;
+    }
     document.dispatchEvent(new CustomEvent('nlp-graph-view',{detail:{trace:t,query:app.query,tag:app.tag,head:app.head,masked:app.masked}}));
   }
 
   $('play').onclick=play;$('previous').onclick=()=>{stop();app.step=Math.max(0,app.step-1);render()};$('next').onclick=()=>{stop();app.step=Math.min(steps.length-1,app.step+1);render()};
+  if($('flow-deck-stages')){
+    $('flow-deck-play').onclick=play;
+    $('flow-deck-prev').onclick=()=>$('previous').click();
+    $('flow-deck-next').onclick=()=>$('next').click();
+    $('flow-deck-stages').onclick=event=>{const button=event.target.closest('[data-flow-step]');if(button){stop();app.step=Number(button.dataset.flowStep);render()}};
+  }
   $('mode-all').onclick=()=>{app.mode='all';render()};$('mode-focus').onclick=()=>{app.mode='focus';render()};
   $('speed').oninput=event=>{app.speed=+event.target.value;if(app.timer){stop();startTimer()}render()};
   $('step-list').onclick=event=>{const button=event.target.closest('[data-step]');if(button){stop();app.step=+button.dataset.step;render()}};
