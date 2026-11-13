@@ -23,6 +23,9 @@ from .lstm import CHECKPOINT as LSTM_CHECKPOINT, load_lstm_checkpoint, trace_lst
 from .gru import CHECKPOINT as GRU_CHECKPOINT, load_gru_checkpoint, trace_gru
 from .sequence_training import training_history
 from .rnn_workbench import rnn_meta, trace_user_rnn, train_user_rnn, compare_user_rnn_runs
+from .rnn_lesson import (advance_lesson as advance_rnn_lesson,
+                         lesson_status as rnn_lesson_status,
+                         load_lesson as load_rnn_lesson)
 from .rnn_practice import grade_rnn_exercise
 from .ngram import trace_ngram
 from .ngram_lesson import advance_lesson, load_lesson, record_lesson_coach_turn, record_lesson_error
@@ -51,11 +54,14 @@ STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css
           "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg", "/yuzheng-mark-candidate-02.png",
           "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js", "/gru.css", "/gru.js", "/models.css", "/visual-shell.css", "/sequence-upgrade.css",
           "/sequence-lesson.css", "/sequence-lesson.js", "/sequence-workbench.js",
-          "/rnn-workbench.css", "/rnn-workbench.js"}
+          "/rnn-workbench.css", "/rnn-workbench.js", "/rnn-lab.css", "/rnn-lab.js"}
 STATIC.update(model_static_assets())
-STATIC.update({"/model-registry.js", "/models.js"})
+STATIC.update({"/model-registry.js", "/model-navigation.js", "/models.js"})
+STATIC.add("/grammar-shared.css")
 STATIC.update({"/ngram-guide.css", "/ngram-guide-workbench.css", "/ngram-guide.js"})
-STATIC.update({"/experiments.css", "/experiments.js", "/experiment-workbench.css", "/experiment-workbench.js"})
+STATIC.update({"/experiments.css", "/experiments.js", "/experiment-workbench.css", "/experiment-workbench.js",
+               "/experiment-visual-refresh.css"})
+STATIC.update({"/workbench.css", "/workbench.js"})
 MODEL_PAGES = model_pages()
 RNN_MODEL = None
 RNN_VOCAB = None
@@ -473,6 +479,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(404, {"error": str(error)})
             except (ValueError, KeyError, RuntimeError) as error:
                 return self.respond(400, {"error": f"RNN 训练记录不可用：{error}"})
+        if route == "/api/rnn/lesson":
+            try:
+                with user_lock(user["id"]):
+                    result = rnn_lesson_status(USER_ROOT, user["id"], current_rnn_trace, current_rnn_meta)
+                return self.respond(200, result)
+            except FileNotFoundError as error:
+                return self.respond(200, {"environment": {"inference_ready": False,
+                                     "install_command": str(error)},
+                                     "lesson": load_rnn_lesson(USER_ROOT, user["id"])})
+            except (ValueError, KeyError, RuntimeError) as error:
+                return self.respond(400, {"error": f"RNN 实验状态不可用：{error}"})
         if route in {"/api/lstm/training-history", "/api/gru/training-history"}:
             model_id = route.split("/")[2]
             try:
@@ -485,7 +502,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.page(HTML())
         if route == "/ngram-guide.html":
             return self.redirect("/experiment.html")
-        if route in ({"/graph.html", "/lab.html", "/models.html", "/experiments.html", "/experiment.html"} | MODEL_PAGES):
+        if route in ({"/graph.html", "/lab.html", "/models.html", "/experiments.html", "/experiment.html",
+                      "/rnn-explainer.html", "/workbench.html"} | MODEL_PAGES):
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route == "/api/lesson/ngram":
             with user_lock(user["id"]):
@@ -623,6 +641,11 @@ class Handler(BaseHTTPRequestHandler):
             if route == "/api/rnn/trace":
                 result = current_rnn_trace(user["id"], payload.get("text", ""))
                 return self.respond(200, enrich_trace(result, "rnn"))
+            if route == "/api/rnn/lesson":
+                with user_lock(user["id"]):
+                    result = advance_rnn_lesson(USER_ROOT, user["id"], payload,
+                                                current_rnn_trace, current_rnn_meta)
+                return self.respond(200, result)
             if route == "/api/rnn/evidence":
                 result = rnn_agent_for(user["id"]).inspect_step(
                     payload.get("text", ""), payload.get("query_index", 0), payload.get("lesson", "recurrence"))

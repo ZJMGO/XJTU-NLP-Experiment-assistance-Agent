@@ -1,0 +1,125 @@
+"""Keep visual-page resources and shared version navigation reachable over HTTP."""
+import re
+import tempfile
+import threading
+import unittest
+from html.parser import HTMLParser
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from lab import server as app
+from lab.auth import AuthStore
+
+
+class LocalResources(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.paths = set()
+        self.experiment_targets = []
+
+    def handle_starttag(self, tag, attributes):
+        attributes = dict(attributes)
+        if tag == "a" and "experiment-entry" in attributes.get("class", "").split():
+            self.experiment_targets.append(attributes.get("href"))
+        source = attributes.get("src") if tag in {"script", "img"} else None
+        if tag == "link" and "stylesheet" in attributes.get("rel", "").split():
+            source = attributes.get("href")
+        if source and source.startswith("/") and not source.startswith("//"):
+            self.paths.add(source)
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, message, headers, newurl):
+        return None
+
+
+class QuietHandler(app.Handler):
+    def log_message(self, format, *args):
+        pass
+
+
+class VisualNavigationRouteTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        auth = AuthStore(root / "auth.sqlite3", max_users=1, invite_code="visual-test")
+        auth.register("visual_review", "test-password-123", "visual-test")
+        _, cls.token = auth.login("visual_review", "test-password-123")
+        patcher = patch.object(app, "AUTH", auth)
+        patcher.start()
+        cls.addClassCleanup(patcher.stop)
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.addClassCleanup(cls.stop_server)
+        cls.base = f"http://127.0.0.1:{cls.server.server_port}"
+        cls.opener = build_opener(NoRedirect())
+
+    @classmethod
+    def stop_server(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=10)
+
+    def request(self, path, *, authenticated=True, status=200):
+        headers = {"Cookie": f"nlp_session={self.token}"} if authenticated else {}
+        request = Request(self.base + path, headers=headers)
+        try:
+            response = self.opener.open(request, timeout=10)
+        except HTTPError as error:
+            response = error
+        with response:
+            body = response.read()
+            self.assertEqual(response.status, status, f"{path}: {body[:160]!r}")
+            return body
+
+    def test_every_html_stylesheet_script_and_image_is_served(self):
+        """A file on disk must also be exposed by the server's static allowlist."""
+        resources = {}
+        for page in (app.ROOT / "web").glob("*.html"):
+            parser = LocalResources()
+            parser.feed(page.read_text(encoding="utf-8"))
+            for resource in parser.paths:
+                resources.setdefault(resource, []).append(page.name)
+        self.assertIn("/experiment-visual-refresh.css?v=1", resources)
+        for resource, pages in sorted(resources.items()):
+            with self.subTest(resource=resource, pages=pages):
+                self.assertGreater(len(self.request(resource, authenticated=False)), 0)
+
+    def test_shared_model_and_version_navigation_targets_are_served(self):
+        targets = {"/", "/index.html", "/workbench.html", "/rnn-explainer.html",
+                   "/experiment.html", "/graph.html", "/lab.html"} | app.MODEL_PAGES
+        for filename in ("model-navigation.js", "model-registry.js"):
+            source = (app.ROOT / "web" / filename).read_text(encoding="utf-8")
+            targets.update(urlsplit(path).path for path in re.findall(
+                r"(?:href|page)\s*:\s*['\"](/[^'\"]*)", source))
+        for target in sorted(targets):
+            with self.subTest(target=target):
+                self.request(target, authenticated=False, status=302)
+                page = self.request(target).decode("utf-8")
+                self.assertIn("/model-navigation.js", page)
+                self.assertIn("/visual-shell.css", page)
+
+    def test_course_catalog_links_every_guided_experiment(self):
+        page = self.request("/experiments.html").decode("utf-8")
+        parser = LocalResources()
+        parser.feed(page)
+        expected = {"/experiment.html#/guide", "/rnn.html"} | {
+            f"/workbench.html?model={model}" for model in (
+                "bpe", "embedding", "word2vec", "lstm", "gru", "transformer", "bert", "grammar")}
+        self.assertEqual(len(parser.experiment_targets), 10)
+        self.assertEqual(set(parser.experiment_targets), expected)
+        self.assertNotIn("指导书设计中", page)
+        for target in sorted(expected):
+            with self.subTest(target=target):
+                self.assertGreater(len(self.request(target)), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

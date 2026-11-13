@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验工作台 · 欲证</title>
+  <link rel="stylesheet" href="/visual-shell.css?v=5">
+  <link rel="stylesheet" href="/course-map.css?v=3">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=3">
+  <link rel="stylesheet" href="/workbench.css?v=3">
+  <script src="/theme.js?v=1"></script>
+</head>
+<body class="model-experiment workbench-page">
+  <header class="workbench-topbar topbar model-topbar">
+    <a class="workbench-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ 实验工作台</small></span></a>
+    <div class="workbench-model-picker">
+      <label for="workbench-model">当前实验</label>
+      <select id="workbench-model" aria-label="选择模型实验"></select>
+    </div>
+    <nav class="workbench-links model-topbar-actions" data-model-selector="true" aria-label="实验导航">
+      <a href="/experiments.html">课程实验</a>
+      <a href="/models.html">模型中心</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button>
+    </nav>
+  </header>
+  <main class="workbench-shell">
+    <section class="workbench-heading">
+      <div class="workbench-eyebrow">GUIDED EXPERIMENT · <span id="model-kind">MODEL</span></div>
+      <div class="workbench-heading-grid"><div><h1 id="model-title">正在读取实验</h1><p id="model-description">先把要验证的问题写清楚，再运行一次模型并保存证据。</p></div><div class="workbench-status"><span class="status-dot"></span><span id="run-status">等待实验输入</span></div></div>
+      <div id="workbench-progress" class="workbench-progress" aria-label="实验进度"><span class="progress-step active" data-step="prepare"><b>01</b><small>环境准备</small></span><i></i><span class="progress-step" data-step="question"><b>02</b><small>提出预测</small></span><i></i><span class="progress-step" data-step="run"><b>03</b><small>对照运行</small></span><i></i><span class="progress-step" data-step="evidence"><b>04</b><small>观察取证</small></span><i></i><span class="progress-step" data-step="reflect"><b>05</b><small>解释边界</small></span><i></i><span class="progress-step" data-step="transfer"><b>06</b><small>换例复验</small></span><i></i><span class="progress-step" data-step="archive"><b>07</b><small>实验归档</small></span></div>
+    </section>
+    <div class="workbench-layout">
+      <aside class="workbench-sidebar" aria-label="实验步骤">
+        <button class="work-step active" data-panel="prepare"><span>01</span><strong>环境与条件</strong><small>确认服务、资源与变量</small></button>
+        <button class="work-step" data-panel="question"><span>02</span><strong>提出预测</strong><small>先想清楚，再看结果</small></button>
+        <button class="work-step" data-panel="run"><span>03</span><strong>对照运行</strong><small>A / B 获取真实轨迹</small></button>
+        <button class="work-step" data-panel="evidence"><span>04</span><strong>观察取证</strong><small>选位置，引用实际数值</small></button>
+        <button class="work-step" data-panel="reflect"><span>05</span><strong>解释与边界</strong><small>把观察和推断分开</small></button>
+        <button class="work-step" data-panel="transfer"><span>06</span><strong>换例复验</strong><small>保留条件，再试新例子</small></button>
+        <button class="work-step" data-panel="archive"><span>07</span><strong>实验归档</strong><small>带走可复核的报告</small></button>
+        <div class="workbench-old-link" id="old-page-link"></div>
+      </aside>
+      <section class="workbench-content">
+        <div id="workflow-message" class="workflow-message" role="status" hidden></div>
+        <article class="work-panel active" data-panel-view="prepare">
+          <div class="panel-kicker">01 / PREPARE</div><h2>先确认环境，再固定实验条件</h2><p class="panel-lead">每一步都保留可检查的产物。这次先用一组受控的 A / B 条件，之后换例复验；模型结构可以随时从原理讲解页回看。</p>
+          <div class="environment-grid"><div class="environment-card"><span>服务与会话</span><strong id="environment-status">正在检查…</strong><p id="environment-detail">仅检查当前服务连接，不提前加载模型。</p><button id="check-environment" class="work-inline" type="button">重新检查</button></div><div class="environment-card"><span>模型资源与算力</span><strong id="resource-title">等待模型配置</strong><p id="resource-detail"></p><small id="resource-status">尚未运行模型；资源就绪状态将在真实运行后确认。</small></div></div>
+          <details class="setup-help"><summary>第一次运行？查看本地环境准备</summary><p>建议使用 Python 3.12 与 CPU 版 PyTorch。在项目根目录执行，完成后刷新本页：</p><pre>py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r requirements-bert.txt -r requirements-word2vec.txt
+if (-not (Test-Path config.local.ps1)) { Copy-Item config.example.ps1 config.local.ps1 }
+powershell -ExecutionPolicy Bypass -File .\start.ps1</pre><p>服务已启动时无需重复安装。BERT 首次运行可能下载预训练权重；其余实验使用项目内的小型数据或检查点。</p></details>
+          <h3 class="section-heading">这次 A / B 的条件</h3><div id="setup-form" class="setup-form"></div><div class="setup-note" id="setup-note"></div>
+          <button class="work-primary" type="button" data-next="question">条件已确认，提出预测 →</button>
+        </article>
+        <article class="work-panel" data-panel-view="question" hidden>
+          <div class="panel-kicker">02 / PREDICT</div><h2 id="question-title">这次实验要验证什么？</h2><p class="panel-lead" id="question-lead"></p>
+          <div class="question-grid"><div><span>固定条件</span><strong id="fixed-condition"></strong></div><div><span>只改变</span><strong id="variable-condition"></strong></div><div><span>需要引用</span><strong id="evidence-condition"></strong></div></div>
+          <div class="prediction-box"><label for="prediction">运行前预测 <small>先写下可检验的现象，运行结果会在下一步出现。</small></label><textarea id="prediction" maxlength="500" rows="4" placeholder="我预计……因为……；我准备查看……"></textarea><p id="prediction-hint" class="field-hint"></p></div>
+          <div id="knowledge-note" class="knowledge-note"></div><button class="work-secondary" type="button" data-prev="prepare">← 调整条件</button><button class="work-primary" type="button" data-next="run">保存预测，准备对照运行 →</button>
+        </article>
+        <article class="work-panel" data-panel-view="run" hidden>
+          <div class="panel-kicker">03 / RUN</div><h2>运行一次真实模型</h2><p class="panel-lead" id="run-lead">点击运行后，服务端会返回本次输入的计算轨迹。没有自动运行，避免尚未确认条件就消耗模型资源。</p>
+          <div class="run-summary"><div><span>输入</span><strong id="run-input-summary">—</strong></div><div><span>条件</span><strong id="run-settings-summary">—</strong></div><div><span>接口</span><strong id="run-api-summary">—</strong></div></div>
+          <div id="run-error" class="work-error" hidden></div><button id="run-model" class="work-primary" type="button">运行模型并获取 trace ↗</button>
+          <div class="run-tip">A、B 会依次请求同一服务。运行期间请勿在其他标签训练当前账号的同一模型；本页不会锁住其他标签的训练操作。成功后自动进入取证。</div>
+        </article>
+        <article class="work-panel" data-panel-view="evidence" hidden>
+          <div class="panel-kicker">04 / EVIDENCE</div><h2>从 trace 中找一处能支持判断的证据</h2><p class="panel-lead" id="evidence-lead">只引用页面真实返回的数字或步骤。颜色、排序和注意力权重是观察线索，不能单独证明因果关系。</p>
+          <div id="evidence-cards" class="evidence-cards"><div class="empty-evidence">先在上一步运行模型。</div></div>
+          <div class="evidence-notebook"><label for="evidence-note">记下一条可复核的证据</label><p id="evidence-prompt" class="field-hint"></p><textarea id="evidence-note" maxlength="1000" rows="4" placeholder="在条件 A / B 的……位置，实际数值 / 推导步骤是……；差异是……"></textarea></div>
+          <details class="raw-trace"><summary>查看本次运行的原始 JSON</summary><pre id="raw-trace-json">暂无 trace</pre></details>
+          <button class="work-secondary" type="button" data-prev="run">← 回看运行条件</button><button class="work-primary" type="button" data-next="reflect">保存证据，解释结果 →</button>
+        </article>
+        <article class="work-panel" data-panel-view="reflect" hidden>
+          <div class="panel-kicker">05 / EXPLAIN</div><h2>把观察写成有边界的结论</h2><p class="panel-lead">先回答预测是否成立，再说明证据怎样支持它。将单次输入的观察与模型整体能力分开。</p>
+          <div class="reflection-prompts"><p><b>观察：</b>本次运行最重要的一个数值或步骤是什么？</p><p><b>解释：</b>它怎样支持或反驳你的预测？</p><p><b>边界：</b>换输入、权重或变量后，结论还需要怎样复验？</p></div>
+          <label class="notebook-label" for="reflection">解释：证据如何支持或反驳预测？</label><textarea id="reflection" maxlength="1200" rows="5" placeholder="我原先预测……；实际看到……；结合计算过程，我认为……"></textarea><label class="notebook-label" for="limitation">边界：这次实验还不能证明什么？</label><textarea id="limitation" maxlength="700" rows="3" placeholder="本次只固定了……；结果不能证明……；还需要在……上复验。"></textarea>
+          <button class="work-secondary" type="button" data-prev="evidence">← 回看证据</button><button class="work-primary" type="button" data-next="transfer">保存解释，换例复验 →</button>
+        </article>
+        <article class="work-panel" data-panel-view="transfer" hidden>
+          <div class="panel-kicker">06 / TRANSFER</div><h2>换一个例子，检查结论能否迁移</h2><p class="panel-lead" id="transfer-lead">保留主实验的 A / B 条件，只更换例子。先写预测，再真实运行；结果可能支持原结论，也可能暴露它的边界。</p><div id="transfer-form" class="setup-form"></div><label class="notebook-label" for="transfer-prediction">这次复验的预测</label><textarea id="transfer-prediction" maxlength="600" rows="3" placeholder="换成这个例子后，我预计仍会 / 不会观察到……因为……"></textarea><div id="transfer-error" class="work-error" hidden></div><button id="run-transfer" class="work-primary" type="button">运行新例子的 A / B ↗</button><div id="transfer-result" class="transfer-result" hidden></div><label class="notebook-label" for="transfer-reflection">对照复验结果，原结论需要怎样修正？</label><textarea id="transfer-reflection" maxlength="900" rows="4" placeholder="复验中实际看到……；与主实验相比……；因此我保留 / 修正原结论为……"></textarea><button class="work-secondary" type="button" data-prev="reflect">← 回看解释</button><button class="work-primary" type="button" data-next="archive">复验已解释，整理报告 →</button>
+        </article>
+        <article class="work-panel" data-panel-view="archive" hidden>
+          <div class="panel-kicker">07 / ARCHIVE</div><h2>带走一份能复核的实验报告</h2><p class="panel-lead">报告包含运行前预测、A / B 输入与服务端轨迹、引用的证据、解释边界和换例复验。浏览器仅保存文字草稿；刷新后需要重新运行才能归档。</p><div id="archive-summary" class="archive-summary"></div><details class="raw-trace"><summary>预览完整报告 JSON</summary><pre id="report-preview">完成前面步骤后生成。</pre></details><div id="report-status" class="report-status" role="status"></div><button class="work-secondary" type="button" data-prev="transfer">← 回看复验</button><button id="save-report" class="work-primary" type="button">下载实验报告 JSON ↓</button>
+          <div id="completion-card" class="completion-card" hidden><strong>本次记录已保存</strong><span>可以返回旧版讲解页继续自由探索，或选择另一个模型设计下一组实验。</span><div><a id="completion-old-link" href="/models.html">打开原理讲解页 ↗</a><a href="/workbench.html?model=transformer">设计另一组实验 ↗</a></div></div>
+        </article>
+      </section>
+    </div>
+  </main>
+  <script src="/model-registry.js?v=2"></script>
+  <script src="/course-map.js?v=6"></script>
+  <script src="/model-navigation.js?v=4"></script>
+  <script src="/workbench.js?v=3"></script>
+  <script src="/session.js?v=2"></script>
+</body>
+</html>

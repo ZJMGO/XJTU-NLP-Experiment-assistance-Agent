@@ -6,16 +6,18 @@
 
 ## 项目入口
 
-- **模型实验中心**：`/models.html`，浏览统计模型、词表示、序列网络、Transformer、BERT 和形式文法实验。
-- **课程实验**：`/experiments.html`，进入分步骤的实验指导；目前 N-gram 与 Add-One 平滑实验可完整运行。
-- **Transformer 工作台**：`/`，查看 Encoder 数据流、课程讲解、训练对照和 Agent 证据问答。
+- **课程实验**：`/experiments.html`，选择全部 10 项分步骤实验，按“准备 → 预测 → 对照运行 → 取证 → 解释 → 复验 → 报告”完成实验。
+- **模型中心**：`/models.html`，浏览原理讲解与自由探索；各模型页面的统一导航可切换实验和页面版本。
+- **实验指导工作台**：`/workbench.html?model=transformer`，支持 Transformer、BPE、Embedding、Word2Vec、LSTM、GRU、BERT 和 CFG / CSG；N-gram 与 RNN 分别使用 `/experiment.html` 和 `/rnn.html` 专页。
+- **保留的讲解页**：Transformer 的 `/`、`/graph.html` 与旧实验控制台 `/lab.html` 均保留；RNN 原理讲解在 `/rnn-explainer.html`，其余模型保留原路径。
 
 ## 功能
 
 - N-gram、Add-One、BPE、Embedding、Word2Vec CBOW / Skip-gram。
 - RNN、LSTM、GRU 与 Transformer Encoder 的计算轨迹和实验对照。
 - BERT 遮盖词元预测，以及 CFG / CSG 示例文法推导。
-- 按账号保存实验进度和训练记录；Agent 对话可选用服务端配置的大模型。
+- N-gram、RNN 指导进度和已有模型训练记录按账号保存；RNN 支持回看历史归档。通用工作台仅在当前浏览器保存文字草稿，刷新后需重新运行，完成后可下载含真实 trace 的 JSON 报告。
+- 原理讲解页保留课程、训练与练习入口；Agent 对话可选用服务端配置的大模型。
 
 这些实验使用不同词表、数据和目标，页面中的结果用于教学观察，不适合直接横向排名。CFG / CSG 页面是有界的形式文法教学示例，不是通用自然语言解析器。
 

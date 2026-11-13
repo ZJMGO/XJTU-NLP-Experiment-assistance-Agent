@@ -19,7 +19,7 @@ class ArchitectureContractTest(unittest.TestCase):
 
     def test_registry_declares_all_ready_pages_and_assets(self):
         self.assertEqual(model_static_assets(), {
-            "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js",
+            "/rnn.css", "/rnn.js", "/rnn-lab.css", "/rnn-lab.js", "/lstm.css", "/lstm.js",
             "/gru.css", "/gru.js", "/ngram.css", "/ngram.js", "/bpe.css", "/bpe.js",
             "/word2vec.css", "/word2vec.js", "/embedding.css", "/embedding.js",
             "/bert.css", "/bert.js",

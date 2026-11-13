@@ -202,5 +202,9 @@
   };
   window.pauseRNN = () => { stop(); if (app.trace) render(); };
   window.runRNNText = text => { $('rnn-text').value = text; return run(text); };
-  run($('rnn-text')?.value || '虽然外观很好看，但是电池不耐用。');
+  if (document.body.dataset.autoRun !== 'false') {
+    run($('rnn-text')?.value || '虽然外观很好看，但是电池不耐用。');
+  } else {
+    renderStatus('完成实验准备后，选择文本开始真实 RNN 推理。');
+  }
 })();

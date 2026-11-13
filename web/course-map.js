@@ -31,10 +31,30 @@
     module.description = metadata.description;
   }));
 
+  function initializeCoursePicker() {
   const toggle = document.getElementById('course-picker-toggle');
   const panel = document.getElementById('course-picker-panel');
   const target = document.getElementById('course-picker-groups');
   if (!toggle || !panel || !target) return;
+  if (toggle.dataset.initialized === 'true') return;
+  toggle.dataset.initialized = 'true';
+  const currentPath = location.pathname === '/index.html' ? '/' : location.pathname;
+  const guided = ['/rnn.html', '/experiment.html', '/workbench.html'].includes(currentPath);
+  const requestedModel = new URLSearchParams(location.search).get('model');
+  const currentModel = currentPath === '/workbench.html'
+    ? (Object.hasOwn(registered, requestedModel) ? requestedModel : 'transformer')
+    : (currentPath === '/rnn-explainer.html' ? 'rnn'
+      : (currentPath === '/experiment.html' ? 'ngram'
+        : (['/', '/graph.html', '/lab.html'].includes(currentPath) ? 'transformer'
+          : (window.YUZHENG_MODELS || []).find(model => model.page === currentPath)?.id)));
+  const currentLabel = toggle.querySelector('strong');
+  if (currentLabel && registered[currentModel]) currentLabel.textContent = registered[currentModel].name;
+  toggle.setAttribute('aria-label', `模型与实验选择：${registered[currentModel]?.name || '当前实验'}`);
+  const pageForModel = model => {
+    if (guided) return model.id === 'rnn' ? '/rnn.html'
+      : (model.id === 'ngram' ? '/experiment.html' : `/workbench.html?model=${encodeURIComponent(model.id)}`);
+    return model.id === 'rnn' ? '/rnn-explainer.html' : model.href;
+  };
   panel.setAttribute('role', 'dialog');
   const dismiss = document.createElement('button');
   dismiss.type = 'button';
@@ -63,13 +83,11 @@
     section.append(heading,create('p','',group.idea));
     const cards = create('div','course-picker-cards');
     for (const module of group.modules) {
-      const currentPath = location.pathname === '/index.html' ? '/' : location.pathname;
-      const isTransformerSurface = module.href === '/' && ['/graph.html', '/lab.html'].includes(currentPath);
-      const isCurrent = module.ready && module.href && (currentPath === module.href || isTransformerSurface);
+      const isCurrent = module.ready && module.id === currentModel;
       const card = create(module.ready ? 'a' : 'button',
         `course-picker-card ${module.ready ? 'available' : 'unavailable'}${isCurrent ? ' current' : ''}`);
       if (module.ready) {
-        card.href = module.href || '#interactive-lab';
+        card.href = pageForModel(module) || '#interactive-lab';
         if (isCurrent) card.setAttribute('aria-current','page');
         card.addEventListener('click', event => {
           if (isCurrent) event.preventDefault();
@@ -126,4 +144,7 @@
       toggle.focus();
     }
   });
+  }
+  window.YUZHENG_COURSE_PICKER = { initialize: initializeCoursePicker };
+  initializeCoursePicker();
 })();

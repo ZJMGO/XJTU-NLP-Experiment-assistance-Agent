@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RNN 递归记忆 · 欲证</title>
+  <link rel="stylesheet" href="/rnn.css?v=4">
+  <link rel="stylesheet" href="/course-map.css?v=3">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=3">
+  <link rel="stylesheet" href="/sequence-upgrade.css?v=4">
+  <link rel="stylesheet" href="/agent.css?v=1">
+  <link rel="stylesheet" href="/rnn-workbench.css?v=2">
+  <link rel="stylesheet" href="/visual-shell.css?v=5">
+  <script src="/theme.js?v=1"></script>
+  <script src="/model-registry.js?v=2"></script>
+</head>
+<body class="rnn-page model-experiment rnn-explainer-page" data-sequence-model="rnn">
+  <header class="rnn-topbar model-topbar">
+    <a class="rnn-brand model-topbar-brand" href="/rnn.html" aria-label="返回 RNN 实验"><span class="rnn-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ RNN 原理讲解</small></span></a>
+    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>RNN</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 4 项</span><p>BPE、Add-One、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <div class="rnn-nav model-topbar-actions"><a href="/rnn.html">返回 RNN 实验</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
+  </header>
+  <main class="rnn-main">
+    <section class="rnn-hero"><div><div class="rnn-eyebrow">RECURRENT NEURAL NETWORK · REAL MODEL TRACE</div><h1>让状态沿着词元逐步传递</h1><p>沿着时间展开图查看每个输入如何更新隐藏状态，并观察句末分类结果。</p></div><div class="rnn-result"><small>本次判断</small><strong id="rnn-result">模型运行中…</strong><div id="rnn-source"></div></div></section>
+    <section class="rnn-input"><label for="rnn-text">输入文本</label><textarea id="rnn-text" maxlength="240" rows="2" placeholder="输入一段包含汉字的评论">虽然外观很好看，但是电池不耐用。</textarea><button id="rnn-run" type="button">运行 RNN</button><button id="rnn-example" type="button" class="rnn-secondary">加载转折句</button></section>
+    <details class="rnn-more rnn-summary-more"><summary><span>本次运行摘要</span><small>词元、维度与隐藏状态范数</small></summary><section class="rnn-signal-strip" aria-label="本次运行摘要"><article><small>有效词元</small><strong id="rnn-valid-tokens">—</strong><span id="rnn-token-note">等待输入</span></article><article><small>隐藏维度</small><strong id="rnn-hidden-dim">—</strong><span>每个位置的状态长度</span></article><article><small>当前状态范数</small><strong id="rnn-state-norm">—</strong><span id="rnn-state-note">选择一个位置查看</span></article><article><small>词表外词元</small><strong id="rnn-unknown-tokens">—</strong><span>映射到 &lt;UNK&gt;</span></article></section></details>
+    <div id="rnn-error" class="rnn-error" role="alert" hidden></div>
+    <section id="sequence-model-visual" class="rnn-workspace">
+      <aside class="rnn-controls"><div class="rnn-kicker">观察控制台</div><div class="rnn-step"><strong id="rnn-step-number">01</strong><span id="rnn-step-total">/ 00</span></div><h2 id="rnn-step-title">等待模型</h2><p id="rnn-step-copy">运行一段文本，查看递归状态如何沿序列更新。</p><div class="rnn-transport"><button id="rnn-prev" type="button" aria-label="上一个词元">←</button><button id="rnn-play" type="button" aria-label="播放逐词元演示">▶ 播放</button><button id="rnn-next" type="button" aria-label="下一个词元">→</button></div><label for="rnn-token">当前词元</label><input id="rnn-token" type="range" min="0" max="0" value="0"><div class="rnn-token-name" id="rnn-token-name">—</div><details class="rnn-more rnn-method-more"><summary>公式与读图提示</summary><div class="rnn-method-copy"><div class="rnn-definition"><b>共享递归状态</b><code>hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b)</code><span>每个位置复用同一组参数；上一隐藏状态和当前输入共同形成新状态。</span></div><div class="rnn-definition rnn-definition-muted"><b>读图提示</b><span>点击计算图中的时间列或热图，可以同步选择词元；热图展示前若干隐藏维度。</span></div></div></details></aside>
+      <section class="rnn-visual"><div class="rnn-visual-head"><div><strong>时间展开 · RNN 前向推理</strong><small id="rnn-caption" aria-live="polite">等待输入</small></div><div class="rnn-legend"><span><i class="rnn-swatch input"></i>xₜ 输入</span><span><i class="rnn-swatch memory"></i>hₜ 状态传递</span><span><i class="rnn-swatch output"></i>ŷₜ 输出</span></div></div><div class="rnn-svg-wrap"><svg id="rnn-diagram" viewBox="0 0 1120 520" role="img" aria-label="RNN 时间展开计算图与隐藏状态轨迹"></svg></div></section>
+    </section>
+    <section class="agent-shell" id="agent" aria-label="RNN 欲证实验 Agent">
+      <div class="agent-heading">
+        <div><div class="rnn-course-eyebrow">ASK · INSPECT · VERIFY</div><h2>和欲证 Agent 一起找证据</h2><p>围绕上方这次 RNN 运行提问。先作预测，再核对词向量、递归状态与分类读数，让解释落在真实数值上。</p></div>
+        <span id="agent-status" class="agent-status" role="status">检查模型接口中…</span>
+      </div>
+      <div class="agent-grid">
+        <section class="agent-chat" aria-label="RNN 实验对话">
+          <div id="agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text">
+            <div class="agent-message assistant"><small>欲证 Agent</small><p>当前词元怎样结合上一隐藏状态，形成新的 hₜ？先在上方选一个时间步，写下预测，再一起核对本次计算。</p></div>
+          </div>
+          <div class="agent-starters">
+            <button type="button" data-rnn-prompt="当前选中词元怎样结合前一隐藏状态形成新状态？请用这次 RNN 的实际数值引导我核对。">追踪递归状态</button>
+            <button type="button" data-rnn-prompt="为什么这次 RNN 用最后一个有效隐藏状态做分类？请先给一个观察提示。">理解句末分类</button>
+          </div>
+          <form id="agent-form" class="agent-form">
+            <label for="agent-question">围绕当前输入和选中词元提问</label>
+            <div><textarea id="agent-question" rows="3" maxlength="1000" placeholder="例如：当前时间步的输入项与循环项，各自带来了什么数值变化？"></textarea><button id="agent-send" type="submit" disabled>发送给欲证</button></div>
+          </form>
+          <p class="agent-footnote">实验依据来自本地 PyTorch；欲证的解释来自服务端配置的大模型。未接入大模型时，仍可在右侧完成证据实验。</p>
+        </section>
+        <aside class="agent-evidence" aria-label="RNN 本次实验依据">
+          <div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div><span class="rnn-evidence-mark">RNN</span></div>
+          <div class="agent-lessons" role="group" aria-label="选择 RNN 实验主题">
+            <button type="button" data-rnn-lesson="encoding" aria-pressed="false">① 输入编码</button>
+            <button type="button" data-rnn-lesson="recurrence" class="active" aria-pressed="true">② 递归状态</button>
+            <button type="button" data-rnn-lesson="classification" aria-pressed="false">③ 句末分类</button>
+          </div>
+          <p id="agent-lesson-goal" class="agent-lesson-goal">核对当前输入项与循环项怎样共同生成隐藏状态。</p>
+          <div class="agent-journal">
+            <label for="agent-hypothesis">第一步 · 先写预测</label>
+            <p id="agent-hypothesis-prompt">当前词元进入后，hₜ 会与 hₜ₋₁ 一样吗？你预计哪些维度会改变？</p>
+            <textarea id="agent-hypothesis" rows="2" maxlength="500" placeholder="写下预期变化，以及你想核对的一项数值。"></textarea>
+            <button id="agent-inspect" type="button" disabled>提交预测，读取证据</button>
+            <p id="agent-journal-status" role="status">先运行上方文本，再预测并查看选中时间步。</p>
+          </div>
+          <div class="agent-evidence-heading">第二步 · 查看本次运行的数值</div>
+          <div id="agent-evidence-body" class="agent-evidence-body" aria-live="polite">运行上方文本并选中一个词元，写下预测后，读取该位置的真实输入与隐藏状态。</div>
+          <div class="agent-checklist"><b>读数时核对</b><ul id="agent-checklist"><li>当前词元与位置是否和上方选中项一致？</li><li>输入项与循环项是否都包含各自的偏置？</li><li>新状态能否由两项相加后逐维 tanh 得到？</li></ul></div>
+          <div class="agent-journal reflection">
+            <label for="agent-reflection">第三步 · 用证据解释</label>
+            <p id="agent-reflection-prompt">指出一处支持或修正预测的具体读数，再说明这次观察还不能证明什么。</p>
+            <textarea id="agent-reflection" rows="3" maxlength="700" placeholder="我原先预计……；实际读数是……；因此我会……"></textarea>
+            <button id="agent-save-reflection" type="button" disabled>记录我的解释</button>
+            <div id="agent-journal-result" class="agent-journal-result" role="status"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="rnn-lesson" class="rnn-course" aria-label="RNN 课程讲解与实验">
+      <div class="rnn-course-heading">
+        <div class="rnn-course-eyebrow">READ · EXPERIMENT · VERIFY</div>
+        <h2>从结构图走到一次完整实验</h2>
+        <p>上方展示这一次前向运行；下方沿着输入、递归状态与句末分类理解计算，再用输入对照、训练和代码练习验证判断。</p>
+      </div>
+      <div class="rnn-course-layout">
+        <nav class="rnn-course-toc" aria-label="RNN 课程目录">
+          <strong>本节目录</strong>
+          <a href="#rnn-overview">01 · 整体结构</a>
+          <a href="#rnn-encoding">02 · 输入与 Embedding</a>
+          <a href="#rnn-recurrence">03 · 递归状态</a>
+          <a href="#rnn-classification">04 · 句末分类</a>
+          <a href="#rnn-probe">05 · 输入对照实验</a>
+          <a href="#rnn-training">06 · 训练实验</a>
+          <a href="#rnn-practice">07 · 核心代码练习</a>
+          <a href="#rnn-versions">08 · 训练版本对照</a>
+          <a class="rnn-toc-return" href="#sequence-model-visual">↑ 返回结构图</a>
+        </nav>
+        <div class="rnn-course-content">
+          <section class="rnn-course-section" id="rnn-overview">
+            <div class="rnn-section-number">01 / OVERVIEW</div><h3>这次运行的 RNN 是什么？</h3>
+            <p>本实验使用单层 tanh RNN，把一条中文评论判为正向、中性或负向。模型按字读取输入，将每个词元查成 24 维向量，再按顺序更新 24 维隐藏状态；最后一个有效状态进入三分类器。</p>
+            <div class="rnn-concept-flow" aria-label="RNN 计算过程"><span>文本与 ID</span><b aria-hidden="true">→</b><span>Embedding</span><b aria-hidden="true">→</b><span>递归更新 hₜ</span><b aria-hidden="true">→</b><span>最后有效状态</span><b aria-hidden="true">→</b><span>三分类</span></div>
+            <div class="rnn-live-strip"><span>当前运行</span><strong id="rnn-live-text">等待上方运行</strong><span id="rnn-model-version" class="rnn-model-version">读取模型版本中…</span></div>
+            <p class="rnn-note">时间步共享同一组参数。隐藏状态的数值变化描述模型内部计算，不能单独证明某个字导致了预测；小型教学模型的结果也不代表所有 RNN 的表现。</p>
+            <button class="rnn-jump" type="button" data-rnn-jump="selected">在结构图追踪当前词元 ↗</button>
+          </section>
+
+          <section class="rnn-course-section" id="rnn-encoding">
+            <div class="rnn-section-number">02 / INPUT &amp; EMBEDDING</div><h3>中文词元怎样变成输入向量？</h3>
+            <p>分词结果先映射为词表 ID，再查出 Embedding 矩阵中对应的一行。ID 只是查表编号，不是情感分数；未知词元映射为 <code>&lt;UNK&gt;</code>。本 RNN 的词向量为 24 维，不另外加入位置向量，顺序由递归计算体现。</p>
+            <div class="rnn-formula-card"><span>本次计算</span><code>xₜ = Embedding[token_idₜ]</code><small>同一个词元查出相同的输入向量；前文不同，随后得到的隐藏状态仍可能不同。</small></div>
+            <div class="rnn-course-facts"><div><small>当前词元</small><strong id="rnn-live-token">—</strong></div><div><small>词表 ID</small><strong id="rnn-live-id">—</strong></div><div><small>序列位置</small><strong id="rnn-live-position">—</strong></div><div><small>词向量维度</small><strong>24</strong></div></div>
+            <div class="rnn-observe"><b>动手观察</b><p>在结构图选择一个字，核对它的 ID 与输入向量。再选同一句中重复出现的字，比较输入向量与后续状态。</p><button type="button" data-rnn-jump="selected">查看当前输入 ↗</button></div>
+          </section>
+
+          <section class="rnn-course-section" id="rnn-recurrence">
+            <div class="rnn-section-number">03 / RECURRENT STATE</div><h3>当前输入怎样与前文相遇？</h3>
+            <p>每一步先分别计算输入项与循环项：前者变换当前词向量，后者变换上一隐藏状态。两项各带自己的偏置，相加后逐维经过 tanh，生成新的隐藏状态。首个词元读取的初始状态为零向量。</p>
+            <div class="rnn-formula-card purple"><span>共享递归计算</span><code>input_linear = Wₓxₜ + bₓ<br>state_linear = Wₕhₜ₋₁ + bₕ<br>hₜ = tanh(input_linear + state_linear)</code><small>PyTorch 的两组偏置分别包含在 input_linear 和 state_linear 中，不需要再额外加一次 b。</small></div>
+            <div class="rnn-course-facts"><div><small>输入项范数</small><strong id="rnn-live-input-norm">—</strong></div><div><small>循环项范数</small><strong id="rnn-live-state-norm">—</strong></div><div><small>隐藏状态范数 ‖hₜ‖</small><strong id="rnn-live-hidden">—</strong></div><div><small>状态变化 ‖hₜ − hₜ₋₁‖</small><strong id="rnn-live-update">—</strong></div></div>
+            <div class="rnn-live-calculation"><small>选中时间步 · 数值核对</small><code id="rnn-live-formula">选中词元后，查看该位置的真实计算。</code></div>
+            <div class="rnn-observe purple"><b>动手观察</b><p>沿时间轴选择相邻词元，比较两个线性项与 Δh。范数较大不等于情感更强，也不能直接衡量词元的重要性。</p><button type="button" data-rnn-jump="selected">查看递归状态 ↗</button></div>
+          </section>
+
+          <section class="rnn-course-section" id="rnn-classification">
+            <div class="rnn-section-number">04 / SENTENCE READOUT</div><h3>整句话怎样得到三个概率？</h3>
+            <p>输入最多保留前 48 个词元；分类器取最后一个有效词元的隐藏状态，经过线性层得到三个 logit，再用 softmax 转为类别概率。补齐位置不充当句末状态。</p>
+            <div class="rnn-formula-card blue"><span>本次分类读出</span><code>last = states[length − 1]<br>logits = Linear(last)<br>probabilities = softmax(logits)</code><small>若观察某个前缀位置的分类读出，它只反映该前缀状态；完整句子的判断始终来自最后一个有效状态。</small></div>
+            <div id="rnn-live-probabilities" class="rnn-probabilities" aria-live="polite"><p class="rnn-empty">运行文本后，查看本次三类概率。</p></div>
+            <div class="rnn-observe"><b>动手观察</b><p>选择最后一个有效词元，核对上方结果卡和这里的概率；再修改一个否定词重新运行，观察预测是否按预期变化。</p><button type="button" data-rnn-jump="last">跳到最后有效状态 ↗</button></div>
+          </section>
+
+          <section class="rnn-course-section" id="rnn-probe">
+            <div class="rnn-section-number">05 / CONTROLLED INPUT</div><h3>调整语序，句末状态会怎样变化？</h3>
+            <p>保持两条评论的主要词语不变，交换两个分句的顺序。先写下对概率变化的预测，再让同一版本 RNN 分别运行 A、B。你也可以编辑输入，但一次尽量只改变一个条件。</p>
+            <div class="rnn-input-pair"><label for="rnn-text-a"><span>文本 A</span><textarea id="rnn-text-a" rows="3" maxlength="240">服务很好，但是菜品很差。</textarea></label><label for="rnn-text-b"><span>文本 B</span><textarea id="rnn-text-b" rows="3" maxlength="240">菜品很差，但是服务很好。</textarea></label></div>
+            <label class="rnn-field" for="rnn-hypothesis">我的预测<textarea id="rnn-hypothesis" rows="2" maxlength="500" placeholder="我预计哪类概率会改变？语序为什么可能影响句末状态？"></textarea></label>
+            <div class="rnn-action-row"><button id="rnn-compare" type="button">提交预测并运行对照</button><p id="rnn-probe-status" class="rnn-status" role="status">填写预测后，读取同一模型的两次真实前向结果。</p></div>
+            <div id="rnn-probe-result" class="rnn-experiment-output" aria-live="polite"></div>
+            <label class="rnn-field" for="rnn-reflection">对照后的解释<textarea id="rnn-reflection" rows="3" maxlength="700" placeholder="实际看到……；这支持或修正了我的预测，因为……"></textarea></label>
+            <p class="rnn-note">一次输入对照只能说明当前权重对这两条文本的响应，不能证明模型普遍偏好句末信息；若同时改动多处，也不能归因于单个词。</p>
+            <button class="rnn-jump" type="button" data-rnn-jump="selected">回到结构图检查状态 ↗</button>
+          </section>
+
+          <section class="rnn-course-section" id="rnn-training">
+            <div class="rnn-section-number">06 / TRAINING EXPERIMENT</div><h3>改变训练条件，模型表现怎样？</h3>
+            <p>在服务端用 PyTorch 训练当前账号的 RNN。CCSD 三分类数据按固定拆分使用 1,920 条训练、480 条验证；模型为 24 维小型 RNN，可在 CPU 运行。先只改一个参数，再比较损失与验证结果。</p>
+            <div class="rnn-training-controls" aria-label="RNN 训练参数">
+              <label for="rnn-epochs">训练轮数<select id="rnn-epochs"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option><option value="6">6</option></select></label>
+              <label for="rnn-batch">Batch size<select id="rnn-batch"><option value="16">16</option><option value="32" selected>32</option><option value="64">64</option></select></label>
+              <label for="rnn-lr">学习率<select id="rnn-lr"><option value="0.0005">0.0005</option><option value="0.003" selected>0.003</option><option value="0.01">0.01</option></select></label>
+              <label for="rnn-seed">初始化种子<select id="rnn-seed"><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option></select></label>
+              <button id="rnn-train" type="button">开始训练 RNN</button>
+            </div>
+            <div class="rnn-training-guide"><div><small>保持不变</small><strong>数据拆分 · 网络维度</strong><p>切换初始化种子只改变起始权重，不改变训练与验证的样本划分。</p></div><div><small>本次更新</small><strong>当前账号的 RNN 权重</strong><p>训练结果单独保存。完成后，上方推理与后续证据实验使用该账号的新版本。</p></div></div>
+            <p id="rnn-training-status" class="rnn-status" role="status">读取当前 RNN 训练记录中…</p>
+            <div id="rnn-training-content" class="rnn-experiment-output" aria-live="polite"></div>
+            <p class="rnn-note">训练会重新初始化并训练一份模型。损失与准确率量纲不同；验证集结果只能反映本次固定拆分。不要凭一次训练或一条短句，断言某组参数更优。</p>
+            <a class="rnn-source-link" href="/source/rnn_workbench.py">查看在线训练实现 ↗</a>
+            <button class="rnn-jump" type="button" data-rnn-jump="last">用当前版本查看句末分类 ↗</button>
+          </section>
+
+          <section class="rnn-course-section" id="rnn-practice">
+            <div class="rnn-section-number">07 / CODE PRACTICE</div><h3>沿递归计算补全关键代码</h3>
+            <p>每次只补一个表达式。先核对题目给出的张量与目标，再提交固定输入检查；形状正确后，仍要检查数值与运算顺序。</p>
+            <div class="rnn-practice-tabs" role="group" aria-label="选择 RNN 代码练习">
+              <button type="button" data-rnn-exercise="input" aria-pressed="false">① 输入项</button>
+              <button type="button" data-rnn-exercise="recurrence" class="active" aria-pressed="true">② 递归更新</button>
+              <button type="button" data-rnn-exercise="readout" aria-pressed="false">③ 句末读出</button>
+            </div>
+            <div class="rnn-practice-task">
+              <div class="rnn-practice-heading"><span>补全一个计算步骤</span><h4 id="rnn-practice-title">合成新的隐藏状态</h4></div>
+              <p id="rnn-practice-copy">将带偏置的输入项与循环项相加，再逐维应用 tanh。</p>
+              <div class="rnn-practice-given"><small>已给出的变量</small><p id="rnn-practice-given">input_linear、state_linear，形状均为 [批次, 隐藏维度]；两项已包含各自的偏置。</p></div>
+              <div class="rnn-formula-card dark"><span>只填写下划线部分</span><code id="rnn-practice-line">hidden = ______</code></div>
+              <label class="rnn-field" for="rnn-practice-answer">我写的表达式<textarea id="rnn-practice-answer" rows="2" maxlength="180" spellcheck="false" placeholder="只填写表达式，不要重复写整行代码。"></textarea></label>
+              <div class="rnn-action-row"><button id="rnn-practice-check" type="button">用固定张量检查</button><span class="rnn-note">程序判题结果是正误依据。</span></div>
+            </div>
+            <div id="rnn-practice-result" class="rnn-experiment-output" aria-live="polite"></div>
+            <div class="rnn-observe purple"><b>把代码与图连起来</b><p>检查后回到当前时间步，核对你补全的计算与上方数值。能通过固定检查，不等于已经解释了模型的分类原因。</p><button type="button" data-rnn-jump="selected">查看对应的递归计算 ↗</button></div>
+          </section>
+
+          <section class="rnn-course-section" id="rnn-versions">
+            <div class="rnn-section-number">08 / EXPERIMENT REVIEW</div><h3>把两次训练变成可核对的实验</h3>
+            <p>选择初始模型或已训练版本作为 A、B。先写下想检验的假设，再核对参数差异、验证指标和类别错误。如果同时改变多项设置，只能观察组合差异，不能把变化归因于某个单独参数。</p>
+            <label class="rnn-field" for="rnn-version-hypothesis">我想检验的假设<textarea id="rnn-version-hypothesis" rows="3" maxlength="700" placeholder="例如：保持学习率、Batch size 和种子不变，增加轮数后，验证集表现是否也会改善？"></textarea></label>
+            <div class="rnn-version-controls"><label for="rnn-run-a">版本 A<select id="rnn-run-a" disabled><option value="">等待训练版本</option></select></label><label for="rnn-run-b">版本 B<select id="rnn-run-b" disabled><option value="">等待训练版本</option></select></label><button id="rnn-version-compare" type="button" disabled>锁定假设，读取对照</button></div>
+            <p id="rnn-version-status" class="rnn-status" role="status">读取版本记录后，选择两个不同版本作比较；初始模型为版本 0。</p>
+            <div id="rnn-version-results" class="rnn-experiment-output" aria-live="polite"></div>
+            <p class="rnn-note">版本记录属于当前账号的 RNN。验证集用于观察，不应反复围绕同一份验证集挑选参数后，再把结果当作独立测试表现。</p>
+            <button class="rnn-jump" type="button" data-rnn-jump="last">返回当前模型的分类读出 ↗</button>
+          </section>
+        </div>
+      </div>
+    </section>
+    <footer class="rnn-workbench-footer">欲证 / RNN 实验证据工作台 · 中文 CCSD 三分类教学实验。页面中的词元、状态、概率和训练指标来自本地 PyTorch；内部状态与概率变化本身不能证明因果贡献。</footer>
+  </main>
+  <script src="/rnn.js?v=3"></script>
+<script src="/rnn-workbench.js?v=2"></script>
+  <script src="/course-map.js?v=6"></script>
+  <script src="/session.js"></script>
+  <script src="/model-navigation.js?v=4"></script>
+</body>
+</html>

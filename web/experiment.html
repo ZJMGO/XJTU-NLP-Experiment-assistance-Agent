@@ -10,10 +10,14 @@
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=2">
   <link rel="stylesheet" href="/experiment-visual-refresh.css?v=1">
+  <link rel="stylesheet" href="/visual-shell.css?v=5">
   <script src="/theme.js?v=1"></script>
 </head>
-<body>
-  <header class="experiment-topbar topbar"><a href="/experiments.html">← 课程实验列表</a><strong>课程实验 · 01</strong><nav><a href="/models.html">模型讲解与自由探索 ↗</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
+<body class="model-experiment ngram-guided-page">
+  <header class="experiment-topbar topbar model-topbar">
+    <a class="model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ N-gram 实验指导</small></span></a>
+    <nav class="model-topbar-actions" aria-label="实验导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型中心</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
+  </header>
   <main class="experiment-shell">
     <div class="experiment-heading"><span>CONTROLLED EXPERIMENT · N-GRAM</span><h1>零频与平滑：一个未见组合会发生什么？</h1><p>这是一节完整实验。指导书、准备、动手、验收与报告有各自的位置；模型讲解页仍是单独的学习资源。</p><div id="experiment-progress-pill" class="experiment-progress-pill">正在读取个人进度…</div></div>
     <div class="experiment-workbody">
@@ -53,5 +57,7 @@
   <script src="/experiment-workbench.js?v=5"></script>
 <script src="/ngram-guide.js?v=8"></script>
   <script src="/session.js?v=2"></script>
+  <script src="/model-registry.js?v=2"></script>
+  <script src="/model-navigation.js?v=4"></script>
 </body>
 </html>

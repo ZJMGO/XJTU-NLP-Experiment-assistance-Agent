@@ -98,6 +98,48 @@ html[data-theme] :is(.rnn-nav, .bpe-nav, .ngram-nav, .w2v-nav, .em-nav, .bert-na
   color: var(--visual-muted);
   font-size: 12px;
 }
+html[data-theme] .model-version-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+html[data-theme] .model-version-nav .model-version-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--visual-line);
+  border-radius: 7px;
+  background: var(--visual-surface);
+  color: var(--visual-muted);
+  font-size: 12px;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-theme] .model-version-nav .model-version-link:hover {
+  border-color: var(--visual-accent);
+  color: var(--visual-accent);
+}
+html[data-theme] .model-version-nav .model-nav-picker {
+  width: auto;
+  min-width: 150px;
+  max-width: 220px;
+  min-height: 34px;
+  padding: 6px 28px 6px 10px;
+  border: 1px solid var(--visual-line);
+  border-radius: 7px;
+  background: var(--visual-surface);
+  color: var(--visual-ink);
+  font-size: 12px;
+}
+html[data-theme] .model-version-nav.model-picker > span,
+html[data-theme] .model-version-nav.model-picker > button[data-model] {
+  display: none;
+}
 html[data-theme] :is(.home-page > .page, .rnn-main, .bpe-main, .ngram-main, .w2v-main, .em-main, .bert-main, .models-main) {
   width: 100%;
   max-width: var(--visual-page-width);
@@ -310,12 +352,20 @@ html[data-theme] .model-topbar {
 }
 html[data-theme] .model-topbar > * { min-width: 0; order: 0; }
 html[data-theme] .model-topbar > .model-topbar-brand {
+  display: flex;
+  align-items: center;
   grid-column: 1;
   grid-row: 1;
   gap: 10px;
   width: auto;
   margin: 0;
+  color: var(--visual-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
 }
+.model-topbar-brand > :is(.brand-mark, .rnn-brand-mark) { display: grid; place-items: center; }
+.model-topbar-brand img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .model-topbar-brand > span:last-child {
   min-width: 0;
   overflow: hidden;
@@ -329,6 +379,58 @@ html[data-theme] .model-topbar > .course-picker {
   width: 100%;
   margin: 0;
   flex: initial;
+}
+html[data-theme] .model-topbar > .model-nav-picker-slot,
+html[data-theme] .model-topbar > .workbench-model-picker {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+html[data-theme] header.site-header.model-topbar {
+  grid-template-columns: 220px 248px minmax(0, 1fr) auto auto;
+}
+html[data-theme] .legacy-page-intro {
+  max-width: var(--visual-page-width);
+  margin: 0 auto;
+  padding: 24px var(--visual-gutter) 12px;
+}
+html[data-theme] .legacy-page-intro .brand-eyebrow { margin: 0 0 6px; color: var(--visual-accent); letter-spacing: .08em; }
+html[data-theme] .legacy-page-intro h1 { margin: 0; color: var(--visual-ink); font-size: 24px; line-height: 1.35; }
+html[data-theme] .legacy-page-intro h1 span { color: var(--visual-muted); background: none; }
+html[data-theme] .legacy-page-intro p { max-width: 850px; margin: 7px 0 0; color: var(--visual-muted); font-size: 13px; line-height: 1.65; }
+.legacy-console-page .wrap > .card { min-width: 0; }
+.legacy-console-page :is(.muted, .code) { overflow-wrap: anywhere; }
+@media (max-width: 1240px) {
+  .legacy-console-page .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .legacy-console-page .wrap { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+}
+html[data-theme] .model-version-nav .legacy-picker-item,
+html[data-theme] .model-version-nav > span { display: none; }
+html[data-theme] .model-nav-picker-slot > label,
+html[data-theme] .workbench-model-picker > label {
+  flex: 0 0 auto;
+  color: var(--visual-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+html[data-theme] .model-nav-picker-slot .model-nav-picker,
+html[data-theme] .workbench-model-picker > select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 28px 8px 10px;
+  border: 1px solid var(--visual-line);
+  border-radius: 8px;
+  background: var(--visual-surface);
+  color: var(--visual-ink);
+  font-size: 12px;
 }
 html[data-theme] .model-topbar .course-picker-toggle {
   width: 100%;
@@ -382,25 +484,86 @@ html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a:hover {
 @media (max-width: 1440px) {
   .home-page { --visual-header-offset: 144px; }
   html[data-theme] .model-topbar > .home-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  /* Workbench and legacy model pages have no home-links slot. Keep their
+     action/version navigation on its own row so the session control cannot
+     push the final link outside the viewport. */
+  html[data-theme] .model-topbar > .model-topbar-actions:not(.home-links) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 2px;
+  }
+  html[data-theme] .model-topbar > .model-topbar-actions:not(.home-links) > * { flex: 0 0 auto; }
+  html[data-theme] .model-topbar > .session-control { grid-column: 2; grid-row: 1; }
 }
 @media (max-width: 900px) {
-  .model-experiment { --visual-header-offset: 128px; }
-  .home-page { --visual-header-offset: 168px; }
+  .model-experiment { --visual-header-offset: 168px; }
+  .home-page { --visual-header-offset: 210px; }
   html[data-theme] .model-topbar {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     padding: 10px var(--visual-gutter);
   }
-  html[data-theme] .model-topbar > .model-topbar-actions { grid-column: 2; }
-  html[data-theme] .model-topbar > .session-control { grid-column: 3; }
-  html[data-theme] .model-topbar > .course-picker { grid-column: 1 / -1; grid-row: 2; }
-  html[data-theme] .model-topbar > .home-links {
+  html[data-theme] .model-topbar > .model-topbar-actions {
     grid-column: 1 / -1;
     grid-row: 3;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 2px;
+  }
+  html[data-theme] .model-topbar > .model-topbar-actions > * { flex: 0 0 auto; }
+  html[data-theme] .model-topbar > .session-control { grid-column: 2; }
+  html[data-theme] .model-topbar > .course-picker { grid-column: 1 / -1; grid-row: 2; }
+  html[data-theme] .model-topbar > .model-nav-picker-slot,
+  html[data-theme] .model-topbar > .workbench-model-picker { grid-column: 1 / -1; grid-row: 2; }
+  html[data-theme] header.site-header.model-topbar { grid-template-columns: minmax(0,1fr) auto; }
+  html[data-theme] .model-topbar > .home-links {
+    grid-column: 1 / -1;
+    grid-row: 4;
     overflow-x: auto;
     overscroll-behavior-x: contain;
   }
   .model-topbar .home-links a { flex: 0 0 auto; }
+}
+
+/* At notebook widths the brand, picker and version links no longer fit in a
+   single row. Stack the shared header before clipping can occur, while
+   keeping the same order used by the narrow-screen layout. */
+@media (min-width: 901px) and (max-width: 1120px) {
+  html[data-theme] .model-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 10px var(--visual-gutter);
+  }
+  html[data-theme] .model-topbar > .model-topbar-actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 2px;
+  }
+  html[data-theme] .model-topbar > .model-topbar-actions > * { flex: 0 0 auto; }
+  html[data-theme] .model-topbar > .session-control { grid-column: 2; grid-row: 1; }
+  html[data-theme] .model-topbar > .course-picker,
+  html[data-theme] .model-topbar > .model-nav-picker-slot,
+  html[data-theme] .model-topbar > .workbench-model-picker {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  html[data-theme] header.site-header.model-topbar { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-theme] .model-topbar > .home-links {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
 }
 @media (max-width: 540px) {
   html[data-theme] .model-topbar .model-topbar-brand small { display: none; }
@@ -430,4 +593,7 @@ html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a:hover {
   html[data-theme] :is(.bpe-lesson-heading, .ngram-lesson-heading, .w2v-lesson-heading, .em-lesson-heading, .bert-lesson-heading) h2 { font-size: 24px; }
   html[data-theme] :is(.bpe-lesson-section, .ngram-lesson-section, .w2v-lesson-section, .em-lesson-section, .bert-lesson-section) h3 { font-size: 21px; }
   html[data-theme] :is(.rnn-controls, .bpe-controls, .ngram-controls, .w2v-controls, .em-controls) { padding: 16px; }
+  html[data-theme] .model-version-nav { gap: 6px; }
+  html[data-theme] .model-version-nav .model-version-link { min-height: 32px; padding: 6px 8px; font-size: 11px; }
+  html[data-theme] .model-version-nav .model-nav-picker { min-width: 130px; max-width: 190px; }
 }

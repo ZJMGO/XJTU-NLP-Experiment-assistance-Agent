@@ -1,16 +1,16 @@
 (() => {
-  const modelPages = ['/bpe.html', '/word2vec.html', '/rnn.html', '/', '/bert.html'];
-  document.querySelectorAll('.experiment-entry.planned').forEach((card, index) => {
-    const link = document.createElement('a');
-    link.className = 'model-resource-link';
-    link.href = modelPages[index];
-    link.textContent = '进入已开放的模型工作台 ↗';
-    card.querySelector('.entry-tags').after(link);
+  const lessons = [
+    {endpoint:'/api/lesson/ngram', statusId:'ngram-course-status', completeStage:8},
+    {endpoint:'/api/rnn/lesson', statusId:'rnn-course-status', completeStage:7},
+  ];
+  lessons.forEach(lesson => {
+    fetch(lesson.endpoint).then(response => response.ok ? response.json() : null).then(result => {
+      if (!result) return;
+      const state = result.lesson || result;
+      const status = document.getElementById(lesson.statusId);
+      if (!status || !Number.isInteger(state.stage)) return;
+      status.textContent = state.stage >= lesson.completeStage ? '已完成 · 可回看'
+        : state.stage > 0 ? `进行中 · 第 ${state.stage + 1} 步` : '可开始';
+    }).catch(() => {});
   });
-  fetch('/api/lesson/ngram').then(response => response.ok ? response.json() : null).then(state => {
-    if (!state) return;
-    const status = document.getElementById('ngram-course-status');
-    if (!status) return;
-    status.textContent = state.stage === 8 ? '已完成 · 可回看' : state.stage > 0 ? `进行中 · 第 ${state.stage + 1} 步` : '可开始';
-  }).catch(() => {});
 })();

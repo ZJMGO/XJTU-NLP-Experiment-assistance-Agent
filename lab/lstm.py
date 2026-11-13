@@ -39,6 +39,13 @@ def _values(tensor: torch.Tensor) -> list[float]:
     return [round(float(value), 4) for value in tensor.detach().cpu().tolist()]
 
 
+def _probability_values(tensor: torch.Tensor) -> list[float]:
+    values = _values(tensor)
+    if values:
+        values[-1] = round(values[-1] + (1.0 - sum(values)), 4)
+    return values
+
+
 def trace_lstm(model: TinyLSTM, vocab: dict[str, int], text: str) -> dict:
     """Return one forward trace with the four LSTM gates and cell state per token."""
 
@@ -93,7 +100,7 @@ def trace_lstm(model: TinyLSTM, vocab: dict[str, int], text: str) -> dict:
         "hidden_dim": HIDDEN_DIM,
         "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
         "logits": _values(logits),
-        "probabilities": _values(probabilities),
+        "probabilities": _probability_values(probabilities),
         "labels": LABELS,
     }
 

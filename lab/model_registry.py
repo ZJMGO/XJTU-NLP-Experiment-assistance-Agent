@@ -32,8 +32,8 @@ MODEL_REGISTRY = {
         "api": "/api/rnn/trace",
         "ready": True,
         "mark": "R",
-        "assets": ["/rnn.css", "/rnn.js"],
-        "description": "逐词元追踪输入向量、前一状态和新隐藏状态。",
+        "assets": ["/rnn.css", "/rnn.js", "/rnn-lab.css", "/rnn-lab.js"],
+        "description": "按实验指导完成环境检查、顺序对照、状态取证、解释与归档；原理页保留自由探索。",
     },
     "lstm": {
         "id": "lstm",

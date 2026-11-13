@@ -21,7 +21,8 @@
       try { await fetch('/api/auth/logout', {method:'POST'}); } finally { location.assign('/login.html') }
     });
     control.append(name, quota, logout);
-    target.appendChild(control);
+    const sharedHeader = target.closest('.model-topbar') || document.querySelector('.model-topbar');
+    (sharedHeader || target).appendChild(control);
   }).catch(() => location.assign('/login.html'));
   document.addEventListener('nlp-agent-used', () => {
     fetch('/api/auth/me').then(response=>response.json()).then(result=>{

@@ -129,9 +129,14 @@ class RNNWorkbenchEndpointTest(unittest.TestCase):
                 self.assertIn("error", self.request("/api/rnn/" + path, {}, token=False, status=401))
         self.request("/rnn.html", token=False, status=302)
         html = self.request("/rnn.html").decode("utf-8")
-        self.assertIn("rnn-workbench.js", html)
-        self.assertIn("rnn-workbench.css", html)
-        for path in ("/rnn-workbench.js?v=1", "/rnn-workbench.css?v=1"):
+        self.assertIn("rnn-lab.js", html)
+        self.assertIn("rnn-lab.css", html)
+        self.request("/rnn-explainer.html", token=False, status=302)
+        explainer = self.request("/rnn-explainer.html").decode("utf-8")
+        self.assertIn("RNN 原理讲解", explainer)
+        self.assertIn("/rnn.html", explainer)
+        for path in ("/rnn-workbench.js?v=1", "/rnn-workbench.css?v=1",
+                     "/rnn-lab.js?v=1", "/rnn-lab.css?v=1"):
             with self.subTest(path=path):
                 self.assertGreater(len(self.request(path, token=False)), 100)
 
