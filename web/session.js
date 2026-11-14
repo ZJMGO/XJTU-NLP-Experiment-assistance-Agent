@@ -32,7 +32,12 @@
   document.addEventListener('nlp-agent-used', () => {
     fetch('/api/auth/me').then(response=>response.json()).then(result=>{
       const quota = document.getElementById('session-quota');
-      if (quota) quota.textContent = `${result.agent_requests_remaining} 次`;
+      if (!quota) return;
+      const agent = result.agent || {};
+      const byok = agent.byok === true || agent.source === 'byok';
+      const remaining = result.agent_requests_remaining;
+      quota.textContent = byok ? '个人 key · 不限平台次数' : `剩余 ${remaining ?? '—'} 次`;
+      quota.classList.toggle('byok', byok);
     }).catch(()=>{});
   });
 })();
