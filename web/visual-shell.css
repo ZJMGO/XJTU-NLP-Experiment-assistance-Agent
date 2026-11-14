@@ -31,7 +31,6 @@ html[data-theme="dark"] {
 .rnn-brand-mark img {
   transform: scale(1.35);
 }
-
 .rnn-brand-mark {
   display: grid;
   place-items: center;
@@ -124,7 +123,45 @@ html[data-theme] .model-version-nav .model-version-link:hover {
   border-color: var(--visual-accent);
   color: var(--visual-accent);
 }
-html[data-theme] .model-version-nav .model-nav-picker {
+html[data-theme] .model-version-nav .model-global-link,
+html[data-theme] .model-version-nav .model-local-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  color: var(--visual-muted);
+  font-size: 12px;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-theme] .model-version-nav .model-global-link:hover,
+html[data-theme] .model-version-nav .model-local-link:hover {
+  background: var(--visual-soft);
+  color: var(--visual-accent);
+}
+html[data-theme] .model-version-nav .model-nav-current {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 1px solid var(--visual-accent);
+  border-radius: 7px;
+  background: var(--visual-accent-soft);
+  color: var(--visual-accent);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+html[data-theme] .model-version-nav .model-nav-divider {
+  display: inline-block;
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: var(--visual-line);
+}html[data-theme] .model-version-nav .model-nav-picker {
   width: auto;
   min-width: 150px;
   max-width: 220px;
@@ -351,6 +388,16 @@ html[data-theme] .model-topbar {
   border-bottom: 1px solid var(--visual-line);
 }
 html[data-theme] .model-topbar > * { min-width: 0; order: 0; }
+/* Catalog pages use the same brand/action treatment without the model picker
+   or version strip that belongs to an individual experiment. */
+html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar > .model-topbar-brand { grid-column: 1; }
+html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar > .model-topbar-actions {
+  grid-column: 2;
+  grid-row: 1;
+}
 html[data-theme] .model-topbar > .model-topbar-brand {
   display: flex;
   align-items: center;
@@ -412,7 +459,7 @@ html[data-theme] .legacy-page-intro p { max-width: 850px; margin: 7px 0 0; color
   .legacy-console-page .wrap { grid-template-columns: minmax(0, 1fr); padding: 14px; }
 }
 html[data-theme] .model-version-nav .legacy-picker-item,
-html[data-theme] .model-version-nav > span { display: none; }
+html[data-theme] .model-version-nav > span:not(.model-nav-current) { display: none; }
 html[data-theme] .model-nav-picker-slot > label,
 html[data-theme] .workbench-model-picker > label {
   flex: 0 0 auto;
@@ -596,4 +643,18 @@ html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a:hover {
   html[data-theme] .model-version-nav { gap: 6px; }
   html[data-theme] .model-version-nav .model-version-link { min-height: 32px; padding: 6px 8px; font-size: 11px; }
   html[data-theme] .model-version-nav .model-nav-picker { min-width: 130px; max-width: 190px; }
+}
+
+/* Catalog headers have a short, stable action row. Keep it beside the brand
+   at desktop widths instead of inheriting the multi-row model-page layout. */
+@media (min-width: 901px) {
+  html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar > .model-topbar-actions {
+    grid-column: 2;
+    grid-row: 1;
+    overflow: visible;
+    padding-bottom: 0;
+  }
 }
