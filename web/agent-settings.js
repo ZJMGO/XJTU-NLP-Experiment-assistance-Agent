@@ -1,6 +1,6 @@
 /* Shared BYOK provider settings for authenticated model pages. */
 (() => {
-  const header = document.querySelector('header.model-topbar, header.site-header, header.topbar');
+  const header = document.querySelector('header.model-topbar, header.site-header, header.topbar, header.models-topbar, header.experiments-topbar');
   const nav = header?.querySelector('.model-topbar-actions, nav');
   if (!header || !nav || document.getElementById('agent-settings-dialog')) return;
   // Some legacy pages load this script after the navigation script; keep one
@@ -8,6 +8,7 @@
   const trigger = document.createElement('button');
   trigger.type = 'button'; trigger.className = 'agent-settings-trigger';
   trigger.textContent = 'AI 设置'; trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.setAttribute('aria-label', '打开 AI Provider 设置');
   nav.insertBefore(trigger, nav.querySelector('[data-theme-toggle]') || null);
   const dialog = document.createElement('dialog');
   dialog.id = 'agent-settings-dialog'; dialog.className = 'agent-settings-dialog';
@@ -15,7 +16,7 @@
   document.body.append(dialog);
   const $ = id => document.getElementById(id), status = $('agent-settings-status'), error = $('agent-settings-error'), key = $('agent-settings-key'), base = $('agent-settings-base'), model = $('agent-settings-model');
   const showError = message => { error.textContent = message || ''; error.hidden = !message; };
-  const apply = data => { status.textContent = data.source === 'byok' ? `个人 key · ${data.model || '自定义模型'} · 不计课程每日次数` : data.configured ? `课程服务 · ${data.model || '已配置模型'} · 今日剩余 ${data.remaining ?? '—'} 次` : '未接入模型 · 可继续查看本地证据'; status.classList.toggle('byok', data.source === 'byok'); status.classList.toggle('offline', !data.configured); if (data.base_url && !base.value) base.value = data.base_url; if (data.model && !model.value) model.value = data.model; window.dispatchEvent(new CustomEvent('yuzheng-agent-status', {detail:data})); };
+  const apply = data => { const label = data.source === 'byok' ? 'AI 设置 · 个人 key' : data.configured ? 'AI 设置 · 课程服务' : 'AI 设置 · 未接入'; trigger.textContent = label; trigger.title = data.source === 'byok' ? '当前使用个人 key，不计课程每日次数' : data.configured ? `当前使用课程服务，今日剩余 ${data.remaining ?? '—'} 次` : '当前未接入模型，可继续查看本地证据'; trigger.classList.toggle('byok', data.source === 'byok'); trigger.classList.toggle('offline', !data.configured); status.textContent = data.source === 'byok' ? `个人 key · ${data.model || '自定义模型'} · 不计课程每日次数` : data.configured ? `课程服务 · ${data.model || '已配置模型'} · 今日剩余 ${data.remaining ?? '—'} 次` : '未接入模型 · 可继续查看本地证据'; status.classList.toggle('byok', data.source === 'byok'); status.classList.toggle('offline', !data.configured); if (data.base_url && !base.value) base.value = data.base_url; if (data.model && !model.value) model.value = data.model; window.dispatchEvent(new CustomEvent('yuzheng-agent-status', {detail:data})); };
   async function load() { try { const response = await fetch('/api/agent/status', {headers:{Accept:'application/json'}}), data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || `服务返回 ${response.status}`); apply(data); } catch (exception) { status.textContent = '无法读取 Agent 状态'; status.classList.add('offline'); showError(exception.message || '请稍后重试。'); } }
   const close = () => typeof dialog.close === 'function' ? dialog.close() : dialog.removeAttribute('open');
   trigger.addEventListener('click', () => { showError(''); if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); key.focus(); load(); });
