@@ -159,6 +159,23 @@
     }
   }
 
+  // Keep provider credentials in the authenticated server session. The shared
+  // panel never writes the key to browser storage and is available on every
+  // model page that uses this navigation bridge.
+  if (!document.querySelector('link[data-agent-settings-style]')) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/agent-settings.css?v=1';
+    style.dataset.agentSettingsStyle = 'true';
+    document.head.append(style);
+  }
+  if (!document.querySelector('script[data-agent-settings]')) {
+    const script = document.createElement('script');
+    script.src = '/agent-settings.js?v=1';
+    script.dataset.agentSettings = 'true';
+    document.body.append(script);
+  }
+
   if (path === '/workbench.html') {
     const picker = header.querySelector('#workbench-model');
     if (picker) picker.dataset.modelSelector = 'true';

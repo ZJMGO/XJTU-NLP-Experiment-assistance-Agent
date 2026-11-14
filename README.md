@@ -17,7 +17,7 @@
 - RNN、LSTM、GRU 与 Transformer Encoder 的计算轨迹和实验对照。
 - BERT 遮盖词元预测，以及 CFG / CSG 示例文法推导。
 - N-gram、RNN 指导进度和已有模型训练记录按账号保存；RNN 支持回看历史归档。通用工作台仅在当前浏览器保存文字草稿，刷新后需重新运行，完成后可下载含真实 trace 的 JSON 报告。
-- 原理讲解页保留课程、训练与练习入口；Agent 对话可选用服务端配置的大模型。
+- 原理讲解页保留课程、训练与练习入口；Agent 对话默认使用服务端配置的大模型，也可在页面顶部的“AI 设置”中临时填写个人 OpenAI-compatible API key。
 
 这些实验使用不同词表、数据和目标，页面中的结果用于教学观察，不适合直接横向排名。CFG / CSG 页面是有界的形式文法教学示例，不是通用自然语言解析器。
 
@@ -32,13 +32,13 @@ py -3.12 -m venv .venv
 if (-not (Test-Path config.local.ps1)) { Copy-Item config.example.ps1 config.local.ps1 }
 ```
 
-编辑 `config.local.ps1`，填写课程邀请码；Agent 对话需要时再配置服务端 API Key。之后启动服务并打开 <http://127.0.0.1:8000>：
+编辑 `config.local.ps1`，填写课程邀请码；如果由本机服务提供课程 Agent，再配置服务端 API Key。之后启动服务并打开 <http://127.0.0.1:8000>：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-后端代码修改后可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart`。本地配置、账号数据和运行日志不会提交到 Git。
+登录后可从任意模型页顶部打开“AI 设置”：填写个人 API key、Base URL 和模型名称即可使用任意 OpenAI-compatible 服务。个人 key 只提交给当前服务进程并保存在内存中，不写入浏览器、数据库或报告；使用个人 key 时不扣课程服务的每日次数。点击“清除个人 key”即可恢复服务端配置及其每日额度。后端代码修改后可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart`。本地配置、账号数据和运行日志不会提交到 Git。
 
 ## 测试
 
@@ -66,4 +66,4 @@ presentations/   开题汇报材料与构建脚本
 - [交付与密钥方案](docs/交付与密钥方案.md)：本地演示和正式部署的配置边界。
 - [可视化视觉规范](docs/可视化视觉规范.md)：模型页面的布局与交互约定。
 
-项目代码采用 [MIT License](LICENSE)。语料子集来自 [CCSD 中文口语情感数据集](https://github.com/Xu-913/CCSD)（Apache-2.0）；BERT 使用 `google-bert/bert-base-chinese` 预训练模型。API 密钥只应配置在服务端，不要写入网页或提交到仓库。
+项目代码采用 [MIT License](LICENSE)。语料子集来自 [CCSD 中文口语情感数据集](https://github.com/Xu-913/CCSD)（Apache-2.0）；BERT 使用 `google-bert/bert-base-chinese` 预训练模型。平台服务端 key 只应配置在 `config.local.ps1`；个人 BYOK key 只在登录后的“AI 设置”面板提交，绝不要写入网页、浏览器存储或提交到仓库。

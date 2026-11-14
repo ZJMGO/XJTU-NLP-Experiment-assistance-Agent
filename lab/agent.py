@@ -78,10 +78,14 @@ TOOLS = [
 class CompatibleChatClient:
     """Minimal OpenAI-compatible chat-completions adapter; secrets stay server-side."""
 
-    def __init__(self):
-        self.api_key = os.getenv("NLP_AGENT_API_KEY", "").strip()
-        self.base_url = os.getenv("NLP_AGENT_BASE_URL", "https://api.deepseek.com").strip().rstrip("/")
-        self.model = os.getenv("NLP_AGENT_MODEL", "deepseek-flash").strip()
+    def __init__(self, api_key: str | None = None, base_url: str | None = None,
+                 model: str | None = None):
+        # Explicit values are used for an in-memory BYOK provider.  The default
+        # path still reads the server configuration from environment variables.
+        self.api_key = (os.getenv("NLP_AGENT_API_KEY", "") if api_key is None else api_key).strip()
+        self.base_url = (os.getenv("NLP_AGENT_BASE_URL", "https://api.deepseek.com")
+                         if base_url is None else base_url).strip().rstrip("/")
+        self.model = (os.getenv("NLP_AGENT_MODEL", "deepseek-flash") if model is None else model).strip()
 
     @property
     def configured(self) -> bool:
