@@ -131,8 +131,8 @@
   };
   const insert = node => nav.insertBefore(node, controls[0] || null);
   const versions = modelVersions();
-  const currentHref = isWorkbench && !['rnn', 'ngram'].includes(model)
-    ? workbenchHref
+  const currentHref = isWorkbench
+    ? (model === 'rnn' ? '/rnn.html' : model === 'ngram' ? '/experiment.html' : workbenchHref)
     : path;
   const current = versions.find(item => item.href === currentHref) || versions[0];
   const globalLinks = [
