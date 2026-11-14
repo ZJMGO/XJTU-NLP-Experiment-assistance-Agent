@@ -522,6 +522,10 @@ class Handler(BaseHTTPRequestHandler):
                                                   "language": "Chinese", "source": "https://github.com/Xu-913/CCSD"}})
         if route == "/api/agent/status":
             return self.respond(200, {"configured": PROVIDER.configured,
+                                      "provider": "deepseek-compatible",
+                                      # Test doubles and compatible providers may only expose
+                                      # ``configured``/``complete``; status must stay readable.
+                                      "model": getattr(PROVIDER, "model", None) if PROVIDER.configured else None,
                                       "evidence_endpoint": "/api/evidence/agent",
                                       "models": {
                                           **{model: {"lessons": list(lessons), "endpoint": "/api/evidence/agent"}

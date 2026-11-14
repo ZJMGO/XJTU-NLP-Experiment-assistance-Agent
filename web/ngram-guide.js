@@ -18,6 +18,7 @@
   const backup = '外观好看但是电池不耐用';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let state = null, busy = false, hintLevel = 0;
+  let agentSessionId = null, agentIdentity = null;
   const publish = () => document.dispatchEvent(new CustomEvent('ngram-lesson-state', {detail:state}));
   const hints = [
     ['先想“组合计数为 0”时，普通除法的结果；整句概率由各位置相乘。','你准备观察的是组合计数、上下文计数、该位置概率和整句困惑度。','不知道也可以写“不确定”，但请说明准备查哪一个量。'],
@@ -32,6 +33,52 @@
   ];
   function summary(trace, label) {
     return `<div><small>${esc(label)}</small><strong>${trace.perplexity === null ? '∞（有零概率）' : Number(trace.perplexity).toFixed(2)}</strong><small>${trace.zero_probability_steps} 个零概率位置 · ${trace.steps.length} 个目标词元</small></div>`;
+  }
+  function agentLesson(stage) {
+    if (stage <= 1) return 'context';
+    if (stage <= 4) return 'smoothing';
+    return 'prediction';
+  }
+  function agentTrace(stage) {
+    if (stage >= 5) return state.transfer?.after || state.transfer?.before || null;
+    if (stage >= 2 && state.comparison?.trace) return state.comparison.trace;
+    if (state.baseline?.trace) return state.baseline.trace;
+    return null;
+  }
+  function agentEvidence(stage) {
+    const compactTrace = trace => trace ? {
+      text: trace.text, smoothing: trace.smoothing, order: trace.order,
+      vocabulary_size: trace.vocabulary_size,
+      zero_probability_steps: trace.zero_probability_steps,
+      perplexity: trace.perplexity,
+      selected_step: trace.steps?.[0] || null,
+    } : null;
+    return {
+      lesson_stage: stage,
+      prediction: state.prediction || null,
+      baseline_observation: state.baseline_observation || null,
+      verified_evidence: state.evidence || null,
+      baseline_summary: compactTrace(state.baseline?.trace),
+      comparison_summary: compactTrace(state.comparison?.trace),
+      transfer_prediction: state.transfer?.prediction || null,
+      transfer_observation: state.transfer_observation || null,
+    };
+  }
+  function agentRequestContext() {
+    const stage = state.stage;
+    const lesson = agentLesson(stage);
+    const text = state.transfer?.text || state.text || example;
+    const trace = agentTrace(stage);
+    const candidate = state.transfer_observation?.index ?? state.evidence?.unseen_index
+      ?? state.baseline_observation?.index ?? 0;
+    const queryIndex = Math.max(0, Math.min(candidate, Math.max(0, (trace?.steps?.length || 1) - 1)));
+    const smoothing = trace ? Boolean(trace.smoothing) : stage >= 7;
+    const identity = `${stage}:${lesson}:${text}:${smoothing}:${queryIndex}`;
+    if (identity !== agentIdentity) {
+      agentIdentity = identity;
+      agentSessionId = null;
+    }
+    return {stage, lesson, text, queryIndex, settings: {order: 2, smoothing}, identity};
   }
   function inspectLink(index = 0, text = example, smooth = false) {
     return `/ngram.html?text=${encodeURIComponent(text)}&order=2&smoothing=${smooth ? 1 : 0}&index=${index}`;
@@ -129,7 +176,7 @@
     if (stage < 8) {
       const errors = (state.recent_errors || []).filter(item => item.stage === stage);
       const previous = (state.coach_history || []).filter(item => item.stage === stage).at(-1);
-      html += `<section class="guide-coach-panel"><h3>实验助教 · 针对当前问题追问</h3><p>写下你卡在哪里、尝试了什么；在解释步骤，也可以先写上方草稿再请求反馈。助教会参考本次运行数据和最近的程序核对错误。</p><p id="guide-coach-context">${errors.length ? `本步骤已记录 ${errors.length} 类程序提示，最近一次：${esc(errors[errors.length - 1].message)}` : '当前步骤还没有程序核对错误；也可以主动提出问题。'}</p>${previous ? `<p class="guide-coach-previous"><b>上次追问：</b>${esc(previous.feedback)}</p>` : ''}<label for="guide-coach-question">我的问题或对上次追问的回答（选填；其他步骤须填写）</label><textarea id="guide-coach-question" maxlength="500" placeholder="例如：我选了这个位置，却不明白为什么分母变大；我刚才算出了……"></textarea><button class="secondary" id="guide-coach" type="button">请助教结合本次实验追问</button><p id="guide-coach-reply" class="guide-coach-reply" role="status" aria-live="polite" hidden></p><small>数值由程序核对；助教只提供追问与巩固，不自动判定文字解释正确。</small></section>`;
+      html += `<section class="guide-coach-panel guide-agent-panel"><div class="guide-agent-heading"><div><small>欲证 AGENT · EVIDENCE COACH</small><h3>结合当前证据追问</h3></div><span id="guide-agent-status" role="status">等待首次提问</span></div><p>写下你卡在哪里、尝试了什么；Agent 会读取服务端重新计算的当前 N-gram 证据，先指出观察，再给一个可验证的下一步。浏览器里的快照只作为上下文，不会覆盖真实数值。</p><p id="guide-coach-context">${errors.length ? `本步骤已记录 ${errors.length} 类程序提示，最近一次：${esc(errors[errors.length - 1].message)}` : '当前步骤还没有程序核对错误；也可以主动提出问题。'}</p>${previous ? `<p class="guide-coach-previous"><b>上次追问：</b>${esc(previous.feedback)}</p>` : ''}<div class="guide-agent-starters" aria-label="快捷提问"><button type="button" data-agent-prompt="我应该先观察哪一个真实计数？请带我核对证据。">先看哪项证据</button><button type="button" data-agent-prompt="这个概率变化支持什么？还不能说明什么？">解释证据边界</button><button type="button" data-agent-prompt="请给我一个可以马上完成的小复验。">设计下一步复验</button></div><label for="guide-coach-question">我的问题或对上次追问的回答（选填；其他步骤须填写）</label><textarea id="guide-coach-question" maxlength="1000" placeholder="例如：我选了这个位置，却不明白为什么分母变大；我刚才算出了……"></textarea><button class="secondary" id="guide-coach" type="button">请欲证结合本次实验追问</button><p id="guide-coach-reply" class="guide-coach-reply" role="status" aria-live="polite" hidden></p><small>数值由服务端核对；Agent 只提供追问与巩固，不自动判定文字解释正确。</small></section>`;
     }
     html += `<div class="guide-hint"><button type="button" id="guide-hint-button">卡住了？逐级查看提示</button><div id="guide-hint-list" class="guide-hint-list"></div></div>`;
     node.innerHTML = html;
@@ -182,7 +229,15 @@
         updateFormula();
       }
     }
-    if (stage < 8) $('guide-coach').addEventListener('click', coach);
+    if (stage < 8) {
+      $('guide-coach').addEventListener('click', coach);
+      node.querySelectorAll('[data-agent-prompt]').forEach(button => button.addEventListener('click', () => {
+        const question = $('guide-coach-question');
+        question.value = button.dataset.agentPrompt || '';
+        question.focus();
+      }));
+      loadAgentStatus();
+    }
     if (stage === 7) {
       $('guide-transfer-strip').addEventListener('click', event => {
         const button = event.target.closest('[data-transfer-index]');
@@ -212,26 +267,54 @@
     if (action === 'finish') return {reflection:value('guide-reflection'),transfer_index:Number(value('guide-transfer-index'))};
     return {};
   }
+  async function loadAgentStatus() {
+    const status = $('guide-agent-status');
+    if (!status || status.dataset.loaded) return;
+    status.dataset.loaded = '1';
+    try {
+      const response = await fetch('/api/agent/status');
+      const data = await response.json();
+      if (!response.ok || !data.configured) throw new Error('offline');
+      status.textContent = `${data.model || 'DeepSeek'} · 已连接`;
+      status.classList.remove('offline');
+    } catch (_) {
+      status.textContent = '模型待配置';
+      status.classList.add('offline');
+    }
+  }
   async function coach() {
     if (busy) return;
-    const button = $('guide-coach'), reply = $('guide-coach-reply');
+    const button = $('guide-coach'), reply = $('guide-coach-reply'), status = $('guide-agent-status');
     const question = $('guide-coach-question').value.trim();
     const draft = state.stage === 4 ? dataFor('explain') : {};
     if (!question && !Object.values(draft).some(value => typeof value === 'string' && value.trim())) {
       reply.hidden = false; reply.textContent = '请先写下你卡住的问题；在解释步骤，也可以先写一段草稿。';
       $('guide-coach-question').focus(); return;
     }
+    const context = agentRequestContext();
     busy = true;
-    button.disabled = true; reply.hidden = false; reply.textContent = '助教正在阅读你引用的真实证据…';
+    button.disabled = true; reply.hidden = false; reply.textContent = '欲证正在重新核对当前证据…';
+    if (status) status.textContent = '正在核对';
     try {
       const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
       let response;
-      try { response = await fetch('/api/lesson/ngram/coach', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,...draft}),signal:controller.signal}); }
-      finally { clearTimeout(timeout); }
-      const data = await response.json(); if (!response.ok) throw new Error(data.error || '暂时无法获取建议');
-      reply.textContent = [data.status, data.feedback].filter(Boolean).join('\n') || '请继续按证据解释。';
-    } catch (error) {reply.textContent = error.name === 'AbortError' ? '助教响应较慢。你可以先用分层提示继续，不必等待。' : error.message;}
-    finally {button.disabled = false; busy = false;}
+      const body = {
+        model: 'ngram', lesson: context.lesson, text: context.text,
+        query_index: context.queryIndex, settings: context.settings,
+        evidence: agentEvidence(context.stage), message: question || Object.values(draft).filter(Boolean).join('\n'),
+      };
+      if (agentSessionId) body.session_id = agentSessionId;
+      try {
+        response = await fetch('/api/evidence/agent', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+      } finally { clearTimeout(timeout); }
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || '暂时无法获取 Agent 建议');
+      agentSessionId = data.session_id || null;
+      reply.textContent = data.reply || '请继续按证据解释。';
+      if (status) { status.textContent = '已连接 · 本轮证据已更新'; status.classList.remove('offline'); }
+    } catch (error) {
+      reply.textContent = error.name === 'AbortError' ? 'Agent 响应较慢。你可以先用分层提示继续，不必等待。' : error.message;
+      if (status) { status.textContent = '本轮请求未完成'; status.classList.add('offline'); }
+    } finally {button.disabled = false; busy = false;}
   }
   async function submit(action) {
     if (busy) return;
@@ -261,7 +344,7 @@
     try {
       const response = await fetch('/api/lesson/ngram', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const result = await response.json(); if (!response.ok) throw new Error(result.error || '保存失败');
-      state = result; hintLevel = 0; render(); publish();
+      state = result; hintLevel = 0; agentSessionId = null; agentIdentity = null; render(); publish();
       $('guide-task').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
     } catch (error) {
       showError(error.message);

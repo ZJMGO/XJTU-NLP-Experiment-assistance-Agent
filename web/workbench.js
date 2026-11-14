@@ -96,7 +96,7 @@
   }
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const state = {step:'prepare', traces:null, transfer:null, busy:false, environment:null, evidenceSaved:false, preparedSignature:null, traceSignature:null, evidenceSignature:null, reflectionSignature:null, transferSignature:null, transferReflectionSignature:null};
+  const state = {step:'prepare', traces:null, transfer:null, busy:false, environment:null, evidenceSaved:false, preparedSignature:null, traceSignature:null, evidenceSignature:null, reflectionSignature:null, transferSignature:null, transferReflectionSignature:null, agentConfigured:false, agentBusy:false, agentSession:null};
   const storageKey = `yuzheng-guided-report:${modelId}`;
   function initPicker() {
     const picker = $('workbench-model');
@@ -209,6 +209,7 @@
   function clearInterpretation(){
     state.evidenceSaved=false;state.evidenceSignature=null;state.reflectionSignature=null;
     $('evidence-note').value='';$('reflection').value='';$('limitation').value='';
+    resetWorkbenchAgent('当前实验证据已失效，请重新运行后提问。');
     invalidateTransfer();
   }
   function invalidateMain() {
@@ -308,7 +309,7 @@
     }
     $('evidence-cards').innerHTML = (['embedding','lstm','gru'].includes(modelId) ? selectedPositionHTML(traceA,traceB):'')+cards.join('');
     $('evidence-cards').insertAdjacentHTML('beforeend', `<div class="trace-visual-grid">${visuals.join('')}</div>`);
-    $('evidence-position')?.addEventListener('change',event=>{state.position=Number(event.target.value);clearInterpretation();renderModelView(traceA,traceB);notice('观察位置已改变，原证据与解释已清除，请重新记录。');});
+    $('evidence-position')?.addEventListener('change',event=>{state.position=Number(event.target.value);clearInterpretation();renderModelView(traceA,traceB);syncWorkbenchAgentControls();notice('观察位置已改变，原证据与解释已清除，请重新记录。');});
   }
   function settingsSummary(side) {
     return config.fields.filter(field=>field.type!=='info').map(field=>`${field.label}: ${valueOf(field,side)}`).join(' · ');
@@ -338,7 +339,7 @@
       state.traces={a:traceA,b:traceB,payloadA,payloadB,prediction,created_at:new Date().toISOString()};state.traceSignature=signature(payloadA,payloadB);
       $('raw-trace-json').textContent=JSON.stringify({a:traceA,b:traceB},null,2);$('resource-status').textContent='真实 A / B 运行成功；资源和接口已确认。';
       $('run-status').textContent='两组 trace 已就绪';document.querySelector('.status-dot').className='status-dot ready';
-      renderModelView(traceA,traceB);renderTransferForm(true);setStep('evidence');
+      renderModelView(traceA,traceB);renderTransferForm(true);syncWorkbenchAgentControls();setStep('evidence');
     }catch(error){state.traces=null;state.traceSignature=null;clearInterpretation();$('run-error').hidden=false;$('run-error').textContent=error.name==='AbortError'?'运行超时，请检查服务和模型资源后重试。首次加载 BERT 权重可能需要更长时间，服务完成下载后可再次运行。':error.message;$('resource-status').textContent='本次运行未完成，资源状态尚未确认。';$('evidence-cards').innerHTML='<div class="empty-evidence">本次运行未成功，没有可用于结论的 A / B 证据。</div>';$('raw-trace-json').textContent='本次运行未成功，尚无完整 A / B trace';$('run-status').textContent='运行失败';document.querySelector('.status-dot').className='status-dot';}
     finally{clearTimeout(timeout);state.busy=false;setBusy(false);}
   }
@@ -438,15 +439,55 @@
     if(step==='run'){
       const a=payloadFor('a'),b=payloadFor('b');$('run-input-summary').textContent=a.text?`${a.text}  /  ${b.text}`:'固定教学语料';$('run-settings-summary').textContent=`A：${settingsSummary('a')}；B：${settingsSummary('b')}`;$('run-api-summary').textContent=config.api;$('run-model').textContent='运行 A / B，获取真实 trace ↗';
     }
-    if(step==='evidence'&&state.traces){$('evidence-prompt').textContent=lessonNotes[modelId]?.prompt||'';}
+    if(step==='evidence'&&state.traces){$('evidence-prompt').textContent=lessonNotes[modelId]?.prompt||'';syncWorkbenchAgentControls();}
     if(step==='reflect'&&state.traces){$('knowledge-note').textContent=lessonNotes[modelId]?.formula||'';}
     if(step==='transfer'&&state.traces){$('transfer-lead').textContent=`${lessonNotes[modelId]?.formula||''} 保留主实验条件，只换一个例子进行复验。`;renderTransferForm();}
     if(step==='archive'&&state.transfer)renderArchive();
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function actualEvidencePosition(trace){
-    const length=modelId==='embedding' ? (trace?.tokens?.length || 1) : (trace?.steps?.length || trace?.tokens?.length || 1);
+    const length=modelId==='word2vec' ? (trace?.aligned_samples?.length || 1) : (modelId==='embedding' ? (trace?.tokens?.length || 1) : (trace?.steps?.length || trace?.tokens?.length || 1));
     return Math.min(Number(state.position || 0), Math.max(0, length - 1));
+  }
+  const workbenchAgentLessons = {bpe:'merges', embedding:'position', word2vec:'comparison', bert:'attention', grammar:'comparison', lstm:'memory', gru:'gates'};
+  function compactAgentTrace(trace, index){
+    if(!trace || typeof trace !== 'object') return {};
+    const base={headline:traceHeadline(trace), scope:trace.scope || null, position:index};
+    if(modelId==='bpe') return {...base, tokens:trace.tokens, merges:trace.merges, initial_sequence_length:trace.initial_sequence_length, final_sequence_length:trace.final_sequence_length, selected_step:trace.steps?.[index] || null};
+    if(modelId==='embedding') return {...base, token:trace.tokens?.[index], token_id:trace.ids?.[index], position:trace.positions?.[index], position_mode:trace.position_mode, token_vector:trace.token_vectors?.[index]?.slice(0,6), position_vector:trace.position_vectors?.[index]?.slice(0,6), combined_vector:trace.combined?.[index]?.slice(0,6)};
+    if(modelId==='word2vec') return {...base, window:trace.window, epochs:trace.epochs, learning_rate:trace.learning_rate, target_word:trace.target_word, training_sample_count:trace.training_sample_count, selected_sample:trace.aligned_samples?.[index], loss_summary:Object.fromEntries(Object.entries(trace.loss_history || {}).map(([key, values])=>[key,{first:values?.[0],last:values?.at?.(-1)}])), nearest_neighbors:Object.fromEntries(Object.entries(trace.nearest_neighbors || {}).map(([key, values])=>[key,(values || []).slice(0,3)]))};
+    if(modelId==='bert') return {...base, tokens:trace.tokens, mask_index:trace.mask_index, selected_layer:trace.selected_layer, selected_head:trace.selected_head, predictions:(trace.masked_predictions || []).slice(0,3), query_attention:(trace.attention?.[trace.mask_index] || []).slice(0,12)};
+    if(modelId==='grammar') return {...base, name:trace.name, language:trace.language, accepted:trace.accepted, counts:trace.counts, selected_step:trace.steps?.[index] || null, reason:trace.reason};
+    if(['lstm','gru'].includes(modelId)){const step=trace.steps?.[index] || {};return {...base, token:step.token || trace.tokens?.[index], probabilities:trace.probabilities, labels:trace.labels, selected_step:Object.fromEntries(Object.entries(step).filter(([key])=>['token','token_id','hidden','cell','input_gate','forget_gate','output_gate','reset_gate','update_gate','candidate_hidden'].includes(key)).map(([key,value])=>[key,Array.isArray(value)?value.slice(0,8):value]))};}
+    const probabilities=trace.masked?.probabilities || trace.output?.probabilities || trace.probabilities || [];
+    return {...base, tokens:trace.tokens?.slice(0,24), valid_length:trace.input?.valid_length, labels:trace.labels || trace.output?.labels, probabilities, masked_probabilities:trace.masked?.probabilities, unmasked_probabilities:trace.unmasked?.probabilities};
+  }
+  function agentSettings(payload){
+    const allowed={bpe:['merges'],embedding:['position_mode','fixed_position'],word2vec:['window','epochs','learning_rate','target_word'],bert:['layer','head'],grammar:['grammar'],lstm:[],gru:[]}[modelId] || [];
+    return Object.fromEntries(allowed.filter(key=>payload[key] !== undefined).map(key=>[key,payload[key]]));
+  }
+  function workbenchAgentMessage(role, content){
+    const thread=$('workbench-agent-thread');if(!thread)return;
+    const item=document.createElement('div');item.className=`workbench-agent-message ${role}`;const label=document.createElement('small');label.textContent=role==='user'?'你':'欲证 Agent';const paragraph=document.createElement('p');paragraph.textContent=String(content || '');item.append(label,paragraph);thread.append(item);thread.scrollTop=thread.scrollHeight;
+  }
+  function setWorkbenchAgentStatus(message, offline=false){const status=$('workbench-agent-status');if(status){status.textContent=message;status.classList.toggle('offline',offline);}}
+  function resetWorkbenchAgent(reason){state.agentSession=null;state.agentBusy=false;const thread=$('workbench-agent-thread');if(thread)thread.innerHTML='<div class="workbench-agent-message assistant"><small>欲证 Agent</small><p>'+esc(reason || '运行后，可以围绕当前证据提问。')+'</p></div>';syncWorkbenchAgentControls();}
+  function syncWorkbenchAgentControls(){const ready=Boolean(state.traces)&&Boolean(state.agentConfigured)&&!state.agentBusy;const send=$('workbench-agent-send');if(send)send.disabled=!ready;document.querySelectorAll('[data-workbench-agent-prompt]').forEach(button=>{button.disabled=!state.traces||state.agentBusy;});}
+  async function loadWorkbenchAgentStatus(){
+    try{const response=await fetch('/api/agent/status',{headers:{Accept:'application/json'}}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error || `服务返回 ${response.status}`);state.agentConfigured=Boolean(data.configured);const modelLabel=data.model?` · ${data.model}`:'';setWorkbenchAgentStatus(state.agentConfigured?`模型已接入${modelLabel} · 可提问`:'服务端未接入模型 · 可查看本地证据',!state.agentConfigured);}
+    catch(error){state.agentConfigured=false;setWorkbenchAgentStatus(`Agent 状态不可用 · ${error.message}`,true);}syncWorkbenchAgentControls();
+  }
+  async function sendWorkbenchAgent(message){
+    const question=String(message || '').trim();if(!question || !state.traces || state.agentBusy || !state.agentConfigured)return;
+    const position=actualEvidencePosition(state.traces.a), payloadA=state.traces.payloadA || {}, payloadB=state.traces.payloadB || {};
+    const endpoint=modelId==='transformer'?'/api/agent':'/api/evidence/agent';
+    const payload=modelId==='transformer'
+      ? {message:question,text:payloadA.text || '',query_index:position,head_index:Number(payloadA.head || 0),lesson:'padding',session_id:state.agentSession}
+      : {model:modelId,lesson:workbenchAgentLessons[modelId],text:payloadA.text || payloadA.target_word || '教学样例',query_index:position,settings:agentSettings(payloadA),evidence:{main:compactAgentTrace(state.traces.a,position),comparison:compactAgentTrace(state.traces.b,position),prediction:state.traces.prediction || ''},message:question,session_id:state.agentSession};
+    state.agentBusy=true;workbenchAgentMessage('user',question);$('workbench-agent-question').value='';syncWorkbenchAgentControls();setWorkbenchAgentStatus('正在核对服务端证据…');
+    try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error || `Agent 服务返回 ${response.status}`);state.agentSession=data.session_id || state.agentSession;workbenchAgentMessage('assistant',data.reply || 'Agent 未返回文本回复。');setWorkbenchAgentStatus('模型已接入 · 可继续追问');document.dispatchEvent(new CustomEvent('nlp-agent-used'));}
+    catch(error){workbenchAgentMessage('assistant',error.message || '本次未取得模型回复。');setWorkbenchAgentStatus('本次请求失败 · 可重试',true);}
+    finally{state.agentBusy=false;syncWorkbenchAgentControls();}
   }
   function buildReport(){
     return {schema_version:1,model:modelId,model_name:model.name,question:config.title,environment:state.environment,resource:resourceNotes[modelId],prediction:state.traces?.prediction||$('prediction').value.trim(),conditions:state.traces?{a:state.traces.payloadA,b:state.traces.payloadB}:null,evidence_position:state.traces?actualEvidencePosition(state.traces.a):0,evidence:$('evidence-note').value.trim(),reflection:$('reflection').value.trim(),limitation:$('limitation').value.trim(),main_run_at:state.traces?.created_at||null,transfer:state.transfer?{prediction:state.transfer.prediction,conditions:{a:state.transfer.payloadA,b:state.transfer.payloadB},evidence_position:actualEvidencePosition(state.transfer.a),reflection:$('transfer-reflection').value.trim(),scope:{task:config.task,a:state.transfer.a.scope||null,b:state.transfer.b.scope||null},run_at:state.transfer.created_at,trace:{a:state.transfer.a,b:state.transfer.b}}:null,scope:{task:config.task,a:state.traces?.a.scope||null,b:state.traces?.b.scope||null},created_at:new Date().toISOString(),trace:state.traces?{a:state.traces.a,b:state.traces.b}:null};
@@ -469,5 +510,8 @@
     const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=`${modelId}-experiment-report.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('report-status').textContent='实验报告已下载；其中包含主实验和换例复验的真实 trace。';$('completion-card').hidden=false;renderArchive();
   }
   if(config.redirect){location.replace(config.redirect);return;}
-  renderPage();bindDraftEvents();document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>goTo(button.dataset.panel)));document.querySelectorAll('[data-next]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.next;if(next==='question'){const validation=validate(payloadFor('a'),payloadFor('b'));if(validation){notice(validation);return;}if(!state.environment?.ok){notice('请先确认服务与登录会话可用，再开始本次实验。');return;}state.preparedSignature=signature();writeDraft();}if(next==='reflect'){if(!state.traces){notice('请先运行主实验。');return;}if(!$('evidence-note').value.trim()){notice('请先写下一条可复核的证据。');$('evidence-note').focus();return;}state.evidenceSaved=true;state.evidenceSignature=evidenceKey();}if(next==='transfer'&&!$('reflection').value.trim()){$('reflection').focus();notice('请先写下解释。');return;}if(next==='transfer'&&!$('limitation').value.trim()){$('limitation').focus();notice('请补充这次实验的边界。');return;}if(next==='transfer'){state.reflectionSignature=evidenceKey();}if(next==='archive'&&(!state.transfer||!$('transfer-reflection').value.trim())){notice('请先完成并解释换例复验。');return;}if(next==='archive'){state.transferReflectionSignature=state.transferSignature;}goTo(next);}));document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>setStep(button.dataset.prev)));$('run-model').addEventListener('click',run);$('run-transfer').addEventListener('click',runTransfer);$('save-report').addEventListener('click',saveReport);$('check-environment').addEventListener('click',checkEnvironment);
+  renderPage();bindDraftEvents();document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>goTo(button.dataset.panel)));document.querySelectorAll('[data-next]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.next;if(next==='question'){const validation=validate(payloadFor('a'),payloadFor('b'));if(validation){notice(validation);return;}if(!state.environment?.ok){notice('请先确认服务与登录会话可用，再开始本次实验。');return;}state.preparedSignature=signature();writeDraft();}if(next==='reflect'){if(!state.traces){notice('请先运行主实验。');return;}if(!$('evidence-note').value.trim()){notice('请先写下一条可复核的证据。');$('evidence-note').focus();return;}state.evidenceSaved=true;state.evidenceSignature=evidenceKey();}if(next==='transfer'&&!$('reflection').value.trim()){$('reflection').focus();notice('请先写下解释。');return;}if(next==='transfer'&&!$('limitation').value.trim()){$('limitation').focus();notice('请补充这次实验的边界。');return;}if(next==='transfer'){state.reflectionSignature=evidenceKey();}if(next==='archive'&&(!state.transfer||!$('transfer-reflection').value.trim())){notice('请先完成并解释换例复验。');return;}if(next==='archive'){state.transferReflectionSignature=state.transferSignature;}goTo(next);}));document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>setStep(button.dataset.panel || button.dataset.prev)));$('run-model').addEventListener('click',run);$('run-transfer').addEventListener('click',runTransfer);$('save-report').addEventListener('click',saveReport);$('check-environment').addEventListener('click',checkEnvironment);
+  $('workbench-agent-form')?.addEventListener('submit',event=>{event.preventDefault();sendWorkbenchAgent($('workbench-agent-question').value);});
+  document.querySelectorAll('[data-workbench-agent-prompt]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;$('workbench-agent-question').value=button.dataset.workbenchAgentPrompt || '';$('workbench-agent-question').focus();}));
+  loadWorkbenchAgentStatus();syncWorkbenchAgentControls();
 })();

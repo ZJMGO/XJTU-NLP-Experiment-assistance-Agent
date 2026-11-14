@@ -2,6 +2,7 @@
   const $ = id => document.getElementById(id);
   const stageNames = ['检查环境', '提出预测', '运行对照', '读取证据', '解释结果', '换例复验', '归档'];
   const state = { environment: null, lesson: null, viewStage: 0, busy: false, traceReady: false, previewReport: null };
+  const agentState = { configured: false, sessionId: null, current: null, lesson: 'recurrence', requestId: 0, busy: false };
   const setText = (id, value) => { const node = $(id); if (node) node.textContent = value ?? ''; };
   const setStatus = (message, error = false) => {
     const node = $('rnn-lab-status');
@@ -11,6 +12,99 @@
   };
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const percent = value => `${(Number(value || 0) * 100).toFixed(1)}%`;
+
+  function setAgentStatus(message, offline = false) {
+    const node = $('rnn-lab-agent-status');
+    if (!node) return;
+    node.textContent = message;
+    node.classList.toggle('offline', offline);
+  }
+
+  function renderAgentMessage(role, content) {
+    const thread = $('rnn-lab-agent-thread');
+    if (!thread) return;
+    const item = document.createElement('div');
+    item.className = `rnn-lab-agent-message ${role}`;
+    const caption = document.createElement('small');
+    caption.textContent = role === 'user' ? '你' : '欲证 Agent';
+    const body = document.createElement('p');
+    body.textContent = String(content || '');
+    item.append(caption, body);
+    thread.appendChild(item);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function resetAgentSession(message = '已切换实验上下文。请重新选择时间步，再提交问题。') {
+    agentState.sessionId = null;
+    agentState.requestId += 1;
+    agentState.current = null;
+    const thread = $('rnn-lab-agent-thread');
+    if (thread) {
+      thread.replaceChildren();
+      renderAgentMessage('assistant', message);
+    }
+    const question = $('rnn-lab-agent-question');
+    if (question) question.value = '';
+    const context = $('rnn-lab-agent-context');
+    if (context) context.textContent = '尚未选择时间步';
+    const note = $('rnn-lab-agent-context-note');
+    if (note) note.textContent = '进入“可视化取证”并选择一个有效词元后，问题会自动带上对应的真实轨迹。';
+    updateAgentControls();
+  }
+
+  function updateAgentControls() {
+    const question = $('rnn-lab-agent-question');
+    const send = $('rnn-lab-agent-send');
+    const ready = Boolean(agentState.configured && agentState.current && !agentState.busy);
+    if (question) question.disabled = !agentState.configured || !agentState.current || agentState.busy;
+    if (send) send.disabled = !ready;
+  }
+
+  async function loadAgentStatus() {
+    try {
+      const result = await request('/api/agent/status');
+      agentState.configured = Boolean(result.configured);
+      if (agentState.configured) setAgentStatus(`已连接 · ${result.model || '模型服务'}`);
+      else setAgentStatus('未接入模型 · 可继续本地取证', true);
+    } catch (error) {
+      agentState.configured = false;
+      setAgentStatus('状态检查失败 · 可继续本地取证', true);
+    }
+    updateAgentControls();
+  }
+
+  async function sendAgent(message) {
+    const text = String(message || '').trim();
+    const current = agentState.current;
+    if (!text || !current || !agentState.configured || agentState.busy) return;
+    const requestId = ++agentState.requestId;
+    agentState.busy = true;
+    updateAgentControls();
+    renderAgentMessage('user', text);
+    const question = $('rnn-lab-agent-question');
+    if (question) question.value = '';
+    setAgentStatus('正在读取当前 RNN 证据…');
+    try {
+      const result = await request('/api/rnn/agent', {
+        message: text, text: current.text, query_index: current.query_index,
+        lesson: agentState.lesson, session_id: agentState.sessionId,
+      });
+      if (requestId !== agentState.requestId) return;
+      agentState.sessionId = result.session_id || null;
+      renderAgentMessage('assistant', result.reply || '模型没有返回可展示的回答。');
+      setAgentStatus(`已连接 · ${result.evidence?.length ? '证据已更新' : '等待下一问'}`);
+    } catch (error) {
+      if (requestId !== agentState.requestId) return;
+      renderAgentMessage('assistant', error.message || '本次未取得模型回答，请稍后重试。');
+      if (/版本|重新运行|重新载入/.test(error.message || '')) agentState.sessionId = null;
+      setAgentStatus('本次问答未完成 · 可检查后重试', true);
+    } finally {
+      if (requestId === agentState.requestId) {
+        agentState.busy = false;
+        updateAgentControls();
+      }
+    }
+  }
 
   async function request(path, payload) {
     const response = await fetch(path, payload ? {
@@ -203,6 +297,15 @@
     renderVectorEvidence({ embedding: step.embedding, previous_hidden: step.previous_hidden,
       input_linear: step.input_linear, state_linear: step.state_linear, hidden: step.hidden });
     $('rnn-lab-save-evidence').disabled = !state.traceReady;
+    const text = state.lesson?.record?.text_a || trace.text;
+    const previous = agentState.current;
+    if (previous && previous.text !== text) resetAgentSession('已切换到新的 RNN 输入。请围绕当前文本重新选择时间步。');
+    agentState.current = { text, query_index: query };
+    const context = $('rnn-lab-agent-context');
+    if (context) context.textContent = `文本 A · 第 ${query + 1} 个时间步「${step.token}」`;
+    const note = $('rnn-lab-agent-context-note');
+    if (note) note.textContent = `固定权重版本 ${state.lesson?.conditions?.run ?? trace.model_run ?? '—'} · 当前问题会带上输入、前状态和新状态的真实读数。`;
+    updateAgentControls();
   }
 
   function renderVectorEvidence(vectors) {
@@ -234,6 +337,28 @@
     }).join('');
   }
 
+  $('rnn-lab-agent-form')?.addEventListener('submit', event => {
+    event.preventDefault();
+    sendAgent($('rnn-lab-agent-question')?.value || '');
+  });
+
+  $('rnn-lab-agent-question')?.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      sendAgent(event.target.value);
+    }
+  });
+
+  document.querySelectorAll('[data-rnn-agent-prompt]').forEach(button => button.addEventListener('click', () => {
+    agentState.lesson = button.dataset.rnnAgentLesson || 'recurrence';
+    const question = $('rnn-lab-agent-question');
+    if (question) {
+      question.value = button.dataset.rnnAgentPrompt || '';
+      question.focus();
+    }
+    document.querySelectorAll('[data-rnn-agent-lesson]').forEach(item => item.classList.toggle('active', item === button));
+  }));
+
   $('rnn-lab-prepare')?.addEventListener('click', async () => {
     try {
       await act('prepare'); state.viewStage = 1; render(); setStatus('环境已确认，先写下你的预测。');
@@ -251,6 +376,7 @@
     try {
       const result = await act('record', { text_a: $('rnn-lab-text-a').value, text_b: $('rnn-lab-text-b').value });
       renderRecord(result.lesson);
+      resetAgentSession('A/B 输入已更新。进入可视化取证并选择时间步后，再向我提问。');
       render();
       setStatus('A/B 已由服务端按同一权重版本重算。请比较输出，再选择一处状态证据。');
     } catch (error) { setStatus(error.message, true); }
@@ -314,6 +440,7 @@
       const result = await act('reset');
       state.lesson = result.lesson || result; state.viewStage = 0; state.traceReady = false;
       state.previewReport = null;
+      resetAgentSession('已开始新的 RNN 实验。完成取证后，可以继续向我提问。');
       render(); setStatus('已开始新的 RNN 实验。历史归档记录会保留。');
     } catch (error) { setStatus(error.message, true); }
   });
@@ -324,6 +451,7 @@
       const result = await act('reset');
       state.lesson = result.lesson || result; state.viewStage = 0; state.traceReady = false;
       state.previewReport = null;
+      resetAgentSession('已开始新的 RNN 实验。完成取证后，可以继续向我提问。');
       render(); setStatus('已开始新的 RNN 实验。历史归档记录会保留。');
     } catch (error) { setStatus(error.message, true); }
   });
@@ -344,6 +472,7 @@
   document.addEventListener('nlp-rnn-view', onRnnView);
 
   async function init() {
+    loadAgentStatus();
     try {
       const result = await request('/api/rnn/lesson');
       state.environment = result.environment || {};

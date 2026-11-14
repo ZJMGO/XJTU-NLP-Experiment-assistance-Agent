@@ -69,6 +69,12 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1</pre><p>服务已启动时�
         <article class="work-panel" data-panel-view="evidence" hidden>
           <div class="panel-kicker">04 / EVIDENCE</div><h2>从 trace 中找一处能支持判断的证据</h2><p class="panel-lead" id="evidence-lead">只引用页面真实返回的数字或步骤。颜色、排序和注意力权重是观察线索，不能单独证明因果关系。</p>
           <div id="evidence-cards" class="evidence-cards"><div class="empty-evidence">先在上一步运行模型。</div></div>
+          <section id="workbench-agent" class="workbench-agent" aria-label="欲证实验指导 Agent">
+            <div class="workbench-agent-head"><div><small>ASK · INSPECT · VERIFY</small><h3>和欲证 Agent 一起核对证据</h3><p>Agent 只读取服务端重新计算的当前实验证据；先提出一个具体问题，再用一项数值继续检查。</p></div><span id="workbench-agent-status" role="status">检查模型接口中…</span></div>
+            <div id="workbench-agent-thread" class="workbench-agent-thread" aria-live="polite"><div class="workbench-agent-message assistant"><small>欲证 Agent</small><p>实验运行后，可以问我当前证据支持了什么，以及下一步应该核对哪一项。</p></div></div>
+            <div class="workbench-agent-prompts"><button type="button" data-workbench-agent-prompt="请根据服务端重新计算的当前证据，指出一项最值得核对的具体数值，并给我一个下一步问题。">找一项关键证据</button><button type="button" data-workbench-agent-prompt="我的运行前预测是否被当前 A / B 结果支持？请引用一个实际读数，并说明结论边界。">检查我的预测</button></div>
+            <form id="workbench-agent-form" class="workbench-agent-form"><label for="workbench-agent-question">围绕当前实验提问</label><div><textarea id="workbench-agent-question" rows="2" maxlength="900" placeholder="例如：A / B 的这个差异能说明什么，还需要怎样复验？"></textarea><button id="workbench-agent-send" type="submit" disabled>发送给欲证</button></div></form>
+          </section>
           <div class="evidence-notebook"><label for="evidence-note">记下一条可复核的证据</label><p id="evidence-prompt" class="field-hint"></p><textarea id="evidence-note" maxlength="1000" rows="4" placeholder="在条件 A / B 的……位置，实际数值 / 推导步骤是……；差异是……"></textarea></div>
           <details class="raw-trace"><summary>查看本次运行的原始 JSON</summary><pre id="raw-trace-json">暂无 trace</pre></details>
           <button class="work-secondary" type="button" data-prev="run">← 回看运行条件</button><button class="work-primary" type="button" data-next="reflect">保存证据，解释结果 →</button>

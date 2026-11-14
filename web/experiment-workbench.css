@@ -80,6 +80,15 @@ body{background:#f4f7fb}
 .guide-stage-support a{display:inline-block;margin:9px 16px 0 0;color:#24776e;font-weight:700;text-decoration:none}
 .guide-stage-support a:hover{text-decoration:underline}
 .guide-coach-panel{margin-top:24px;padding:16px 18px;border:1px solid #d8d0f1;border-radius:11px;background:#f9f7ff}
+.guide-agent-panel{background:#fbfaff;border-color:#d8d0f1}
+.guide-agent-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:7px}
+.guide-agent-heading small{display:block;color:#6b5ab0;font-size:9px;font-weight:800;letter-spacing:.12em}
+.guide-agent-heading h3{margin:4px 0 0}
+.guide-agent-heading span{flex:0 0 auto;padding:4px 7px;border:1px solid #d6ccef;border-radius:999px;color:#6b5ab0;background:#f2effc;font-size:10px;font-weight:700;white-space:nowrap}
+.guide-agent-heading span.offline{border-color:#edcfbc;color:#9a633f;background:#fff6ef}
+.guide-agent-starters{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 13px}
+.guide-agent-starters button{padding:7px 9px;border:1px solid #d6ccef;border-radius:7px;background:#fff;color:#6553a1;font-family:inherit;font-size:11px;font-weight:600;line-height:1.35;cursor:pointer}
+.guide-agent-starters button:hover{border-color:#a996df;background:#f3efff}
 .guide-coach-panel h3{margin:0 0 6px;color:#574d92}
 .guide-coach-panel p{margin:7px 0;font-size:12px;line-height:1.7}
 .guide-coach-panel #guide-coach-context{padding:9px 11px;border-radius:7px;background:#f0ecfc;color:#625694}
@@ -108,6 +117,10 @@ html[data-theme="dark"] .experiment-facts div,html[data-theme="dark"] .preview-l
 html[data-theme="dark"] .prep-check,html[data-theme="dark"] .prep-resources article,html[data-theme="dark"] .guide-stage-support{background:#1c3540;border-color:#37636b;color:#d0e4e5}
 html[data-theme="dark"] .experiment-next-action{background:#1d3b3a;border-color:#3d8077;color:#c5e8e1}
 html[data-theme="dark"] .guide-coach-panel{background:#29243e;border-color:#55477b}
+html[data-theme="dark"] .guide-agent-heading small,html[data-theme="dark"] .guide-agent-heading h3,html[data-theme="dark"] .guide-agent-heading span{color:#ded3fc}
+html[data-theme="dark"] .guide-agent-heading span{background:#342d50;border-color:#66578b}
+html[data-theme="dark"] .guide-agent-heading span.offline{color:#f3c8ab;background:#3c2b2b;border-color:#805b52}
+html[data-theme="dark"] .guide-agent-starters button{border-color:#66578b;background:#312948;color:#e2d9fa}
 html[data-theme="dark"] .guide-coach-panel h3,html[data-theme="dark"] .guide-coach-panel small{color:#ded3fc}
 html[data-theme="dark"] .guide-coach-panel #guide-coach-context,html[data-theme="dark"] .guide-coach-reply{background:#342d50;color:#e2d9fa!important}
 html[data-theme="dark"] .guide-coach-panel .guide-coach-previous{background:#312948;color:#e2d9fa}

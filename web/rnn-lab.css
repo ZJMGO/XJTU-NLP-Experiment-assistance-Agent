@@ -97,6 +97,53 @@
 .rnn-lab-explainer-link { margin-top:14px; color:#167d78; font-size:11px; font-weight:700; line-height:1.6; text-decoration:none; }
 .rnn-lab-reset-link { justify-self:start; margin-top:12px; padding:0; border:0; background:transparent; color:#7f5960; font-size:10px; font-weight:600; text-align:left; cursor:pointer; }
 .rnn-lab-footer { margin-top:18px; color:#84919c; font-size:10px; line-height:1.6; }
+.rnn-lab-agent { display:grid; gap:17px; margin-top:20px; padding:22px; border:1px solid #d9e5e6; border-radius:8px; background:#fff; }
+.rnn-lab-agent-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.rnn-lab-agent-heading small,.rnn-lab-agent-evidence > small { color:#167d78; font-size:10px; font-weight:800; letter-spacing:.08em; }
+.rnn-lab-agent-heading h2 { margin:6px 0 5px; color:#2d4c5a; font-size:20px; }
+.rnn-lab-agent-heading p { max-width:680px; margin:0; color:#718293; font-size:11px; line-height:1.7; }
+.rnn-lab-agent-status { flex:0 0 auto; padding:7px 10px; border:1px solid #c9e1dc; border-radius:999px; background:#eef8f5; color:#25766e; font-size:10px; font-weight:700; white-space:nowrap; }
+.rnn-lab-agent-status.offline { border-color:#ead7c8; background:#fbf3ed; color:#996342; }
+.rnn-lab-agent-layout { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr); gap:14px; min-width:0; }
+.rnn-lab-agent-chat,.rnn-lab-agent-evidence { min-width:0; border:1px solid #dfe8e8; background:#fbfdfd; }
+.rnn-lab-agent-chat { display:grid; align-content:start; gap:0; }
+.rnn-lab-agent-thread { display:grid; align-content:start; gap:9px; min-height:170px; max-height:310px; overflow:auto; padding:13px; background:#f6faf9; }
+.rnn-lab-agent-message { max-width:92%; padding:9px 11px; border:1px solid #dce8e6; border-radius:6px; background:#fff; }
+.rnn-lab-agent-message.user { justify-self:end; border-color:#b9d8d2; background:#edf7f4; }
+.rnn-lab-agent-message small { display:block; color:#277b74; font-size:9px; font-weight:800; }
+.rnn-lab-agent-message p { margin:4px 0 0; color:#3f5662; font-size:11px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.rnn-lab-agent-starters { display:flex; flex-wrap:wrap; gap:6px; padding:11px 13px 8px; }
+.rnn-lab-agent-starters button { min-height:29px; padding:5px 8px; border:1px solid #cfe0df; border-radius:5px; background:#f7fbfa; color:#3e716e; font-family:inherit; font-size:10px; font-weight:700; cursor:pointer; }
+.rnn-lab-agent-starters button:hover { border-color:#85b9b1; background:#eef8f5; }
+.rnn-lab-agent-form { display:grid; gap:6px; padding:11px 13px 10px; border-top:1px solid #e0e9e8; }
+.rnn-lab-agent-form > label { color:#536d76; font-size:10px; font-weight:700; }
+.rnn-lab-agent-form > div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:7px; }
+.rnn-lab-agent-form textarea { width:100%; min-width:0; min-height:52px; padding:8px 9px; border:1px solid #d4e1e2; border-radius:5px; background:#fff; color:#2d4653; font-family:inherit; font-size:11px; line-height:1.6; resize:vertical; }
+.rnn-lab-agent-form textarea:focus { outline:2px solid #80beb5; outline-offset:1px; }
+.rnn-lab-agent-form button { min-height:35px; padding:7px 11px; border:1px solid #167d78; border-radius:5px; background:#167d78; color:#fff; font-family:inherit; font-size:10px; font-weight:700; cursor:pointer; }
+.rnn-lab-agent-form button:disabled { opacity:.5; cursor:not-allowed; }
+.rnn-lab-agent-note { margin:0; padding:0 13px 12px; color:#82919b; font-size:9px; line-height:1.6; }
+.rnn-lab-agent-evidence { display:grid; align-content:start; gap:8px; padding:14px; background:#f5f8f7; }
+.rnn-lab-agent-evidence strong { color:#345461; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+.rnn-lab-agent-evidence p { margin:0; color:#687d86; font-size:10px; line-height:1.7; }
+.rnn-lab-agent-guard { margin-top:3px; padding:9px 10px; border-left:3px solid #75aaa2; background:#eaf5f2; color:#54716f; font-size:10px; line-height:1.65; }
+html[data-theme="dark"] .rnn-lab-agent { border-color:#30415f; background:#182338; }
+html[data-theme="dark"] .rnn-lab-agent-heading h2,html[data-theme="dark"] .rnn-lab-agent-evidence strong { color:#e1ebf4; }
+html[data-theme="dark"] .rnn-lab-agent-heading p,html[data-theme="dark"] .rnn-lab-agent-evidence p { color:#adbbcd; }
+html[data-theme="dark"] .rnn-lab-agent-status { border-color:#3c756d; background:#1e3c3b; color:#a9ddd5; }
+html[data-theme="dark"] .rnn-lab-agent-status.offline { border-color:#795342; background:#3a2b27; color:#e5b89d; }
+html[data-theme="dark"] .rnn-lab-agent-chat,html[data-theme="dark"] .rnn-lab-agent-evidence { border-color:#30415f; background:#202d46; }
+html[data-theme="dark"] .rnn-lab-agent-thread { background:#111b2c; }
+html[data-theme="dark"] .rnn-lab-agent-message { border-color:#40516d; background:#182338; }
+html[data-theme="dark"] .rnn-lab-agent-message.user { border-color:#42695d; background:#203a32; }
+html[data-theme="dark"] .rnn-lab-agent-message p { color:#d6e0ed; }
+html[data-theme="dark"] .rnn-lab-agent-starters button { border-color:#40516d; background:#182338; color:#a8d5cd; }
+html[data-theme="dark"] .rnn-lab-agent-form { border-color:#30415f; }
+html[data-theme="dark"] .rnn-lab-agent-form > label { color:#b7c7d8; }
+html[data-theme="dark"] .rnn-lab-agent-form textarea { border-color:#40516d; background:#111b2c; color:#e7edf8; }
+html[data-theme="dark"] .rnn-lab-agent-note { color:#9aaac0; }
+html[data-theme="dark"] .rnn-lab-agent-evidence { background:#202d46; }
+html[data-theme="dark"] .rnn-lab-agent-guard { background:#203a3d; color:#c4e2dc; }
 .rnn-lab-page :is(button,a,textarea,input):focus-visible { outline:2px solid #70b8ae; outline-offset:3px; }
 html[data-theme="dark"] .rnn-page.rnn-lab-page { --lab-ink:#e7edf8; --lab-muted:#adbbcd; --lab-line:#30415f; --lab-surface:#182338; --lab-soft:#202d46; background:#101827; color:#e7edf8; }
 html[data-theme="dark"] .rnn-lab-title h1,html[data-theme="dark"] .rnn-lab-stage h2,html[data-theme="dark"] .rnn-lab-sidebar-head strong,html[data-theme="dark"] .rnn-lab-sidebar-block b { color:#e7edf8; }
@@ -150,4 +197,14 @@ html[data-theme="dark"] .rnn-lab-reset-link { color:#d1a7a7; }
   .rnn-lab-sidebar-head,.rnn-lab-explainer-link { grid-column:auto; }
   .rnn-lab-report-row { grid-template-columns:1fr; gap:5px; }
   .rnn-lab-nav a { font-size:11px; }
+  .rnn-lab-agent-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:560px) {
+  .rnn-lab-agent { padding:16px; }
+  .rnn-lab-agent-heading { display:grid; gap:11px; }
+  .rnn-lab-agent-status { justify-self:start; }
+  .rnn-lab-agent-form > div { grid-template-columns:minmax(0,1fr); }
+  .rnn-lab-agent-form button { width:100%; }
+  .rnn-lab-agent-message { max-width:100%; }
+  .rnn-lab-agent-starters button { flex:1 1 100%; }
 }

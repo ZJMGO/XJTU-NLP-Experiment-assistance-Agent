@@ -6,10 +6,12 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from unittest.mock import patch
 from urllib.request import Request, urlopen
 
-from lab.agent import AgentUnavailable, CompatibleChatClient, ExperimentAgent, TOOLS
+from lab.agent import (AgentProviderError, AgentUnavailable, CompatibleChatClient,
+                        EVIDENCE_LESSONS, EvidenceExperimentAgent, ExperimentAgent, TOOLS)
 from lab.auth import AuthStore
 from lab import server as app
 
@@ -148,6 +150,13 @@ class AgentHttpTest(unittest.TestCase):
 
 
 class DeepSeekAdapterTest(unittest.TestCase):
+    def test_missing_api_key_is_reported_without_network_request(self):
+        with patch.dict(os.environ, {}, clear=True):
+            client = CompatibleChatClient()
+            self.assertFalse(client.configured)
+            with self.assertRaisesRegex(AgentUnavailable, "NLP_AGENT_API_KEY"):
+                client.complete([{"role": "user", "content": "测试"}], [])
+
     def test_default_deepseek_tool_request_keeps_key_on_server(self):
         captured = []
         def fake_urlopen(request, timeout):
@@ -164,6 +173,49 @@ class DeepSeekAdapterTest(unittest.TestCase):
         self.assertEqual(payload["thinking"], {"type": "disabled"})
         self.assertEqual(reply["content"], "先观察 PAD 列。")
         self.assertNotIn("test-secret", request.data.decode())
+        self.assertEqual(request.get_header("Authorization"), "Bearer test-secret")
+
+    def test_custom_compatible_endpoint_does_not_send_deepseek_thinking_flag(self):
+        captured = []
+
+        def fake_urlopen(request, timeout):
+            captured.append(json.loads(request.data))
+            return io.BytesIO(json.dumps({"choices": [{"message": {"content": "收到。"}}]}).encode())
+
+        with patch.dict(os.environ, {
+            "NLP_AGENT_API_KEY": "test-secret",
+            "NLP_AGENT_BASE_URL": "https://example.test/v1/",
+            "NLP_AGENT_MODEL": "local-model",
+        }, clear=True), patch("lab.agent.urlopen", fake_urlopen):
+            client = CompatibleChatClient()
+            client.complete([{"role": "user", "content": "测试"}], [])
+
+        self.assertNotIn("thinking", captured[0])
+        self.assertEqual(captured[0]["model"], "local-model")
+
+    def test_http_error_is_sanitized(self):
+        error = HTTPError("https://api.deepseek.com/chat/completions", 401, "Unauthorized", {}, io.BytesIO(b"secret provider body"))
+        with patch.dict(os.environ, {"NLP_AGENT_API_KEY": "test-secret"}, clear=True), \
+                patch("lab.agent.urlopen", side_effect=error):
+            with self.assertRaisesRegex(AgentProviderError, "HTTP 401") as raised:
+                CompatibleChatClient().complete([{"role": "user", "content": "测试"}], [])
+        self.assertNotIn("secret provider body", str(raised.exception))
+
+    def test_network_failure_is_sanitized(self):
+        with patch.dict(os.environ, {"NLP_AGENT_API_KEY": "test-secret"}, clear=True), \
+                patch("lab.agent.urlopen", side_effect=URLError("connection details")):
+            with self.assertRaisesRegex(AgentProviderError, "无法取得有效的模型回复") as raised:
+                CompatibleChatClient().complete([{"role": "user", "content": "测试"}], [])
+        self.assertNotIn("connection details", str(raised.exception))
+
+    def test_malformed_provider_response_is_rejected(self):
+        def fake_urlopen(request, timeout):
+            return io.BytesIO(json.dumps({"choices": []}).encode())
+
+        with patch.dict(os.environ, {"NLP_AGENT_API_KEY": "test-secret"}, clear=True), \
+                patch("lab.agent.urlopen", fake_urlopen):
+            with self.assertRaisesRegex(AgentProviderError, "无法取得有效的模型回复"):
+                CompatibleChatClient().complete([{"role": "user", "content": "测试"}], [])
 
     def test_plain_feedback_request_omits_tool_fields(self):
         captured = []
@@ -176,6 +228,31 @@ class DeepSeekAdapterTest(unittest.TestCase):
                 client.complete([{"role": "user", "content": "如何检查？"}], [])
         self.assertNotIn("tools", captured[0])
         self.assertNotIn("tool_choice", captured[0])
+
+
+class EvidenceGuidanceTest(unittest.TestCase):
+    def test_each_registered_lesson_adds_model_specific_guidance(self):
+        class CapturingClient:
+            configured = True
+
+            def __init__(self):
+                self.messages = []
+
+            def complete(self, messages, tools):
+                self.messages.append(messages)
+                return {"role": "assistant", "content": "先观察一项真实证据。"}
+
+        for model, lessons in EVIDENCE_LESSONS.items():
+            for lesson in lessons:
+                with self.subTest(model=model, lesson=lesson):
+                    client = CapturingClient()
+                    result = EvidenceExperimentAgent(client).ask(
+                        model, lesson, "aabb" if model == "grammar" else "这家店很好",
+                        {"browser": "untrusted"}, {"verified": True}, "请给我一个观察提示")
+                    self.assertTrue(result["reply"])
+                    system = client.messages[0][0]["content"]
+                    self.assertIn(f"当前模型是 {model}", system)
+                    self.assertIn(f"实验主题是 {lesson}", system)
 
 
 if __name__ == "__main__":
