@@ -64,7 +64,11 @@
       out += `<g class="rnn-time-column ${active ? 'is-selected' : ''}" data-rnn-index="${index}" tabindex="0" role="button" aria-label="时间步 ${index}，词元 ${token}"><rect class="rnn-column-hit" x="${x - 8}" y="${top + 6}" width="${cellW + 16}" height="271" rx="12"/><text class="rnn-time-label" x="${x + cellW / 2}" y="${top + 22}">t=${index}</text>`;
       out += `<rect class="rnn-token-node" x="${x}" y="${chainY}" width="${cellW}" height="42" rx="10"/><text class="rnn-token-node-title" x="${x + cellW / 2}" y="${chainY + 18}">${token}</text><text class="rnn-token-node-sub" x="${x + cellW / 2}" y="${chainY + 33}">xₜ · ID ${step.token_id}</text>`;
       out += `<path class="rnn-flow-link input-link" d="M${x + cellW / 2} ${chainY + 42} L${x + cellW / 2} ${stateY - 8}"/><rect class="rnn-state-node-compact" x="${x}" y="${stateY}" width="${cellW}" height="52" rx="10"/><text class="rnn-state-title" x="${x + cellW / 2}" y="${stateY + 20}">hₜ</text><text class="rnn-state-sub" x="${x + cellW / 2}" y="${stateY + 37}">‖hₜ‖ ${hiddenNorm}</text>`;
-      out += `<path class="rnn-flow-link state-link" d="M${x + cellW / 2} ${stateY + 52} L${x + cellW / 2} ${outputY - 7}"/><rect class="rnn-output-node-compact" x="${x + 10}" y="${outputY}" width="${cellW - 20}" height="34" rx="8"/><text class="rnn-output-text" x="${x + cellW / 2}" y="${outputY + 21}">ŷₜ · ${index === lastIndex ? '句末输出' : '传递'}</text>`;
+      if (index === lastIndex) {
+        out += `<path class="rnn-flow-link state-link" d="M${x + cellW / 2} ${stateY + 52} L${x + cellW / 2} ${outputY - 7}"/><rect class="rnn-output-node-compact" x="${x + 10}" y="${outputY}" width="${cellW - 20}" height="34" rx="8"/><text class="rnn-output-text" x="${x + cellW / 2}" y="${outputY + 21}">句末表示 h_T</text>`;
+      } else {
+        out += `<text class="rnn-state-sub" x="${x + cellW / 2}" y="${outputY + 21}">隐藏态传向下一步</text>`;
+      }
       if (index < lastIndex) { const nextX = left + (index + 1) * col, showLabel = index === 0 || (index + 1) % 4 === 0; out += `<path class="rnn-flow-link memory-link" d="M${x + cellW} ${stateY + 26} C${x + cellW + 28} ${stateY + 26} ${nextX - 28} ${stateY + 26} ${nextX} ${stateY + 26}"><title>循环传递：hₜ → hₜ₊₁；‖Wₕhₜ+bₕ‖ ${stateLinearNorm}</title></path>${showLabel ? `<text class="rnn-edge-label" x="${x + col / 2}" y="${stateY - 9}">hₜ → hₜ₊₁</text>` : ''}`; }
       out += `<title>时间步 ${index}：${token}；‖xₜ‖ ${inputNorm}；输入项 ${inputLinearNorm}；循环项 ${stateLinearNorm}；候选状态 ${candidateNorm}；前状态范数 ${prevNorm}；当前状态范数 ${hiddenNorm}</title></g>`;
     });

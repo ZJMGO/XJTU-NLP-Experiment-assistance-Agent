@@ -21,6 +21,24 @@
   const header = document.querySelector('header.model-topbar, header.site-header, header.topbar, header.models-topbar, header.experiments-topbar');
   if (!header) return;
   header.classList.add('model-topbar');
+  // Account status, AI settings and wrapping can all change the sticky header
+  // after this script runs. Keep sidebars and lesson anchors below its real
+  // height instead of guessing a different offset for each viewport.
+  let headerHeight = 0;
+  const updateHeaderHeight = () => {
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    if (height > 0 && height !== headerHeight) {
+      headerHeight = height;
+      document.documentElement.style.setProperty('--visual-header-height', `${height}px`);
+    }
+  };
+  updateHeaderHeight();
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(updateHeaderHeight).observe(header);
+  } else {
+    new MutationObserver(updateHeaderHeight).observe(header, { childList: true, subtree: true, characterData: true });
+  }
+  window.addEventListener('resize', updateHeaderHeight, { passive: true });
   // Catalog pages keep their own short, global navigation. They still opt into
   // the shared header grid so the brand, actions, theme and AI settings align
   // with the model pages without inventing a model-version strip.

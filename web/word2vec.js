@@ -278,11 +278,11 @@
     const box = $(`w2v-${kind}-neighbors`);
     if (!rows.length) { box.innerHTML = '<p>当前词在训练词表外，或没有返回近邻。</p>'; return; }
     const scores = rows.map(item => num(item.similarity ?? item.score));
-    const min = Math.min(...scores), max = Math.max(...scores), range = max - min;
-    box.innerHTML = rows.map((item,index) => {
+    box.innerHTML = '<p>余弦相似度 · 固定范围 −1 至 +1，中线为 0</p>' + rows.map((item,index) => {
       const score = scores[index];
-      const width = range ? 34 + (score - min) / range * 66 : 78;
-      return `<div class="w2v-neighbor-row"><span class="w2v-neighbor-word" title="${esc(wordOf(item))}">${esc(wordOf(item))}</span><span class="w2v-neighbor-track"><i style="width:${width.toFixed(1)}%"></i></span><span class="w2v-neighbor-score">${fmt(score)}</span></div>`;
+      const cosine = Math.max(-1, Math.min(1, score));
+      const width = Math.abs(cosine) * 50, left = cosine < 0 ? 50 - width : 50;
+      return `<div class="w2v-neighbor-row"><span class="w2v-neighbor-word" title="${esc(wordOf(item))}">${esc(wordOf(item))}</span><span class="w2v-neighbor-track" style="position:relative" role="img" aria-label="余弦相似度 ${fmt(score)}，范围负一至正一"><i style="position:absolute;left:${left.toFixed(1)}%;width:${width.toFixed(1)}%;min-width:0"></i><span aria-hidden="true" style="position:absolute;left:50%;top:0;height:100%;border-left:1px solid #7d9298"></span></span><span class="w2v-neighbor-score">${fmt(score)}</span></div>`;
     }).join('');
   }
   function sampleMarkup(kind, sample) {

@@ -3,7 +3,7 @@
 :root {
   --visual-page-width: 1600px;
   --visual-gutter: 28px;
-  --visual-header-offset: 88px;
+  --visual-header-offset: calc(var(--visual-header-height, 112px) + 16px);
   --visual-canvas: #f7f9fc;
   --visual-surface: #fff;
   --visual-soft: #f2f5fa;
@@ -64,6 +64,8 @@ html[data-theme] body.home-page {
 }
 .model-experiment *, .model-experiment *::before, .model-experiment *::after { box-sizing: border-box; }
 .model-experiment :is(button, input, select, textarea) { font-family: inherit; }
+:is(.model-experiment, .home-page) .agent-message { min-width: 0; }
+:is(.model-experiment, .home-page) .agent-message p { overflow-wrap: anywhere; }
 html[data-theme] :is(.home-topbar, .rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar, .models-topbar) {
   position: sticky;
   top: 0;
@@ -370,13 +372,12 @@ html[data-theme] :is(.bpe-main, .ngram-main, .w2v-main, .em-main, .bert-main, .r
 
 /* Every model uses the same brand, picker and action slots. Keep the picker
    independent of model names, optional page links and asynchronous login UI. */
-.model-experiment { --visual-header-offset: 88px; }
 html[data-theme] .model-topbar {
   position: sticky;
   top: 0;
   z-index: 60;
   display: grid;
-  grid-template-columns: 220px 248px minmax(0, 1fr) auto auto;
+  grid-template-columns: 220px 248px minmax(0, 1fr);
   align-items: center;
   justify-content: normal;
   gap: 8px 16px;
@@ -439,7 +440,7 @@ html[data-theme] .model-topbar > .workbench-model-picker {
   margin: 0;
 }
 html[data-theme] header.site-header.model-topbar {
-  grid-template-columns: 220px 248px minmax(0, 1fr) auto auto;
+  grid-template-columns: 220px 248px minmax(0, 1fr);
 }
 html[data-theme] .legacy-page-intro {
   max-width: var(--visual-page-width);
@@ -490,25 +491,40 @@ html[data-theme] .model-topbar .course-picker-toggle {
 .model-topbar .course-picker-toggle strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 html[data-theme] .model-topbar > .model-topbar-actions {
   display: flex;
-  grid-column: 4;
-  grid-row: 1;
+  grid-column: 1 / -1;
+  grid-row: 2;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
   gap: 8px;
   width: auto;
+  max-width: 100%;
+  min-width: 0;
   margin: 0;
+  padding-bottom: 3px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
-html[data-theme] .model-topbar > .session-control { grid-column: 5; grid-row: 1; justify-self: end; }
+html[data-theme] .model-topbar > .model-topbar-actions > * { flex: 0 0 auto; }
+html[data-theme] .model-topbar > .session-control { grid-column: 3; grid-row: 1; justify-self: end; max-width: 100%; }
 html[data-theme] .model-topbar > .home-links {
-  grid-column: 3;
-  grid-row: 1;
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: flex;
   flex-wrap: nowrap;
-  justify-content: flex-end;
-  gap: 2px;
+  justify-content: flex-start;
+  gap: 8px;
   width: auto;
+  max-width: 100%;
+  min-width: 0;
   margin: 0;
+  padding-bottom: 3px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
+html[data-theme] .model-topbar > .home-links > * { flex: 0 0 auto; }
 html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a {
   display: inline-flex;
   align-items: center;
@@ -528,75 +544,27 @@ html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a:hover {
 .model-topbar a:focus-visible, .models-nav a:focus-visible { outline: 2px solid #7d9ed8; outline-offset: 2px; }
 .course-picker-panel { scrollbar-gutter: stable; }
 
-@media (max-width: 1440px) {
-  .home-page { --visual-header-offset: 144px; }
-  html[data-theme] .model-topbar > .home-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
-  /* Workbench and legacy model pages have no home-links slot. Keep their
-     action/version navigation on its own row so the session control cannot
-     push the final link outside the viewport. */
-  html[data-theme] .model-topbar > .model-topbar-actions:not(.home-links) {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: flex-start;
-    min-width: 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding-bottom: 2px;
-  }
-  html[data-theme] .model-topbar > .model-topbar-actions:not(.home-links) > * { flex: 0 0 auto; }
-  html[data-theme] .model-topbar > .session-control { grid-column: 2; grid-row: 1; }
+/* Anchors and sticky lesson rails share the measured header height. */
+html[data-theme] :is(.workbench-sidebar, .rnn-lab-sidebar, .experiment-nav, .guide-side, .guide-rail, .lesson-toc, .grammar-toc, .sequence-lesson-nav) {
+  top: var(--visual-header-offset);
 }
-@media (max-width: 900px) {
-  .model-experiment { --visual-header-offset: 168px; }
-  .home-page { --visual-header-offset: 210px; }
-  html[data-theme] .model-topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
-    padding: 10px var(--visual-gutter);
-  }
-  html[data-theme] .model-topbar > .model-topbar-actions {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding-bottom: 2px;
-  }
-  html[data-theme] .model-topbar > .model-topbar-actions > * { flex: 0 0 auto; }
-  html[data-theme] .model-topbar > .session-control { grid-column: 2; }
-  html[data-theme] .model-topbar > .course-picker { grid-column: 1 / -1; grid-row: 2; }
-  html[data-theme] .model-topbar > .model-nav-picker-slot,
-  html[data-theme] .model-topbar > .workbench-model-picker { grid-column: 1 / -1; grid-row: 2; }
-  html[data-theme] header.site-header.model-topbar { grid-template-columns: minmax(0,1fr) auto; }
-  html[data-theme] .model-topbar > .home-links {
-    grid-column: 1 / -1;
-    grid-row: 4;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-  }
-  .model-topbar .home-links a { flex: 0 0 auto; }
+html[data-theme] :is(.home-page .agent-shell, .lesson-shell, .lesson-section, .grammar-lesson, .grammar-lesson-section, .grammar-agent) {
+  scroll-margin-top: var(--visual-header-offset);
 }
 
-/* At notebook widths the brand, picker and version links no longer fit in a
-   single row. Stack the shared header before clipping can occur, while
-   keeping the same order used by the narrow-screen layout. */
-@media (min-width: 901px) and (max-width: 1120px) {
+/* All model pages keep version links on their own bounded row, including
+   wide desktops. This also covers Transformer's longer list of old versions.
+   At notebook widths, give the model picker another full-width row. */
+@media (max-width: 1120px) {
   html[data-theme] .model-topbar {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     padding: 10px var(--visual-gutter);
   }
-  html[data-theme] .model-topbar > .model-topbar-actions {
+  html[data-theme] .model-topbar > :is(.model-topbar-actions, .home-links) {
     grid-column: 1 / -1;
     grid-row: 3;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding-bottom: 2px;
   }
-  html[data-theme] .model-topbar > .model-topbar-actions > * { flex: 0 0 auto; }
   html[data-theme] .model-topbar > .session-control { grid-column: 2; grid-row: 1; }
   html[data-theme] .model-topbar > .course-picker,
   html[data-theme] .model-topbar > .model-nav-picker-slot,
@@ -605,12 +573,6 @@ html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a:hover {
     grid-row: 2;
   }
   html[data-theme] header.site-header.model-topbar { grid-template-columns: minmax(0, 1fr) auto; }
-  html[data-theme] .model-topbar > .home-links {
-    grid-column: 1 / -1;
-    grid-row: 4;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-  }
 }
 @media (max-width: 540px) {
   html[data-theme] .model-topbar .model-topbar-brand small { display: none; }
@@ -621,7 +583,6 @@ html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a:hover {
 }
 
 @media (max-width: 1100px) {
-  :root { --visual-header-offset: 144px; }
   html[data-theme] :is(.bpe-lesson-layout, .ngram-lesson-layout, .w2v-lesson-layout, .em-lesson-layout, .bert-lesson-layout) { grid-template-columns: 1fr; gap: 24px; }
   html[data-theme] :is(.bpe-lesson-toc, .ngram-lesson-toc, .w2v-lesson-toc, .em-lesson-toc, .bert-lesson-toc) { position: static; display: flex; flex-wrap: wrap; }
 }
@@ -629,7 +590,7 @@ html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a:hover {
   html[data-theme] :is(.rnn-workspace, .bpe-workspace, .ngram-workspace, .w2v-sample-workspace, .em-workspace) { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
-  :root { --visual-gutter: 14px; --visual-header-offset: 120px; }
+  :root { --visual-gutter: 14px; }
   html[data-theme] :is(.home-topbar, .rnn-topbar, .bpe-topbar, .ngram-topbar, .w2v-topbar, .em-topbar, .bert-topbar) { gap: 8px; padding: 10px var(--visual-gutter); }
   html[data-theme] :is(.hero, .rnn-hero, .bpe-hero, .ngram-hero, .w2v-hero, .em-hero, .bert-hero, .models-hero) { display: block; margin-bottom: 20px; }
   html[data-theme] :is(.hero, .rnn-hero, .bpe-hero, .ngram-hero, .w2v-hero, .em-hero, .bert-hero, .models-hero) h1 { font-size: 27px; line-height: 1.4; }
@@ -649,12 +610,32 @@ html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a:hover {
    at desktop widths instead of inheriting the multi-row model-page layout. */
 @media (min-width: 901px) {
   html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
+  html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar > .model-topbar-brand { grid-column: 1; grid-row: 1; }
   html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar > .model-topbar-actions {
     grid-column: 2;
     grid-row: 1;
     overflow: visible;
     padding-bottom: 0;
+  }
+  html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar > .session-control {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+@media (max-width: 900px) {
+  html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar > .model-topbar-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+  html[data-theme] :is(.models-topbar, .experiments-topbar).model-topbar > .session-control {
+    grid-column: 2;
+    grid-row: 1;
   }
 }

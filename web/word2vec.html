@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/agent.css?v=1">
   <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=5">
+  <link rel="stylesheet" href="/visual-shell.css?v=6">
   <script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=2"></script>
 </head>
@@ -57,9 +57,9 @@
     <section class="w2v-lesson" id="w2v-lesson" aria-label="Word2Vec 课程讲解与实验"><div class="w2v-lesson-heading"><div><div class="w2v-eyebrow">READ · TRAIN · COMPARE</div><h2>从词共现理解分布式表示</h2><p>观察预测目标如何组织监督信号，再核对损失和近邻词的变化。</p></div><a href="#w2v-sample-workspace">↑ 返回训练样例</a></div><div class="w2v-lesson-layout"><nav class="w2v-lesson-toc" aria-label="课程目录"><strong>本节目录</strong><a href="#w2v-overview">01 · 分布式假设</a><a href="#w2v-objectives">02 · 两种目标</a><a href="#w2v-embeddings">03 · 词向量近邻</a><a href="#w2v-experiment">04 · 窗口对照</a></nav><div class="w2v-lesson-content"><section class="w2v-lesson-section" id="w2v-overview"><div class="w2v-section-number">01 / DISTRIBUTIONAL HYPOTHESIS</div><h3>上下文如何提供词义线索？</h3><p>分布式假设认为，经常出现在相似上下文中的词，可能具有相近的用法。Word2Vec 将每个词映射为可训练向量，让预测上下文的任务塑造这些表示。</p><div class="w2v-concept-flow"><span>词级语料</span><b>→</b><span>上下文窗口</span><b>→</b><span>预测任务</span><b>→</b><span>稠密向量</span></div><div class="w2v-live-strip"><span>本次配置</span><strong id="w2v-lesson-config">等待训练</strong><span id="w2v-lesson-corpus">使用当前输入构造词级样本</span></div></section><section class="w2v-lesson-section" id="w2v-objectives"><div class="w2v-section-number">02 / TRAINING OBJECTIVES</div><h3>CBOW 与 Skip-gram 监督谁？</h3><p>CBOW 汇总上下文来预测中心词；Skip-gram 以中心词为条件，分别预测周围词。它们使用相同窗口，却形成方向相反、样本组织不同的目标。</p><div class="w2v-objective-formulas"><div><small>CBOW · 聚合上下文</small><code>h = average(v(context))</code><code>P(center | context)</code></div><div><small>Skip-gram · 展开目标</small><code>h = v(center)</code><code>Σ log P(context | center)</code></div></div><div class="w2v-observe"><b>动手观察</b><p id="w2v-lesson-sample">选择一个位置，核对两个任务共享的中心词与上下文词。</p><button type="button" data-w2v-jump="w2v-sample-workspace">查看当前样例 ↗</button></div></section><section class="w2v-lesson-section" id="w2v-embeddings"><div class="w2v-section-number">03 / EMBEDDING SPACE</div><h3>近邻词说明什么？</h3><p>近邻按当前训练向量的相似度排序，可以揭示语料中学到的共现结构。小语料、随机初始化和有限训练会让近邻不稳定；相似度不是词典释义。</p><div class="w2v-embedding-note"><span>向量空间证据</span><strong>余弦相似度 · 同模型内比较</strong><small>CBOW 与 Skip-gram 的分数分别来自各自训练出的向量空间，不能直接横向比较绝对值。</small></div></section><section class="w2v-lesson-section w2v-experiment-section" id="w2v-experiment"><div class="w2v-section-number">04 / CONTROLLED EXPERIMENT</div><h3>窗口大小如何影响学到的表示？</h3><p>保持词级文本与训练轮数不变，只调整上下文窗口并重新训练。较窄窗口强调局部搭配，较宽窗口纳入更多共现信息。</p><div class="w2v-experiment-controls"><label>对照窗口<select id="w2v-compare-window"><option value="1">±1</option><option value="2" selected>±2</option><option value="3">±3</option></select></label><button id="w2v-compare-run" type="button">运行窗口对照</button></div><div id="w2v-compare-status" class="w2v-compare-status" role="status">完成一次训练后运行对照。</div><div id="w2v-compare-results" class="w2v-compare-results" aria-live="polite" hidden></div></section></div></div></section>
     <footer>本页使用 CCSD 均衡抽样评论语料，并通过 jieba 进行词级切分来演示 Word2Vec 的 CBOW 与 Skip-gram。近邻只描述当前训练设置下的向量关系，不应与按字切分的序列分类结果直接比较。</footer>
   </main>
-  <script src="/word2vec.js?v=2"></script>
+  <script src="/word2vec.js?v=3"></script>
   <script src="/course-map.js?v=6"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=4"></script>
+  <script src="/model-navigation.js?v=5"></script>
 </body>
 </html>

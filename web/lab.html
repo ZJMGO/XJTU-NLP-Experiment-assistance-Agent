@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/main.css">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=3">
-<link rel="stylesheet" href="/visual-shell.css?v=5">
+<link rel="stylesheet" href="/visual-shell.css?v=6">
   <script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=2"></script>
 </head>
@@ -100,6 +100,6 @@ $('train').onclick=async()=>{const epochs=+$('epochs').value,learning_rate=+$('l
 (async()=>{try{state.meta=await api('/api/meta');$('example').innerHTML=state.meta.examples.map((x,i)=>`<option value="${i}">${esc(x.title)}</option>`).join('');$('example').onchange=()=>{updateExamplePreview();$('open-graph').disabled=true};updateExamplePreview();history(state.meta.history);experimentTable(state.meta.experiments);flow();await run()}catch(e){$('status').textContent=e.message}})();
 </script>
 <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=4"></script>
+  <script src="/model-navigation.js?v=5"></script>
 </body>
 </html>

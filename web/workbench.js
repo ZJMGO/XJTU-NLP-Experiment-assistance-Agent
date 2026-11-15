@@ -7,11 +7,12 @@
     transformer: {
       title: '单个词语变化后，Transformer 的分类概率怎样变化？', kind: 'TRANSFORMER ENCODER',
       question: '固定当前账号的 checkpoint 和推理流程，只更换一句评论中的一个词。观察模型输出是否变化，并区分“预测变化”与“变化原因”的证据。',
-      fixed: '同一账号权重、词元规则、padding mask 与分类头', variable: '输入文本中的一个词语', evidence: '有效词元、三类概率及 mask 有无对照',
+      fixed: '同一账号权重、词元规则、注意力观察头与分类头', variable: '输入文本中的一个词语', evidence: '有效词元、三类概率及有 / 无 mask 的查询注意力行',
       task: '请让两句文本只相差一个词或短语，再比较各自的实际概率。',
       fields: [
         {id:'text', label:'评论文本', type:'text', a:'外观好看但电池不耐用', b:'外观难看但电池不耐用', hint:'两句只更换一个表达；每句最多 48 个汉字。'},
-        {id:'contrast', label:'对照方式', type:'info', text:'服务端对每句话都会返回使用 padding mask 与不使用 mask 的真实分类概率。'},
+        {id:'head', label:'固定注意力观察头', type:'select', shared:true, a:0, options:[[0,'头 0'],[1,'头 1']], hint:'两侧查看同一个头；只选择已有 trace 的切片，不改变模型计算。'},
+        {id:'contrast', label:'对照方式', type:'info', text:'服务端对每句话都会返回有 / 无 key padding mask 的真实注意力与分类概率；池化始终排除 PAD。'},
       ], api:'/api/trace', oldPage:'/', oldLabel:'打开当前 Transformer 结构讲解'
     },
     bpe: {
@@ -177,7 +178,7 @@
     return null;
   }
   const lessonNotes = {
-    transformer:{formula:'Encoder 将词元与位置表示转换为上下文状态，分类头输出三类概率。Padding mask 控制哪些位置参与注意力。',prompt:'引用同一类别在 A / B 中的概率、有效词元数，以及有 / 无 padding mask 的实际差异。',transfer:['屏幕清晰但电池不耐用','屏幕模糊但电池不耐用']},
+    transformer:{formula:'Encoder 将词元与位置表示转换为上下文状态，分类头输出三类概率。Key padding mask 遮挡 PAD 的 key 列；池化始终排除 PAD，注意力权重不是分类的因果归因。',prompt:'记录查询词元索引与头编号，引用 A / B 的同一类别概率、某个 key 的有 / 无 mask 权重及 PAD 注意力总和。无 PAD 时请说明这一限制。',transfer:['屏幕清晰但电池不耐用','屏幕模糊但电池不耐用']},
     bpe:{formula:'BPE 每轮统计训练序列中的相邻符号对，合并最高频对；学到的规则再依次应用到输入。合并不等于理解词义。',prompt:'写出至少一条实际合并规则、应用前后的 token 或序列长度；如果没有应用合并，也记录这个结果。',transfer:['这家酒店的环境很好']},
     embedding:{formula:'输入表示 xᵢ = TokenEmbedding(tokenᵢ) + PositionEmbedding(positionᵢ)。固定词元后，改变位置只改变第二项。',prompt:'选择一个词元，引用同一维的词向量、位置向量和相加值，说明 A / B 哪项相同、哪项变化。',transfer:['屏幕清晰但是电池很差']},
     word2vec:{formula:'CBOW：上下文 → 中心词；Skip-gram：中心词 → 上下文。窗口决定训练样本，损失是当前小语料训练目标，不是通用语义质量。',prompt:'引用窗口、CBOW / Skip-gram 样本数、至少一条对齐样本，以及损失轨迹中的具体数值。',transfer:[]},
@@ -225,40 +226,103 @@
   function metricCard(label, value, detail='') {
     return `<article class="evidence-card"><small>${esc(label)}</small><strong>${esc(value)}</strong><p>${esc(detail)}</p></article>`;
   }
-  function barsHTML(items, labelKey, valueKey) {
+  function barsHTML(items, labelKey, valueKey, fixedScale) {
     const max = Math.max(...items.map(item => Number(item[valueKey]) || 0), 0.000001);
-    const scale = max <= 1 ? 1 : max;
-    return `<div class="metric-bars">${items.map(item => `<div class="metric-bar-row"><span title="${esc(item[labelKey])}">${esc(item[labelKey])}</span><i><b style="width:${Math.max(0,Number(item[valueKey]) / scale * 100)}%"></b></i><strong>${Number(item[valueKey]).toFixed(4)}</strong></div>`).join('')}</div>`;
+    const scale = Number.isFinite(fixedScale) && fixedScale > 0 ? fixedScale : (max <= 1 ? 1 : max);
+    return `<div class="metric-bars">${items.map(item => `<div class="metric-bar-row"><span title="${esc(item[labelKey])}">${esc(item[labelKey])}</span><i><b style="width:${Math.max(0,Math.min(100,Number(item[valueKey]) / scale * 100))}%"></b></i><strong>${Number(item[valueKey]).toFixed(4)}</strong></div>`).join('')}</div>`;
   }
-  function lossHTML(values,name) {
-    if(!values?.length)return '';
-    const min=Math.min(...values),max=Math.max(...values),range=max-min||1;
-    const points=values.map((value,index)=>`${8+index/Math.max(1,values.length-1)*264},${62-(value-min)/range*48}`).join(' ');
-    return `<div class="loss-series"><b>${esc(name)}</b><svg viewBox="0 0 280 76" role="img" aria-label="${esc(name)} ${values.length} 轮损失，从 ${Number(values[0]).toFixed(4)} 到 ${Number(values.at(-1)).toFixed(4)}"><line x1="8" y1="64" x2="272" y2="64" stroke="currentColor" opacity=".15"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>第 1 轮 ${Number(values[0]).toFixed(4)} → 第 ${values.length} 轮 ${Number(values.at(-1)).toFixed(4)}</span><small>纵轴区间 ${min.toFixed(4)}–${max.toFixed(4)}；完整逐轮数据见 JSON</small></div>`;
+  function word2vecLossRange(...traces) {
+    const values=traces.flatMap(trace=>Object.values(trace?.loss_history || {}).flat()).map(Number).filter(Number.isFinite);
+    return {min:0,max:Math.max(0,...values) || 1};
+  }
+  function lossHTML(values,name,axis) {
+    const data=(values || []).map(Number).filter(Number.isFinite);
+    if(!data.length)return '';
+    const min=axis?.min ?? Math.min(...data),max=axis?.max ?? Math.max(...data),range=max-min||1;
+    const points=data.map((value,index)=>`${8+index/Math.max(1,data.length-1)*264},${62-(value-min)/range*48}`).join(' ');
+    return `<div class="loss-series"><b>${esc(name)}</b><svg viewBox="0 0 280 76" role="img" aria-label="${esc(name)} ${data.length} 轮损失，从 ${data[0].toFixed(4)} 到 ${data.at(-1).toFixed(4)}，纵轴 ${min.toFixed(4)} 至 ${max.toFixed(4)}"><line x1="8" y1="64" x2="272" y2="64" stroke="currentColor" opacity=".15"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2"/>${data.length===1?`<circle cx="8" cy="${62-(data[0]-min)/range*48}" r="2" fill="currentColor"/>`:''}</svg><span>第 1 轮 ${data[0].toFixed(4)} → 第 ${data.length} 轮 ${data.at(-1).toFixed(4)}</span><small>纵轴区间 ${min.toFixed(4)}–${max.toFixed(4)}；${axis?'本次 A/B 与两种训练目标共用此刻度；':''}完整逐轮数据见 JSON</small></div>`;
+  }
+  function transformerValidPositions(trace) {
+    const tokens=trace?.tokens || [];
+    return tokens.flatMap((token,index)=>{
+      const valid=Array.isArray(trace.valid) ? Boolean(trace.valid[index]) : (Number.isFinite(trace.input?.valid_length) ? index<trace.input.valid_length : token!=='<PAD>');
+      return valid ? [index] : [];
+    });
+  }
+  function transformerCommonPositions(traceA,traceB) {
+    const b=new Set(transformerValidPositions(traceB));
+    return transformerValidPositions(traceA).filter(index=>b.has(index));
+  }
+  function transformerAttentionHTML(trace,position,head) {
+    const masked=trace.masked?.attention?.weights?.[head]?.[position],unmasked=trace.unmasked?.attention?.weights?.[head]?.[position];
+    if(!Array.isArray(masked) || !Array.isArray(unmasked) || !masked.length || masked.length!==unmasked.length || masked.length!==trace.tokens?.length || ![...masked,...unmasked].every(Number.isFinite))return '<p class="visual-caption">本次 trace 未包含所选头完整的有 / 无 mask 注意力行；请查看已有类别概率及 JSON。</p>';
+    const valid=new Set(transformerValidPositions(trace)),effective=[],padding=[];
+    trace.tokens.forEach((token,index)=>(valid.has(index)?effective:padding).push(index));
+    const compare=indices=>indices.map(index=>`<div><p class="visual-caption">key ${index} · ${esc(trace.tokens[index])} · ${valid.has(index)?'有效词元':'PAD'}</p>${barsHTML([{label:'有 mask',value:masked[index]},{label:'无 mask',value:unmasked[index]}],'label','value',1)}</div>`).join('');
+    const padMass=[{label:'有 mask',value:padding.reduce((sum,index)=>sum+masked[index],0)},{label:'无 mask',value:padding.reduce((sum,index)=>sum+unmasked[index],0)}];
+    return `<p class="visual-caption">查询位置 ${position}「${esc(trace.tokens[position])}」· 头 ${head}（索引从 0 开始）。所有条形固定按 0–1 显示；数值来自本次前向计算。</p>${compare(effective)}${padding.length?`<p class="visual-caption">${padding.length} 个 PAD key 的注意力总和（逐项四舍五入后求和）</p>${barsHTML(padMass,'label','value',1)}<details class="raw-trace"><summary>展开各 PAD key 的权重</summary>${compare(padding)}</details>`:'<p class="visual-caption">本输入没有 PAD key，不能据此声称观察到了 padding 遮挡效果。</p>'}<p class="visual-caption">mask 只遮挡 PAD 的 key 列；两条分支的分类池化始终排除 PAD。注意力权重不是最终分类的因果归因。</p>`;
   }
   function selectedPositionHTML(traceA,traceB) {
-    const count=Math.min(traceA.tokens?.length || 0,traceB.tokens?.length || 0);
-    return `<div class="trace-selector"><label for="evidence-position">观察位置</label><select id="evidence-position">${Array.from({length:count},(_,index)=>`<option value="${index}" ${index===Number(state.position||0)?'selected':''}>${index} · A「${esc(traceA.tokens[index])}」 / B「${esc(traceB.tokens[index])}」</option>`).join('')}</select><span>选定位置与证据说明会写入报告</span></div>`;
+    const count=Math.min(traceA.tokens?.length || 0,traceB.tokens?.length || 0),positions=modelId==='transformer'?transformerCommonPositions(traceA,traceB):Array.from({length:count},(_,index)=>index);
+    if(!positions.length)return '';
+    return `<div class="trace-selector"><label for="evidence-position">${modelId==='transformer'?'有效查询位置':'观察位置'}</label><select id="evidence-position">${positions.map(index=>`<option value="${index}" ${index===Number(state.position||0)?'selected':''}>${index} · A「${esc(traceA.tokens[index])}」 / B「${esc(traceB.tokens[index])}」</option>`).join('')}</select><span>${modelId==='transformer'?'只列 A/B 均有效的位置；':''}选定位置与证据说明会写入报告</span></div>`;
+  }
+  function bpeProcessHTML(trace, limit=8) {
+    // Applied-rule summaries contain counts; only steps contain input snapshots.
+    const steps=(trace.steps || []).filter(step=>Array.isArray(step.pair));
+    const initial=trace.initial_tokens || trace.steps?.[0]?.tokens || [];
+    const process=steps.slice(0,limit).map(step=>`<div><small>学习规则 #${esc(step.rank)} · 训练频次 ${esc(step.training_count)} · 输入相邻频次 ${esc(step.input_count)} · 实际替换 ${esc(step.replacement_count)} 次</small><strong>${esc(step.pair.join(' + '))} → ${esc(step.merged_token)}</strong><span>合并前：${esc((step.tokens_before || []).join(' · '))}</span><span>合并后：${esc((step.tokens || []).join(' · '))}</span></div>`).join('');
+    return `<p class="visual-caption">初始序列</p>${tokensHTML(initial)}<div class="derivation-flow">${process || '<p class="visual-caption">本输入没有应用合并；学到的规则可能没有在此输入中命中。</p>'}</div><p class="visual-caption">最终切分</p>${tokensHTML(trace.tokens)}<p class="visual-caption">学习上限 ${esc(trace.merges)} 条，实际学到 ${trace.learned_merges?.length || 0} 条，本输入应用 ${steps.length} 条；相邻频次包含重叠位置，实际替换按不重叠位置进行。${steps.length>limit?`这里只展开前 ${limit} 条；`:''}完整规则和中间序列见 JSON。</p>`;
+  }
+  function grammarProcessHTML(trace, limit=Infinity) {
+    const form=value=>esc(value === '' ? 'ε' : value ?? '—');
+    const counts=trace.counts || {};
+    // Rejected traces carry a membership check, not a failed derivation.
+    if (!trace.accepted) {
+      const evidence=(trace.steps || []).find(step=>step.evidence_only);
+      return `<div class="derivation-flow"><div><small>待判断的输入串</small><strong>${form(trace.text)}</strong><span>计数 a:${esc(counts.a)} · b:${esc(counts.b)} · c:${esc(counts.c)}</span></div><div><small>成员判断 · 拒绝</small><span>${esc(trace.reason || evidence?.reason || '该输入不属于当前示例语言。')}</span></div></div><p class="visual-caption">服务端返回的是成员检查证据；本次没有接受该输入的产生式推导。</p>`;
+    }
+    const steps=(trace.steps || []).filter(step=>!step.evidence_only && step.rule);
+    const process=steps.slice(0,limit).map((step,index)=>`<div><small>第 ${index+1} 步 · ${esc(step.rule)} · 替换位置 ${esc(step.position)}（从 0 开始）</small><span>替换前</span><strong>${form(step.before)}</strong><span>应用产生式后</span><strong>${form(step.after ?? step.form)}</strong></div>`).join('<i aria-hidden="true">↓</i>');
+    return `<div class="derivation-flow">${process}</div><p class="visual-caption">${steps.length>limit?`这里只展开前 ${limit} 步；完整推导见 JSON。`:'从起始符号逐步应用服务端产生式，最后得到输入串。'} ε 表示空串。只展示有限教学文法的推导。</p>`;
+  }
+  function recurrentProcessHTML(step) {
+    const value=key=>Number(step?.[key]?.[0]);
+    const required=modelId==='lstm'
+      ? ['forget_gate','previous_cell','input_gate','candidate_cell','cell','output_gate','hidden']
+      : ['update_gate','previous_hidden','candidate_hidden','hidden'];
+    if(!required.every(key=>Number.isFinite(value(key))))return '';
+    const f=key=>value(key).toFixed(4);
+    const equation=modelId==='lstm'
+      ? `cₜ[0] = ${f('forget_gate')} × ${f('previous_cell')} + ${f('input_gate')} × ${f('candidate_cell')} ≈ ${f('cell')}；hₜ[0] = ${f('output_gate')} × tanh(${f('cell')}) ≈ ${f('hidden')}`
+      : `hₜ[0] = (1 − ${f('update_gate')}) × ${f('candidate_hidden')} + ${f('update_gate')} × ${f('previous_hidden')} ≈ ${f('hidden')}`;
+    const detail=modelId==='lstm'
+      ? '遗忘门保留旧细胞状态，输入门写入候选内容，输出门决定如何读出新的细胞状态。'
+      : '本实现中更新门 z 越接近 1，保留上一隐藏状态的比例越大；重置门参与服务端的候选状态计算。';
+    return `<p class="sample-equation"><b>维度 0 的更新</b><br>${esc(equation)}</p><p class="visual-caption">${detail} 等式使用 trace 中四位小数近似；完整向量见 JSON。</p>`;
   }
   function renderModelView(traceA, traceB) {
     const cards = [], visuals = [];
     if (modelId === 'transformer') {
+      const positions=transformerCommonPositions(traceA,traceB),head=Number(state.traces?.payloadA?.head || 0);
+      if(!positions.includes(Number(state.position||0)))state.position=positions[0] ?? 0;
       for (const [label, trace] of [['A',traceA],['B',traceB]]) {
         const result = trace.masked || {};
         cards.push(metricCard(`条件 ${label} · 预测`, trace.output?.prediction || '已运行', `有效词元 ${trace.input?.valid_length ?? (trace.tokens||[]).filter(token => token !== '<PAD>').length}`));
         const unmaskedIndex=(trace.unmasked?.probabilities || []).indexOf(Math.max(...(trace.unmasked?.probabilities || [])));
         cards.push(metricCard(`条件 ${label} · 有/无 mask`, `${trace.output?.prediction ?? '—'} / ${trace.labels?.[unmaskedIndex] ?? '—'}`, '两次分类都来自同一权重；这不是因果解释。'));
-        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 输入词元</h3>${tokensHTML(trace.tokens)}</section>`);
+        const validPositions=transformerValidPositions(trace);
         const probs = (result.probabilities || []).map((value,index) => ({label:trace.labels?.[index] ?? `类别 ${index}`, value:Number(value)}));
-        if (probs.length) visuals.push(`<section class="trace-visual"><h3>类别概率</h3>${barsHTML(probs,'label','value')}</section>`);
+        const unmaskedProbs=(trace.unmasked?.probabilities || []).map((value,index)=>({label:trace.labels?.[index] ?? `类别 ${index}`,value:Number(value)}));
+        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 输入、概率与注意力</h3><p class="visual-caption">有效输入词元</p>${tokensHTML(validPositions.map(index=>trace.tokens[index]))}<p class="visual-caption">有效 ${validPositions.length} 个，PAD ${(trace.tokens?.length||0)-validPositions.length} 个；下方注意力对照单独列出 PAD key。</p>${probs.length?`<p class="visual-caption">类别概率 · 有 key padding mask</p>${barsHTML(probs,'label','value',1)}`:''}${unmaskedProbs.length?`<p class="visual-caption">类别概率 · 无 key padding mask</p>${barsHTML(unmaskedProbs,'label','value',1)}`:''}<p class="visual-caption">查询注意力行</p>${transformerAttentionHTML(trace,Number(state.position||0),head)}</section>`);
       }
       const delta = (traceA.masked?.probabilities || []).map((value,index) => ({label:traceA.labels?.[index] || `类别 ${index}`, value:Math.abs(Number(value) - Number(traceB.masked?.probabilities?.[index] || 0))}));
       if (delta.length) visuals.push(`<section class="trace-visual"><h3>A / B 概率绝对差</h3>${barsHTML(delta,'label','value')}</section>`);
     } else if (modelId === 'bpe') {
       for (const [label, trace] of [['A',traceA],['B',traceB]]) {
-        cards.push(metricCard(`条件 ${label} · 序列长度`, `${trace.initial_sequence_length} → ${trace.final_sequence_length}`, `学习规则 ${trace.merges} 次；实际应用 ${trace.applied_merges?.length || 0} 条`));
+        cards.push(metricCard(`条件 ${label} · 序列长度`, `${trace.initial_sequence_length} → ${trace.final_sequence_length}`, `学到 ${trace.learned_merges?.length || 0} 条规则；本输入应用 ${trace.applied_merges?.length || 0} 条`));
         cards.push(metricCard(`条件 ${label} · 训练词表`, trace.vocabulary_size, `输入覆盖 ${trace.unknown_input_symbols?.length ? '有未知符号' : '无未知符号'}`));
-        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 切分与实际合并</h3>${tokensHTML(trace.tokens)}<div class="derivation-flow">${(trace.applied_merges || []).slice(0,8).map(item=>`<div><small>训练中频次 ${esc(item.training_count)} · 本输入替换 ${esc(item.replacement_count ?? item.input_count)} 次</small><strong>${esc((item.pair || []).join(' + '))} → ${esc(item.merged_token || (item.pair || []).join(''))}</strong><span>${esc((item.tokens_before || []).join(' · '))} → ${esc((item.tokens || []).join(' · '))}</span></div>`).join('') || '<p class="visual-caption">本输入没有应用合并；不能据此推断规则未被学习。</p>'}</div><p class="visual-caption">最多展开前 8 条，完整规则和中间序列见 JSON。</p></section>`);
+        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 切分与实际合并</h3>${bpeProcessHTML(trace)}</section>`);
       }
     } else if (modelId === 'embedding') {
       for (const [label, trace] of [['A',traceA],['B',traceB]]) {
@@ -269,9 +333,10 @@
         visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 位置 ${position} 的向量片段</h3>${rows.map(([name,row]) => `<div class="vector-row"><b>${name}</b>${(row || []).slice(0,8).map((value,index) => `<span title="维度 ${index}: ${value}">${Number(value).toFixed(3)}</span>`).join('')}</div>`).join('')}<p class="visual-caption">列为相同的维度 0–7；完整向量见 JSON。验证每列「词向量 + 位置向量 = 相加结果」。</p></section>`);
       }
     } else if (modelId === 'word2vec') {
+      const lossAxis=word2vecLossRange(traceA,traceB);
       for (const [label, trace] of [['A',traceA],['B',traceB]]) {
         cards.push(metricCard(`条件 ${label} · 样本数`, `CBOW ${trace.training_sample_count.cbow} · Skip-gram ${trace.training_sample_count.skipgram}`, `窗口 ${trace.window}；词表 ${trace.vocabulary_size} 项；目标词 ${trace.target_word}`));
-        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 真实逐轮损失</h3>${Object.entries(trace.loss_history || {}).map(([name,values])=>lossHTML(values,name)).join('')}<p class="visual-caption">最近邻：${esc(Object.entries(trace.nearest_neighbors || {}).map(([objective,words]) => `${objective}: ${words.slice(0,3).map(item => item.word).join('、')}`).join('；'))}</p></section>`);
+        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 真实逐轮损失</h3>${Object.entries(trace.loss_history || {}).map(([name,values])=>lossHTML(values,name,lossAxis)).join('')}<p class="visual-caption">四条曲线共用从 0 开始的纵轴。损失是每轮样本平均负对数似然；窗口与目标不同，低损失本身不能说明语义向量更好。</p><p class="visual-caption">最近邻：${esc(Object.entries(trace.nearest_neighbors || {}).map(([objective,words]) => `${objective}: ${words.slice(0,3).map(item => item.word).join('、')}`).join('；'))}</p></section>`);
         const sample = trace.aligned_samples?.[0];
         if (sample) visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 对齐训练样本</h3><p class="sample-equation"><b>CBOW</b> [${esc(sample.context.join(' · '))}] → ${esc(sample.cbow_target)}</p><p class="sample-equation"><b>Skip-gram</b> ${esc(sample.center)} → [${esc(sample.skipgram_contexts.join(' · '))}]</p></section>`);
       }
@@ -285,18 +350,17 @@
     } else if (modelId === 'grammar') {
       for (const [label, trace] of [['A',traceA],['B',traceB]]) {
         cards.push(metricCard(`条件 ${label} · ${trace.name}`, trace.accepted ? '接受' : '拒绝', `语言 ${trace.language}；计数 a:${trace.counts.a} · b:${trace.counts.b} · c:${trace.counts.c}`));
-        const steps=trace.steps || [];
-        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 推导过程</h3><div class="derivation-flow">${steps.length ? `<div><small>起始符号</small><strong>${esc(steps[0].before || 'S')}</strong></div>` : ''}${steps.map((step,index)=>`<i>↓ ${esc(step.rule_id || index+1)}</i><div><small>${esc(step.rule || '产生式')}</small><strong>${esc(step.after || step.form)}</strong></div>`).join('')}</div><p class="visual-caption">${esc(trace.reason || '该输入符合当前教学文法。')} 只展示服务端有限教学推导。</p></section>`);
+        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · ${trace.accepted?'推导过程':'拒绝证据'}</h3>${grammarProcessHTML(trace)}</section>`);
       }
     } else if (modelId === 'lstm' || modelId === 'gru') {
       const gates = modelId === 'lstm'
-        ? [['输入门','input_gate'],['遗忘门','forget_gate'],['输出门','output_gate'],['细胞状态','cell']]
-        : [['重置门','reset_gate'],['更新门','update_gate'],['候选状态','candidate_hidden'],['隐藏状态','hidden']];
+        ? [['上一细胞','previous_cell'],['遗忘门','forget_gate'],['输入门','input_gate'],['候选细胞','candidate_cell'],['新细胞','cell'],['输出门','output_gate'],['隐藏状态','hidden']]
+        : [['上一隐藏态','previous_hidden'],['重置门','reset_gate'],['更新门','update_gate'],['候选状态','candidate_hidden'],['新隐藏态','hidden']];
       for (const [label, trace] of [['A',traceA],['B',traceB]]) {
         const prediction = trace.output?.prediction || trace.labels?.[trace.probabilities?.indexOf(Math.max(...(trace.probabilities || [])))] || '已运行';
         cards.push(metricCard(`条件 ${label} · 句末分类`, prediction, `有效词元 ${trace.input?.valid_length ?? trace.tokens?.length ?? trace.steps?.length ?? 0}；隐藏维度 ${trace.hidden_dim ?? '—'}`));
         const last = trace.steps?.at(-1);
-        if (last) cards.push(metricCard(`条件 ${label} · 最后一步`, trace.tokens?.at(-1) || last.token || '—', `该步输出 ${prediction}；状态范数 ${Math.sqrt((last.hidden || []).reduce((sum,value)=>sum+Number(value)**2,0)).toFixed(3)}`));
+        if (last) cards.push(metricCard(`条件 ${label} · 最后一步`, trace.tokens?.at(-1) || last.token || '—', `最后隐藏状态范数 ${Math.sqrt((last.hidden || []).reduce((sum,value)=>sum+Number(value)**2,0)).toFixed(3)}；分类头读取此状态得到句末预测。`));
         const rows = gates.map(([name,key]) => {
           const step = trace.steps?.[Number(state.position||0)] || {};
           const values = step[key] || [];
@@ -304,10 +368,10 @@
           return `<div class="gate-row"><b>${name}</b><div>${values.slice(0,12).map((value,index)=>`<i title="维度 ${index}: ${value}" style="--gate-value:${Math.max(0,Math.min(1,isGate?Number(value):Math.abs(Number(value))))};--gate-color:${!isGate&&value<0?'#856ac2':'#319e91'}">${Number(value).toFixed(2)}</i>`).join('')}</div><small>${isGate?'门值 0–1':'状态 · 正绿负紫'}</small></div>`;
         }).join('');
         const selected=trace.steps?.[Number(state.position||0)];
-        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 时间步 ${Number(state.position||0)}「${esc(selected?.token || trace.tokens?.[Number(state.position||0)])}」</h3>${barsHTML((trace.labels || []).map((name,index)=>({label:name,value:Number(trace.probabilities?.[index] || 0)})),'label','value')}<div class="gate-rows">${rows}</div><p class="visual-caption">概率是句末分类；门 / 状态为所选时间步的前 12 维。颜色深浅表示幅度，实际数值显示在格内；细胞状态不限定在 −1–1。</p></section>`);
+        visuals.push(`<section class="trace-visual"><h3>条件 ${label} · 时间步 ${Number(state.position||0)}「${esc(selected?.token || trace.tokens?.[Number(state.position||0)])}」</h3><p class="visual-caption">句末分类概率</p>${barsHTML((trace.labels || []).map((name,index)=>({label:name,value:Number(trace.probabilities?.[index] || 0)})),'label','value')}<div class="gate-rows">${rows}</div>${recurrentProcessHTML(selected)}<p class="visual-caption">门 / 状态为所选时间步的前 12 维，概率始终来自句末分类。门值范围为 0–1；状态正绿负紫，颜色强度在绝对值 1 处饱和，实际值显示在格内；细胞状态不限定在 −1–1。</p></section>`);
       }
     }
-    $('evidence-cards').innerHTML = (['embedding','lstm','gru'].includes(modelId) ? selectedPositionHTML(traceA,traceB):'')+cards.join('');
+    $('evidence-cards').innerHTML = (['transformer','embedding','lstm','gru'].includes(modelId) ? selectedPositionHTML(traceA,traceB):'')+cards.join('');
     $('evidence-cards').insertAdjacentHTML('beforeend', `<div class="trace-visual-grid">${visuals.join('')}</div>`);
     $('evidence-position')?.addEventListener('change',event=>{state.position=Number(event.target.value);clearInterpretation();renderModelView(traceA,traceB);syncWorkbenchAgentControls();notice('观察位置已改变，原证据与解释已清除，请重新记录。');});
   }
@@ -395,20 +459,28 @@
   }
   function renderTransferResult(){
     if(!state.transfer)return;
-    const t=state.transfer;$('transfer-result').hidden=false;$('transfer-result').innerHTML=`<strong>复验 A / B 已完成</strong><div class="transfer-evidence-grid">${[['A',t.a],['B',t.b]].map(([label,trace])=>`<section class="trace-visual"><h3>条件 ${label} · ${esc(traceHeadline(trace))}</h3>${transferEvidenceHTML(trace)}</section>`).join('')}</div><details class="raw-trace"><summary>检查完整复验 trace</summary><pre>${esc(JSON.stringify({a:t.a,b:t.b},null,2))}</pre></details><small>以上数据来自本次复验。请对照主实验中的同类证据，解释预测是否成立；完整 trace 会随报告下载。</small>`;
+    const t=state.transfer,lossAxis=modelId==='word2vec'?word2vecLossRange(t.a,t.b):null;$('transfer-result').hidden=false;$('transfer-result').innerHTML=`<strong>复验 A / B 已完成</strong><div class="transfer-evidence-grid">${[['A',t.a],['B',t.b]].map(([label,trace])=>`<section class="trace-visual"><h3>条件 ${label} · ${esc(traceHeadline(trace))}</h3>${transferEvidenceHTML(trace,lossAxis)}</section>`).join('')}</div><details class="raw-trace"><summary>检查完整复验 trace</summary><pre>${esc(JSON.stringify({a:t.a,b:t.b},null,2))}</pre></details><small>以上数据来自本次复验。请对照主实验中的同类证据，解释预测是否成立；完整 trace 会随报告下载。</small>`;
   }
-  function transferEvidenceHTML(trace){
-    if(modelId==='bpe')return `<p class="visual-caption">学习规则 ${esc(trace.merges)} 次，应用 ${trace.applied_merges?.length||0} 条</p>${tokensHTML(trace.tokens)}`;
+  function transferEvidenceHTML(trace,lossAxis){
+    if(modelId==='bpe')return `${bpeProcessHTML(trace,5)}`;
+    if(modelId==='transformer'){
+      const head=Number(state.transfer?.payloadA?.head || 0),position=actualEvidencePosition(trace);
+      const masked=(trace.masked?.probabilities||[]).map((value,index)=>({label:trace.labels?.[index]||`类别 ${index}`,value:Number(value)}));
+      const unmasked=(trace.unmasked?.probabilities||[]).map((value,index)=>({label:trace.labels?.[index]||`类别 ${index}`,value:Number(value)}));
+      return `<p class="visual-caption">复验概率按固定 0–1 刻度比较</p>${masked.length?`<p class="visual-caption">有 key padding mask</p>${barsHTML(masked,'label','value',1)}`:''}${unmasked.length?`<p class="visual-caption">无 key padding mask</p>${barsHTML(unmasked,'label','value',1)}`:''}<p class="visual-caption">查询位置 ${position} · 头 ${head}</p>${transformerAttentionHTML(trace,position,head)}`;
+    }
     if(modelId==='embedding'){
       const position=Math.min(Number(state.position||0),Math.max(0,(trace.tokens?.length||1)-1));
       return `<p class="visual-caption">位置 ${position}「${esc(trace.tokens?.[position])}」· 位置编号 ${esc(trace.positions?.[position])}</p>${[['词向量',trace.token_vectors?.[position]],['位置向量',trace.position_vectors?.[position]],['相加结果',trace.combined?.[position]]].map(([name,row])=>`<div class="vector-row"><b>${name}</b>${(row||[]).slice(0,8).map(value=>`<span>${Number(value).toFixed(3)}</span>`).join('')}</div>`).join('')}`;
     }
-    if(modelId==='word2vec')return `<p class="visual-caption">CBOW ${esc(trace.training_sample_count?.cbow)} / Skip-gram ${esc(trace.training_sample_count?.skipgram)} 个样本</p>${Object.entries(trace.loss_history||{}).map(([name,values])=>lossHTML(values,name)).join('')}<p class="visual-caption">近邻：${esc(Object.entries(trace.nearest_neighbors||{}).map(([name,words])=>`${name}: ${words.slice(0,3).map(item=>`${item.word} (${Number(item.similarity??item.score??0).toFixed(3)})`).join('、')}`).join('；'))}</p>`;
+    if(modelId==='word2vec'){
+      const neighbors=Object.entries(trace.nearest_neighbors||{}).map(([name,words])=>`${name}: ${words.slice(0,3).map(item=>`${item.word} (${Number(item.similarity??item.score??0).toFixed(3)})`).join('、')}`).join('；');
+      return `<p class="visual-caption">CBOW ${esc(trace.training_sample_count?.cbow)} / Skip-gram ${esc(trace.training_sample_count?.skipgram)} 个样本；复验 A / B 与两种目标共用从 0 开始的纵轴。</p>${Object.entries(trace.loss_history||{}).map(([name,values])=>lossHTML(values,name,lossAxis)).join('')}<p class="visual-caption">损失是每轮样本平均负对数似然；目标与上下文数据不同，低损失本身不能说明语义向量更好。</p><p class="visual-caption">近邻：${esc(neighbors)}</p>`;
+    }
     if(modelId==='bert')return `<p class="visual-caption">[MASK] 索引 ${esc(trace.mask_index)} · 第 ${esc(trace.selected_layer)} 层 / 头 ${esc(trace.selected_head)}</p>${barsHTML((trace.masked_predictions||[]).slice(0,5).map(item=>({label:item.token,value:Number(item.probability)})),'label','value')}<p class="visual-caption">[MASK] 查询行注意力</p>${barsHTML((trace.tokens||[]).map((token,index)=>({label:token,value:Number(trace.attention?.[trace.mask_index]?.[index]||0)})),'label','value')}`;
-    if(modelId==='grammar')return `<p class="visual-caption">计数 a:${esc(trace.counts?.a)} · b:${esc(trace.counts?.b)} · c:${esc(trace.counts?.c)}。${esc(trace.reason)}</p><div class="derivation-flow">${(trace.steps||[]).slice(0,5).map(step=>`<div><small>${esc(step.rule)}</small><strong>${esc(step.before||'S')} → ${esc(step.after||step.form)}</strong></div>`).join('')}</div>`;
+    if(modelId==='grammar')return grammarProcessHTML(trace,5);
     const probabilities=trace.masked?.probabilities||trace.output?.probabilities||trace.probabilities||[],labels=trace.labels||trace.output?.labels||[];
     let html=barsHTML(probabilities.map((value,index)=>({label:labels[index]||`类别 ${index}`,value:Number(value)})),'label','value');
-    if(modelId==='transformer')html+=`<p class="visual-caption">有效词元 ${esc(trace.input?.valid_length)}；无 mask 概率 [${(trace.unmasked?.probabilities||[]).map(value=>Number(value).toFixed(4)).join(', ')}]</p>`;
     if(['lstm','gru'].includes(modelId)){
       const position=Math.min(Number(state.position||0),Math.max(0,(trace.steps?.length||1)-1)),step=trace.steps?.[position],key=modelId==='lstm'?'cell':'hidden';
       html+=`<p class="visual-caption">时间步 ${position}「${esc(step?.token||trace.tokens?.[position])}」· ${modelId==='lstm'?'细胞':'隐藏'}状态前 6 维 [${(step?.[key]||[]).slice(0,6).map(value=>Number(value).toFixed(3)).join(', ')}]。概率来自句末分类。</p>`;
@@ -446,6 +518,11 @@
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function actualEvidencePosition(trace){
+    if(modelId==='transformer'){
+      const comparison=trace===state.transfer?.a?state.transfer.b:trace===state.transfer?.b?state.transfer.a:trace===state.traces?.a?state.traces.b:trace===state.traces?.b?state.traces.a:null;
+      const positions=comparison?transformerCommonPositions(trace,comparison):transformerValidPositions(trace),requested=Number(state.position||0);
+      return positions.includes(requested)?requested:(positions.filter(index=>index<=requested).at(-1)??positions[0]??0);
+    }
     const length=modelId==='word2vec' ? (trace?.aligned_samples?.length || 1) : (modelId==='embedding' ? (trace?.tokens?.length || 1) : (trace?.steps?.length || trace?.tokens?.length || 1));
     return Math.min(Number(state.position || 0), Math.max(0, length - 1));
   }
@@ -453,12 +530,16 @@
   function compactAgentTrace(trace, index){
     if(!trace || typeof trace !== 'object') return {};
     const base={headline:traceHeadline(trace), scope:trace.scope || null, position:index};
+    if(modelId==='transformer'){
+      const head=Number(state.traces?.payloadA?.head || 0);
+      return {...base,query_token:trace.tokens?.[index],selected_head:head,valid:trace.valid,labels:trace.labels,masked_probabilities:trace.masked?.probabilities,unmasked_probabilities:trace.unmasked?.probabilities,masked_query_attention:trace.masked?.attention?.weights?.[head]?.[index],unmasked_query_attention:trace.unmasked?.attention?.weights?.[head]?.[index]};
+    }
     if(modelId==='bpe') return {...base, tokens:trace.tokens, merges:trace.merges, initial_sequence_length:trace.initial_sequence_length, final_sequence_length:trace.final_sequence_length, selected_step:trace.steps?.[index] || null};
     if(modelId==='embedding') return {...base, token:trace.tokens?.[index], token_id:trace.ids?.[index], position:trace.positions?.[index], position_mode:trace.position_mode, token_vector:trace.token_vectors?.[index]?.slice(0,6), position_vector:trace.position_vectors?.[index]?.slice(0,6), combined_vector:trace.combined?.[index]?.slice(0,6)};
     if(modelId==='word2vec') return {...base, window:trace.window, epochs:trace.epochs, learning_rate:trace.learning_rate, target_word:trace.target_word, training_sample_count:trace.training_sample_count, selected_sample:trace.aligned_samples?.[index], loss_summary:Object.fromEntries(Object.entries(trace.loss_history || {}).map(([key, values])=>[key,{first:values?.[0],last:values?.at?.(-1)}])), nearest_neighbors:Object.fromEntries(Object.entries(trace.nearest_neighbors || {}).map(([key, values])=>[key,(values || []).slice(0,3)]))};
     if(modelId==='bert') return {...base, tokens:trace.tokens, mask_index:trace.mask_index, selected_layer:trace.selected_layer, selected_head:trace.selected_head, predictions:(trace.masked_predictions || []).slice(0,3), query_attention:(trace.attention?.[trace.mask_index] || []).slice(0,12)};
     if(modelId==='grammar') return {...base, name:trace.name, language:trace.language, accepted:trace.accepted, counts:trace.counts, selected_step:trace.steps?.[index] || null, reason:trace.reason};
-    if(['lstm','gru'].includes(modelId)){const step=trace.steps?.[index] || {};return {...base, token:step.token || trace.tokens?.[index], probabilities:trace.probabilities, labels:trace.labels, selected_step:Object.fromEntries(Object.entries(step).filter(([key])=>['token','token_id','hidden','cell','input_gate','forget_gate','output_gate','reset_gate','update_gate','candidate_hidden'].includes(key)).map(([key,value])=>[key,Array.isArray(value)?value.slice(0,8):value]))};}
+    if(['lstm','gru'].includes(modelId)){const step=trace.steps?.[index] || {};return {...base, token:step.token || trace.tokens?.[index], probabilities:trace.probabilities, labels:trace.labels, selected_step:Object.fromEntries(Object.entries(step).filter(([key])=>['token','token_id','previous_hidden','previous_cell','hidden','cell','input_gate','forget_gate','candidate_cell','output_gate','reset_gate','update_gate','candidate_hidden'].includes(key)).map(([key,value])=>[key,Array.isArray(value)?value.slice(0,8):value]))};}
     const probabilities=trace.masked?.probabilities || trace.output?.probabilities || trace.probabilities || [];
     return {...base, tokens:trace.tokens?.slice(0,24), valid_length:trace.input?.valid_length, labels:trace.labels || trace.output?.labels, probabilities, masked_probabilities:trace.masked?.probabilities, unmasked_probabilities:trace.unmasked?.probabilities};
   }
