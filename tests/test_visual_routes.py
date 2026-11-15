@@ -113,7 +113,10 @@ class VisualNavigationRouteTest(unittest.TestCase):
         expected = {"/experiment.html#/guide", "/rnn.html"} | {
             f"/workbench.html?model={model}" for model in (
                 "bpe", "embedding", "word2vec", "lstm", "gru", "transformer", "bert", "grammar")}
-        self.assertEqual(len(parser.experiment_targets), 10)
+        expected |= {"/bpe-experiment.html#/guide", "/word2vec-experiment.html#/guide",
+                     "/recurrent-experiment.html#/guide", "/transformer-experiment.html",
+                     "/bert-experiment.html"}
+        self.assertEqual(len(parser.experiment_targets), len(expected))
         self.assertEqual(set(parser.experiment_targets), expected)
         self.assertNotIn("指导书设计中", page)
         for target in sorted(expected):

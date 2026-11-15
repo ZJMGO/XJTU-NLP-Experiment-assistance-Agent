@@ -424,23 +424,28 @@
     if (!experiment) return;
     const first = experiment.source;
     const second = experiment.comparison;
-    const predictionsA = list(first.masked_predictions);
-    const predictionsB = list(second.masked_predictions);
-    const key = item => `${item.id ?? ''}:${item.token}`;
-    const candidates = [...new Map([...predictionsA.slice(0, 4), ...predictionsB.slice(0, 4)].map(item => [key(item), item])).values()];
-    const lookup = (rows, candidate) => rows.find(item => key(item) === key(candidate));
-    const delta = (a, b) => `${b >= a ? '+' : ''}${((b - a) * 100).toFixed(2)} 个百分点`;
+    const candidates = list(first.masked_predictions).slice(0, 4);
+    const requested = list(second.candidate_probabilities);
+    const precisePercent = value => {
+      const percent = Number(value) * 100;
+      return `${percent > 0 && percent < 0.0001 ? percent.toExponential(2) : percent.toFixed(4)}%`;
+    };
+    const delta = (a, b) => {
+      const difference = (b - a) * 100;
+      const shown = difference !== 0 && Math.abs(difference) < 0.0001
+        ? difference.toExponential(2) : difference.toFixed(4);
+      return `${difference >= 0 ? '+' : ''}${shown} 个百分点`;
+    };
     const rows = candidates.map(candidate => {
-      const a = lookup(predictionsA, candidate);
-      const b = lookup(predictionsB, candidate);
-      return `<tr><th scope="row">${esc(candidate.token)}</th><td>${a ? pct(a.probability) : '未入 top-k'}</td><td>${b ? pct(b.probability) : '未入 top-k'}</td><td>${a && b ? delta(Number(a.probability), Number(b.probability)) : '未完整返回该候选，不能计算差值'}</td></tr>`;
+      const b = requested.find(item => item.id === candidate.id);
+      return `<tr><th scope="row">${esc(candidate.token)}</th><td>${precisePercent(candidate.probability)}</td><td>${b ? precisePercent(b.probability) : '未取得概率'}</td><td>${b ? delta(Number(candidate.probability), Number(b.probability)) : '请重新运行对照'}</td></tr>`;
     }).join('');
     const summary = (trace, name) => {
       const top = list(trace.masked_predictions)[0];
       const attended = attentionSummary(trace).slice(0, 3).map(item => `${item.token} ${fmt(item.weight)}`).join(' · ');
       return `<div class="bert-experiment-summary"><div class="bert-live-strip"><span>${name} · top-1</span><strong>${esc(top?.token ?? '—')}</strong><span>${top ? pct(top.probability) : '无候选'}</span></div><p>${esc(trace.text)}</p><small>${list(trace.tokens).length} 个词元 · [MASK] 位于 ${esc(trace.mask_index)} · 该行较高注意力：${esc(attended || '未返回')}</small></div>`;
     };
-    $('bert-experiment-result').innerHTML = `<div class="bert-experiment-prediction"><small>已提交的预测</small><p>${esc(experiment.hypothesis)}</p></div>${summary(first, 'A')}${summary(second, 'B')}<div class="bert-experiment-table"><table class="bert-vector-table"><caption>同一候选在 A / B 的概率对照</caption><thead><tr><th scope="col">候选词</th><th scope="col">A 概率</th><th scope="col">B 概率</th><th scope="col">B − A</th></tr></thead><tbody>${rows}</tbody></table></div><p class="bert-experiment-boundary">同一第 ${esc(first.selected_layer)} 层、头 ${Number(first.selected_head) + 1} 的切片用于注意力观察；MLM 候选始终来自完整 12 层。top-k 外候选的概率不等于 0；注意力也不表示因果贡献。</p>`;
+    $('bert-experiment-result').innerHTML = `<div class="bert-experiment-prediction"><small>已提交的预测</small><p>${esc(experiment.hypothesis)}</p></div>${summary(first, 'A')}${summary(second, 'B')}<div class="bert-experiment-table"><table class="bert-vector-table"><caption>固定 A 的前四个候选，读取它们在 B 词表分布中的准确概率</caption><thead><tr><th scope="col">候选词</th><th scope="col">A 概率</th><th scope="col">B 概率</th><th scope="col">B − A</th></tr></thead><tbody>${rows}</tbody></table></div><p class="bert-experiment-boundary">左侧上下文、[MASK] 位置和 WordPiece 词元总数保持一致；右侧上下文改变。同一第 ${esc(first.selected_layer)} 层、头 ${Number(first.selected_head) + 1} 的切片用于注意力观察；MLM 候选始终来自完整 12 层。A 的候选即使掉出 B 的 top-k，仍读取其准确概率；注意力不表示因果贡献。</p>`;
   }
 
   async function runExperiment() {
@@ -463,6 +468,11 @@
       return;
     }
     const source = state.trace;
+    if (text.split('[MASK]')[0] !== source.text.split('[MASK]')[0]) {
+      $('bert-experiment-status').textContent = '本次只改右侧上下文；请保留 A 的左侧文本与 [MASK] 位置。';
+      $('bert-experiment-text').focus();
+      return;
+    }
     resetExperiment('预测已提交，正在用相同层和头读取 B 的前向轨迹…');
     const ticket = ++state.experimentRequest;
     state.experimentBusy = true;
@@ -472,13 +482,20 @@
     try {
       response = await fetch('/api/bert/trace', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({text, layer:Number(source.selected_layer), head:Number(source.selected_head)})
+        body:JSON.stringify({text, layer:Number(source.selected_layer), head:Number(source.selected_head),
+          candidate_ids:list(source.masked_predictions).slice(0,4).map(item=>item.id)})
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'BERT 对照推理失败');
       if (ticket !== state.experimentRequest || source !== state.trace || inputChanged()) return;
       if (list(result.tokens).length > MAX_SEQUENCE_TOKENS || !list(result.masked_predictions).length) {
         throw new Error('对照未返回有效的词元与候选分布，请缩短 B 的输入后重试。');
+      }
+      if (result.mask_index !== source.mask_index || list(result.tokens).length !== list(source.tokens).length) {
+        throw new Error('B 的 WordPiece 总长度或 [MASK] 索引与 A 不同；请改写等长右侧上下文后重新运行。');
+      }
+      if (list(result.candidate_probabilities).length !== Math.min(4,list(source.masked_predictions).length)) {
+        throw new Error('未取得 A 的固定候选在 B 中的准确概率；请重新运行对照。');
       }
       state.experiment = {source, comparison:result, hypothesis, reflection:''};
       renderExperiment();

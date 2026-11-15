@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -103,8 +103,8 @@
           <section class="bert-lesson-section" id="bert-embedding-lesson"><div class="bert-section-number">02 / INPUT REPRESENTATION</div><h3>Embedding 是怎样组合的？</h3><p>每个输入位置将词元、位置与句段类型向量相加，再经过 LayerNorm 形成首层 Encoder 的输入。单句任务中 token type 通常相同；它编码序列段落身份，不等于词性。推理模式下 Dropout 关闭。</p><div class="bert-formula"><span>本次输入</span><code>h₀ = LayerNorm(Eword + Eposition + Esegment)</code></div><div class="bert-observe"><b>核对一个位置</b><p id="bert-lesson-embedding">选择 [MASK] 的输入向量，比较归一化前的和与首层输入。</p><button type="button" data-bert-jump="bert-embedding-panel">查看向量证据 ↗</button></div></section>
           <section class="bert-lesson-section" id="bert-attention-lesson"><div class="bert-section-number">03 / BIDIRECTIONAL ENCODER</div><h3>双向上下文在哪里？</h3><p>Encoder 的每个位置都可关注输入中的左右两侧词元。注意力权重描述某个层和头在一次前向计算中的分配；经过多层、残差与非线性后，它不是词语对最终判断的因果贡献。</p><div class="bert-bidirectional"><span>左侧上下文</span><b>↔</b><strong>[MASK]</strong><b>↔</b><span>右侧上下文</span></div><div class="bert-observe"><b>动手观察</b><p id="bert-lesson-attention">运行后切换注意力查询行，比较 [MASK] 位置与其他词元的关注分布。</p><button type="button" data-bert-jump="bert-attention-panel">查看注意力矩阵 ↗</button></div></section>
           <section class="bert-lesson-section" id="bert-mlm-lesson"><div class="bert-section-number">04 / MASKED LANGUAGE MODELING</div><h3>MLM 目标怎样训练上下文表示？</h3><p>预训练时，部分词元被遮盖，模型根据上下文预测原词。本页固定一个 [MASK]，展示真实 checkpoint 的词表分布；不执行微调，也不把候选词当成情感标签。</p><div class="bert-formula bert-formula-accent"><span>遮盖预测</span><code>P(token | left context, right context)</code><small>候选概率来自当前模型的 MLM head。</small></div><div class="bert-live-strip"><span>当前最高候选</span><strong id="bert-lesson-prediction">等待预测</strong><span id="bert-lesson-confidence">等待概率</span></div></section>
-          <section class="bert-lesson-section bert-observation-section" id="bert-observation"><div class="bert-section-number">05 / CONTROLLED EXPERIMENT</div><h3>只改变上下文，观察遮盖预测</h3><p>A 使用上方最近一次成功运行的句子。先预测 B 中候选词及其概率会如何变化，再改写 B 的上下文并运行同一预训练模型。尽量一次只改变一侧或一个短语；两条输入的 top-k 概率是模型分布，不代表词语的因果贡献。</p>
-            <div class="bert-experiment-grid"><div class="bert-experiment-controls"><div class="bert-experiment-source"><small>输入 A · 当前运行</small><strong id="bert-experiment-a">等待 BERT 运行</strong></div><label for="bert-experiment-hypothesis">第一步 · 写下可检验的预测</label><textarea id="bert-experiment-hypothesis" rows="2" maxlength="500" placeholder="例如：加入积极的右侧上下文后，我预计 top-1 候选及其概率会……"></textarea><label for="bert-experiment-text">输入 B · 改写上下文，保留一个 [MASK]</label><textarea id="bert-experiment-text" rows="2" maxlength="240" spellcheck="false">我今天心情很[MASK]，刚收到好消息。</textarea><small class="bert-experiment-hint">一次只运行一条短文本；Tokenizer 会按 48 个词元上限校验。</small><button id="bert-experiment-run" type="button" disabled>提交预测并运行对照</button><p id="bert-experiment-status" role="status" aria-live="polite">等待上方 BERT 推理完成。</p></div><div class="bert-experiment-result" id="bert-experiment-result" aria-live="polite"><div class="bert-empty">写下预测并运行后，这里会并列显示 A / B 的候选概率与变化。</div></div></div>
+          <section class="bert-lesson-section bert-observation-section" id="bert-observation"><div class="bert-section-number">05 / CONTROLLED EXPERIMENT</div><h3>只改变上下文，观察遮盖预测</h3><p>A 使用上方最近一次成功运行的句子。先预测 B 中候选词及其概率会如何变化，再改写 B 的上下文并运行同一预训练模型。本次只改变右侧上下文，并保持 WordPiece 总长度与 [MASK] 索引一致；固定 A 的候选词后，在 B 的完整词表分布中读取这些词的准确概率。</p>
+            <div class="bert-experiment-grid"><div class="bert-experiment-controls"><div class="bert-experiment-source"><small>输入 A · 当前运行</small><strong id="bert-experiment-a">等待 BERT 运行</strong></div><label for="bert-experiment-hypothesis">第一步 · 写下可检验的预测</label><textarea id="bert-experiment-hypothesis" rows="2" maxlength="500" placeholder="例如：加入积极的右侧上下文后，我预计 top-1 候选及其概率会……"></textarea><label for="bert-experiment-text">输入 B · 只改等长右侧上下文，保留一个 [MASK]</label><textarea id="bert-experiment-text" rows="2" maxlength="240" spellcheck="false">我今天心情很[MASK]，收到好消息。</textarea><small class="bert-experiment-hint">一次只运行一条短文本；Tokenizer 会按 48 个词元上限校验。</small><button id="bert-experiment-run" type="button" disabled>提交预测并运行对照</button><p id="bert-experiment-status" role="status" aria-live="polite">等待上方 BERT 推理完成。</p></div><div class="bert-experiment-result" id="bert-experiment-result" aria-live="polite"><div class="bert-empty">写下预测并运行后，这里会并列显示 A / B 的候选概率与变化。</div></div></div>
             <div class="bert-observation-prompt"><b>解释边界</b><span>上下文改变后分布随之变化，说明模型对这次输入敏感；它不能单独证明某个词造成了最终判断。结合词元、[MASK] 注意力行和不同层表示继续核对。</span></div>
           </section>
           <section class="bert-lesson-section bert-agent-section" id="bert-agent"><div class="bert-section-number">06 / EVIDENCE-BASED DIALOGUE</div><h3>和欲证 Agent 一起找证据</h3><p>围绕刚完成的 A / B 对照提问。欲证会收到两条输入的预测摘要与 [MASK] 注意力读数，不会把注意力权重解释成因果贡献。</p>
@@ -118,7 +118,7 @@
 
     <footer>模型：google-bert/bert-base-chinese。页面展示预训练模型的词元、表示、注意力和遮盖预测证据；当前不做微调。不同模型的注意力权重、候选概率和分类指标不应直接排名。</footer>
   </main>
-  <script src="/bert.js?v=2"></script>
+  <script src="/bert.js?v=3"></script>
   <script src="/course-map.js?v=6"></script>
   <script src="/session.js"></script>
   <script src="/model-navigation.js?v=4"></script>

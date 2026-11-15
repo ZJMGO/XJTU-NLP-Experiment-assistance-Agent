@@ -41,6 +41,12 @@ def _text(value: object, label: str, minimum: int = 2, maximum: int = 500) -> st
     return value.strip()
 
 
+def _prediction(value: object, label: str, minimum: int = 4) -> str:
+    if isinstance(value, str) and value.strip() == "不确定":
+        return "不确定"
+    return _text(value, label, minimum, 400)
+
+
 def _in_vocabulary(value: str) -> None:
     vocab = set(build_counts(load_training_texts(), 2)["vocabulary"])
     missing = sorted(set(tokenize(value)) - vocab)
@@ -122,7 +128,7 @@ def advance_lesson(root: Path, user_id: str, payload: dict) -> dict:
         levels[key] = min(3, levels.get(key, 0) + 1)
         return _save(root, user_id, state)
     if action == "predict" and stage == 0:
-        state["prediction"] = _text(payload.get("prediction"), "运行前预测", 4, 400)
+        state["prediction"] = _prediction(payload.get("prediction"), "运行前预测")
         state["stage"] = 1
     elif action == "baseline" and stage == 1:
         _in_vocabulary(FIRST_TEXT)
@@ -180,7 +186,7 @@ def advance_lesson(root: Path, user_id: str, payload: dict) -> dict:
         _in_vocabulary(candidate)
         if candidate == FIRST_TEXT:
             raise ValueError("迁移文本要与第一条不同")
-        state["transfer"] = {"text": candidate, "prediction": _text(payload.get("prediction"), "迁移预测", 4, 400)}
+        state["transfer"] = {"text": candidate, "prediction": _prediction(payload.get("prediction"), "迁移预测")}
         state["stage"] = 6
     elif action == "transfer_run" and stage == 6:
         candidate = state["transfer"]["text"]
@@ -195,12 +201,20 @@ def advance_lesson(root: Path, user_id: str, payload: dict) -> dict:
         chosen = _index(payload.get("transfer_index"), before["steps"], "迁移证据")
         first = before["steps"][chosen]
         second = after["steps"][chosen]
+        reflection = _text(payload.get("reflection"), "实验记录", 30, 1200)
+        next_test = {
+            "question": _text(payload.get("next_question"), "下一次研究问题", 8, 300),
+            "change": _text(payload.get("next_change"), "下一次唯一改动", 8, 300),
+            "controls": _text(payload.get("next_controls"), "下一次固定条件", 8, 300),
+            "measure": _text(payload.get("next_measure"), "下一次观察或评价量", 8, 300),
+        }
         state["transfer_observation"] = {
             "index": chosen, "context": first["context"], "token": first["token"],
             "count": first["count"], "context_count": first["context_count"],
             "before": first["probability"], "after": second["probability"],
         }
-        state["reflection"] = _text(payload.get("reflection"), "实验记录", 30, 1200)
+        state["reflection"] = reflection
+        state["next_test"] = next_test
         state["stage"] = 8
     else:
         raise ValueError("请按当前教学步骤操作，或重新开始本节实验")

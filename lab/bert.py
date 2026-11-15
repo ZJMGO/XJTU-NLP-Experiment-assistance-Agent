@@ -26,7 +26,7 @@ _TOKENIZER: Any = None
 _MODEL_LOCK = threading.RLock()
 # Only the fixed pretrained runtime is cached. At 48 tokens, retained float32
 # attention tensors occupy at most ~1.3 MB per input, plus small JSON summaries.
-_TRACE_CACHE: OrderedDict[tuple[int, int, str], tuple[dict, tuple[Any, ...]]] = OrderedDict()
+_TRACE_CACHE: OrderedDict[tuple[int, int, str], tuple[dict, tuple[Any, ...], Any]] = OrderedDict()
 
 
 def load_bert() -> tuple[Any, Any]:
@@ -90,13 +90,17 @@ def _round_vector(tensor: Any) -> list[float]:
 
 
 def trace_bert(text: str, layer: int = 6, head: int = 0,
-               model: Any | None = None, tokenizer: Any | None = None) -> dict:
+               model: Any | None = None, tokenizer: Any | None = None,
+               candidate_ids: list[int] | None = None) -> dict:
     """Trace one masked prediction using the real pretrained BERT weights.
 
     Optional model/tokenizer arguments make the data contract testable without
     downloading the checkpoint. Runtime callers should leave them unset.
     """
     _validate_options(text, layer, head)
+    if candidate_ids is not None and (not isinstance(candidate_ids, list) or len(candidate_ids) > 8
+                                      or any(type(value) is not int or value < 0 for value in candidate_ids)):
+        raise ValueError("指定候选须为最多 8 个非负词表 ID")
     use_cache = model is None and tokenizer is None
     with _MODEL_LOCK:
         if model is None or tokenizer is None:
@@ -114,7 +118,7 @@ def trace_bert(text: str, layer: int = 6, head: int = 0,
         elif use_cache:
             _TRACE_CACHE.move_to_end(key)
 
-        evidence, attentions = cached
+        evidence, attentions, probabilities = cached
         # The response is enriched and may be mutated by callers; it must never
         # share lists or dictionaries with the retained inference evidence.
         result = deepcopy(evidence)
@@ -123,10 +127,18 @@ def trace_bert(text: str, layer: int = 6, head: int = 0,
                                for row in selected_attention.tolist()]
         result["selected_layer"] = layer
         result["selected_head"] = head
+        if candidate_ids is not None:
+            if any(value >= probabilities.numel() for value in candidate_ids):
+                raise ValueError("指定候选的词表 ID 超出当前 BERT 词表")
+            result["candidate_probabilities"] = [
+                {"id": value, "token": tokenizer.convert_ids_to_tokens([value])[0],
+                 "probability": float(probabilities[value].item())}
+                for value in dict.fromkeys(candidate_ids)
+            ]
         return result
 
 
-def _inference_evidence(text: str, model: Any, tokenizer: Any) -> tuple[dict, tuple[Any, ...]]:
+def _inference_evidence(text: str, model: Any, tokenizer: Any) -> tuple[dict, tuple[Any, ...], Any]:
     """Compute selection-independent evidence; caller holds the model lock."""
 
     encoded = tokenizer(text, return_tensors="pt", add_special_tokens=True,
@@ -224,4 +236,5 @@ def _inference_evidence(text: str, model: Any, tokenizer: Any) -> tuple[dict, tu
         ],
         "scope": "数值来自 google-bert/bert-base-chinese 预训练 checkpoint 的一次 masked language modeling 前向推理；候选词概率不是微调分类准确率。",
     }
-    return evidence, tuple(value.detach().float().cpu() for value in attentions)
+    return (evidence, tuple(value.detach().float().cpu() for value in attentions),
+            probabilities.detach().float().cpu())

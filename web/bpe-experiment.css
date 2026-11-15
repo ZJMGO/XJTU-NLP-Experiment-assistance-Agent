@@ -1,0 +1,63 @@
+.bpe-course .experiment-heading{padding:30px 34px;border:1px solid #dce9e8;border-radius:18px;background:linear-gradient(115deg,#eef8f5,#fff 72%)}
+.bpe-course .experiment-heading h1{font-size:clamp(26px,3vw,36px)}
+.bpe-course .experiment-panel{min-height:650px}
+.bpe-course-resource{display:inline-block;margin:3px 16px 8px 0;color:#267a76;font-size:13px;font-weight:700;text-decoration:none}
+.bpe-course-resource:hover{text-decoration:underline}
+.bpe-course-layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:15px;align-items:start}
+.bpe-course-task,.bpe-course-rail{min-width:0;padding:20px;border:1px solid #dce9ee;border-radius:13px;background:#fcfefe}
+.bpe-course-task-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}
+.bpe-course-task-head span{color:#207a74;font-size:13px;font-weight:800}
+.bpe-course-task-head button{border:0;background:none;color:#71879a;font-size:12px;cursor:pointer}
+.bpe-course-task-head button:hover{color:#b45353}
+.bpe-course .guide-progress{height:6px;overflow:hidden;border-radius:6px;background:#e7efef}
+.bpe-course .guide-progress i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#35a6a0,#8467cf);transition:width .35s}
+.bpe-course .guide-stage-goal{margin:17px 0;color:#315466;font-size:16px;font-weight:750;line-height:1.65}
+.bpe-course-task label{display:block;margin:16px 0 8px;color:#3c5a6e;font-size:13px;font-weight:700}
+.bpe-course-task textarea,.bpe-course-task select{display:block;width:100%;margin-top:7px;padding:11px 12px;border:1px solid #ccdae3;border-radius:9px;background:#fff;color:#304b5e;font:inherit;font-weight:400;line-height:1.6;resize:vertical}
+.bpe-course-task textarea:focus,.bpe-course-task select:focus{outline:2px solid #8dcac3;outline-offset:1px}
+.bpe-course-task .experiment-primary{margin:13px 0 0}
+.bpe-course-task .experiment-secondary{margin:21px 0 0}
+.bpe-course-hint-text{min-height:1.2em;margin:8px 0;color:#427e79;font-size:12px;line-height:1.65}
+.bpe-course-rail{position:sticky;top:18px;background:#f7fbfa}
+.bpe-course-rail small{display:block;margin:0 0 6px;color:#26847f;font-size:11px;font-weight:800;letter-spacing:.04em}
+.bpe-course-rail small:not(:first-child){margin-top:23px}
+.bpe-course-rail b{color:#38586a;font-size:13px}
+.bpe-course-rail p,.bpe-course-rail div{margin:6px 0;color:#63798a;font-size:12px;line-height:1.7;word-break:break-word}
+.bpe-course-run{margin:15px 0;padding:15px 18px;border-left:3px solid #60b8ac;border-radius:8px;background:#f1f9f7;color:#4f6878;font-size:13px}
+.bpe-course-run b{color:#257b74}.bpe-course-run p{margin:6px 0 0}
+.bpe-course-pair-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}
+.bpe-course-result{min-width:0;padding:15px;border:1px solid #d9e6ee;border-radius:11px;background:#f8fbfd}
+.bpe-course-result small,.bpe-course-result strong,.bpe-course-result span{display:block}
+.bpe-course-result small{color:#437d84;font-size:11px;font-weight:800}
+.bpe-course-result strong{margin:8px 0;color:#274f63;font-size:17px;line-height:1.4}
+.bpe-course-result span{color:#6a8091;font-size:12px;line-height:1.6}
+.bpe-course-tokens{display:flex;flex-wrap:wrap;gap:4px;margin-top:13px}
+.bpe-course-steps{margin-top:13px;border-top:1px solid #dce8e9;padding-top:10px;color:#587383;font-size:12px}
+.bpe-course-steps summary{cursor:pointer;color:#277e78;font-weight:700}
+.bpe-course-steps>div{padding:10px 0;border-bottom:1px solid #e7eff0}
+.bpe-course-steps>div b,.bpe-course-steps>div span{display:block;margin-bottom:2px}
+.bpe-course-token{display:inline-block;padding:5px 7px;border:1px solid #bbe1dd;border-radius:6px;background:#eaf7f4;color:#236d70;font-size:12px}
+.bpe-course-table-wrap{max-width:100%;overflow-x:auto;border:1px solid #dbe5eb;border-radius:10px}
+.bpe-course-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;white-space:nowrap}
+.bpe-course-table th,.bpe-course-table td{padding:9px 11px;border-bottom:1px solid #e8eef1}
+.bpe-course-table th{background:#f3f8f9;color:#557285;font-size:11px}
+.bpe-course-table tr:last-child td{border-bottom:0}
+.bpe-course-table tr.hit td:last-child{color:#187d6f;font-weight:800}
+.bpe-course-table tr.skip td:last-child{color:#9a6b49}
+.bpe-course-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.bpe-course-fields.stacked{grid-template-columns:1fr;gap:0}
+.bpe-course-muted{color:#6c8395;font-size:12px;line-height:1.75}
+.bpe-course-checklist{display:grid;gap:9px;margin:18px 0 25px}
+.bpe-course-checklist div{padding:11px 14px;border:1px solid #e2e9ed;border-radius:9px;background:#fbfcfd;color:#698092;font-size:13px}
+.bpe-course-checklist div.done{border-color:#c7e6dc;background:#f2faf6;color:#306f69}
+.bpe-course-checklist b{display:inline-block;width:25px;font-size:15px}
+.bpe-course-report{max-width:850px;padding:18px 20px;border:1px solid #d8e6eb;border-radius:11px;background:#f8fbfc;color:#37596c;font-size:13px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+html[data-theme="dark"] .bpe-course .experiment-heading{background:linear-gradient(115deg,#1a3b3a,#182338 72%);border-color:#345a62}
+html[data-theme="dark"] .bpe-course-task,html[data-theme="dark"] .bpe-course-rail,html[data-theme="dark"] .bpe-course-result,html[data-theme="dark"] .bpe-course-table-wrap,html[data-theme="dark"] .bpe-course-checklist div,html[data-theme="dark"] .bpe-course-report{background:#202d46;border-color:#40516d;color:#d5e5ee}
+html[data-theme="dark"] .bpe-course-task textarea,html[data-theme="dark"] .bpe-course-task select{background:#101a2d;border-color:#40516d;color:#e4edf7}
+html[data-theme="dark"] .bpe-course-task label,html[data-theme="dark"] .bpe-course .guide-stage-goal,html[data-theme="dark"] .bpe-course-result strong,html[data-theme="dark"] .bpe-course-rail b{color:#d8e8ef}
+html[data-theme="dark"] .bpe-course-run,html[data-theme="dark"] .bpe-course-token,html[data-theme="dark"] .bpe-course-checklist div.done{background:#1d3b3a;border-color:#3d8077;color:#bce3dd}
+html[data-theme="dark"] .bpe-course-table th{background:#25354b;color:#c9dae5}
+html[data-theme="dark"] .bpe-course-table td{border-color:#40516d}
+@media(max-width:920px){.bpe-course-layout{grid-template-columns:1fr}.bpe-course-rail{position:static;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.bpe-course-rail small:not(:first-child){margin-top:0}}
+@media(max-width:640px){.bpe-course .experiment-heading{padding:22px}.bpe-course-task,.bpe-course-rail{padding:16px}.bpe-course-pair-results,.bpe-course-fields,.bpe-course-rail{grid-template-columns:1fr}.bpe-course-rail small:not(:first-child){margin-top:12px}}

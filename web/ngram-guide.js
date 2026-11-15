@@ -143,7 +143,7 @@
     renderRail();
     $('guide-error').hidden = true;
     let html = '';
-    if (stage === 0) html = `<h2>先预测，不急着看答案</h2><p>固定例句：<b>${example}</b>。假设其中有一个“前一个字 → 当前字”的组合，在训练语料里从未出现。关闭 Add-One 时，这个位置和整句会怎样？打开后呢？</p><label for="guide-prediction">我的预测和准备查的证据</label><textarea id="guide-prediction" maxlength="400" placeholder="例如：我猜……；我想查看组合计数、上下文计数和困惑度。"></textarea><button class="primary" data-action="predict">保存预测，进入实验</button><p class="guide-footer">可以写“不确定”，但请说出你打算观察哪个量。预测不会因为猜错而扣分。</p>`;
+    if (stage === 0) html = `<h2>先预测，不急着看答案</h2><p>固定例句：<b>${example}</b>。假设其中有一个“前一个字 → 当前字”的组合，在训练语料里从未出现。关闭 Add-One 时，这个位置和整句会怎样？打开后呢？</p><label for="guide-prediction">我的预测和准备查的证据</label><textarea id="guide-prediction" maxlength="400" placeholder="例如：我猜……；我想查看组合计数、上下文计数和困惑度。"></textarea><button class="primary" data-action="predict">保存预测，进入实验</button><button class="secondary" type="button" data-uncertain-target="guide-prediction">我还不确定</button><p class="guide-footer">不确定也可以先记录；进入实验后按提示选一项计数观察。预测不会因为猜错而扣分。</p>`;
     if (stage === 1) html = `<h2>运行未平滑基线</h2><p>预测已保存。现在运行固定例句，采用 Bigram 并关闭 Add-One。先观察哪些位置的组合计数为 0。</p><div class="guide-note">固定输入：${example}<br>固定阶数：Bigram<br>当前条件：无平滑</div><button class="primary" data-action="baseline">运行基线</button>`;
     if (stage === 2) {
       const a = state.baseline.trace;
@@ -160,18 +160,25 @@
       html = html.replace('<button class="secondary" id="guide-coach" type="button">让实验助教追问我</button>', '')
         .replace('<p id="guide-coach-reply" class="guide-note" hidden></p>', '');
     }
-    if (stage === 5) html = `<h2>换一句，再做预测</h2><p>保持语料、Bigram 和对照方式不变。推荐备用句已核对词表覆盖；也可以输入自己的文本，系统会先检查 OOV。</p><label for="guide-transfer-text">第二条文本</label><textarea id="guide-transfer-text" maxlength="240">${backup}</textarea><label for="guide-transfer-prediction">新预测：会出现零概率位置吗？Add-One 后可能怎样？</label><textarea id="guide-transfer-prediction" maxlength="400"></textarea><button class="primary" data-action="transfer_predict">保存新预测</button>`;
+    if (stage === 5) html = `<h2>换一句，再做预测</h2><p>保持语料、Bigram 和对照方式不变。推荐备用句已核对词表覆盖；也可以输入自己的文本，系统会先检查 OOV。</p><label for="guide-transfer-text">第二条文本</label><textarea id="guide-transfer-text" maxlength="240">${backup}</textarea><label for="guide-transfer-prediction">新预测：会出现零概率位置吗？Add-One 后可能怎样？</label><textarea id="guide-transfer-prediction" maxlength="400"></textarea><button class="primary" data-action="transfer_predict">保存新预测</button><button class="secondary" type="button" data-uncertain-target="guide-transfer-prediction">我还不确定</button>`;
     if (stage === 6) html = `<h2>复验新的预测</h2><p>新文本：<b>${esc(state.transfer.text)}</b></p><div class="guide-note">你的新预测：${esc(state.transfer.prediction)}</div><button class="primary" data-action="transfer_run">运行新句的两组对照</button>`;
     if (stage === 7) {
       const t = state.transfer;
       html = `<h2>完成一页实验记录</h2><div class="guide-result">${summary(t.before,'新句 · 无平滑')}${summary(t.after,'新句 · Add-One')}</div><p>请写出原预测是否被证实、第一句中未见和已见组合的证据、第二句的变化，以及这次实验不能证明什么。</p><div class="guide-note">原预测：${esc(state.prediction)}<br>迁移预测：${esc(t.prediction)}</div><label for="guide-reflection">我的实验记录</label><textarea id="guide-reflection" maxlength="1200" style="min-height:180px" placeholder="问题与预测：……\n唯一改变：……\n第一句证据：……\n换句复验：……\n局限与下一步：……"></textarea><button class="primary" data-action="finish">保存实验记录</button><p class="guide-footer">至少 30 个字；系统会保留原预测，不替你生成结论。</p>`;
       const transferEvidence = `<h3>先为新句选一处可复核的证据</h3><p>点选新句中的目标词元，观察同一个位置在有无平滑时的计数与概率。记录中至少引用这一处真实位置，再写结论。</p><div class="guide-token-strip" id="guide-transfer-strip" aria-label="逐位置检查迁移文本">${t.before.steps.map((step,i)=>`<button type="button" data-transfer-index="${i}">${esc(step.token)}<small>${i}</small></button>`).join('')}</div><div id="guide-transfer-inspector" class="guide-inspector" hidden></div><label for="guide-transfer-index">我引用的新句位置</label><select id="guide-transfer-index">${options(t.before.steps)}</select>`;
       html = html.replace('<label for="guide-reflection">', transferEvidence + '<label for="guide-reflection">');
+      const nextPlan = `<section class="guide-next-plan"><h3>下一次实验由你设计</h3><p>本节只在两句上检验了零频和平滑。若想判断新文本上的效果，怎样提出一个能用独立数据验证的问题？</p><label for="guide-next-question">要检验的问题</label><textarea id="guide-next-question" maxlength="300" placeholder="例如：Add-One 在未见组合较多的新文本上是否改善评价量？"></textarea><label for="guide-next-change">下一次只改变什么</label><textarea id="guide-next-change" maxlength="300" placeholder="写清一个变量和两档设置。"></textarea><label for="guide-next-controls">哪些条件必须固定</label><textarea id="guide-next-controls" maxlength="300" placeholder="考虑语料、词表、Bigram 阶数与评价文本。"></textarea><label for="guide-next-measure">读取哪项独立证据</label><textarea id="guide-next-measure" maxlength="300" placeholder="写清验证文本和指标，避免只看本节同一句的结果。"></textarea></section>`;
+      html = html.replace('<button class="primary" data-action="finish">保存实验记录</button>', nextPlan + '<button class="primary" data-action="finish">保存记录与下一次实验计划</button>');
     }
     if (stage === 8) {
       const e = state.evidence, t = state.transfer;
       const o = state.transfer_observation;
       html = `<h2>本节已完成</h2><p>你完成了预测、同句单变量对照、两处证据和换句复验。下面是你自己的实验记录，可以下载留存。</p><div class="guide-record">预测：${esc(state.prediction)}\n唯一变量：Add-One 平滑开关（Bigram、语料和输入固定）\n未见组合：索引 ${e.unseen_index}，${esc(e.unseen.context.join(''))}→${esc(e.unseen.token)}，${e.unseen.before}→${e.unseen.after}\n已见组合：索引 ${e.seen_index}，${esc(e.seen.context.join(''))}→${esc(e.seen.token)}，${e.seen.before}→${e.seen.after}\n我的解释：${esc(state.explanation.unseen)} ${esc(state.explanation.seen)} ${esc(state.explanation.limit)}\n迁移文本：${esc(t.text)}\n迁移预测：${esc(t.prediction)}\n迁移结果：零概率位置 ${t.before.zero_probability_steps}→${t.after.zero_probability_steps}${o ? `\n迁移位置：索引 ${o.index}，${esc(o.context.join(''))}→${esc(o.token)}，计数 ${o.count}/${o.context_count}，概率 ${o.before}→${o.after}` : ''}\n实验记录：${esc(state.reflection)}</div><button class="secondary" id="guide-download" type="button">下载实验记录 JSON</button><a class="guide-link" href="/ngram.html">继续自由探索 N-gram ↗</a><p class="guide-footer">本节记录保存在你的账号下。当前反馈是过程核对，开放式解释仍建议由教师或同伴复核。</p>`;
+    }
+    if (stage === 8 && state.next_test) {
+      const oldRecord = '实验记录：' + esc(state.reflection) + '</div>';
+      const plan = state.next_test;
+      html = html.replace(oldRecord, `实验记录：${esc(state.reflection)}\n下一次问题：${esc(plan.question)}\n唯一改动：${esc(plan.change)}\n固定条件：${esc(plan.controls)}\n观察或评价量：${esc(plan.measure)}</div>`);
     }
     if (stage < 8) {
       const errors = (state.recent_errors || []).filter(item => item.stage === stage);
@@ -199,6 +206,10 @@
       finally {busy = false; button.disabled = hintLevel >= list.length;}
     });
     node.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => submit(button.dataset.action)));
+    node.querySelectorAll('[data-uncertain-target]').forEach(button => button.addEventListener('click', () => {
+      const field = document.getElementById(button.dataset.uncertainTarget);
+      if (field) {field.value = '不确定'; field.focus();}
+    }));
     if (stage === 2 || stage === 3) {
       $('guide-token-strip').addEventListener('click', event => {
         const button = event.target.closest('[data-inspect-index]');
@@ -264,7 +275,7 @@
     if (action === 'evidence') return {unseen_index:Number(value('guide-unseen')),seen_index:Number(value('guide-seen')),probability:value('guide-probability')};
     if (action === 'explain') return {unseen:value('guide-unseen-explain'),seen:value('guide-seen-explain'),limit:value('guide-limit-explain')};
     if (action === 'transfer_predict') return {text:value('guide-transfer-text'),prediction:value('guide-transfer-prediction')};
-    if (action === 'finish') return {reflection:value('guide-reflection'),transfer_index:Number(value('guide-transfer-index'))};
+    if (action === 'finish') return {reflection:value('guide-reflection'),transfer_index:Number(value('guide-transfer-index')),next_question:value('guide-next-question'),next_change:value('guide-next-change'),next_controls:value('guide-next-controls'),next_measure:value('guide-next-measure')};
     return {};
   }
   async function loadAgentStatus() {
@@ -286,7 +297,7 @@
     if (busy) return;
     const button = $('guide-coach'), reply = $('guide-coach-reply'), status = $('guide-agent-status');
     const question = $('guide-coach-question').value.trim();
-    const draft = state.stage === 4 ? dataFor('explain') : {};
+    const draft = state.stage === 4 ? dataFor('explain') : state.stage === 7 ? {next_question:$('guide-next-question').value,next_change:$('guide-next-change').value,next_controls:$('guide-next-controls').value,next_measure:$('guide-next-measure').value} : {};
     if (!question && !Object.values(draft).some(value => typeof value === 'string' && value.trim())) {
       reply.hidden = false; reply.textContent = '请先写下你卡住的问题；在解释步骤，也可以先写一段草稿。';
       $('guide-coach-question').focus(); return;

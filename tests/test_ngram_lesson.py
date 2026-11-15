@@ -58,11 +58,20 @@ class GuidedNgramLessonTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 advance_lesson(root, user, {"action": "finish", "reflection":
                                "我比较了两组结果，但还没有定位新句里的具体位置。这个结论仍有局限。"})
+            with self.assertRaisesRegex(ValueError, "下一次研究问题"):
+                advance_lesson(root, user, {"action": "finish", "transfer_index": 4,
+                                           "reflection": "我比较了两句的真实概率，记录了未见组合和已见组合的变化，也知道单句结果不能证明泛化能力。"})
+            self.assertEqual(load_lesson(root, user)["stage"], 7)
             finished = advance_lesson(root, user, {"action": "finish", "reflection":
                                                  "我只改变了平滑开关。第一句的未见组合从零变为非零；已见组合的概率也变化。第二句再次出现零频。单句不能证明泛化能力。",
-                                                 "transfer_index": 4})
+                                                 "transfer_index": 4,
+                                                 "next_question": "平滑对独立验证文本的困惑度有什么影响？",
+                                                 "next_change": "只切换 Add-One 平滑开关。",
+                                                 "next_controls": "固定训练语料、词表、Bigram 阶数和验证文本。",
+                                                 "next_measure": "在未参与训练的多句文本上计算困惑度。"})
             self.assertEqual(finished["stage"], 8)
             self.assertEqual(finished["transfer_observation"]["index"], 4)
+            self.assertIn("独立验证", finished["next_test"]["question"])
             self.assertEqual(load_lesson(root, user)["stage"], 8)
 
     def test_reset_removes_previous_progress(self):
@@ -123,7 +132,10 @@ class GuidedNgramLessonTest(unittest.TestCase):
                                                          "invite_code": "lesson"}) as response:
                         token = response.headers["Set-Cookie"].split(";", 1)[0].split("=", 1)[1]
                     with request("/experiments.html", token=token) as response:
-                        self.assertIn(b"experiment-list", response.read())
+                        page = response.read()
+                        self.assertIn(b"experiment-list", page)
+                        self.assertIn(b"learning-route", page)
+                        self.assertIn(b"experiments.js?v=6", page)
                     with request("/experiment.html", token=token) as response:
                         self.assertIn(b"ngram-guide.js", response.read())
                     with request("/ngram-guide.html", token=token) as response:

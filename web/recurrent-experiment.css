@@ -1,0 +1,32 @@
+.recurrent-course .experiment-heading{background:linear-gradient(115deg,#fff5ee,#fff 75%);border-color:#f0e2d9}
+.recurrent-course .experiment-heading>span,.recurrent-course .panel-kicker{color:#b46b4a}
+.recurrent-course .experiment-primary{background:#b7654b}
+.recurrent-course .experiment-primary:hover{background:#9c523a}
+.recurrent-course .bpe-course-task input{display:block;width:100%;margin-top:7px;padding:11px 12px;border:1px solid #ccdae3;border-radius:9px;background:#fff;color:#304b5e;font:inherit;font-weight:400}
+.recurrent-course .bpe-course-task input:focus{outline:2px solid #e3a489;outline-offset:1px}
+.rec-pair{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:13px 0;padding:13px;border:1px solid #eadbd6;border-radius:10px;background:#fffaf7}
+.rec-pair span{padding:7px 10px;border-radius:8px;background:#f1f5f8;color:#536a7b;font-size:15px;font-weight:700}
+.rec-pair span.changed{background:#ffe4d4;color:#994c30}
+.rec-pair small{display:block;width:100%;color:#8b6e66;font-size:12px}
+.rec-trace-card{margin:16px 0;padding:17px;border:1px solid #e0e8ee;border-radius:12px;background:#fbfcfd}
+.rec-trace-card h3{margin:0 0 4px!important;color:#31556c;font-size:16px}
+.rec-trace-card p{margin:6px 0 13px;color:#6a7d8e;font-size:12px;line-height:1.6}
+.rec-trace-row{display:grid;grid-template-columns:78px minmax(0,1fr) 76px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #e6edf0;color:#4d6779;font-size:12px}
+.rec-trace-row.changed{font-weight:800;color:#aa563b}
+.rec-trace-track{height:10px;overflow:hidden;border-radius:7px;background:#e8eef3}
+.rec-trace-track i{display:block;height:100%;border-radius:7px;background:#62a9a2}
+.rec-trace-card[data-model="lstm"] .rec-trace-track i{background:#a68ad9}
+.rec-trace-card[data-model="gru"] .rec-trace-track i{background:#e2aa6a}
+.rec-trace-extra{margin-top:12px;padding:11px;border-radius:8px;background:#f4f8fb;color:#537087;font-size:12px;line-height:1.8}
+.rec-trace-extra b{color:#365c73}
+.rec-trace-foot{margin-top:11px!important;color:#8292a0!important}
+html[data-theme="dark"] .recurrent-course .experiment-heading{background:linear-gradient(115deg,#3b2a27,#182338 76%);border-color:#66463d}
+html[data-theme="dark"] .recurrent-course .bpe-course-task input{background:#101a2d;border-color:#40516d;color:#e4edf7}
+html[data-theme="dark"] .rec-pair,html[data-theme="dark"] .rec-trace-card{background:#202d46;border-color:#40516d}
+html[data-theme="dark"] .rec-pair span,html[data-theme="dark"] .rec-trace-extra{background:#293a51;color:#d3e2ed}
+html[data-theme="dark"] .rec-pair span.changed{background:#684137;color:#ffe0cd}
+html[data-theme="dark"] .rec-trace-row{border-color:#3c4d64;color:#c9d8e4}
+html[data-theme="dark"] .rec-trace-row.changed{color:#ffc9a7}
+html[data-theme="dark"] .rec-trace-track{background:#34445b}
+html[data-theme="dark"] .rec-trace-card h3,html[data-theme="dark"] .rec-trace-extra b{color:#d8e8f4}
+@media(max-width:560px){.rec-trace-row{grid-template-columns:65px minmax(0,1fr) 57px;gap:5px}}

@@ -209,6 +209,25 @@ class BertTraceTest(unittest.TestCase):
         for actual_value, expected_value in zip(combined, expected):
             self.assertAlmostEqual(actual_value, expected_value, places=3)
 
+    def test_requested_candidate_has_exact_probability_even_outside_top_k(self):
+        result = bert.trace_bert("我很[MASK]好", model=self.model,
+                                 tokenizer=self.tokenizer, candidate_ids=[127])
+        self.assertNotIn(127, [item["id"] for item in result["masked_predictions"]])
+        candidate = result["candidate_probabilities"][0]
+        self.assertEqual(candidate["id"], 127)
+        self.assertGreater(candidate["probability"], 0)
+        self.assertLess(candidate["probability"], 1)
+        encoded = self.tokenizer("我很[MASK]好")
+        output = self.model(input_ids=encoded["input_ids"],
+                            token_type_ids=encoded["token_type_ids"],
+                            attention_mask=encoded["attention_mask"],
+                            output_hidden_states=True, output_attentions=True, return_dict=True)
+        expected = torch.softmax(output.logits[0, result["mask_index"]].float(), dim=-1)[127].item()
+        self.assertAlmostEqual(candidate["probability"], expected, places=7)
+        with self.assertRaisesRegex(ValueError, "词表 ID"):
+            bert.trace_bert("我很[MASK]好", model=self.model,
+                            tokenizer=self.tokenizer, candidate_ids=[128])
+
     def test_accepts_maximum_sequence_length_and_rejects_longer_tokenized_input(self):
         accepted = bert.trace_bert("甲" * 45 + "[MASK]", model=self.model,
                                    tokenizer=self.tokenizer)
@@ -339,7 +358,12 @@ class BertEndpointTest(unittest.TestCase):
                     body = {"text": "我[MASK]好", "layer": 8, "head": 4}
                     with post("/api/bert/trace", body, token) as response:
                         result = json.load(response)
-                    trace.assert_called_once_with("我[MASK]好", 8, 4)
+                    trace.assert_called_once_with("我[MASK]好", 8, 4, candidate_ids=None)
+                    trace.reset_mock()
+                    with post("/api/bert/trace", {**body, "candidate_ids": [106]}, token) as response:
+                        self.assertEqual(response.status, 200)
+                    trace.assert_called_once_with("我[MASK]好", 8, 4, candidate_ids=[106])
+                    trace.reset_mock()
                     self.assertEqual(result["trace_version"], 1)
                     self.assertEqual(result["model"]["id"], "bert")
                     self.assertEqual(result["input"]["tokens"], mock_result["tokens"])
