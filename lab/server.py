@@ -5,10 +5,11 @@ import json
 import hashlib
 import os
 import threading
+import time
 import traceback
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from .agent import (AgentProviderError, AgentUnavailable, CompatibleChatClient,
                     EvidenceExperimentAgent, ExperimentAgent, RNNExperimentAgent, EVIDENCE_LESSONS)
@@ -50,7 +51,8 @@ from .grammar import trace_grammar
 from .model_registry import model_pages, model_static_assets
 from .trace_contract import enrich_trace
 
-AUTH = AuthStore(AUTH_DB, int(os.getenv("NLP_MAX_USERS", "12")), os.getenv("NLP_INVITE_CODE", ""))
+AUTH = AuthStore(AUTH_DB, int(os.getenv("NLP_MAX_USERS", "12")), os.getenv("NLP_INVITE_CODE", ""),
+                 os.getenv("NLP_ADMIN_USERNAMES", ""), os.getenv("NLP_TEACHER_USERNAMES", ""))
 AGENT_DAILY_LIMIT = int(os.getenv("NLP_AGENT_DAILY_LIMIT", "40"))
 if not 1 <= AGENT_DAILY_LIMIT <= 1000:
     raise ValueError("NLP_AGENT_DAILY_LIMIT 须在 1–1000 之间")
@@ -79,6 +81,7 @@ STATIC.update({"/experiments.css", "/experiments.js", "/portfolio.css", "/portfo
                "/experiment-visual-refresh.css"})
 STATIC.update({"/agent-settings.css", "/agent-settings.js"})
 STATIC.update({"/workbench.css", "/workbench.js"})
+STATIC.update({"/admin.css", "/admin.js"})
 STATIC.update({"/bpe-experiment.css", "/bpe-experiment.js",
                "/word2vec-experiment.css", "/word2vec-experiment.js",
                "/recurrent-experiment.css", "/recurrent-experiment.js",
@@ -622,7 +625,14 @@ class Handler(BaseHTTPRequestHandler):
             return None
 
     def current_user(self) -> dict | None:
-        return AUTH.current_user(self.session_token())
+        return AUTH.current_user_profile(self.session_token())
+
+    def require_admin(self, user: dict) -> bool:
+        """Guard read-only administration endpoints without exposing account state."""
+        if AUTH.is_admin_user(user):
+            return True
+        self.respond(403, {"error": "需要管理员权限。"})
+        return False
 
     @staticmethod
     def cookie(token: str, max_age: int = SESSION_SECONDS) -> str:
@@ -659,6 +669,100 @@ class Handler(BaseHTTPRequestHandler):
             if route.startswith("/api/"):
                 return self.respond(401, {"error": "请先登录。"})
             return self.redirect("/login.html")
+        if route.startswith("/api/admin/"):
+            if not self.require_admin(user):
+                return
+            query = parse_qs(urlsplit(self.path).query, keep_blank_values=False)
+            if route == "/api/admin/overview":
+                overview = AUTH.admin_overview()
+                students = AUTH.admin_users(limit=500)
+                now = int(time.time())
+                total_completed = 0
+                total_flows = 0
+                total_runs = 0
+                attention = 0
+                active_students = 0
+                model_breakdown: dict[str, int] = {}
+                for student in students:
+                    profile = student.get("last_login_at")
+                    if profile and now - int(profile) <= 7 * 24 * 60 * 60:
+                        active_students += 1
+                    portfolio = build_learning_portfolio(USER_ROOT, student["id"])
+                    lessons = portfolio.get("lessons", [])
+                    total_completed += int(portfolio.get("completed_flows", 0))
+                    total_flows += len(lessons)
+                    total_runs += len(experiments(student["id"]))
+                    if not profile or now - int(profile) > 14 * 24 * 60 * 60:
+                        attention += 1
+                    for lesson in lessons:
+                        model_breakdown[lesson.get("title", lesson.get("id", "未命名"))] = (
+                            model_breakdown.get(lesson.get("title", lesson.get("id", "未命名")), 0)
+                            + int(lesson.get("flow_complete", False)))
+                overview.update({"completed_experiments": total_completed, "experiment_flows": total_flows,
+                                 "runs": total_runs, "active_today": active_students, "attention": attention,
+                                 "model_breakdown": [{"model": name, "count": count}
+                                                     for name, count in model_breakdown.items() if count]})
+                overview["attention"] = min(attention, len(students))
+                overview["role"] = user.get("role", overview.get("role", "teacher"))
+                return self.respond(200, overview)
+            if route == "/api/admin/students":
+                try:
+                    page = max(1, int(query.get("page", [1])[0]))
+                    size = max(1, min(500, int(query.get("size", query.get("limit", [100]))[0])))
+                except (TypeError, ValueError):
+                    return self.respond(400, {"error": "page 和 size 必须是整数。"})
+                offset = (page - 1) * size
+                q, status, course = (query.get("q", [""])[0], query.get("status", [""])[0], query.get("course", [""])[0])
+                students = AUTH.admin_users(size, offset, q, status, course)
+                total = AUTH.admin_user_count(q, status, course)
+                now = int(time.time())
+                for student in students:
+                    portfolio = build_learning_portfolio(USER_ROOT, student["id"])
+                    student["progress"] = {"completed": int(portfolio.get("completed_flows", 0)),
+                                            "total": len(portfolio.get("lessons", []))}
+                    last_login = student.get("last_login_at")
+                    student["last_active"] = last_login
+                    student["activity_status"] = (
+                        "active" if last_login and now - int(last_login) <= 14 * 24 * 60 * 60 else "inactive")
+                return self.respond(200, {"students": students, "items": students, "page": page, "size": size,
+                                          "total": total, "pages": (total + size - 1) // size})
+            if route.startswith("/api/admin/students/"):
+                student_id = route.split("/api/admin/students/", 1)[1].split("/", 1)[0]
+                suffix = route[len("/api/admin/students/" + student_id):].strip("/")
+                detail = AUTH.admin_user_detail(student_id)
+                if detail is None:
+                    return self.respond(404, {"error": "账号不存在。"})
+                if detail.get("role") != "student":
+                    return self.respond(404, {"error": "学生账号不存在。"})
+                portfolio = build_learning_portfolio(USER_ROOT, student_id)
+                lessons = portfolio.get("lessons", [])
+                progress = {"completed": int(portfolio.get("completed_flows", 0)), "total": len(lessons)}
+                detail["progress"] = progress
+                detail["progress_by_model"] = [{"model": item.get("title", item.get("id", "")),
+                                                  "completed": int(item.get("stage", 0)),
+                                                  "total": int(item.get("final_stage", 0))} for item in lessons]
+                detail["recent_runs"] = experiments(student_id)
+                if suffix == "progress":
+                    return self.respond(200, {"student": detail, "progress": progress,
+                                              "progress_by_model": detail["progress_by_model"]})
+                if suffix == "runs":
+                    return self.respond(200, {"student": detail, "runs": detail["recent_runs"]})
+                if suffix:
+                    return self.respond(404, {"error": "未知地址"})
+                return self.respond(200, {"student": detail, **detail})
+            if route == "/api/admin/usage":
+                try:
+                    days = int(query.get("days", [30])[0])
+                except (TypeError, ValueError):
+                    return self.respond(400, {"error": "days 必须是整数。"})
+                return self.respond(200, {"usage": AUTH.admin_usage(days, query.get("user_id", [None])[0])})
+            if route == "/api/admin/audit":
+                try:
+                    limit = int(query.get("limit", [100])[0])
+                except (TypeError, ValueError):
+                    return self.respond(400, {"error": "limit 必须是整数。"})
+                return self.respond(200, {"events": AUTH.admin_audit(limit, query.get("user_id", [None])[0])})
+            return self.respond(404, {"error": "未知地址"})
         training_sources = {
             "/source/rnn_workbench.py": ROOT / "lab" / "rnn_workbench.py",
             "/source/rnn_train.py": ROOT / "lab" / "rnn_train.py",
@@ -697,7 +801,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.page(HTML())
         if route == "/ngram-guide.html":
             return self.redirect("/experiment.html")
-        if route in ({"/graph.html", "/lab.html", "/models.html", "/experiments.html", "/experiment.html", "/portfolio.html", "/bpe-experiment.html", "/word2vec-experiment.html", "/recurrent-experiment.html", "/transformer-experiment.html", "/bert-experiment.html",
+        if route in ({"/graph.html", "/lab.html", "/models.html", "/experiments.html", "/experiment.html", "/portfolio.html", "/admin.html", "/bpe-experiment.html", "/word2vec-experiment.html", "/recurrent-experiment.html", "/transformer-experiment.html", "/bert-experiment.html",
                       "/rnn-explainer.html", "/workbench.html"} | MODEL_PAGES):
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route == "/api/lesson/portfolio":
@@ -722,7 +826,10 @@ class Handler(BaseHTTPRequestHandler):
             with user_lock(user["id"]):
                 return self.respond(200, load_bert_lesson(USER_ROOT, user["id"]))
         if route == "/api/auth/me":
-            return self.respond(200, {"user": {"username": user["username"]},
+            profile = AUTH.user_profile(user["id"]) or {"username": user["username"]}
+            return self.respond(200, {"user": {"username": user["username"],
+                                                "role": profile.get("role", "student"),
+                                                "status": profile.get("status", "active")},
                                       "registered_users": AUTH.count_users(), "max_users": AUTH.max_users,
                                       "agent_requests_remaining": provider_status(user["id"])["remaining"],
                                       "agent": provider_status(user["id"])})

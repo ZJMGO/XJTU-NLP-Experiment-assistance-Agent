@@ -7,6 +7,14 @@
   }).then(result => {
     const control = document.createElement('div');
     control.className = 'session-control';
+    if (result.user.role === 'admin' || result.user.role === 'teacher') {
+      const dashboard = document.createElement('a');
+      dashboard.href = '/admin.html';
+      dashboard.className = 'session-dashboard-link';
+      dashboard.textContent = '教师看板';
+      dashboard.title = '打开课程学习看板';
+      control.append(dashboard);
+    }
     const name = document.createElement('span');
     name.textContent = result.user.username;
     const agent = result.agent || {};

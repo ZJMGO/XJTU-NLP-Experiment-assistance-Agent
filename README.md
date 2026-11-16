@@ -10,6 +10,7 @@
 - **模型中心**：`/models.html`，浏览原理讲解与自由探索；各模型页面的统一导航可切换实验和页面版本。
 - **实验指导工作台**：`/workbench.html?model=transformer`，支持 Transformer、BPE、Embedding、Word2Vec、LSTM、GRU、BERT 和 CFG / CSG；N-gram 与 RNN 分别使用 `/experiment.html` 和 `/rnn.html` 专页。
 - **保留的讲解页**：Transformer 的 `/`、`/graph.html` 与旧实验控制台 `/lab.html` 均保留；RNN 原理讲解在 `/rnn-explainer.html`，其余模型保留原路径。
+- **教师看板**：配置在 `NLP_ADMIN_USERNAMES` 或 `NLP_TEACHER_USERNAMES` 中的账号登录后可打开 `/admin.html`，只读查看账号概况、学生进度、实验运行摘要和 Agent 用量。
 
 ## 功能
 
@@ -32,13 +33,13 @@ py -3.12 -m venv .venv
 if (-not (Test-Path config.local.ps1)) { Copy-Item config.example.ps1 config.local.ps1 }
 ```
 
-编辑 `config.local.ps1`，填写课程邀请码；如果由本机服务提供课程 Agent，再配置服务端 API Key。之后启动服务并打开 <http://127.0.0.1:8000>：
+编辑 `config.local.ps1`，填写课程邀请码和逗号分隔的教师/管理员账号名；如果由本机服务提供课程 Agent，再配置服务端 API Key。这些账号仍需通过邀请码注册，服务启动时会按 `NLP_ADMIN_USERNAMES` 或 `NLP_TEACHER_USERNAMES` 提升角色。之后启动服务并打开 <http://127.0.0.1:8000>：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-登录后可从任意模型页顶部打开“AI 设置”：填写个人 API key、Base URL 和模型名称即可使用任意 OpenAI-compatible 服务。个人 key 只提交给当前服务进程并保存在内存中，不写入浏览器、数据库或报告；使用个人 key 时不扣课程服务的每日次数。点击“清除个人 key”即可恢复服务端配置及其每日额度。后端代码修改后可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart`。本地配置、账号数据和运行日志不会提交到 Git。
+登录后可从任意模型页顶部打开“AI 设置”：填写个人 API key、Base URL 和模型名称即可使用任意 OpenAI-compatible 服务。个人 key 只提交给当前服务进程并保存在内存中，不写入浏览器、数据库或报告；使用个人 key 时不扣课程服务的每日次数。点击“清除个人 key”即可恢复服务端配置及其每日额度。教师看板当前为只读页面；它不会显示密码、会话令牌、服务端密钥或学生的 BYOK 密钥。正式公网部署前仍需 HTTPS 反向代理、登录限速、CSRF 防护、数据库备份和多进程会话存储。后端代码修改后可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart`。本地配置、账号数据和运行日志不会提交到 Git。
 
 ## 测试
 

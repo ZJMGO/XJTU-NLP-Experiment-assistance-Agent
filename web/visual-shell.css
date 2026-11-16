@@ -604,6 +604,17 @@ html[data-theme] :is(.home-page .agent-shell, .lesson-shell, .lesson-section, .g
   html[data-theme] .model-version-nav { gap: 6px; }
   html[data-theme] .model-version-nav .model-version-link { min-height: 32px; padding: 6px 8px; font-size: 11px; }
   html[data-theme] .model-version-nav .model-nav-picker { min-width: 130px; max-width: 190px; }
+  /* Keep every action reachable on phones without an ambiguous scrollbar.
+     The header grows with the wrapped row and its measured height is already
+     shared with sticky lesson rails and anchor offsets. */
+  html[data-theme] .model-topbar > :is(.model-topbar-actions, .home-links) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    overflow-y: visible;
+    padding-bottom: 0;
+    scrollbar-width: none;
+  }
+  html[data-theme] .model-topbar > :is(.model-topbar-actions, .home-links)::-webkit-scrollbar { display: none; }
 }
 
 /* Catalog headers have a short, stable action row. Keep it beside the brand
@@ -638,4 +649,52 @@ html[data-theme] :is(.home-page .agent-shell, .lesson-shell, .lesson-section, .g
     grid-column: 2;
     grid-row: 1;
   }
+}
+
+/* Prevent the shared chrome from competing with model-specific flex rules.
+   The named areas keep the picker and action row in the same place even when
+   a page adds account controls asynchronously. */
+@media (min-width: 1121px) {
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) {
+    grid-template-areas: "brand picker session" "nav nav nav";
+  }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .model-topbar-brand { grid-area: brand; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .course-picker,
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .model-nav-picker-slot,
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .workbench-model-picker { grid-area: picker; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .session-control { grid-area: session; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > :is(.model-topbar-actions, .home-links) { grid-area: nav; grid-column: auto; grid-row: auto; }
+}
+
+@media (max-width: 1120px) {
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) {
+    grid-template-areas: "brand session" "picker picker" "nav nav";
+  }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .model-topbar-brand { grid-area: brand; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .course-picker,
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .model-nav-picker-slot,
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .workbench-model-picker { grid-area: picker; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .session-control { grid-area: session; grid-column: auto; grid-row: auto; justify-self: end; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > :is(.model-topbar-actions, .home-links) { grid-area: nav; grid-column: auto; grid-row: auto; }
+}
+
+/* Long model names, generated evidence and SVG traces must shrink their
+   parent before they wrap. Visual canvases retain a deliberate scroll surface
+   instead of pushing the entire page wider than the viewport. */
+html[data-theme] .model-topbar > * { min-width: 0; }
+html[data-theme] .model-topbar .course-picker-toggle { min-width: 0; }
+html[data-theme] .model-topbar .course-picker-toggle > span:first-child { flex: 0 0 auto; }
+html[data-theme] .model-topbar .course-picker-toggle > strong { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html[data-theme] :is(.home-page > .page, .rnn-main, .bpe-main, .ngram-main, .w2v-main, .em-main, .bert-main, .models-main,
+  .agent-shell, .agent-grid, .agent-chat, .agent-evidence, .rnn-visual, .bpe-visual, .ngram-visual, .w2v-sample-view, .em-visual, .bert-panel) {
+  min-width: 0;
+}
+html[data-theme] :is(.agent-message, .agent-evidence-body, .agent-journal, .mission-stage, .mission-intro) { overflow-wrap: anywhere; }
+html[data-theme] :is(.rnn-visual, .bpe-visual, .ngram-visual, .w2v-sample-view, .em-visual, .bert-panel, .network-panel) { overflow: hidden; }
+html[data-theme] :is(.rnn-svg-wrap, .network-scroll, .bpe-table-scroll, .ngram-table-scroll, .em-table-scroll, .matrix-wrap) { max-width: 100%; }
+
+@media (max-width: 640px) {
+  html[data-theme] :is(.bpe-summary, .ngram-summary, .w2v-summary, .em-summary, .bert-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-theme] :is(.bpe-summary article, .ngram-summary article, .w2v-summary article, .em-summary article, .bert-summary article) { min-width: 0; }
+  html[data-theme] :is(.bpe-lesson-heading, .ngram-lesson-heading, .w2v-lesson-heading, .em-lesson-heading, .bert-lesson-heading) { align-items: flex-start; }
 }

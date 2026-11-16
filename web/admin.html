@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教师看板 · 欲证</title>
+  <link rel="stylesheet" href="/visual-shell.css?v=6">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=3">
+  <link rel="stylesheet" href="/admin.css?v=1">
+  <script src="/theme.js?v=1"></script>
+</head>
+<body class="admin-page">
+  <header class="models-topbar admin-topbar">
+    <a class="models-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心">
+      <span class="models-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span>
+      <span>欲证 <small>/ 教师看板</small></span>
+    </a>
+    <nav class="models-nav model-topbar-actions" aria-label="看板导航">
+      <a href="/experiments.html">课程实验</a>
+      <a href="/models.html">模型中心</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-label">黑夜模式</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="admin-shell">
+    <section class="admin-heading">
+      <div>
+        <div class="admin-eyebrow">TEACHER DASHBOARD</div>
+        <h1>课程学习看板</h1>
+        <p>只读查看班级实验进度、最近活动和需要关注的学习卡点。学生的实验解释仍属于学生本人，教师看板只呈现服务端保存的记录。</p>
+      </div>
+      <div class="admin-access" id="admin-access" role="status" aria-live="polite">正在确认教师权限…</div>
+    </section>
+
+    <section class="admin-toolbar" aria-label="看板操作">
+      <div>
+        <strong id="admin-data-status">正在读取看板数据…</strong>
+        <small id="admin-updated">数据来自当前服务端</small>
+      </div>
+      <button type="button" class="admin-refresh" id="admin-refresh">重新读取</button>
+    </section>
+
+    <div class="admin-alert" id="admin-alert" role="alert" hidden></div>
+
+    <section class="admin-overview" aria-labelledby="overview-title">
+      <div class="admin-section-heading">
+        <div><small>OVERVIEW</small><h2 id="overview-title">班级概况</h2></div>
+        <span id="overview-scope">—</span>
+      </div>
+      <div class="admin-metrics" id="admin-metrics">
+        <div class="admin-placeholder">等待权限确认后读取概况。</div>
+      </div>
+      <div class="admin-overview-grid">
+        <section class="admin-panel admin-activity-panel" aria-labelledby="activity-title">
+          <div class="admin-panel-heading"><h3 id="activity-title">最近活动</h3><small>只读时间线</small></div>
+          <div id="admin-activity" class="admin-activity"><div class="admin-placeholder">暂无活动。</div></div>
+        </section>
+        <section class="admin-panel admin-model-panel" aria-labelledby="model-title">
+          <div class="admin-panel-heading"><h3 id="model-title">模型实验分布</h3><small>已记录运行</small></div>
+          <div id="admin-models" class="admin-model-bars"><div class="admin-placeholder">暂无模型统计。</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="admin-students-section" aria-labelledby="students-title">
+      <div class="admin-section-heading">
+        <div><small>STUDENTS</small><h2 id="students-title">学生列表</h2></div>
+        <span id="student-count">—</span>
+      </div>
+      <div class="admin-student-tools">
+        <label for="student-search">查找学生<input id="student-search" type="search" placeholder="输入账号名" autocomplete="off"></label>
+        <label for="student-filter">状态<select id="student-filter"><option value="all">全部</option><option value="active">近期活跃</option><option value="attention">需要关注</option><option value="inactive">近期无活动</option></select></label>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-student-table">
+          <thead><tr><th scope="col">学生</th><th scope="col">实验进度</th><th scope="col">最近活动</th><th scope="col">状态</th><th scope="col"><span class="sr-only">操作</span></th></tr></thead>
+          <tbody id="student-rows"><tr><td colspan="5" class="admin-placeholder">等待学生数据。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-detail" id="student-detail" aria-labelledby="detail-title" hidden>
+      <div class="admin-section-heading">
+        <div><small>STUDENT DETAIL</small><h2 id="detail-title">学生详情</h2></div>
+        <button type="button" class="admin-back" id="detail-close">返回学生列表</button>
+      </div>
+      <div id="detail-content"><div class="admin-placeholder">选择一名学生查看详情。</div></div>
+    </section>
+
+    <footer class="admin-footer">欲证 / 教师只读视图 · 数据按服务端权限返回</footer>
+  </main>
+
+  <script src="/session.js"></script>
+  <script src="/admin.js?v=1"></script>
+</body>
+</html>
