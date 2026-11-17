@@ -96,11 +96,4 @@
     status.textContent = state.stage >= 8 ? '流程已完成 · 待复盘' : `已开始 · 第 ${state.stage + 1} / 8 步`;
     next.textContent = state.stage >= 8 ? '回看两组候选概率及自己的解释。' : `继续：${state.stage_name}。`;
   }).catch(() => {});
-  fetch('/api/rnn/lesson').then(response => response.ok ? response.json() : null).then(result => {
-    const state = result?.lesson || result;
-    const status = document.getElementById('rnn-course-status');
-    if (!status || !Number.isInteger(state?.stage)) return;
-    status.textContent = state.stage >= 7 ? '已完成 · 可回看'
-      : state.stage > 0 ? `进行中 · 第 ${state.stage + 1} 步` : '可开始';
-  }).catch(() => {});
 })();

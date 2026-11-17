@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>课程实验 · 欲证</title>
-  <link rel="stylesheet" href="/experiments.css?v=3">
+  <link rel="stylesheet" href="/experiments.css?v=4">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=2">
   <link rel="stylesheet" href="/visual-shell.css?v=6">
@@ -13,10 +13,10 @@
   <script src="/model-registry.js?v=2"></script>
 </head>
 <body>
-  <header class="experiments-topbar topbar model-topbar"><a class="experiments-brand model-topbar-brand" href="/experiments.html">课程实验</a><nav class="model-topbar-actions" aria-label="课程导航"><a href="/portfolio.html">我的实验档案</a><a href="/models.html">模型实验中心</a><a href="/">平台首页</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
+  <header class="experiments-topbar topbar model-topbar"><a class="experiments-brand model-topbar-brand" href="/experiments.html"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ 课程实验</small></span></a><nav class="model-topbar-actions" aria-label="课程导航"><a href="/portfolio.html">实验档案</a><a href="/models.html">模型中心</a><a href="/">Transformer 讲解</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
   <main class="experiments-main">
-    <div class="experiments-intro"><span>COURSE EXPERIMENTS</span><h1>从问题出发，完成一次可核对的实验</h1><p>每节实验有自己的指导、准备、动手、验收和报告。模型知识页作为学习资源单独打开；实验进度留在这里。</p></div>
-    <section class="learning-route" aria-labelledby="learning-route-title" aria-live="polite"><div><span class="route-kicker">MY EXPERIMENT ROUTE</span><h2 id="learning-route-title">我的实验路线</h2><p id="learning-route-summary">正在读取本账号的实验进度…</p><p id="learning-route-next" class="route-next"></p></div><a id="learning-route-link" href="/experiment.html#/guide" hidden>进入当前任务 →</a></section>
+    <div class="experiments-intro"><span>COURSE EXPERIMENTS</span><h1>从问题出发，完成一次可核对的实验</h1><p>每节实验有自己的指导、准备、动手、验收和报告。模型中心作为学习资源单独打开；实验进度留在这里。</p></div>
+    <section class="learning-route" aria-labelledby="learning-route-title" aria-live="polite"><div><span class="route-kicker">MY EXPERIMENT ROUTE</span><h2 id="learning-route-title">我的实验路线</h2><p id="learning-route-summary">正在读取本账号的实验进度…</p><p id="learning-route-next" class="route-next"></p></div><div class="route-actions"><a id="learning-route-link" href="/experiment.html#/guide" hidden>进入当前任务 →</a><a class="route-secondary" href="/portfolio.html">查看实验档案 →</a></div></section>
     <section class="experiment-list" aria-label="课程实验列表">
       <a class="experiment-entry available" data-course="ngram" href="/experiment.html#/guide"><span class="entry-index">01</span><div><div class="entry-heading"><h2>零频与平滑：一个未见组合会发生什么？</h2><span class="entry-status" id="ngram-course-status">可开始</span></div><p>固定句子和 Bigram，只改变 Add-One；先预测，再运行、取证、解释和换句复验。</p><div class="entry-tags"><span>N-gram · Add-One</span><span>20–25 分钟</span><span>有真实运行记录</span></div><p class="entry-next" id="ngram-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
       <a class="experiment-entry available" data-course="bpe" href="/bpe-experiment.html#/guide"><span class="entry-index">02</span><div><div class="entry-heading"><h2>多学几条规则，输入一定更短吗？</h2><span class="entry-status" id="bpe-course-status">可开始</span></div><p>固定语料与文本，只改变 BPE 规则上限；追踪命中和跳过，再换句复验。</p><div class="entry-tags"><span>BPE</span><span>20–25 分钟</span><span>有真实规则轨迹</span></div><p class="entry-next" id="bpe-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
@@ -25,23 +25,15 @@
       <a class="experiment-entry available" data-course="transformer" href="/transformer-experiment.html"><span class="entry-index">05</span><div><div class="entry-heading"><h2>Padding Mask 改变了哪一处计算？</h2><span class="entry-status" id="transformer-course-status">可开始</span></div><p>固定模型权重与文本，只切换 PAD 键列遮挡；核对真实注意力和分类输出，再换句复验。</p><div class="entry-tags"><span>Transformer Encoder</span><span>约 25 分钟</span><span>真实模型前向对照</span></div><p class="entry-next" id="transformer-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
       <a class="experiment-entry preview" data-preview-course="bert" href="/bert-experiment.html"><span class="entry-index">06</span><div><div class="entry-heading"><h2>右侧上下文如何影响遮盖词预测？</h2><span class="entry-status" id="bert-preview-status">指导流程预览 · 需 BERT 环境</span></div><p>固定左侧、掩码位置与 WordPiece 总长度；精确比较同一候选的概率，换句复验。运行需要管理员准备可选依赖与模型权重。</p><div class="entry-tags"><span>BERT MLM</span><span>可先写预测</span><span>需预训练模型</span></div><p class="entry-next" id="bert-preview-next">可以先查看指导并保存运行前预测。</p></div><strong aria-hidden="true">→</strong></a>
     </section>
-    <section class="experiment-list" aria-label="自由实验与补充任务">
-      <div class="experiments-intro"><span>OPEN WORKBENCH</span><h2>补充任务与自由实验</h2><p>以下入口保留模型工作台及另一条 RNN 教学任务。工作台可自由改变输入；其浏览器草稿与上方按账号保存的指导流程分别记录。</p></div>
-      <a class="experiment-entry available" href="/rnn.html"><span class="entry-index">RNN</span><div><div class="entry-heading"><h2>交换分句顺序后，RNN 如何更新记忆？</h2><span class="entry-status" id="rnn-course-status">可开始</span></div><p>固定权重，对照隐藏状态与类别概率；完成预测、取证、复验和归档。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" href="/workbench.html?model=bpe"><span class="entry-index">BPE</span><div><h2>BPE 合并规则工作台</h2><p>自由调整规则数，查看合并轨迹与切分长度。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" href="/workbench.html?model=embedding"><span class="entry-index">E</span><div><h2>Embedding 与位置向量工作台</h2><p>固定词元，对照不同位置的输入向量。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" href="/workbench.html?model=word2vec"><span class="entry-index">W2V</span><div><h2>Word2Vec 窗口工作台</h2><p>比较 CBOW、Skip-gram 的样本与训练轨迹。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" href="/workbench.html?model=lstm"><span class="entry-index">LSTM</span><div><h2>LSTM 门控工作台</h2><p>观察门值、细胞状态和分类证据。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" href="/workbench.html?model=gru"><span class="entry-index">GRU</span><div><h2>GRU 门控工作台</h2><p>观察重置门、更新门及隐藏状态。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" href="/workbench.html?model=transformer"><span class="entry-index">T</span><div><h2>Transformer 分类工作台</h2><p>固定权重，替换表达后对照实际概率与注意力。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" href="/workbench.html?model=bert"><span class="entry-index">BERT</span><div><h2>BERT 注意力切片工作台</h2><p>切换观察层，核对候选预测与注意力分布。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" href="/workbench.html?model=grammar"><span class="entry-index">CFG</span><div><h2>形式文法推导工作台</h2><p>核对产生式、推导路径和接受依据。</p></div><strong aria-hidden="true">→</strong></a>
+    <section class="exploration-bridge" aria-labelledby="exploration-title">
+      <div><span>MODEL KNOWLEDGE &amp; FREE EXPLORATION</span><h2 id="exploration-title">想自由观察模型结构？</h2><p>课程实验负责一步步完成任务；模型中心集中放置原理讲解、可视化页面和自由工作台。这样同一个模型只需要从一个地方进入。</p></div>
+      <div class="exploration-actions"><a href="/models.html">打开模型中心 →</a></div>
     </section>
-    <p class="experiments-footnote">第 06 节可预览指导流程，真实运行需要管理员准备 BERT 可选依赖与模型权重；当前课程进度统计仍只计可完整运行的五节。</p>
+    <p class="experiments-footnote">第 06 节可预览指导流程，真实运行需要管理员准备 BERT 可选依赖与模型权重。课程进度只统计正式指导流程；模型中心中的自由探索不会混入课程完成数。</p>
   </main>
-  <script src="/experiments.js?v=6"></script>
-  <script src="/session.js?v=2"></script>
+  <script src="/experiments.js?v=7"></script>
+  <script src="/session.js?v=3"></script>
   <script src="/agent-settings.js?v=3"></script>
-  <script src="/model-navigation.js?v=5"></script>
+  <script src="/model-navigation.js?v=6"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 (() => {
-  const target = document.querySelector('.home-links, .topbar, .model-picker, .guide-top, .models-topbar, .experiments-topbar');
+  const target = document.querySelector('.home-links, .topbar, .model-picker, .guide-top, .models-topbar, .experiments-topbar, .portfolio-top');
   if (!target) return;
   fetch('/api/auth/me').then(response => {
     if (!response.ok) throw Error('登录已失效');

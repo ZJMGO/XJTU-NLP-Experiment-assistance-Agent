@@ -100,6 +100,6 @@ $('train').onclick=async()=>{const epochs=+$('epochs').value,learning_rate=+$('l
 (async()=>{try{state.meta=await api('/api/meta');$('example').innerHTML=state.meta.examples.map((x,i)=>`<option value="${i}">${esc(x.title)}</option>`).join('');$('example').onchange=()=>{updateExamplePreview();$('open-graph').disabled=true};updateExamplePreview();history(state.meta.history);experimentTable(state.meta.experiments);flow();await run()}catch(e){$('status').textContent=e.message}})();
 </script>
 <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=5"></script>
+  <script src="/model-navigation.js?v=6"></script>
 </body>
 </html>

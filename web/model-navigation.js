@@ -156,6 +156,7 @@
   const globalLinks = [
     { href: '/models.html', label: '模型中心' },
     { href: '/experiments.html', label: '课程实验' },
+    { href: '/portfolio.html', label: '实验档案' },
   ];
   globalLinks.forEach(item => insert(makeLink(item, 'global')));
   insert(divider());

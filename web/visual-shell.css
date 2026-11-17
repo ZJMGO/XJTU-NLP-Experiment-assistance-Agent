@@ -83,6 +83,8 @@ html[data-theme] :is(.rnn-brand, .bpe-brand, .ngram-brand, .w2v-brand, .em-brand
   color: var(--visual-ink);
 }
 html[data-theme] :is(.brand-mark, .rnn-brand-mark, .bpe-brand-mark, .ngram-brand-mark, .w2v-brand-mark, .em-brand-mark, .bert-brand-mark, .models-brand-mark) {
+  display: grid;
+  place-items: center;
   flex: 0 0 36px;
   width: 36px;
   height: 36px;
