@@ -198,7 +198,7 @@ class AuthStore:
             row = db.execute("SELECT requests FROM agent_usage WHERE user_id = ? AND day = ?", (user_id, today)).fetchone()
             used = row["requests"] if row else 0
             if used >= limit:
-                raise AuthError("今日NLP WhyLab提问次数已达上限，请明天再试。", 429)
+                raise AuthError("今日 WhyLab 提问次数已达上限，请明天再试。", 429)
             db.execute("INSERT INTO agent_usage (user_id, day, requests) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET requests = requests + 1", (user_id, today))
             db.execute("INSERT INTO audit_events (user_id, event, occurred_at, metadata) VALUES (?, ?, ?, ?)",
                        (user_id, "agent_request", int(time.time()), today))
@@ -212,7 +212,7 @@ class AuthStore:
             usage = db.execute("SELECT COALESCE(SUM(a.requests), 0) AS requests, COUNT(DISTINCT a.user_id) AS users FROM agent_usage a JOIN users u ON u.id = a.user_id WHERE a.day = ? AND u.role = 'student'", (today,)).fetchone()
             sessions = db.execute("SELECT COUNT(*) FROM sessions WHERE expires_at > ?", (int(time.time()),)).fetchone()[0]
             activity = db.execute("SELECT a.event, a.occurred_at, a.metadata, u.username FROM audit_events a LEFT JOIN users u ON u.id = a.user_id WHERE u.role = 'student' ORDER BY a.id DESC LIMIT 20").fetchall()
-        model_breakdown = [{"model": "课程 Agent", "count": int(usage["requests"] or 0)}] if usage["requests"] else []
+        model_breakdown = [{"model": "WhyLab 实验导师", "count": int(usage["requests"] or 0)}] if usage["requests"] else []
         recent_activity = [{"event": row["event"], "occurred_at": row["occurred_at"],
                             "metadata": row["metadata"], "username": row["username"]}
                            for row in activity]

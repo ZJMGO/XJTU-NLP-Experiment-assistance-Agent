@@ -82,7 +82,7 @@
     $('admin-activity').innerHTML = activity.slice(0, 8).map(item => {
       const who = first(item, ['username','student','user','name'], '学生');
       const rawAction = first(item, ['message','action','event','title'], '完成一次实验记录');
-      const action = ({register:'注册课程账号', login:'登录课程平台', logout:'退出课程平台', agent_request:'使用欲证 Agent'})[rawAction] || rawAction;
+      const action = ({register:'注册课程账号', login:'登录课程平台', logout:'退出课程平台', agent_request:'使用 WhyLab 实验导师'})[rawAction] || rawAction;
       const model = first(item, ['model_name','model','experiment'], '');
       return `<div class="activity-item"><i class="activity-dot" aria-hidden="true"></i><div><strong>${esc(who)}${model ? ` · ${esc(model)}` : ''}</strong><p>${esc(action)}</p></div><time>${esc(dateText(first(item, ['created_at','occurred_at','timestamp','at','updated_at'], null)))}</time></div>`;
     }).join('');

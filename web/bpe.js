@@ -19,7 +19,7 @@
   };
   function agentMessage(role, content) {
     const item=document.createElement('div'); item.className=`agent-message ${role}`;
-    const label=document.createElement('small'); label.textContent=role==='user'?'你':'NLP WhyLab Agent';
+    const label=document.createElement('small'); label.textContent=role==='user'?'你':'WhyLab 实验导师';
     const paragraph=document.createElement('p'); paragraph.textContent=content; item.append(label,paragraph); $('bpe-agent-thread').append(item); $('bpe-agent-thread').scrollTop=$('bpe-agent-thread').scrollHeight;
   }
   function syncAgentControls() {
@@ -63,13 +63,13 @@
       settings:{merges:Number(app.trace.merges)},evidence,message:String(message).trim(),session_id:app.session};
     const body=JSON.stringify(payload); if(new TextEncoder().encode(body).byteLength>7800)throw new Error('证据过长，请缩短问题后重试。');
     const response=await fetch('/api/evidence/agent',{method:'POST',headers:{'Content-Type':'application/json'},body}); const result=await response.json();
-    if(!response.ok)throw new Error(result.error||'NLP WhyLab Agent 暂时无法回答。'); return result;
+    if(!response.ok)throw new Error(result.error||'WhyLab 实验导师暂时无法回答。'); return result;
   }
   async function sendAgent(message) {
     const question=String(message||'').trim(); if(!question||!traceReady()||!app.agentConfigured||app.agentBusy)return;
     app.agentBusy=true;
     const ticket=++app.agentRequest,index=app.index,lesson=app.lesson,trace=app.trace; agentMessage('user',question); $('bpe-agent-question').value=''; syncAgentControls();
-    try{const result=await postAgent(question);if(ticket!==app.agentRequest||app.index!==index||app.lesson!==lesson||app.trace!==trace||!traceReady())return;app.session=result.session_id||app.session;agentMessage('assistant',result.reply||'Agent 未返回文本回复。');document.dispatchEvent(new CustomEvent('nlp-agent-used'));}
+    try{const result=await postAgent(question);if(ticket!==app.agentRequest||app.index!==index||app.lesson!==lesson||app.trace!==trace||!traceReady())return;app.session=result.session_id||app.session;agentMessage('assistant',result.reply||'实验导师未返回文本回复。');document.dispatchEvent(new CustomEvent('nlp-agent-used'));}
     catch(error){if(ticket===app.agentRequest)agentMessage('assistant',error.message)}finally{if(ticket===app.agentRequest){app.agentBusy=false;syncAgentControls()}}
   }
   function selectAgentLesson(lesson) {
@@ -80,8 +80,8 @@
     invalidateAgent('实验主题已切换。提交新的预测后读取对应证据。');
   }
   async function loadAgentStatus() {
-    try{const response=await fetch('/api/agent/status');const result=await response.json();if(!response.ok)throw new Error(result.error||'读取 Agent 状态失败');app.agentConfigured=Boolean(result.configured);$('bpe-agent-status').textContent=app.agentConfigured?'模型已接入 · 可提问':'服务端未接入模型 · 可查看本地证据';$('bpe-agent-status').classList.toggle('offline',!app.agentConfigured)}
-    catch(error){$('bpe-agent-status').textContent=`Agent 状态不可用 · ${error.message}`;$('bpe-agent-status').classList.add('offline')}
+    try{const response=await fetch('/api/agent/status');const result=await response.json();if(!response.ok)throw new Error(result.error||'读取实验导师状态失败');app.agentConfigured=Boolean(result.configured);$('bpe-agent-status').textContent=app.agentConfigured?'模型已接入 · 可提问':'服务端未接入模型 · 可查看本地证据';$('bpe-agent-status').classList.toggle('offline',!app.agentConfigured)}
+    catch(error){$('bpe-agent-status').textContent=`实验导师状态不可用 · ${error.message}`;$('bpe-agent-status').classList.add('offline')}
     syncAgentControls();
   }
   function saveReflection() {

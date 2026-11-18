@@ -7,7 +7,7 @@
     ['先建立没有平滑时的参照，之后才知道第二次改变了什么。','运行固定句子的 Bigram，无平滑。','运行后看零概率位置数量，再去逐位置轨迹找组合计数。','基线记录出现后，进入只切换平滑的对照。'],
     ['先确认基线确有要解释的零频现象，再只改一个条件做对照。','逐个检查基线位置，选出组合计数为 0、上下文计数大于 0 的位置；然后打开 Add-One。','点击词元看组合计数和上下文计数；有疑问可进入完整轨迹页。','程序核对所选位置后，才会保存第二次运行。'],
     ['“平滑有效”要靠具体计数与公式支撑。','分别选一个未见组合和一个已见组合，亲自算未见组合的平滑概率。','未见组合须满足组合计数为 0、上下文计数大于 0；再看词表大小。','两个位置和计算值经程序核对后进入解释。'],
-    ['观察到变化之后，还要说明为什么变化以及证据的边界。','分别解释未见、已见组合；另写一条单句困惑度不能证明的事。','引用你刚选的计数和前后概率，注意分母也改变了。','三段解释由你写；助教可追问，但不会替你给结论。'],
+    ['观察到变化之后，还要说明为什么变化以及证据的边界。','分别解释未见、已见组合；另写一条单句困惑度不能证明的事。','引用你刚选的计数和前后概率，注意分母也改变了。','三段解释由你写；实验导师可追问，但不会替你给结论。'],
     ['新输入可能挑战原判断，先预测才能把它当成复验。','换一条文本并写下新的预期；也可使用推荐例句。','文本须在当前训练词表内；Bigram 和平滑对照方式保持不变。','新预测保存后才运行第二条文本。'],
     ['检查原解释换一句是否仍能描述观察结果。','对新句运行无平滑和 Add-One 两种条件。','比较新句内部的两次结果，不把不同句子的困惑度直接当单变量对照。','保存两次新句运行后，整理实验记录。'],
     ['把两组实验写成别人能复核的证据链。','先从新句选择一处具体位置，再写下原预测、唯一变量、两处原句计数、迁移结果和局限。','新句的位置要有组合计数和前后概率；区分“这次看到的数值”与“所有新文本都会如此”的推断。','选好新句证据并写完记录后，可到验收页检查和导出。'],
@@ -164,8 +164,8 @@
     }
     if (stage === 4) {
       const e = state.evidence;
-      html = `<h2>回看预测，解释证据支持什么</h2>${predictionReview()}<div class="guide-evidence"><article><b>未见组合 · 索引 ${e.unseen_index}</b><code>${esc(e.unseen.context.join(''))} → ${esc(e.unseen.token)}<br>计数 ${e.unseen.count} / ${e.unseen.context_count}<br>概率 ${e.unseen.before} → ${e.unseen.after}</code></article><article><b>已见组合 · 索引 ${e.seen_index}</b><code>${esc(e.seen.context.join(''))} → ${esc(e.seen.token)}<br>计数 ${e.seen.count} / ${e.seen.context_count}<br>概率 ${e.seen.before} → ${e.seen.after}</code></article></div><label for="guide-unseen-explain">原预测需要修正吗？用未见组合的计数解释位置概率和整句概率的变化。</label><textarea id="guide-unseen-explain" maxlength="500"></textarea><label for="guide-seen-explain">已见组合的读数支持什么？结合分子与分母说明原因。</label><textarea id="guide-seen-explain" maxlength="500"></textarea><label for="guide-limit-explain">若要声称新文本上表现更好，还需要哪些独立数据和固定条件？本次结果为什么不够？</label><textarea id="guide-limit-explain" maxlength="500"></textarea><button class="secondary" id="guide-coach" type="button">让实验助教追问我</button><button class="primary" data-action="explain">保存解释，准备换句</button><p id="guide-coach-reply" class="guide-note" hidden></p><p class="guide-footer">模型反馈只作追问，不决定通关；真实数值由程序核对。若模型不可用，仍可用下方分层提示。</p>`;
-      html = html.replace('<button class="secondary" id="guide-coach" type="button">让实验助教追问我</button>', '')
+      html = `<h2>回看预测，解释证据支持什么</h2>${predictionReview()}<div class="guide-evidence"><article><b>未见组合 · 索引 ${e.unseen_index}</b><code>${esc(e.unseen.context.join(''))} → ${esc(e.unseen.token)}<br>计数 ${e.unseen.count} / ${e.unseen.context_count}<br>概率 ${e.unseen.before} → ${e.unseen.after}</code></article><article><b>已见组合 · 索引 ${e.seen_index}</b><code>${esc(e.seen.context.join(''))} → ${esc(e.seen.token)}<br>计数 ${e.seen.count} / ${e.seen.context_count}<br>概率 ${e.seen.before} → ${e.seen.after}</code></article></div><label for="guide-unseen-explain">原预测需要修正吗？用未见组合的计数解释位置概率和整句概率的变化。</label><textarea id="guide-unseen-explain" maxlength="500"></textarea><label for="guide-seen-explain">已见组合的读数支持什么？结合分子与分母说明原因。</label><textarea id="guide-seen-explain" maxlength="500"></textarea><label for="guide-limit-explain">若要声称新文本上表现更好，还需要哪些独立数据和固定条件？本次结果为什么不够？</label><textarea id="guide-limit-explain" maxlength="500"></textarea><button class="secondary" id="guide-coach" type="button">让实验导师追问我</button><button class="primary" data-action="explain">保存解释，准备换句</button><p id="guide-coach-reply" class="guide-note" hidden></p><p class="guide-footer">模型反馈只作追问，不决定通关；真实数值由程序核对。若模型不可用，仍可用下方分层提示。</p>`;
+      html = html.replace('<button class="secondary" id="guide-coach" type="button">让实验导师追问我</button>', '')
         .replace('<p id="guide-coach-reply" class="guide-note" hidden></p>', '');
     }
     if (stage === 5) html = `<h2>换一句，再做预测</h2><p>保持语料、Bigram 和对照方式不变。推荐备用句已核对词表覆盖；也可以输入自己的文本，系统会先检查 OOV。</p><label for="guide-transfer-text">第二条文本</label><textarea id="guide-transfer-text" maxlength="240">${backup}</textarea><label for="guide-transfer-prediction">新预测：会出现零概率位置吗？Add-One 后可能怎样？</label><textarea id="guide-transfer-prediction" maxlength="400"></textarea><button class="primary" data-action="transfer_predict">保存新预测</button><button class="secondary" type="button" data-uncertain-target="guide-transfer-prediction">我还不确定</button>`;
@@ -191,7 +191,7 @@
     if (stage < 8) {
       const errors = (state.recent_errors || []).filter(item => item.stage === stage);
       const previous = (state.coach_history || []).filter(item => item.stage === stage).at(-1);
-      html += `<section class="guide-coach-panel guide-agent-panel"><div class="guide-agent-heading"><div><small>NLP WhyLab AGENT · EVIDENCE COACH</small><h3>结合当前证据追问</h3></div><span id="guide-agent-status" role="status">等待首次提问</span></div><p>写下你卡在哪里、尝试了什么；Agent 会读取服务端重新计算的当前 N-gram 证据，先指出观察，再给一个可验证的下一步。浏览器里的快照只作为上下文，不会覆盖真实数值。</p><p id="guide-coach-context">${errors.length ? `本步骤已记录 ${errors.length} 类程序提示，最近一次：${esc(errors[errors.length - 1].message)}` : '当前步骤还没有程序核对错误；也可以主动提出问题。'}</p>${previous ? `<p class="guide-coach-previous"><b>上次追问：</b>${esc(previous.feedback)}</p>` : ''}<div class="guide-agent-starters" aria-label="快捷提问"><button type="button" data-agent-prompt="我应该先观察哪一个真实计数？请带我核对证据。">先看哪项证据</button><button type="button" data-agent-prompt="这个概率变化支持什么？还不能说明什么？">解释证据边界</button><button type="button" data-agent-prompt="请给我一个可以马上完成的小复验。">设计下一步复验</button></div><label for="guide-coach-question">我的问题或对上次追问的回答（选填；其他步骤须填写）</label><textarea id="guide-coach-question" maxlength="1000" placeholder="例如：我选了这个位置，却不明白为什么分母变大；我刚才算出了……"></textarea><button class="secondary" id="guide-coach" type="button">请NLP WhyLab结合本次实验追问</button><p id="guide-coach-reply" class="guide-coach-reply" role="status" aria-live="polite" hidden></p><small>数值由服务端核对；Agent 只提供追问与巩固，不自动判定文字解释正确。</small></section>`;
+      html += `<section class="guide-coach-panel guide-agent-panel"><div class="guide-agent-heading"><div><small>EVIDENCE COACH</small><h3>WhyLab 实验导师 · 结合当前证据追问</h3></div><span id="guide-agent-status" role="status">等待首次提问</span></div><p>写下你卡在哪里、尝试了什么；实验导师会读取服务端重新计算的当前 N-gram 证据，先指出观察，再给一个可验证的下一步。浏览器里的快照只作为上下文，不会覆盖真实数值。</p><p id="guide-coach-context">${errors.length ? `本步骤已记录 ${errors.length} 类程序提示，最近一次：${esc(errors[errors.length - 1].message)}` : '当前步骤还没有程序核对错误；也可以主动提出问题。'}</p>${previous ? `<p class="guide-coach-previous"><b>上次追问：</b>${esc(previous.feedback)}</p>` : ''}<div class="guide-agent-starters" aria-label="快捷提问"><button type="button" data-agent-prompt="我应该先观察哪一个真实计数？请带我核对证据。">先看哪项证据</button><button type="button" data-agent-prompt="这个概率变化支持什么？还不能说明什么？">解释证据边界</button><button type="button" data-agent-prompt="请给我一个可以马上完成的小复验。">设计下一步复验</button></div><label for="guide-coach-question">我的问题或对上次追问的回答（选填；其他步骤须填写）</label><textarea id="guide-coach-question" maxlength="1000" placeholder="例如：我选了这个位置，却不明白为什么分母变大；我刚才算出了……"></textarea><button class="secondary" id="guide-coach" type="button">请实验导师结合本次实验追问</button><p id="guide-coach-reply" class="guide-coach-reply" role="status" aria-live="polite" hidden></p><small>数值由服务端核对；实验导师只提供追问与巩固，不自动判定文字解释正确。</small></section>`;
     }
     html += `<div class="guide-hint"><button type="button" id="guide-hint-button">卡住了？逐级查看提示</button><div id="guide-hint-list" class="guide-hint-list"></div></div>`;
     node.innerHTML = html;
@@ -326,7 +326,7 @@
     }
     const context = agentRequestContext();
     busy = true;
-    button.disabled = true; reply.hidden = false; reply.textContent = 'NLP WhyLab正在重新核对当前证据…';
+    button.disabled = true; reply.hidden = false; reply.textContent = 'WhyLab 实验导师正在重新核对当前证据…';
     if (status) status.textContent = '正在核对';
     try {
       const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
@@ -340,12 +340,12 @@
       try {
         response = await fetch('/api/evidence/agent', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
       } finally { clearTimeout(timeout); }
-      const data = await response.json(); if (!response.ok) throw new Error(data.error || '暂时无法获取 Agent 建议');
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || '暂时无法获取实验导师建议');
       agentSessionId = data.session_id || null;
       reply.textContent = data.reply || '请继续按证据解释。';
       if (status) { status.textContent = '已连接 · 本轮证据已更新'; status.classList.remove('offline'); }
     } catch (error) {
-      reply.textContent = error.name === 'AbortError' ? 'Agent 响应较慢。你可以先用分层提示继续，不必等待。' : error.message;
+      reply.textContent = error.name === 'AbortError' ? '实验导师响应较慢。你可以先用分层提示继续，不必等待。' : error.message;
       if (status) { status.textContent = '本轮请求未完成'; status.classList.add('offline'); }
     } finally {button.disabled = false; busy = false;}
   }
@@ -393,7 +393,7 @@
               const latest = errors.at(-1);
               const attempted = Object.values(latest.attempted_positions || {})[0];
               const location = attempted ? `你选的索引 ${attempted.index}（${attempted.context.join('')} → ${attempted.token}）组合计数 ${attempted.count}、上下文计数 ${attempted.context_count}。` : '';
-              context.textContent = `本步骤已记录 ${errors.length} 类程序提示，最近一次：${latest.message}。${location}你可以把疑问发给下方助教。`;
+              context.textContent = `本步骤已记录 ${errors.length} 类程序提示，最近一次：${latest.message}。${location}你可以把疑问发给下方实验导师。`;
             }
             publish();
           }

@@ -28,15 +28,15 @@
       <aside class="rnn-controls"><div class="rnn-kicker">观察控制台</div><div class="rnn-step"><strong id="rnn-step-number">01</strong><span id="rnn-step-total">/ 00</span></div><h2 id="rnn-step-title">等待模型</h2><p id="rnn-step-copy">运行一段文本，查看递归状态如何沿序列更新。</p><div class="rnn-transport"><button id="rnn-prev" type="button" aria-label="上一个词元">←</button><button id="rnn-play" type="button" aria-label="播放逐词元演示">▶ 播放</button><button id="rnn-next" type="button" aria-label="下一个词元">→</button></div><label for="rnn-token">当前词元</label><input id="rnn-token" type="range" min="0" max="0" value="0"><div class="rnn-token-name" id="rnn-token-name">—</div><details class="rnn-more rnn-method-more"><summary>公式与读图提示</summary><div class="rnn-method-copy"><div class="rnn-definition"><b>共享递归状态</b><code>hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b)</code><span>每个位置复用同一组参数；上一隐藏状态和当前输入共同形成新状态。</span></div><div class="rnn-definition rnn-definition-muted"><b>读图提示</b><span>点击计算图中的时间列或热图，可以同步选择词元；热图展示前若干隐藏维度。</span></div></div></details></aside>
       <section class="rnn-visual"><div class="rnn-visual-head"><div><strong>时间展开 · RNN 前向推理</strong><small id="rnn-caption" aria-live="polite">等待输入</small></div><div class="rnn-legend"><span><i class="rnn-swatch input"></i>xₜ 输入</span><span><i class="rnn-swatch memory"></i>hₜ 状态传递</span><span><i class="rnn-swatch output"></i>ŷₜ 输出</span></div></div><div class="rnn-svg-wrap"><svg id="rnn-diagram" viewBox="0 0 1120 520" role="img" aria-label="RNN 时间展开计算图与隐藏状态轨迹"></svg></div></section>
     </section>
-    <section class="agent-shell" id="agent" aria-label="RNN NLP WhyLab实验 Agent">
+    <section class="agent-shell" id="agent" aria-label="RNN WhyLab 实验导师">
       <div class="agent-heading">
-        <div><div class="rnn-course-eyebrow">ASK · INSPECT · VERIFY</div><h2>和NLP WhyLab Agent 一起找证据</h2><p>围绕上方这次 RNN 运行提问。先作预测，再核对词向量、递归状态与分类读数，让解释落在真实数值上。</p></div>
+        <div><div class="rnn-course-eyebrow">ASK · INSPECT · VERIFY</div><h2>和 WhyLab 实验导师一起找证据</h2><p>围绕上方这次 RNN 运行提问。先作预测，再核对词向量、递归状态与分类读数，让解释落在真实数值上。</p></div>
         <span id="agent-status" class="agent-status" role="status">检查模型接口中…</span>
       </div>
       <div class="agent-grid">
         <section class="agent-chat" aria-label="RNN 实验对话">
           <div id="agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text">
-            <div class="agent-message assistant"><small>NLP WhyLab Agent</small><p>当前词元怎样结合上一隐藏状态，形成新的 hₜ？先在上方选一个时间步，写下预测，再一起核对本次计算。</p></div>
+            <div class="agent-message assistant"><small>WhyLab 实验导师</small><p>当前词元怎样结合上一隐藏状态，形成新的 hₜ？先在上方选一个时间步，写下预测，再一起核对本次计算。</p></div>
           </div>
           <div class="agent-starters">
             <button type="button" data-rnn-prompt="当前选中词元怎样结合前一隐藏状态形成新状态？请用这次 RNN 的实际数值引导我核对。">追踪递归状态</button>
@@ -44,9 +44,9 @@
           </div>
           <form id="agent-form" class="agent-form">
             <label for="agent-question">围绕当前输入和选中词元提问</label>
-            <div><textarea id="agent-question" rows="3" maxlength="1000" placeholder="例如：当前时间步的输入项与循环项，各自带来了什么数值变化？"></textarea><button id="agent-send" type="submit" disabled>发送给NLP WhyLab</button></div>
+            <div><textarea id="agent-question" rows="3" maxlength="1000" placeholder="例如：当前时间步的输入项与循环项，各自带来了什么数值变化？"></textarea><button id="agent-send" type="submit" disabled>发送给实验导师</button></div>
           </form>
-          <p class="agent-footnote">实验依据来自本地 PyTorch；NLP WhyLab的解释来自服务端配置的大模型。未接入大模型时，仍可在右侧完成证据实验。</p>
+          <p class="agent-footnote">实验依据来自本地 PyTorch；实验导师的解释来自服务端配置的大模型。未接入大模型时，仍可在右侧完成证据实验。</p>
         </section>
         <aside class="agent-evidence" aria-label="RNN 本次实验依据">
           <div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div><span class="rnn-evidence-mark">RNN</span></div>
@@ -199,6 +199,7 @@
   <script src="/rnn.js?v=5"></script>
 <script src="/rnn-workbench.js?v=2"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=11"></script>
+  <script src="/brand-config.js?v=1"></script>
+  <script src="/model-navigation.js?v=12"></script>
 </body>
 </html>

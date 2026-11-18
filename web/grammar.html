@@ -59,9 +59,9 @@
     </section>
 
     <section class="grammar-agent agent-shell" id="grammar-agent" aria-label="句法实验指导">
-      <div class="agent-heading"><div><div class="grammar-eyebrow">ASK · INSPECT · VERIFY</div><h2>和NLP WhyLab Agent 一起找证据</h2><p>从计数或某一步产生式出发，核对预测成立的依据和文法能力边界。</p></div><span id="grammar-agent-status" class="agent-status" role="status">读取 Agent 状态中…</span></div>
+      <div class="agent-heading"><div><div class="grammar-eyebrow">ASK · INSPECT · VERIFY</div><h2>和 WhyLab 实验导师一起找证据</h2><p>从计数或某一步产生式出发，核对预测成立的依据和文法能力边界。</p></div><span id="grammar-agent-status" class="agent-status" role="status">读取 Agent 状态中…</span></div>
       <div class="agent-grid">
-        <section class="agent-chat" aria-label="句法实验对话"><div id="grammar-agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text"><div class="agent-message assistant"><small>NLP WhyLab Agent</small><p>为什么 `aabb` 能由 CFG 生成，却不能由这里的 CSG 示例生成？先运行一项文法，引用实际计数或推导步骤再判断。</p></div></div><div class="agent-starters"><button type="button" data-grammar-prompt="请根据当前计数和推导步骤，引导我判断这个字符串是否属于当前语言。">核对语言成员</button><button type="button" data-grammar-prompt="CFG 与 CSG 的产生式左部有何区别？请结合本次展示的规则给我一个核对线索。">比较产生式约束</button></div><form id="grammar-agent-form" class="agent-form"><label for="grammar-agent-question">围绕本次文法证据提问</label><div><textarea id="grammar-agent-question" rows="3" maxlength="1000" placeholder="例如：哪条规则保证 a、b、c 的数量同步增长？"></textarea><button id="grammar-agent-send" type="submit" disabled>发送给NLP WhyLab</button></div></form><p class="agent-footnote">文法推导和计数证据由本地确定性规则生成；Agent 对话由服务端配置提供。</p></section>
+        <section class="agent-chat" aria-label="句法实验对话"><div id="grammar-agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text"><div class="agent-message assistant"><small>WhyLab 实验导师</small><p>为什么 `aabb` 能由 CFG 生成，却不能由这里的 CSG 示例生成？先运行一项文法，引用实际计数或推导步骤再判断。</p></div></div><div class="agent-starters"><button type="button" data-grammar-prompt="请根据当前计数和推导步骤，引导我判断这个字符串是否属于当前语言。">核对语言成员</button><button type="button" data-grammar-prompt="CFG 与 CSG 的产生式左部有何区别？请结合本次展示的规则给我一个核对线索。">比较产生式约束</button></div><form id="grammar-agent-form" class="agent-form"><label for="grammar-agent-question">围绕本次文法证据提问</label><div><textarea id="grammar-agent-question" rows="3" maxlength="1000" placeholder="例如：哪条规则保证 a、b、c 的数量同步增长？"></textarea><button id="grammar-agent-send" type="submit" disabled>发送给实验导师</button></div></form><p class="agent-footnote">文法推导和计数证据由本地确定性规则生成；Agent 对话由服务端配置提供。</p></section>
         <aside class="agent-evidence" aria-label="句法文法证据与反思"><div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div><span class="rnn-evidence-mark">CFG</span></div>
           <div class="agent-lessons" role="group" aria-label="选择实验主题"><button type="button" data-grammar-lesson="cfg-derivation" class="active" aria-pressed="true">① CFG 推导</button><button type="button" data-grammar-lesson="csg-context" aria-pressed="false">② CSG 上下文</button><button type="button" data-grammar-lesson="comparison" aria-pressed="false">③ 能力比较</button></div>
           <p id="grammar-agent-goal" class="agent-lesson-goal">核对每步如何替换一个非终结符，并与目标字符串逐位对应。</p>
@@ -88,6 +88,7 @@
   </main>
   <script src="/grammar.js?v=2"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=11"></script>
+  <script src="/brand-config.js?v=1"></script>
+  <script src="/model-navigation.js?v=12"></script>
 </body>
 </html>

@@ -61,7 +61,7 @@
     $('bert-experiment-save').disabled = locked || !hasComparison;
     $('bert-agent-question').disabled = locked || state.agentBusy || !hasComparison || !state.agentConfigured;
     $('bert-agent-send').disabled = locked || state.agentBusy || !hasComparison || !state.agentConfigured;
-    $('bert-agent-send').textContent = state.agentBusy ? 'NLP WhyLab思考中…' : '发送给NLP WhyLab';
+    $('bert-agent-send').textContent = state.agentBusy ? '实验导师思考中…' : '发送给实验导师';
     document.querySelectorAll('[data-bert-prompt]').forEach(button => {
       button.disabled = locked || state.agentBusy || !hasComparison || !state.agentConfigured;
     });
@@ -386,7 +386,7 @@
     const item = document.createElement('div');
     item.className = `bert-agent-message ${role}`;
     const label = document.createElement('small');
-    label.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
+    label.textContent = role === 'user' ? '你' : 'WhyLab 实验导师';
     const body = document.createElement('div');
     String(content).split(/\n+/).filter(Boolean).forEach(line => {
       const paragraph = document.createElement('p');
@@ -520,15 +520,15 @@
     try {
       const response = await fetch('/api/agent/status');
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || '读取 Agent 状态失败');
+      if (!response.ok) throw new Error(result.error || '读取实验导师状态失败');
       state.agentConfigured = Boolean(result.configured && result.models?.bert);
       $('bert-agent-status').textContent = state.agentConfigured
         ? '模型已接入 · 完成 A / B 对照后可围绕证据追问'
-        : 'NLP WhyLab Agent 未接入 · 仍可完成本地对照与解释记录';
+        : 'WhyLab 实验导师未接入 · 仍可完成本地对照与解释记录';
       $('bert-agent-status').classList.toggle('offline', !state.agentConfigured);
     } catch (error) {
       state.agentConfigured = false;
-      $('bert-agent-status').textContent = `Agent 状态不可用 · ${readableError(error)}`;
+      $('bert-agent-status').textContent = `实验导师状态不可用 · ${readableError(error)}`;
       $('bert-agent-status').classList.add('offline');
     }
     syncExperimentControls();
@@ -558,16 +558,16 @@
     state.agentBusy = true;
     addAgentMessage('user', question);
     $('bert-agent-question').value = '';
-    $('bert-agent-status').textContent = 'NLP WhyLab正在核对两次运行的证据…';
+    $('bert-agent-status').textContent = 'WhyLab 实验导师正在核对两次运行的证据…';
     syncExperimentControls();
     let response = null;
     try {
       response = await fetch('/api/evidence/agent', {method:'POST', headers:{'Content-Type':'application/json'}, body});
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'NLP WhyLab Agent 暂时无法回答。');
+      if (!response.ok) throw new Error(result.error || 'WhyLab 实验导师暂时无法回答。');
       if (ticket !== state.agentRequest || experiment !== state.experiment || source !== state.trace) return;
       state.agentSession = result.session_id || null;
-      addAgentMessage('assistant', result.reply || 'Agent 未返回文本回复。');
+      addAgentMessage('assistant', result.reply || '实验导师未返回文本回复。');
       $('bert-agent-status').textContent = '模型已接入 · 可继续核对本次 A / B 对照';
       document.dispatchEvent(new CustomEvent('nlp-agent-used'));
     } catch (error) {

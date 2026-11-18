@@ -60,7 +60,7 @@
     const item = document.createElement('div');
     item.className = `agent-message ${role}`;
     const label = document.createElement('small');
-    label.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
+    label.textContent = role === 'user' ? '你' : 'WhyLab 实验导师';
     const body = document.createElement('div');
     body.className = 'agent-message-body';
     String(content).split(/\n+/).filter(Boolean).forEach(line => {
@@ -239,15 +239,15 @@
     try {
       const response = await fetch('/api/agent/status');
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || '读取 Agent 状态失败');
+      if (!response.ok) throw new Error(result.error || '读取实验导师状态失败');
       const modelInfo = result.models?.[model];
       state.configured = Boolean(result.configured && modelInfo);
       const status = $('[data-sequence-agent-status]');
-      status.textContent = state.configured ? '模型已接入 · 可围绕证据追问' : '对话 Agent 未配置 · 本地证据可用';
+      status.textContent = state.configured ? '模型已接入 · 可围绕证据追问' : '实验导师未配置 · 本地证据可用';
       status.classList.toggle('offline', !state.configured);
     } catch (error) {
       const status = $('[data-sequence-agent-status]');
-      status.textContent = `Agent 状态不可用 · ${error.message}`;
+      status.textContent = `实验导师状态不可用 · ${error.message}`;
       status.classList.add('offline');
     }
     setControls();
@@ -272,10 +272,10 @@
         }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'NLP WhyLab Agent 暂时无法回答。');
+      if (!response.ok) throw new Error(result.error || 'WhyLab 实验导师暂时无法回答。');
       if (ticket !== state.request || key !== state.key) return;
       state.session = result.session_id || null;
-      appendMessage('assistant', result.reply || 'Agent 未返回文本回复。');
+      appendMessage('assistant', result.reply || '实验导师未返回文本回复。');
       document.dispatchEvent(new CustomEvent('nlp-agent-used'));
     } catch (error) {
       if (ticket === state.request) appendMessage('assistant', error.message);

@@ -551,14 +551,14 @@
   }
   function workbenchAgentMessage(role, content){
     const thread=$('workbench-agent-thread');if(!thread)return;
-    const item=document.createElement('div');item.className=`workbench-agent-message ${role}`;const label=document.createElement('small');label.textContent=role==='user'?'你':'NLP WhyLab Agent';const paragraph=document.createElement('p');paragraph.textContent=String(content || '');item.append(label,paragraph);thread.append(item);thread.scrollTop=thread.scrollHeight;
+    const item=document.createElement('div');item.className=`workbench-agent-message ${role}`;const label=document.createElement('small');label.textContent=role==='user'?'你':'WhyLab 实验导师';const paragraph=document.createElement('p');paragraph.textContent=String(content || '');item.append(label,paragraph);thread.append(item);thread.scrollTop=thread.scrollHeight;
   }
   function setWorkbenchAgentStatus(message, offline=false){const status=$('workbench-agent-status');if(status){status.textContent=message;status.classList.toggle('offline',offline);}}
-  function resetWorkbenchAgent(reason){state.agentSession=null;state.agentBusy=false;const thread=$('workbench-agent-thread');if(thread)thread.innerHTML='<div class="workbench-agent-message assistant"><small>NLP WhyLab Agent</small><p>'+esc(reason || '运行后，可以围绕当前证据提问。')+'</p></div>';syncWorkbenchAgentControls();}
+  function resetWorkbenchAgent(reason){state.agentSession=null;state.agentBusy=false;const thread=$('workbench-agent-thread');if(thread)thread.innerHTML='<div class="workbench-agent-message assistant"><small>WhyLab 实验导师</small><p>'+esc(reason || '运行后，可以围绕当前证据提问。')+'</p></div>';syncWorkbenchAgentControls();}
   function syncWorkbenchAgentControls(){const ready=Boolean(state.traces)&&Boolean(state.agentConfigured)&&!state.agentBusy;const send=$('workbench-agent-send');if(send)send.disabled=!ready;document.querySelectorAll('[data-workbench-agent-prompt]').forEach(button=>{button.disabled=!state.traces||state.agentBusy;});}
   async function loadWorkbenchAgentStatus(){
     try{const response=await fetch('/api/agent/status',{headers:{Accept:'application/json'}}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error || `服务返回 ${response.status}`);state.agentConfigured=Boolean(data.configured);const modelLabel=data.model?` · ${data.model}`:'';setWorkbenchAgentStatus(state.agentConfigured?`模型已接入${modelLabel} · 可提问`:'服务端未接入模型 · 可查看本地证据',!state.agentConfigured);}
-    catch(error){state.agentConfigured=false;setWorkbenchAgentStatus(`Agent 状态不可用 · ${error.message}`,true);}syncWorkbenchAgentControls();
+    catch(error){state.agentConfigured=false;setWorkbenchAgentStatus(`实验导师状态不可用 · ${error.message}`,true);}syncWorkbenchAgentControls();
   }
   async function sendWorkbenchAgent(message){
     const question=String(message || '').trim();if(!question || !state.traces || state.agentBusy || !state.agentConfigured)return;
@@ -568,7 +568,7 @@
       ? {message:question,text:payloadA.text || '',query_index:position,head_index:Number(payloadA.head || 0),lesson:'padding',session_id:state.agentSession}
       : {model:modelId,lesson:workbenchAgentLessons[modelId],text:payloadA.text || payloadA.target_word || '教学样例',query_index:position,settings:agentSettings(payloadA),evidence:{main:compactAgentTrace(state.traces.a,position),comparison:compactAgentTrace(state.traces.b,position),prediction:state.traces.prediction || ''},message:question,session_id:state.agentSession};
     state.agentBusy=true;workbenchAgentMessage('user',question);$('workbench-agent-question').value='';syncWorkbenchAgentControls();setWorkbenchAgentStatus('正在核对服务端证据…');
-    try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error || `Agent 服务返回 ${response.status}`);state.agentSession=data.session_id || state.agentSession;workbenchAgentMessage('assistant',data.reply || 'Agent 未返回文本回复。');setWorkbenchAgentStatus('模型已接入 · 可继续追问');document.dispatchEvent(new CustomEvent('nlp-agent-used'));}
+    try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error || `实验导师服务返回 ${response.status}`);state.agentSession=data.session_id || state.agentSession;workbenchAgentMessage('assistant',data.reply || '实验导师未返回文本回复。');setWorkbenchAgentStatus('模型已接入 · 可继续追问');document.dispatchEvent(new CustomEvent('nlp-agent-used'));}
     catch(error){workbenchAgentMessage('assistant',error.message || '本次未取得模型回复。');setWorkbenchAgentStatus('本次请求失败 · 可重试',true);}
     finally{state.agentBusy=false;syncWorkbenchAgentControls();}
   }

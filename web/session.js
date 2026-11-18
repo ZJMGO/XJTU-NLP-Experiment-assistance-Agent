@@ -20,7 +20,7 @@
     const agent = result.agent || {};
     const byok = agent.byok === true || agent.source === 'byok';
     const remaining = result.agent_requests_remaining;
-    const quotaLabel = byok ? '个人 key · 不限平台次数' : `今日NLP WhyLab剩余 ${remaining ?? '—'} 次提问`;
+    const quotaLabel = byok ? '个人 key · 不限平台次数' : `今日 WhyLab 剩余 ${remaining ?? '—'} 次提问`;
     name.title = quotaLabel;
     const quota = document.createElement('small');
     quota.id = 'session-quota';

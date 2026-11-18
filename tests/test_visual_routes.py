@@ -88,9 +88,26 @@ class VisualNavigationRouteTest(unittest.TestCase):
             for resource in parser.paths:
                 resources.setdefault(resource, []).append(page.name)
         self.assertIn("/experiment-visual-refresh.css?v=1", resources)
+        self.assertIn("/brand-config.js?v=1", resources)
+        self.assertIn("/assets/nlp-model-map.webp", resources)
+        self.assertIn("/assets/course-experiment-flow.webp", resources)
         for resource, pages in sorted(resources.items()):
             with self.subTest(resource=resource, pages=pages):
                 self.assertGreater(len(self.request(resource, authenticated=False)), 0)
+
+    def test_brand_and_webp_assets_use_expected_content_types(self):
+        expected = {
+            "/brand-config.js": "text/javascript",
+            "/assets/nlp-model-map.webp": "image/webp",
+            "/assets/course-experiment-flow.webp": "image/webp",
+        }
+        for path, content_type in expected.items():
+            with self.subTest(path=path):
+                request = Request(self.base + path)
+                with self.opener.open(request, timeout=10) as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertTrue(response.headers.get("Content-Type", "").startswith(content_type))
+                    self.assertGreater(len(response.read()), 0)
 
     def test_shared_model_and_version_navigation_targets_are_served(self):
         targets = {"/", "/index.html", "/workbench.html", "/rnn-explainer.html",

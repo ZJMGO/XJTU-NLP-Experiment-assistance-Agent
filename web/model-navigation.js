@@ -1,5 +1,9 @@
 /* Shared model navigation for visual pages and guided experiment workbenches. */
 (() => {
+  const brand = window.WHYLAB_BRAND || {
+    name: 'NLP WhyLab',
+    assistant: 'WhyLab 实验导师',
+  };
   const path = window.location.pathname === '/index.html' ? '/' : window.location.pathname;
   const params = new URLSearchParams(window.location.search);
   const registry = Array.isArray(window.YUZHENG_MODELS) ? window.YUZHENG_MODELS : [];
@@ -87,12 +91,12 @@
       header.after(intro);
     }
     if (!header.querySelector('.model-topbar-brand')) {
-      const brand = document.createElement('a');
-      brand.className = 'model-topbar-brand';
-      brand.href = '/models.html';
-      brand.setAttribute('aria-label', '返回模型实验中心');
-      brand.innerHTML = '<span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>NLP WhyLab <small>/ Transformer 旧版实验控制台</small></span>';
-      header.prepend(brand);
+      const legacyBrand = document.createElement('a');
+      legacyBrand.className = 'model-topbar-brand';
+      legacyBrand.href = '/models.html';
+      legacyBrand.setAttribute('aria-label', '返回模型实验中心');
+      legacyBrand.innerHTML = `<span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>${brand.name} <small>/ Transformer 旧版实验控制台</small></span>`;
+      header.prepend(legacyBrand);
     }
   } else {
     const brand = header.querySelector(':scope > a:first-of-type');

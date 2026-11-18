@@ -31,14 +31,14 @@
 
     <section class="w2v-models" aria-label="CBOW 与 Skip-gram 训练结果"><article class="w2v-model-panel cbow-panel"><header><div><div class="w2v-kicker">AVERAGE CONTEXT VECTORS</div><h2>CBOW</h2></div><span class="w2v-model-index">01</span></header><p>从窗口上下文合并证据，预测中心词；相邻上下文可以共同贡献一个训练目标。</p><div class="w2v-loss-head"><strong>训练损失</strong><small id="w2v-cbow-loss-note">等待训练</small></div><div id="w2v-cbow-chart" class="w2v-chart" role="img" aria-label="CBOW 训练损失变化"></div><div class="w2v-neighbor-head"><strong>词向量近邻</strong><label>查询词<select id="w2v-cbow-query" aria-label="CBOW 近邻查询词"></select></label></div><div id="w2v-cbow-neighbors" class="w2v-neighbors"><p>训练后展示当前向量空间中的近邻。</p></div></article><article class="w2v-model-panel skipgram-panel"><header><div><div class="w2v-kicker">CENTER WORD PREDICTION</div><h2>Skip-gram</h2></div><span class="w2v-model-index">02</span></header><p>用中心词预测窗口内的多个词；稀有中心词也能产生多个上下文训练样例。</p><div class="w2v-loss-head"><strong>训练损失</strong><small id="w2v-skipgram-loss-note">等待训练</small></div><div id="w2v-skipgram-chart" class="w2v-chart" role="img" aria-label="Skip-gram 训练损失变化"></div><div class="w2v-neighbor-head"><strong>词向量近邻</strong><label>查询词<select id="w2v-skipgram-query" aria-label="Skip-gram 近邻查询词"></select></label></div><div id="w2v-skipgram-neighbors" class="w2v-neighbors"><p>训练后展示当前向量空间中的近邻。</p></div></article></section>
 
-    <section class="agent-shell" id="w2v-agent" aria-label="Word2Vec NLP WhyLab实验 Agent">
-      <div class="agent-heading"><div><div class="w2v-eyebrow">ASK · INSPECT · VERIFY</div><h2>和NLP WhyLab Agent 一起找证据</h2><p>围绕当前词级语料和训练结果提问。先预测，再读取本次样例、损失轨迹与近邻词。</p></div><span id="w2v-agent-status" class="agent-status" role="status">读取本地 trace 中…</span></div>
+    <section class="agent-shell" id="w2v-agent" aria-label="Word2Vec WhyLab 实验导师">
+      <div class="agent-heading"><div><div class="w2v-eyebrow">ASK · INSPECT · VERIFY</div><h2>和 WhyLab 实验导师一起找证据</h2><p>围绕当前词级语料和训练结果提问。先预测，再读取本次样例、损失轨迹与近邻词。</p></div><span id="w2v-agent-status" class="agent-status" role="status">读取本地 trace 中…</span></div>
       <div class="agent-grid">
         <section class="agent-chat" aria-label="Word2Vec 实验对话">
-          <div id="w2v-agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text"><div class="agent-message assistant"><small>NLP WhyLab Agent</small><p>窗口扩大后，CBOW 和 Skip-gram 的样本数会怎样变化？先选一个训练位置并写下预测，再一起核对当前训练轨迹。</p></div></div>
+          <div id="w2v-agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text"><div class="agent-message assistant"><small>WhyLab 实验导师</small><p>窗口扩大后，CBOW 和 Skip-gram 的样本数会怎样变化？先选一个训练位置并写下预测，再一起核对当前训练轨迹。</p></div></div>
           <div class="agent-starters"><button type="button" data-w2v-agent-prompt="当前窗口位置怎样分别构造 CBOW 与 Skip-gram 目标？请用本次样例引导我核对。">比较两种目标</button><button type="button" data-w2v-agent-prompt="这些近邻词能说明什么，又不能说明什么？请依据当前训练设置给我提示。">解释近邻边界</button></div>
-          <form id="w2v-agent-form" class="agent-form"><label for="w2v-agent-question">围绕当前样例和训练结果提问</label><div><textarea id="w2v-agent-question" rows="3" maxlength="1000" placeholder="例如：为什么同一个中心词会展开成多个 Skip-gram 目标？"></textarea><button id="w2v-agent-send" type="submit" disabled>发送给NLP WhyLab</button></div></form>
-          <p class="agent-footnote">证据来自当前页面的本地 Word2Vec trace；Agent 解释由服务端配置提供。接口不可用时，右侧仍可完成本地证据实验。</p>
+          <form id="w2v-agent-form" class="agent-form"><label for="w2v-agent-question">围绕当前样例和训练结果提问</label><div><textarea id="w2v-agent-question" rows="3" maxlength="1000" placeholder="例如：为什么同一个中心词会展开成多个 Skip-gram 目标？"></textarea><button id="w2v-agent-send" type="submit" disabled>发送给实验导师</button></div></form>
+          <p class="agent-footnote">证据来自当前页面的本地 Word2Vec trace；实验导师的解释由服务端配置提供。接口不可用时，右侧仍可完成本地证据实验。</p>
         </section>
         <aside class="agent-evidence" aria-label="Word2Vec 本次实验依据">
           <div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div><span class="rnn-evidence-mark">W2V</span></div>
@@ -57,6 +57,7 @@
   </main>
   <script src="/word2vec.js?v=3"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=11"></script>
+  <script src="/brand-config.js?v=1"></script>
+  <script src="/model-navigation.js?v=12"></script>
 </body>
 </html>

@@ -199,12 +199,12 @@
     if (new TextEncoder().encode(body).byteLength > 7800) throw new Error('本次问题与证据过长，请缩短问题后重试。');
     const response = await fetch('/api/evidence/agent', {method:'POST', headers:{'Content-Type':'application/json'}, body});
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'NLP WhyLab Agent 暂时无法回答。');
+    if (!response.ok) throw new Error(result.error || 'WhyLab 实验导师暂时无法回答。');
     return result;
   }
   function agentMessage(role, content) {
     const item = document.createElement('div'); item.className = `agent-message ${role}`;
-    const label = document.createElement('small'); label.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
+    const label = document.createElement('small'); label.textContent = role === 'user' ? '你' : 'WhyLab 实验导师';
     const paragraph = document.createElement('p'); paragraph.textContent = content;
     item.append(label, paragraph); $('w2v-agent-thread').appendChild(item);
     $('w2v-agent-thread').scrollTop = $('w2v-agent-thread').scrollHeight;
@@ -220,7 +220,7 @@
       const result = await postAgent(question);
       if (ticket !== state.agentRequest || state.index !== index || state.lesson !== lesson || state.trace !== trace) return;
       state.session = result.session_id || state.session;
-      agentMessage('assistant', result.reply || 'Agent 未返回文本回复。');
+      agentMessage('assistant', result.reply || '实验导师未返回文本回复。');
       document.dispatchEvent(new CustomEvent('nlp-agent-used'));
     } catch (error) {
       if (ticket === state.agentRequest) agentMessage('assistant', error.message);
@@ -246,12 +246,12 @@
     try {
       const response = await fetch('/api/agent/status');
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || '读取 Agent 状态失败');
+      if (!response.ok) throw new Error(result.error || '读取实验导师状态失败');
       state.agentConfigured = Boolean(result.configured);
       $('w2v-agent-status').textContent = state.agentConfigured ? '模型已接入 · 可提问' : '服务端未接入模型 · 可查看本地证据';
       $('w2v-agent-status').classList.toggle('offline', !state.agentConfigured);
     } catch (error) {
-      $('w2v-agent-status').textContent = `Agent 状态不可用 · ${error.message}`;
+      $('w2v-agent-status').textContent = `实验导师状态不可用 · ${error.message}`;
       $('w2v-agent-status').classList.add('offline');
     }
     syncAgentControls();
@@ -513,7 +513,7 @@
     if (state.agentConfigured) {
       sendAgent(`实验主题：${state.lesson}。我的预测：${state.agentHypothesis}\n观察后的解释：${explanation}\n请指出一项最需要核查的地方，并给出提示，不要替我写完整结论。`);
     } else {
-      $('w2v-agent-journal-result').textContent += ' Agent 未接入，本地实验仍可完成。';
+      $('w2v-agent-journal-result').textContent += ' 实验导师未接入，本地实验仍可完成。';
     }
   });
   $('w2v-agent-form').addEventListener('submit', event => {

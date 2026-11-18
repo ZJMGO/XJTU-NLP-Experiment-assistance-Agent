@@ -26,7 +26,7 @@
     const item = document.createElement('div');
     item.className = `rnn-lab-agent-message ${role}`;
     const caption = document.createElement('small');
-    caption.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
+    caption.textContent = role === 'user' ? '你' : 'WhyLab 实验导师';
     const body = document.createElement('p');
     body.textContent = String(content || '');
     item.append(caption, body);

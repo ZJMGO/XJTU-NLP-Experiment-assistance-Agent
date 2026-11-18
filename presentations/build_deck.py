@@ -9,7 +9,7 @@ from pptx.util import Inches, Pt
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path(__file__).resolve().parent / "NLP实验助手Agent_开题汇报.pptx"
+OUT = Path(__file__).resolve().parent / "NLP_WhyLab_开题汇报.pptx"
 ASSETS = ROOT / "artifacts"
 
 prs = Presentation()
@@ -109,12 +109,12 @@ s = prs.slides.add_slide(prs.slide_layouts[6])
 s.background.fill.solid(); s.background.fill.fore_color.rgb = WHITE
 rect(s, .65, 1.1, .12, 3.8, PURPLE)
 text(s, 1.02, 1.18, 10.8, .36, "NLP 课程开题汇报", 15, PURPLE, True)
-text(s, 1.02, 1.9, 10.9, 1.45, "NLP实验助手 Agent", 42, NAVY, True)
+text(s, 1.02, 1.9, 10.9, 1.45, "NLP WhyLab", 42, NAVY, True)
 text(s, 1.02, 3.43, 11.0, 1.15,
      "让学生根据真实运行结果，学会解释模型为什么这样工作", 24, GRAY)
 line(s, 1.02, 5.55, 11.9, 5.55, LIGHT, 1.5)
 text(s, 1.02, 5.82, 10.5, .55, "开题汇报  ·  原型演示  ·  后续 3.5 周计划", 16, PURPLE)
-s.notes_slide.notes_text_frame.text = "建议 35 秒。开场只说两件事：我们做的是 NLP 课程实验助手；它要帮助学生解释自己的实验，而不是自动完成作业。今天会演示现有原型，并交代接下来 3.5 周的计划。"
+s.notes_slide.notes_text_frame.text = "建议 35 秒。开场只说两件事：我们做的是 NLP WhyLab；它要帮助学生解释自己的实验，而不是自动完成作业。今天会演示现有原型，并交代接下来 3.5 周的计划。"
 
 # 2 问题
 s = base("学生卡住的地方，往往在运行之后", "问题场景", 2,
@@ -161,7 +161,7 @@ s = base("现有原型：Transformer 中文分类实验", "当前进度", 5,
 image_fit(s, ASSETS/"main-new-theme.png", .75, 1.84, 8.0, 4.98, crop=True)
 text(s, 9.05, 1.97, 3.37, .44, "目前可运行", 21, PURPLE, True)
 text(s, 9.05, 2.56, 3.35, 3.28,
-     "中文三分类推理\n逐步查看数据流\n核心代码练习\n训练参数与版本对照\n读取证据的实验 Agent", 17, NAVY)
+     "中文三分类推理\n逐步查看数据流\n核心代码练习\n训练参数与版本对照\n读取证据的 WhyLab 实验导师", 17, NAVY)
 text(s, 9.05, 6.15, 3.28, .44, "其余模型仍在规划", 16, GRAY)
 
 # 6 实机演示引导
@@ -189,7 +189,7 @@ items = [
     ("浏览器", "输入、观察、填写预测和解释", TEAL),
     ("本地 PyTorch", "推理、训练、张量记录、版本回放", PURPLE),
     ("程序检查", "核对核心代码与实验题的客观结果", ORANGE),
-    ("实验 Agent", "读取工具结果，给下一步观察线索", TEAL),
+    ("WhyLab 实验导师", "读取工具结果，给下一步观察线索", TEAL),
 ]
 for i,(h,b,c) in enumerate(items):
     x = .95 if i%2==0 else 6.65
