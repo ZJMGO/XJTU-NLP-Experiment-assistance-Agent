@@ -3,20 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>N-gram 统计语言模型 · 欲证</title>
+  <title>N-gram 统计语言模型 · NLP WhyLab</title>
   <link rel="stylesheet" href="/ngram.css?v=4">
-  <link rel="stylesheet" href="/course-map.css?v=3">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=3">
   <link rel="stylesheet" href="/visual-shell.css?v=6">
   <link rel="stylesheet" href="/agent.css?v=2">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=2"></script>
+  <script src="/model-registry.js?v=4"></script>
 </head>
 <body class="ngram-page model-experiment">
   <header class="ngram-topbar model-topbar">
-    <a class="ngram-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="ngram-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ N-gram 统计语言模型</small></span></a>
-    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>N-gram</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 5 项</span><p>BPE、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <a class="ngram-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="ngram-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ N-gram 统计语言模型</small></span></a>
     <div class="ngram-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
   <main class="ngram-main">
@@ -29,10 +27,10 @@
       <section class="ngram-visual"><div class="ngram-visual-head"><div><strong>本次 N-gram 轨迹</strong><small id="ngram-caption">等待输入</small></div><div class="ngram-legend"><span><i class="ngram-swatch context"></i>上下文</span><span><i class="ngram-swatch target"></i>目标词元</span><span><i class="ngram-swatch unseen"></i>未见组合</span></div></div><div id="ngram-sequence" class="ngram-sequence" aria-label="选择一个位置查看概率"></div><div class="ngram-flow" id="ngram-flow"></div><div class="ngram-table-wrap"><div class="ngram-table-title"><strong>训练语料中的高频组合</strong><small>当前阶数的计数证据</small></div><div class="ngram-table-scroll"><table><thead><tr><th>N-gram</th><th>出现次数</th></tr></thead><tbody id="ngram-count-table"></tbody></table></div></div></section>
     </section>
     <section class="ngram-evidence"><article><div class="ngram-kicker">当前概率证据</div><h2 id="ngram-evidence-title">等待输入</h2><p id="ngram-evidence-copy">选择一个位置后，这里会显示上下文计数、平滑前后概率和 surprisal。</p><div id="ngram-evidence-grid" class="ngram-evidence-grid"></div></article><article><div class="ngram-kicker">候选下一个词元</div><h2>同一上下文下的比较</h2><p>候选列表来自同一份训练计数；它用于观察统计模型偏好的延续，不代表真实语义解释。</p><div id="ngram-candidates" class="ngram-candidates"></div></article></section>
-    <section class="agent-shell ngram-agent" id="ngram-agent" aria-label="N-gram 欲证实验">
-      <div class="agent-heading"><div><div class="ngram-eyebrow">ASK · INSPECT · VERIFY</div><h2>和欲证 Agent 一起找证据</h2><p>先预测目标词元的概率或候选排序，再核对同一上下文的语料计数、平滑结果与困惑度。</p></div><span id="ngram-agent-status" class="agent-status" role="status">读取 Agent 状态中…</span></div>
+    <section class="agent-shell ngram-agent" id="ngram-agent" aria-label="N-gram NLP WhyLab实验">
+      <div class="agent-heading"><div><div class="ngram-eyebrow">ASK · INSPECT · VERIFY</div><h2>和NLP WhyLab Agent 一起找证据</h2><p>先预测目标词元的概率或候选排序，再核对同一上下文的语料计数、平滑结果与困惑度。</p></div><span id="ngram-agent-status" class="agent-status" role="status">读取 Agent 状态中…</span></div>
       <div class="agent-grid">
-        <section class="agent-chat" aria-label="N-gram 实验讨论"><div id="ngram-agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text"><div class="agent-message assistant"><small>欲证 Agent</small><p>如果训练语料中没有见过当前的上下文-目标组合，平滑前后会有什么不同？先写下预测，再查看所选位置的计数证据。</p></div></div><div class="agent-starters"><button type="button" data-ngram-agent-prompt="这个上下文里的目标词元是否在训练语料中出现过？请根据本次 count 引导我核对。">核对局部计数</button><button type="button" data-ngram-agent-prompt="Add-One 如何改变当前目标词元的概率？请依据当前词表大小和计数提示我。">检查平滑影响</button></div><form id="ngram-agent-form" class="agent-form"><label for="ngram-agent-question">围绕当前上下文和概率证据提问</label><div><textarea id="ngram-agent-question" rows="3" maxlength="1000" placeholder="例如：为何未见组合有概率但原始计数仍为 0？"></textarea><button id="ngram-agent-send" type="submit" disabled>发送给欲证</button></div></form><p class="agent-footnote">证据来自固定 CCSD 语料的本地统计 trace。Agent 不可用时仍可完成证据核对与反思记录。</p></section>
+        <section class="agent-chat" aria-label="N-gram 实验讨论"><div id="ngram-agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text"><div class="agent-message assistant"><small>NLP WhyLab Agent</small><p>如果训练语料中没有见过当前的上下文-目标组合，平滑前后会有什么不同？先写下预测，再查看所选位置的计数证据。</p></div></div><div class="agent-starters"><button type="button" data-ngram-agent-prompt="这个上下文里的目标词元是否在训练语料中出现过？请根据本次 count 引导我核对。">核对局部计数</button><button type="button" data-ngram-agent-prompt="Add-One 如何改变当前目标词元的概率？请依据当前词表大小和计数提示我。">检查平滑影响</button></div><form id="ngram-agent-form" class="agent-form"><label for="ngram-agent-question">围绕当前上下文和概率证据提问</label><div><textarea id="ngram-agent-question" rows="3" maxlength="1000" placeholder="例如：为何未见组合有概率但原始计数仍为 0？"></textarea><button id="ngram-agent-send" type="submit" disabled>发送给NLP WhyLab</button></div></form><p class="agent-footnote">证据来自固定 CCSD 语料的本地统计 trace。Agent 不可用时仍可完成证据核对与反思记录。</p></section>
         <aside class="agent-evidence" aria-label="N-gram 本次实验依据"><div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div><span class="rnn-evidence-mark">N-GRAM</span></div><div class="agent-lessons" role="group" aria-label="选择 N-gram 实验主题"><button type="button" data-ngram-lesson="context" class="active" aria-pressed="true">① 上下文计数</button><button type="button" data-ngram-lesson="smoothing" aria-pressed="false">② Add-One</button><button type="button" data-ngram-lesson="prediction" aria-pressed="false">③ 下词预测</button></div><p id="ngram-agent-goal" class="agent-lesson-goal">核对目标 N-gram 次数、上下文总次数如何得到条件概率。</p><div class="agent-journal"><label for="ngram-agent-hypothesis">第一步 · 先写预测</label><p id="ngram-agent-prediction-prompt">当前目标组合是否见过？你预测平滑概率会比未平滑概率怎样变化？</p><textarea id="ngram-agent-hypothesis" rows="2" maxlength="500" placeholder="写下目标词元的计数或概率预测。"></textarea><button id="ngram-agent-inspect" type="button" disabled>提交预测，读取证据</button><p id="ngram-agent-journal-status" role="status">等待 N-gram 轨迹。</p></div><div class="agent-evidence-heading">第二步 · 查看本次运行的数值</div><div id="ngram-agent-evidence" class="agent-evidence-body" aria-live="polite">运行文本并选择一个位置，写下预测后读取本地计数证据。</div><div class="agent-checklist"><b>读数时核对</b><ul id="ngram-agent-checklist"><li>count(context, token) 与 count(context) 是否对应所选位置？</li><li>词表大小 |V| 如何进入 Add-One 分母？</li><li>困惑度是序列指标，不等于分类准确率。</li></ul></div><div class="agent-journal reflection"><label for="ngram-agent-reflection">第三步 · 用证据解释</label><p id="ngram-agent-reflection-prompt">引用一项具体计数或概率，说明它支持或修正了什么预测。</p><textarea id="ngram-agent-reflection" rows="3" maxlength="700" placeholder="我原先预计……；实际 count / probability 是……；因此我会……"></textarea><button id="ngram-agent-save" type="button" disabled>记录我的解释</button><div id="ngram-agent-journal-result" class="agent-journal-result" role="status"></div><div id="ngram-agent-saved" class="ngram-agent-saved" aria-live="polite"></div></div></aside>
       </div>
     </section>
@@ -52,8 +50,7 @@
     <footer>本页使用固定的 CCSD 中文口语评论统计计数。N-gram 只展示条件概率证据，不与 Transformer、RNN、LSTM、GRU 的分类概率直接比较。</footer>
   </main>
   <script src="/ngram.js?v=5"></script>
-  <script src="/course-map.js?v=6"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=6"></script>
+  <script src="/model-navigation.js?v=11"></script>
 </body>
 </html>

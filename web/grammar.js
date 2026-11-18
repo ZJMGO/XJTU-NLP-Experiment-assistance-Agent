@@ -294,7 +294,7 @@
 
   function message(role, content) {
     const node = document.createElement('div'); node.className = `agent-message ${role}`;
-    const label = document.createElement('small'); label.textContent = role === 'user' ? '你' : '欲证 Agent';
+    const label = document.createElement('small'); label.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
     const text = document.createElement('p'); text.textContent = content;
     node.append(label, text); $('grammar-agent-thread').appendChild(node);
     $('grammar-agent-thread').scrollTop = $('grammar-agent-thread').scrollHeight;
@@ -403,6 +403,6 @@
     show('grammar-agent-status', app.configured ? '模型已接入 · 可提问' : '服务端模型未接入 · 可查看证据');
     $('grammar-agent-status').classList.toggle('offline', !app.configured);
     $('grammar-agent-send').disabled = !app.configured || !app.trace;
-    $('grammar-save').textContent = app.configured ? '记录解释并请欲证点评' : '记录我的解释';
+    $('grammar-save').textContent = app.configured ? '记录解释并请NLP WhyLab点评' : '记录我的解释';
   }).catch(error => { show('grammar-agent-status', `状态读取失败：${error.message}`); $('grammar-agent-status').classList.add('offline'); });
 })();

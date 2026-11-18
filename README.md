@@ -1,8 +1,8 @@
-# 欲证 | NLP 模型实验平台
+# NLP WhyLab | NLP 课程实验引导平台
 
-欲证是一个面向 NLP 学习的交互式实验平台。学生可以运行小型模型、查看真实计算轨迹，并通过受控实验比较模型行为。
+NLP WhyLab 是一个面向 NLP 课程的实验引导平台。围绕“提出预测—运行对照—核对证据—解释与复验”，帮助学生知道每一步该做什么，以及如何判断自己的结论。平台将真实模型运行、数据流可视化和基于实验记录的 Agent 追问结合起来，支持学生在动手实验中理解模型。
 
-<img src="web/yuzheng-mark-candidate-02.png" alt="欲证标志" width="96">
+<img src="web/yuzheng-mark-candidate-02.png" alt="NLP WhyLab 标志" width="96">
 
 ## 项目入口
 

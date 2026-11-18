@@ -135,7 +135,7 @@ class GuidedNgramLessonTest(unittest.TestCase):
                         page = response.read()
                         self.assertIn(b"experiment-list", page)
                         self.assertIn(b"learning-route", page)
-                        self.assertIn(b"experiments.js?v=6", page)
+                        self.assertIn(b"/experiments.js?v=", page)
                     with request("/experiment.html", token=token) as response:
                         self.assertIn(b"ngram-guide.js", response.read())
                     with request("/ngram-guide.html", token=token) as response:

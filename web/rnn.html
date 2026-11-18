@@ -4,20 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7fa">
-  <title>RNN 输入顺序实验 · 欲证</title>
+  <title>RNN 输入顺序实验 · NLP WhyLab</title>
   <link rel="stylesheet" href="/rnn.css?v=4">
   <link rel="stylesheet" href="/rnn-lab.css?v=1">
-  <link rel="stylesheet" href="/course-map.css?v=3">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=3">
   <link rel="stylesheet" href="/sequence-upgrade.css?v=4">
   <link rel="stylesheet" href="/visual-shell.css?v=6">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=2"></script>
+  <script src="/model-registry.js?v=4"></script>
 </head>
 <body class="rnn-page rnn-lab-page model-experiment" data-sequence-model="rnn" data-auto-run="false">
   <header class="rnn-topbar model-topbar">
-    <a class="rnn-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="rnn-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ RNN 实验</small></span></a>
+    <a class="rnn-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="rnn-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ RNN 实验</small></span></a>
     <nav class="rnn-lab-nav" aria-label="页面导航"><a href="/rnn-explainer.html">RNN 原理与自由探索 ↗</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
   </header>
   <main class="rnn-lab-main">
@@ -139,29 +138,29 @@
         <button id="rnn-lab-abandon" type="button" class="rnn-lab-reset-link" hidden>重新开始未完成实验</button>
       </aside>
     </div>
-    <section class="rnn-lab-agent" id="rnn-lab-agent" aria-label="RNN 欲证实验 Agent">
+    <section class="rnn-lab-agent" id="rnn-lab-agent" aria-label="RNN NLP WhyLab实验 Agent">
       <div class="rnn-lab-agent-heading">
-        <div><small>GUIDED COACH · RNN</small><h2>和欲证一起核对这次实验</h2><p>Agent 只读取当前固定权重和选中时间步的服务端证据，先引导观察，再追问你的解释。</p></div>
+        <div><small>GUIDED COACH · RNN</small><h2>和NLP WhyLab一起核对这次实验</h2><p>Agent 只读取当前固定权重和选中时间步的服务端证据，先引导观察，再追问你的解释。</p></div>
         <span id="rnn-lab-agent-status" class="rnn-lab-agent-status" role="status">正在检查 Agent 状态…</span>
       </div>
       <div class="rnn-lab-agent-layout">
         <section class="rnn-lab-agent-chat" aria-label="RNN 实验对话">
-          <div id="rnn-lab-agent-thread" class="rnn-lab-agent-thread" aria-live="polite" aria-relevant="additions text"><div class="rnn-lab-agent-message assistant"><small>欲证 Agent</small><p>先在第 04 步运行并选中一个时间步，再围绕输入项、循环项或句末分类提问。</p></div></div>
+          <div id="rnn-lab-agent-thread" class="rnn-lab-agent-thread" aria-live="polite" aria-relevant="additions text"><div class="rnn-lab-agent-message assistant"><small>NLP WhyLab Agent</small><p>先在第 04 步运行并选中一个时间步，再围绕输入项、循环项或句末分类提问。</p></div></div>
           <div class="rnn-lab-agent-starters" role="group" aria-label="RNN 快捷问题"><button type="button" data-rnn-agent-lesson="recurrence" data-rnn-agent-prompt="当前时间步的输入线性项和循环线性项如何共同形成 hₜ？请带我核对两组真实数值。">核对状态更新</button><button type="button" data-rnn-agent-lesson="classification" data-rnn-agent-prompt="句末隐藏状态如何进入分类器？请结合本次 A/B 概率说明我应该先观察什么。">解释句末分类</button><button type="button" data-rnn-agent-lesson="training" data-rnn-agent-prompt="本次模型的训练记录能说明什么？请带我区分训练损失、验证指标和一次前向结果。">查看训练证据</button></div>
-          <form id="rnn-lab-agent-form" class="rnn-lab-agent-form"><label for="rnn-lab-agent-question">围绕当前取证位置提问</label><div><textarea id="rnn-lab-agent-question" rows="2" maxlength="1000" placeholder="例如：hₜ 和 hₜ₋₁ 的距离说明了什么？" disabled></textarea><button id="rnn-lab-agent-send" type="submit" disabled>发送给欲证</button></div></form>
+          <form id="rnn-lab-agent-form" class="rnn-lab-agent-form"><label for="rnn-lab-agent-question">围绕当前取证位置提问</label><div><textarea id="rnn-lab-agent-question" rows="2" maxlength="1000" placeholder="例如：hₜ 和 hₜ₋₁ 的距离说明了什么？" disabled></textarea><button id="rnn-lab-agent-send" type="submit" disabled>发送给NLP WhyLab</button></div></form>
           <p class="rnn-lab-agent-note">实验数值由本地 PyTorch 服务端重新计算；未接入模型时，RNN 的本地取证流程仍可继续。</p>
         </section>
         <aside class="rnn-lab-agent-evidence" aria-label="Agent 当前证据"><small>当前上下文</small><strong id="rnn-lab-agent-context">尚未选择时间步</strong><p id="rnn-lab-agent-context-note">进入“可视化取证”并选择一个有效词元后，问题会自动带上对应的真实轨迹。</p><div class="rnn-lab-agent-guard">回答只适用于本次输入和权重版本；隐藏状态距离与门控读数不能单独证明因果贡献。</div></aside>
       </div>
     </section>
-    <footer class="rnn-lab-footer">欲证 / RNN 实验证据工作台 · 推理和训练指标来自本地 PyTorch；实验记录按登录账号保存。</footer>
+    <footer class="rnn-lab-footer">NLP WhyLab / RNN 实验证据工作台 · 推理和训练指标来自本地 PyTorch；实验记录按登录账号保存。</footer>
   </main>
   <textarea id="rnn-text" hidden></textarea><div id="rnn-result" hidden></div><div id="rnn-source" hidden></div>
   <button id="rnn-run" type="button" hidden>运行 RNN</button>
   <script src="/rnn.js?v=5"></script>
   <script src="/rnn-lab.js?v=1"></script>
-  <script src="/course-map.js?v=6"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=6"></script>
+  <script src="/model-navigation.js?v=11"></script>
+  <script src="/experiment-return.js?v=1"></script>
 </body>
 </html>

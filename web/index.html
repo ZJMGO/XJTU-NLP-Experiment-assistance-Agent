@@ -3,10 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>欲证 · Transformer 交互实验</title>
+  <title>NLP WhyLab · Transformer 交互实验</title>
   <link rel="stylesheet" href="/graph.css?v=5">
   <link rel="stylesheet" href="/article.css?v=3">
-  <link rel="stylesheet" href="/course-map.css?v=3">
   <link rel="stylesheet" href="/training-code.css?v=5">
   <link rel="stylesheet" href="/practice.css?v=2">
   <link rel="stylesheet" href="/agent.css?v=3">
@@ -14,18 +13,17 @@
   <link rel="stylesheet" href="/theme.css?v=3">
   <link rel="stylesheet" href="/visual-shell.css?v=6">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=2"></script>
+  <script src="/model-registry.js?v=4"></script>
 </head>
 <body class="home-page" data-default-text="外观好看但电池不耐用" id="top">
   <header class="topbar home-topbar model-topbar">
-    <a class="brand model-topbar-brand" href="#top" aria-label="Transformer 讲解页"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ Transformer 讲解</small></span></a>
-    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>Transformer</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" role="dialog" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 4 项</span><p>BPE、Add-One、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
-    <nav class="home-links" aria-label="页面导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型实验中心</a><a href="/portfolio.html">实验档案</a><a href="#agent">欲证 Agent</a><a href="#lesson">课程讲解</a><a href="#experiment">训练实验</a><a href="/lab.html">旧版实验控制台</a></nav>
+    <a class="brand model-topbar-brand" href="#top" aria-label="Transformer 讲解页"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ Transformer 讲解</small></span></a>
+    <nav class="home-links" aria-label="页面导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型实验中心</a><a href="/portfolio.html">实验档案</a><a href="#agent">NLP WhyLab Agent</a><a href="#lesson">课程讲解</a><a href="#experiment">训练实验</a><a href="/lab.html">旧版实验控制台</a></nav>
     <div class="model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></div>
   </header>
   <main class="page">
     <section class="hero">
-      <div><div class="eyebrow">欲证 / NLP 实验证据工作台</div><h1>让证据带你<span>穿过 Transformer</span></h1><p>先写下预测，再沿着结构图追踪真实张量；继续向下阅读讲解，最后用实验验证自己的判断。</p></div>
+      <div><div class="eyebrow">NLP WhyLab / NLP 实验证据工作台</div><h1>让证据带你<span>穿过 Transformer</span></h1><p>先写下预测，再沿着结构图追踪真实张量；继续向下阅读讲解，最后用实验验证自己的判断。</p></div>
       <div class="hero-result"><small>本次输入</small><div id="source-text">正在读取实验数据…</div><strong id="result-chip">等待模型</strong></div>
     </section>
     <section class="input-bar" aria-label="运行新的文本"><div class="input-copy"><strong>输入文本，观察模型</strong><small id="input-hint">中文按字切分，模型最多读取前 48 个词元。</small></div><textarea id="graph-input" maxlength="240" rows="2" placeholder="输入一段中文评论，运行后查看它的真实数据流"></textarea><div class="input-actions"><select id="example-selector" aria-label="选择教学范例"><option value="">选择范例</option></select><button id="run-graph">运行这段文本 ↗</button><button id="use-example" class="input-secondary">短句示例</button></div></section>
@@ -52,14 +50,14 @@
       </section>
     </section>
     <section class="details"><article class="detail-card"><div class="panel-label">当前计算</div><div id="inspector"></div></article><article class="detail-card"><div class="panel-label">注意力局部矩阵</div><div id="matrix"></div></article></section>
-    <section class="agent-shell" id="agent" aria-label="欲证实验 Agent">
-      <div class="agent-heading"><div><div class="eyebrow">ASK · INSPECT · VERIFY</div><h2>和欲证 Agent 一起找证据</h2><p>围绕上方这次运行提问。欲证会按需调用本地实验工具，用真实结果引导你观察、解释和补全代码。</p></div><span id="agent-status" class="agent-status">检查模型接口中…</span></div>
+    <section class="agent-shell" id="agent" aria-label="NLP WhyLab实验 Agent">
+      <div class="agent-heading"><div><div class="eyebrow">ASK · INSPECT · VERIFY</div><h2>和NLP WhyLab Agent 一起找证据</h2><p>围绕上方这次运行提问。NLP WhyLab会按需调用本地实验工具，用真实结果引导你观察、解释和补全代码。</p></div><span id="agent-status" class="agent-status">检查模型接口中…</span></div>
       <div class="agent-grid">
         <section class="agent-chat" aria-label="实验对话">
-          <div id="agent-thread" class="agent-thread" aria-live="polite"><div class="agent-message assistant"><small>欲证 Agent</small><p>可以先问：去掉 padding mask 后，这句话的注意力和预测发生了什么？我会把证据定位到上方结构图。</p></div></div>
+          <div id="agent-thread" class="agent-thread" aria-live="polite"><div class="agent-message assistant"><small>NLP WhyLab Agent</small><p>可以先问：去掉 padding mask 后，这句话的注意力和预测发生了什么？我会把证据定位到上方结构图。</p></div></div>
           <div class="agent-starters"><button type="button" data-agent-prompt="这句话去掉 padding mask 后，PAD 列的注意力和预测发生了什么？先引导我观察，不要直接给完整结论。">分析 mask 对照</button><button type="button" data-agent-prompt="我不知道 padding mask 的代码该怎么写，请先给我一个提示。">给一个代码提示</button></div>
-          <form id="agent-form" class="agent-form"><label for="agent-question">围绕当前输入和选中词元提问</label><div><textarea id="agent-question" rows="2" maxlength="1000" placeholder="例如：为什么这个位置会读取 PAD？我应该先看哪一行？"></textarea><button id="agent-send" type="submit" disabled>发送给欲证</button></div></form>
-          <p class="agent-footnote">实验数值来自本地 PyTorch；欲证的解释来自所配置的大模型。代码对错由程序测试决定。</p>
+          <form id="agent-form" class="agent-form"><label for="agent-question">围绕当前输入和选中词元提问</label><div><textarea id="agent-question" rows="2" maxlength="1000" placeholder="例如：为什么这个位置会读取 PAD？我应该先看哪一行？"></textarea><button id="agent-send" type="submit" disabled>发送给NLP WhyLab</button></div></form>
+          <p class="agent-footnote">实验数值来自本地 PyTorch；NLP WhyLab的解释来自所配置的大模型。代码对错由程序测试决定。</p>
         </section>
         <aside class="agent-evidence" aria-label="实验依据"><div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div></div><div class="agent-lessons" role="group" aria-label="选择实验主题"><button type="button" data-agent-lesson="encoding">① 输入编码</button><button type="button" data-agent-lesson="padding" class="active">② Padding Mask</button><button type="button" data-agent-lesson="encoder">③ Encoder 表示</button></div><p id="agent-lesson-goal" class="agent-lesson-goal">观察有无 mask 时 PAD 注意力与预测的变化。</p><div id="encoding-mission" class="encoding-mission" hidden></div><div class="agent-journal"><label for="agent-hypothesis">第一步 · 先写预测</label><p id="agent-hypothesis-prompt">如果去掉 padding mask，你预计 PAD 列的注意力和最终分类会怎样？</p><textarea id="agent-hypothesis" rows="2" maxlength="500" placeholder="写下你的猜测；不确定也可以写出你想验证的现象。"></textarea><button id="agent-inspect" type="button" disabled>提交预测，查看对照</button><p id="agent-journal-status" role="status">先预测，再看这次运行的实验依据。</p></div><div class="agent-evidence-heading">第二步 · 查看本次运行的数值</div><div id="agent-evidence-body" class="agent-evidence-body">运行上方文本后，写下预测并查看同一模型有无 mask 的真实结果。</div><div class="agent-checklist"><b>读数时核对</b><ul id="agent-checklist"></ul></div><div class="agent-journal reflection"><label for="agent-reflection">第三步 · 用证据解释</label><p id="agent-reflection-prompt">你的预测与结果一致吗？请指出一处具体数值，并解释它说明了什么。</p><textarea id="agent-reflection" rows="3" maxlength="700" placeholder="我原先预计……实际看到……因此我认为……"></textarea><button id="agent-save-reflection" type="button" disabled>记录我的解释</button><div id="agent-journal-result" aria-live="polite"></div></div></aside>
       </div>
@@ -110,7 +108,7 @@
           <div class="practice-trace-actions"><button id="practice-run-real" type="button" disabled>把我的表达式用于当前文本 ↗</button><p>先用固定张量检查，再在当前账号模型上做一次受控前向对照；不会修改权重或训练记录。</p></div>
           <div id="practice-trace-result" class="practice-trace-result" hidden aria-live="polite"></div>
           <div class="observe-card practice-observe"><b>验证结果</b><p id="practice-observe-text">检查表达式后，回到上方结构图观察同一个计算步骤。</p><button id="practice-jump" data-show-step="3" type="button">到结构图看 Mask ↗</button></div>
-          <div id="practice-analysis" class="practice-analysis" hidden><h3>错因分析与下一步</h3><p id="practice-diagnosis"></p><p id="practice-ai-feedback"></p><div><strong>建议搜索</strong><div id="practice-search-terms" class="practice-search-terms"></div></div><button id="practice-ask-agent" type="button">带着这个问题问欲证 Agent ↗</button></div>
+          <div id="practice-analysis" class="practice-analysis" hidden><h3>错因分析与下一步</h3><p id="practice-diagnosis"></p><p id="practice-ai-feedback"></p><div><strong>建议搜索</strong><div id="practice-search-terms" class="practice-search-terms"></div></div><button id="practice-ask-agent" type="button">带着这个问题问NLP WhyLab Agent ↗</button></div>
         </section>
         <section class="lesson-section" id="code-map">
           <div class="section-number">08 / EXPERIMENT STUDIO</div><h2>把一次训练变成可检验的实验</h2>
@@ -160,11 +158,11 @@
             <button id="compare-reset-plan" class="compare-reset-plan" type="button" hidden>重新设计这次对照</button>
             <p id="compare-status" class="experiment-status" role="status">至少运行两次训练后，可以在这里比较。</p><div id="compare-evidence"></div>
             <div class="run-replay"><h4>构造一条可能推翻直觉的文本</h4><p>单句回放用来找失败现象，不能替代验证集指标。可以写一条含否定、转折或较长上下文的句子，先在上方模型运行，再用 A/B 权重回放它。</p><div class="compare-probe"><textarea id="compare-probe-text" rows="2" maxlength="240" placeholder="自己构造一条测试文本，例如：外观很好看，但是用了两天就坏了"></textarea><button id="compare-probe-run" type="button">送到上方模型运行 ↗</button></div><div class="run-replay-actions"><button id="replay-load" type="button" disabled>用 A/B 权重回放当前文本</button><span id="replay-status" role="status">先运行上方文本，并选择两个可回放的训练版本。</span></div><div id="replay-evidence" hidden></div></div>
-            <div id="compare-exercise" class="compare-exercise" hidden><h4>解释证据，接受欲证追问</h4><p>请引用这两版的真实数值，说明哪项观察支持或反对你的假设。欲证会根据记录挑出一个最值得继续检验的问题，不替你写实验结论。</p>
+            <div id="compare-exercise" class="compare-exercise" hidden><h4>解释证据，接受NLP WhyLab追问</h4><p>请引用这两版的真实数值，说明哪项观察支持或反对你的假设。NLP WhyLab会根据记录挑出一个最值得继续检验的问题，不替你写实验结论。</p>
               <label>我如何解释结果？<textarea id="compare-observation" rows="3" maxlength="800" placeholder="至少说出一处指标差异和一处各类别或曲线上的变化"></textarea></label>
               <label>还有什么替代解释或局限？<textarea id="compare-alternative" rows="2" maxlength="800" placeholder="例如改动不止一项、随机初始化、某个类别受损、文本被截断……"></textarea></label>
               <label>下一次怎么设计实验来区分这些解释？<textarea id="compare-next-test" rows="2" maxlength="800" placeholder="说清固定什么、只改变什么、用哪个指标或失败样例判定"></textarea></label>
-              <button id="compare-check" type="button">请欲证 Agent 挑战我的解释</button><p id="compare-feedback" role="status"></p>
+              <button id="compare-check" type="button">请NLP WhyLab Agent 挑战我的解释</button><p id="compare-feedback" role="status"></p>
             </div>
           </div>
         </section>
@@ -173,13 +171,12 @@
     </div>
   </section>
   <script src="/graph.js?v=2"></script>
-  <script src="/course-map.js?v=6"></script>
   <script src="/article.js?v=2"></script>
   <script src="/practice.js?v=2"></script>
   <script src="/training-code.js?v=6"></script>
   <script src="/agent.js"></script>
   <script src="/encoding-mission.js"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=6"></script>
+  <script src="/model-navigation.js?v=11"></script>
 </body>
 </html>

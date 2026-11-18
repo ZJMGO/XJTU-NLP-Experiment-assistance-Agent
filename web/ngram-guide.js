@@ -34,6 +34,14 @@
   function summary(trace, label) {
     return `<div><small>${esc(label)}</small><strong>${trace.perplexity === null ? '∞（有零概率）' : Number(trace.perplexity).toFixed(2)}</strong><small>${trace.zero_probability_steps} 个零概率位置 · ${trace.steps.length} 个目标词元</small></div>`;
   }
+  function predictionReview() {
+    const seen = state.evidence.seen;
+    const direction = seen.after > seen.before ? '上升' : seen.after < seen.before ? '下降' : '不变';
+    return `<div class="guide-note"><b>你运行前的预测</b><p>${esc(state.prediction)}</p><p>先指出其中哪一项被支持、哪一项需要修改；如果当时不确定，现在能用哪处计数作判断？</p></div>
+      <div class="guide-result">${summary(state.baseline.trace, '同一句 · 无平滑')}${summary(state.comparison.trace, '同一句 · Add-One')}</div>
+      <p>下面概率的方向均为“无平滑 → Add-One”。本次词表大小 |V| = <b>${state.baseline.trace.vocabulary_size}</b>，计数写为“组合计数 / 上下文计数”。</p>
+      <details class="guide-note"><summary>思考挑战：给每个候选加 1，为什么不代表每个概率都变大？</summary><p>你选中的已见组合概率${direction}。把它的计数代入 c/n 与 (c+1)/(n+|V|)，比较分子和分母的变化。同一上下文下所有候选的概率总和应是多少？请用这处实际读数检验你的解释，避免推断所有已见组合都下降。</p></details>`;
+  }
   function agentLesson(stage) {
     if (stage <= 1) return 'context';
     if (stage <= 4) return 'smoothing';
@@ -156,7 +164,7 @@
     }
     if (stage === 4) {
       const e = state.evidence;
-      html = `<h2>解释证据支持什么</h2><div class="guide-evidence"><article><b>未见组合 · 索引 ${e.unseen_index}</b><code>${esc(e.unseen.context.join(''))} → ${esc(e.unseen.token)}<br>计数 ${e.unseen.count} / ${e.unseen.context_count}<br>概率 ${e.unseen.before} → ${e.unseen.after}</code></article><article><b>已见组合 · 索引 ${e.seen_index}</b><code>${esc(e.seen.context.join(''))} → ${esc(e.seen.token)}<br>计数 ${e.seen.count} / ${e.seen.context_count}<br>概率 ${e.seen.before} → ${e.seen.after}</code></article></div><label for="guide-unseen-explain">未见组合为什么变化？</label><textarea id="guide-unseen-explain" maxlength="500"></textarea><label for="guide-seen-explain">你选的已见组合怎样变化？为什么？</label><textarea id="guide-seen-explain" maxlength="500"></textarea><label for="guide-limit-explain">这一句的困惑度不能证明什么？</label><textarea id="guide-limit-explain" maxlength="500"></textarea><button class="secondary" id="guide-coach" type="button">让实验助教追问我</button><button class="primary" data-action="explain">保存解释，准备换句</button><p id="guide-coach-reply" class="guide-note" hidden></p><p class="guide-footer">模型反馈只作追问，不决定通关；真实数值由程序核对。若模型不可用，仍可用下方分层提示。</p>`;
+      html = `<h2>回看预测，解释证据支持什么</h2>${predictionReview()}<div class="guide-evidence"><article><b>未见组合 · 索引 ${e.unseen_index}</b><code>${esc(e.unseen.context.join(''))} → ${esc(e.unseen.token)}<br>计数 ${e.unseen.count} / ${e.unseen.context_count}<br>概率 ${e.unseen.before} → ${e.unseen.after}</code></article><article><b>已见组合 · 索引 ${e.seen_index}</b><code>${esc(e.seen.context.join(''))} → ${esc(e.seen.token)}<br>计数 ${e.seen.count} / ${e.seen.context_count}<br>概率 ${e.seen.before} → ${e.seen.after}</code></article></div><label for="guide-unseen-explain">原预测需要修正吗？用未见组合的计数解释位置概率和整句概率的变化。</label><textarea id="guide-unseen-explain" maxlength="500"></textarea><label for="guide-seen-explain">已见组合的读数支持什么？结合分子与分母说明原因。</label><textarea id="guide-seen-explain" maxlength="500"></textarea><label for="guide-limit-explain">若要声称新文本上表现更好，还需要哪些独立数据和固定条件？本次结果为什么不够？</label><textarea id="guide-limit-explain" maxlength="500"></textarea><button class="secondary" id="guide-coach" type="button">让实验助教追问我</button><button class="primary" data-action="explain">保存解释，准备换句</button><p id="guide-coach-reply" class="guide-note" hidden></p><p class="guide-footer">模型反馈只作追问，不决定通关；真实数值由程序核对。若模型不可用，仍可用下方分层提示。</p>`;
       html = html.replace('<button class="secondary" id="guide-coach" type="button">让实验助教追问我</button>', '')
         .replace('<p id="guide-coach-reply" class="guide-note" hidden></p>', '');
     }
@@ -183,7 +191,7 @@
     if (stage < 8) {
       const errors = (state.recent_errors || []).filter(item => item.stage === stage);
       const previous = (state.coach_history || []).filter(item => item.stage === stage).at(-1);
-      html += `<section class="guide-coach-panel guide-agent-panel"><div class="guide-agent-heading"><div><small>欲证 AGENT · EVIDENCE COACH</small><h3>结合当前证据追问</h3></div><span id="guide-agent-status" role="status">等待首次提问</span></div><p>写下你卡在哪里、尝试了什么；Agent 会读取服务端重新计算的当前 N-gram 证据，先指出观察，再给一个可验证的下一步。浏览器里的快照只作为上下文，不会覆盖真实数值。</p><p id="guide-coach-context">${errors.length ? `本步骤已记录 ${errors.length} 类程序提示，最近一次：${esc(errors[errors.length - 1].message)}` : '当前步骤还没有程序核对错误；也可以主动提出问题。'}</p>${previous ? `<p class="guide-coach-previous"><b>上次追问：</b>${esc(previous.feedback)}</p>` : ''}<div class="guide-agent-starters" aria-label="快捷提问"><button type="button" data-agent-prompt="我应该先观察哪一个真实计数？请带我核对证据。">先看哪项证据</button><button type="button" data-agent-prompt="这个概率变化支持什么？还不能说明什么？">解释证据边界</button><button type="button" data-agent-prompt="请给我一个可以马上完成的小复验。">设计下一步复验</button></div><label for="guide-coach-question">我的问题或对上次追问的回答（选填；其他步骤须填写）</label><textarea id="guide-coach-question" maxlength="1000" placeholder="例如：我选了这个位置，却不明白为什么分母变大；我刚才算出了……"></textarea><button class="secondary" id="guide-coach" type="button">请欲证结合本次实验追问</button><p id="guide-coach-reply" class="guide-coach-reply" role="status" aria-live="polite" hidden></p><small>数值由服务端核对；Agent 只提供追问与巩固，不自动判定文字解释正确。</small></section>`;
+      html += `<section class="guide-coach-panel guide-agent-panel"><div class="guide-agent-heading"><div><small>NLP WhyLab AGENT · EVIDENCE COACH</small><h3>结合当前证据追问</h3></div><span id="guide-agent-status" role="status">等待首次提问</span></div><p>写下你卡在哪里、尝试了什么；Agent 会读取服务端重新计算的当前 N-gram 证据，先指出观察，再给一个可验证的下一步。浏览器里的快照只作为上下文，不会覆盖真实数值。</p><p id="guide-coach-context">${errors.length ? `本步骤已记录 ${errors.length} 类程序提示，最近一次：${esc(errors[errors.length - 1].message)}` : '当前步骤还没有程序核对错误；也可以主动提出问题。'}</p>${previous ? `<p class="guide-coach-previous"><b>上次追问：</b>${esc(previous.feedback)}</p>` : ''}<div class="guide-agent-starters" aria-label="快捷提问"><button type="button" data-agent-prompt="我应该先观察哪一个真实计数？请带我核对证据。">先看哪项证据</button><button type="button" data-agent-prompt="这个概率变化支持什么？还不能说明什么？">解释证据边界</button><button type="button" data-agent-prompt="请给我一个可以马上完成的小复验。">设计下一步复验</button></div><label for="guide-coach-question">我的问题或对上次追问的回答（选填；其他步骤须填写）</label><textarea id="guide-coach-question" maxlength="1000" placeholder="例如：我选了这个位置，却不明白为什么分母变大；我刚才算出了……"></textarea><button class="secondary" id="guide-coach" type="button">请NLP WhyLab结合本次实验追问</button><p id="guide-coach-reply" class="guide-coach-reply" role="status" aria-live="polite" hidden></p><small>数值由服务端核对；Agent 只提供追问与巩固，不自动判定文字解释正确。</small></section>`;
     }
     html += `<div class="guide-hint"><button type="button" id="guide-hint-button">卡住了？逐级查看提示</button><div id="guide-hint-list" class="guide-hint-list"></div></div>`;
     node.innerHTML = html;
@@ -293,18 +301,32 @@
       status.classList.add('offline');
     }
   }
+  function studentDraft() {
+    const actions = {0:'predict', 2:'compare', 3:'evidence', 4:'explain', 5:'transfer_predict', 7:'finish'};
+    const action = actions[state.stage];
+    if (!action) return {};
+    return Object.fromEntries(Object.entries(dataFor(action)).filter(([, value]) =>
+      typeof value === 'string' && value.trim()));
+  }
+  function coachMessage(question, draft) {
+    const labels = {prediction:'我的预测', probability:'我计算的概率', unseen:'未见组合的解释',
+      seen:'已见组合的解释', limit:'结论边界', text:'复验文本', reflection:'实验记录草稿',
+      next_question:'下一次问题', next_change:'唯一改动', next_controls:'固定条件', next_measure:'评价证据'};
+    const notes = Object.entries(draft).map(([key, value]) => `${labels[key] || key}：${value}`);
+    return [question ? `我的问题：${question}` : '', ...notes].filter(Boolean).join('\n');
+  }
   async function coach() {
     if (busy) return;
     const button = $('guide-coach'), reply = $('guide-coach-reply'), status = $('guide-agent-status');
     const question = $('guide-coach-question').value.trim();
-    const draft = state.stage === 4 ? dataFor('explain') : state.stage === 7 ? {next_question:$('guide-next-question').value,next_change:$('guide-next-change').value,next_controls:$('guide-next-controls').value,next_measure:$('guide-next-measure').value} : {};
+    const draft = studentDraft();
     if (!question && !Object.values(draft).some(value => typeof value === 'string' && value.trim())) {
-      reply.hidden = false; reply.textContent = '请先写下你卡住的问题；在解释步骤，也可以先写一段草稿。';
+      reply.hidden = false; reply.textContent = '请先写下你卡住的问题，或在本步骤填写预测、解释或实验记录草稿。';
       $('guide-coach-question').focus(); return;
     }
     const context = agentRequestContext();
     busy = true;
-    button.disabled = true; reply.hidden = false; reply.textContent = '欲证正在重新核对当前证据…';
+    button.disabled = true; reply.hidden = false; reply.textContent = 'NLP WhyLab正在重新核对当前证据…';
     if (status) status.textContent = '正在核对';
     try {
       const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
@@ -312,7 +334,7 @@
       const body = {
         model: 'ngram', lesson: context.lesson, text: context.text,
         query_index: context.queryIndex, settings: context.settings,
-        evidence: agentEvidence(context.stage), message: question || Object.values(draft).filter(Boolean).join('\n'),
+        evidence: {...agentEvidence(context.stage), student_draft: draft}, message: coachMessage(question, draft),
       };
       if (agentSessionId) body.session_id = agentSessionId;
       try {
@@ -334,16 +356,16 @@
       (field || $('guide-error')).scrollIntoView({behavior:'smooth',block:'center'});
       field?.focus();
     };
-    if (action === 'compare' && !$('#guide-baseline-unseen').value) {
+    if (action === 'compare' && !$('guide-baseline-unseen').value) {
       showError('请先查看基线计数，选出一处组合计数为 0、上下文计数大于 0 的位置。', $('guide-baseline-unseen')); return;
     }
-    if (action === 'evidence' && (!$('#guide-unseen').value || !$('#guide-seen').value)) {
-      showError('请分别选择一个未见组合和一个已见组合。', !$('#guide-unseen').value ? $('guide-unseen') : $('guide-seen')); return;
+    if (action === 'evidence' && (!$('guide-unseen').value || !$('guide-seen').value)) {
+      showError('请分别选择一个未见组合和一个已见组合。', !$('guide-unseen').value ? $('guide-unseen') : $('guide-seen')); return;
     }
-    if (action === 'evidence' && !$('#guide-probability').value.trim()) {
+    if (action === 'evidence' && !$('guide-probability').value.trim()) {
       showError('还差一步：请按上方代入式算出小数，填写未见组合的 Add-One 概率。', $('guide-probability')); return;
     }
-    if (action === 'finish' && !$('#guide-transfer-index').value) {
+    if (action === 'finish' && !$('guide-transfer-index').value) {
       showError('请先在新句中选择一处具体位置，作为复验证据。', $('guide-transfer-index')); return;
     }
     const body = {action, ...dataFor(action)};

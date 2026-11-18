@@ -103,19 +103,17 @@ class VisualNavigationRouteTest(unittest.TestCase):
             with self.subTest(target=target):
                 self.request(target, authenticated=False, status=302)
                 page = self.request(target).decode("utf-8")
-                self.assertIn("/model-navigation.js", page)
+                if target != "/portfolio.html":
+                    self.assertIn("/model-navigation.js", page)
                 self.assertIn("/visual-shell.css", page)
 
     def test_course_catalog_links_every_guided_experiment(self):
         page = self.request("/experiments.html").decode("utf-8")
         parser = LocalResources()
         parser.feed(page)
-        expected = {"/experiment.html#/guide", "/rnn.html"} | {
-            f"/workbench.html?model={model}" for model in (
-                "bpe", "embedding", "word2vec", "lstm", "gru", "transformer", "bert", "grammar")}
-        expected |= {"/bpe-experiment.html#/guide", "/word2vec-experiment.html#/guide",
-                     "/recurrent-experiment.html#/guide", "/transformer-experiment.html",
-                     "/bert-experiment.html"}
+        expected = {"/experiment.html#/guide", "/bpe-experiment.html#/guide",
+                    "/word2vec-experiment.html#/guide", "/recurrent-experiment.html#/guide",
+                    "/transformer-experiment.html", "/bert-experiment.html"}
         self.assertEqual(len(parser.experiment_targets), len(expected))
         self.assertEqual(set(parser.experiment_targets), expected)
         self.assertNotIn("指导书设计中", page)

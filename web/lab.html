@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>欲证 · 旧版实验控制台</title>
+  <title>NLP WhyLab · 旧版实验控制台</title>
   <link rel="stylesheet" href="/explainer.css">
   <style>
     :root{font-family:Inter,"Microsoft YaHei",sans-serif;color:#eaf0ff;background:#0b1020}*{box-sizing:border-box}body{margin:0}header{padding:26px max(24px,5vw);background:linear-gradient(120deg,#1e315e,#131b36 60%,#172d42);border-bottom:1px solid #334569}h1{margin:0;font-size:27px}header p{margin:8px 0 0;color:#aebedf;max-width:850px;line-height:1.7}.wrap{max-width:1550px;margin:auto;padding:24px;display:grid;grid-template-columns:280px minmax(560px,1fr) 300px;gap:18px}.card{background:#151d32;border:1px solid #2d3c5c;border-radius:16px;padding:18px;box-shadow:0 12px 30px #0002}.card h2{font-size:17px;margin:0 0 15px}.card h3{font-size:14px;margin:18px 0 9px;color:#c7d7fa}.muted{color:#aab9d4;font-size:13px;line-height:1.65}label{display:block;font-size:13px;color:#b9c8e6;margin:13px 0 7px}button,select,textarea,input{font:inherit}button{background:#355cbd;color:white;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}button:hover{filter:brightness(1.13)}button:disabled{opacity:.5;cursor:wait}.choice{display:flex;gap:7px}.choice button{flex:1;background:#263452}.choice button.active{background:#456df0}.secondary{background:#263452}textarea,input,select{width:100%;background:#0d1528;color:#eff4ff;border:1px solid #3b4d73;border-radius:9px;padding:10px;outline:none}textarea{min-height:94px;resize:vertical}.full{width:100%;margin-top:12px}.flow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 18px}.node{background:#24324e;color:#eaf0ff;padding:10px;border:1px solid #40577e}.node.active{background:#365fc5;border-color:#82a2ff}.arrow{color:#6f8ab6}.tokens{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.token{background:#253a60;border:1px solid #46628d;padding:6px 8px;border-radius:7px;font-size:12px}.token.pad{opacity:.47}.token b{display:block;color:#9db8ef;font-size:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.metric{background:#202d49;border-radius:9px;padding:11px}.metric strong{display:block;margin-top:5px;font-size:18px}.heat-wrap{overflow:auto;max-width:100%}.heat{border-collapse:separate;border-spacing:3px;font-size:11px}.heat th{color:#aab9d4;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heat td{min-width:30px;height:28px;text-align:center;border-radius:3px;color:white}.heat .pad-label{opacity:.4}.notice{border-left:3px solid #f2bf65;padding:9px 12px;background:#3a312d;color:#ffe3ad;font-size:12px;line-height:1.6;margin:12px 0}.success{border-left-color:#5bdaa3;background:#213e39;color:#c4f7df}.code{background:#0c1427;border-radius:8px;padding:12px;font:12px/1.7 Consolas,monospace;overflow:auto;white-space:pre-wrap}.history{width:100%;border-collapse:collapse;font-size:13px}.history td,.history th{padding:8px;border-bottom:1px solid #31405d;text-align:left}.hidden{display:none}.loader{color:#9eb8ff;margin-top:10px}footer{padding:10px 5vw 35px;color:#8ca2c8;font-size:12px}@media(max-width:1240px){.wrap{grid-template-columns:1fr 1fr}.main{grid-column:span 2}}@media(max-width:650px){.wrap{grid-template-columns:1fr}.main{grid-column:auto}}
@@ -16,10 +16,10 @@
   <link rel="stylesheet" href="/theme.css?v=3">
 <link rel="stylesheet" href="/visual-shell.css?v=6">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=2"></script>
+  <script src="/model-registry.js?v=4"></script>
 </head>
 <body class="model-experiment legacy-console-page">
-<header class="site-header"><div class="header-copy"><div class="brand-eyebrow">欲证 · 本地 PyTorch 实验</div><h1>欲证<span>旧版实验控制台</span></h1><p>从真实中文文本出发，观察模型内部计算、训练结果和分类预测；在实验里验证自己的想法。</p></div><nav class="model-picker" aria-label="选择实验模型"><a class="return-course" href="/">← Transformer 原理讲解</a><span>实验模型</span><button type="button" class="active" data-model="transformer" aria-current="page">Transformer <small>可运行</small></button><button type="button" data-model="bert" disabled title="BERT 模型实验尚未接入">BERT <small>即将加入</small></button><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
+<header class="site-header"><div class="header-copy"><div class="brand-eyebrow">NLP WhyLab · 本地 PyTorch 实验</div><h1>NLP WhyLab<span>旧版实验控制台</span></h1><p>从真实中文文本出发，观察模型内部计算、训练结果和分类预测；在实验里验证自己的想法。</p></div><nav class="model-picker" aria-label="选择实验模型"><a class="return-course" href="/">← Transformer 原理讲解</a><span>实验模型</span><button type="button" class="active" data-model="transformer" aria-current="page">Transformer <small>可运行</small></button><button type="button" data-model="bert" disabled title="BERT 模型实验尚未接入">BERT <small>即将加入</small></button><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
 <div class="wrap">
   <aside class="card">
     <h2>实验设置</h2>
@@ -100,6 +100,6 @@ $('train').onclick=async()=>{const epochs=+$('epochs').value,learning_rate=+$('l
 (async()=>{try{state.meta=await api('/api/meta');$('example').innerHTML=state.meta.examples.map((x,i)=>`<option value="${i}">${esc(x.title)}</option>`).join('');$('example').onchange=()=>{updateExamplePreview();$('open-graph').disabled=true};updateExamplePreview();history(state.meta.history);experimentTable(state.meta.experiments);flow();await run()}catch(e){$('status').textContent=e.message}})();
 </script>
 <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=6"></script>
+  <script src="/model-navigation.js?v=11"></script>
 </body>
 </html>

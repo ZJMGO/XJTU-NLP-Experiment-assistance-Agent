@@ -499,12 +499,14 @@
   }
   function goTo(step){
     if(!canEnter(step)){
-      const messages={question:'请先确认环境与 A / B 条件，再进入预测。',run:state.preparedSignature!==signature()?'实验条件尚未确认，请返回环境与条件步骤。':'请先写下运行前预测。',evidence:'请先完成 A / B 真实运行。',reflect:'请先保存一条可复核的证据。',transfer:'请先完成证据、解释和边界记录。',archive:'请先运行并解释换例复验。'};notice(messages[step]||'请先完成前一步。');return;
+      const messages={question:'请先确认环境与 A / B 条件，再进入预测。',run:state.preparedSignature!==signature()?'实验条件尚未确认，请返回环境与条件步骤。':'请先写下运行前预测。',evidence:'请先完成 A / B 真实运行。',reflect:'请先保存一条可复核的证据。',transfer:'请先完成证据、解释和边界记录。',archive:!state.traces?'先到第 3 步完成 A / B 运行。':!state.evidenceSaved||state.evidenceSignature!==evidenceKey()?'先到第 4 步引用一条真实证据。':state.reflectionSignature!==evidenceKey()||!$('reflection').value.trim()||!$('limitation').value.trim()?'先到第 5 步写下解释和结论边界。':!state.transfer?'先到第 6 步换例复验。':'请在第 6 步填写复验解释，点击“复验已解释，整理报告”。'};
+      const message=messages[step]||'请先完成前一步。';notice(message);
+      const help=$('work-step-help');help.textContent=message;help.hidden=false;return;
     }
     setStep(step);
   }
   function setStep(step){
-    const order=['prepare','question','run','evidence','reflect','transfer','archive'];state.step=step;notice('');
+    const order=['prepare','question','run','evidence','reflect','transfer','archive'];state.step=step;notice('');$('work-step-help').hidden=true;
     document.querySelectorAll('.work-step').forEach(button=>button.classList.toggle('active',button.dataset.panel===step));
     document.querySelectorAll('.work-panel').forEach(panel=>{const active=panel.dataset.panelView===step;panel.hidden=!active;panel.classList.toggle('active',active);});
     const index=order.indexOf(step);document.querySelectorAll('.progress-step').forEach((item,i)=>{item.classList.toggle('active',i===index);item.classList.toggle('done',i<index);});
@@ -549,10 +551,10 @@
   }
   function workbenchAgentMessage(role, content){
     const thread=$('workbench-agent-thread');if(!thread)return;
-    const item=document.createElement('div');item.className=`workbench-agent-message ${role}`;const label=document.createElement('small');label.textContent=role==='user'?'你':'欲证 Agent';const paragraph=document.createElement('p');paragraph.textContent=String(content || '');item.append(label,paragraph);thread.append(item);thread.scrollTop=thread.scrollHeight;
+    const item=document.createElement('div');item.className=`workbench-agent-message ${role}`;const label=document.createElement('small');label.textContent=role==='user'?'你':'NLP WhyLab Agent';const paragraph=document.createElement('p');paragraph.textContent=String(content || '');item.append(label,paragraph);thread.append(item);thread.scrollTop=thread.scrollHeight;
   }
   function setWorkbenchAgentStatus(message, offline=false){const status=$('workbench-agent-status');if(status){status.textContent=message;status.classList.toggle('offline',offline);}}
-  function resetWorkbenchAgent(reason){state.agentSession=null;state.agentBusy=false;const thread=$('workbench-agent-thread');if(thread)thread.innerHTML='<div class="workbench-agent-message assistant"><small>欲证 Agent</small><p>'+esc(reason || '运行后，可以围绕当前证据提问。')+'</p></div>';syncWorkbenchAgentControls();}
+  function resetWorkbenchAgent(reason){state.agentSession=null;state.agentBusy=false;const thread=$('workbench-agent-thread');if(thread)thread.innerHTML='<div class="workbench-agent-message assistant"><small>NLP WhyLab Agent</small><p>'+esc(reason || '运行后，可以围绕当前证据提问。')+'</p></div>';syncWorkbenchAgentControls();}
   function syncWorkbenchAgentControls(){const ready=Boolean(state.traces)&&Boolean(state.agentConfigured)&&!state.agentBusy;const send=$('workbench-agent-send');if(send)send.disabled=!ready;document.querySelectorAll('[data-workbench-agent-prompt]').forEach(button=>{button.disabled=!state.traces||state.agentBusy;});}
   async function loadWorkbenchAgentStatus(){
     try{const response=await fetch('/api/agent/status',{headers:{Accept:'application/json'}}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error || `服务返回 ${response.status}`);state.agentConfigured=Boolean(data.configured);const modelLabel=data.model?` · ${data.model}`:'';setWorkbenchAgentStatus(state.agentConfigured?`模型已接入${modelLabel} · 可提问`:'服务端未接入模型 · 可查看本地证据',!state.agentConfigured);}
@@ -575,7 +577,7 @@
   }
   function renderArchive(){const report=buildReport();$('archive-summary').innerHTML=`<div><span>主实验</span><strong>${esc(model.name)}</strong><small>A / B trace 已保存，证据：${esc($('evidence-note').value.trim().slice(0,80)||'已运行')}</small></div><div><span>复验</span><strong>${state.transfer?'已完成':'尚未完成'}</strong><small>${state.transfer?esc($('transfer-reflection').value.trim().slice(0,100)):'先返回复验步骤运行新例子。'}</small></div>`;$('report-preview').textContent=JSON.stringify(report,null,2);}
   function renderPage(){
-    document.title=`${model.name} · 实验工作台 · 欲证`;$('model-kind').textContent=config.kind;$('model-title').textContent=config.title;$('model-description').textContent=config.question;$('question-title').textContent=config.title;$('question-lead').textContent=config.question;$('fixed-condition').textContent=config.fixed;$('variable-condition').textContent=config.variable;$('evidence-condition').textContent=config.evidence;$('prediction-hint').textContent=config.task;$('knowledge-note').textContent=lessonNotes[modelId]?.formula||'';$('evidence-prompt').textContent=lessonNotes[modelId]?.prompt||'';$('resource-title').textContent=config.kind;$('resource-detail').textContent=resourceNotes[modelId]||'';$('old-page-link').innerHTML=`原理讲解 / 自由探索<a href="${esc(config.oldPage)}">${esc(config.oldLabel)} ↗</a>`;$('completion-old-link').href=config.oldPage;$('completion-old-link').textContent=`${config.oldLabel} ↗`;initPicker();renderInputs();readDraft();checkEnvironment();setStep('prepare');
+    document.title=`${model.name} · 实验工作台 · NLP WhyLab`;$('model-kind').textContent=config.kind;$('model-title').textContent=config.title;$('model-description').textContent=config.question;$('question-title').textContent=config.title;$('question-lead').textContent=config.question;$('fixed-condition').textContent=config.fixed;$('variable-condition').textContent=config.variable;$('evidence-condition').textContent=config.evidence;$('prediction-hint').textContent=config.task;$('knowledge-note').textContent=lessonNotes[modelId]?.formula||'';$('evidence-prompt').textContent=lessonNotes[modelId]?.prompt||'';$('resource-title').textContent=config.kind;$('resource-detail').textContent=resourceNotes[modelId]||'';$('old-page-link').innerHTML=`原理讲解 / 自由探索<a href="${esc(config.oldPage)}">${esc(config.oldLabel)} ↗</a>`;$('completion-old-link').href=config.oldPage;$('completion-old-link').textContent=`${config.oldLabel} ↗`;initPicker();renderInputs();readDraft();checkEnvironment();setStep('prepare');
   }
   function bindDraftEvents(){
     $('setup-form').addEventListener('input',()=>{writeDraft();invalidateMain();});$('setup-form').addEventListener('change',()=>{writeDraft();invalidateMain();});

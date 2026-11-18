@@ -3,20 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BPE 子词合并 · 欲证</title>
+  <title>BPE 子词合并 · NLP WhyLab</title>
   <link rel="stylesheet" href="/bpe.css?v=4">
-  <link rel="stylesheet" href="/course-map.css?v=3">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=3">
   <link rel="stylesheet" href="/visual-shell.css?v=6">
   <link rel="stylesheet" href="/agent.css?v=2">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=2"></script>
+  <script src="/model-registry.js?v=4"></script>
 </head>
 <body class="bpe-page model-experiment">
   <header class="bpe-topbar model-topbar">
-    <a class="bpe-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="bpe-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ BPE 子词合并</small></span></a>
-    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>BPE</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 6 项</span><p>BPE 解决子词切分，Embedding 与 Word2Vec 负责表示学习；不同模块的证据和指标不能直接混用。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <a class="bpe-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="bpe-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ BPE 子词合并</small></span></a>
     <div class="bpe-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
   <main class="bpe-main">
@@ -30,10 +28,10 @@
       <section class="bpe-visual"><div class="bpe-visual-head"><div><strong>逐步合并轨迹</strong><small id="bpe-caption">等待输入</small></div><div class="bpe-legend"><span><i class="bpe-swatch pair"></i>本步配对</span><span><i class="bpe-swatch token"></i>已有子词</span><span><i class="bpe-swatch added"></i>新合并位置</span></div></div><div id="bpe-sequence" class="bpe-sequence" aria-label="当前步骤的输入词元序列"></div><div id="bpe-merge-flow" class="bpe-merge-flow"></div><div class="bpe-token-table"><div><strong>完整规则回放</strong><small>包含已学但未命中的规则；点击命中行回看对应合并</small></div><div class="bpe-table-scroll"><table><thead><tr><th>训练顺序</th><th>Pair</th><th>训练频次</th><th>输入命中</th><th>实际替换</th><th>输入结果</th></tr></thead><tbody id="bpe-merge-table"></tbody></table></div></div></section>
     </section>
     <section class="bpe-evidence"><article><div class="bpe-kicker">当前步骤证据</div><h2 id="bpe-evidence-title">等待输入</h2><p id="bpe-evidence-copy">选择一个合并步骤，核对训练频次、输入命中和实际替换次数。</p><div id="bpe-evidence-grid" class="bpe-evidence-grid"></div></article><article><div class="bpe-kicker">固定语料学习结果</div><h2>训练规则顺序</h2><p>频次是在各轮训练序列中统计的相邻次数；条形相对本列表最大频次缩放。输入文本只回放这份规则。</p><div id="bpe-pairs" class="bpe-pairs"></div></article></section>
-    <section class="agent-shell bpe-agent" id="bpe-agent" aria-label="BPE 欲证实验">
-      <div class="agent-heading"><div><div class="bpe-eyebrow">ASK · INSPECT · VERIFY</div><h2>和欲证 Agent 一起找证据</h2><p>先预测合并规则或切分结果，再核对当前轨迹中的训练频次、输入命中与词元变化。</p></div><span id="bpe-agent-status" class="agent-status" role="status">读取 Agent 状态中…</span></div>
+    <section class="agent-shell bpe-agent" id="bpe-agent" aria-label="BPE NLP WhyLab实验">
+      <div class="agent-heading"><div><div class="bpe-eyebrow">ASK · INSPECT · VERIFY</div><h2>和NLP WhyLab Agent 一起找证据</h2><p>先预测合并规则或切分结果，再核对当前轨迹中的训练频次、输入命中与词元变化。</p></div><span id="bpe-agent-status" class="agent-status" role="status">读取 Agent 状态中…</span></div>
       <div class="agent-grid">
-        <section class="agent-chat" aria-label="BPE 实验讨论"><div id="bpe-agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text"><div class="agent-message assistant"><small>欲证 Agent</small><p>训练频次最高的 pair 一定会出现在你的输入里吗？先选一条规则写下预测，再用本地回放证据验证。</p></div></div><div class="agent-starters"><button type="button" data-bpe-agent-prompt="训练频次最高的规则为什么可能没有缩短当前输入？请结合本次轨迹提示我核对。">核对规则命中</button><button type="button" data-bpe-agent-prompt="增加合并规则会让当前输入更短吗？请依据本次切分结果引导我判断。">检查切分长度</button></div><form id="bpe-agent-form" class="agent-form"><label for="bpe-agent-question">围绕当前合并证据提问</label><div><textarea id="bpe-agent-question" rows="3" maxlength="1000" placeholder="例如：训练频次、输入命中和实际替换次数有什么区别？"></textarea><button id="bpe-agent-send" type="submit" disabled>发送给欲证</button></div></form><p class="agent-footnote">训练规则与输入回放都来自本页固定语料的本地 trace。Agent 不可用时仍可完成证据核对与反思记录。</p></section>
+        <section class="agent-chat" aria-label="BPE 实验讨论"><div id="bpe-agent-thread" class="agent-thread" aria-live="polite" aria-relevant="additions text"><div class="agent-message assistant"><small>NLP WhyLab Agent</small><p>训练频次最高的 pair 一定会出现在你的输入里吗？先选一条规则写下预测，再用本地回放证据验证。</p></div></div><div class="agent-starters"><button type="button" data-bpe-agent-prompt="训练频次最高的规则为什么可能没有缩短当前输入？请结合本次轨迹提示我核对。">核对规则命中</button><button type="button" data-bpe-agent-prompt="增加合并规则会让当前输入更短吗？请依据本次切分结果引导我判断。">检查切分长度</button></div><form id="bpe-agent-form" class="agent-form"><label for="bpe-agent-question">围绕当前合并证据提问</label><div><textarea id="bpe-agent-question" rows="3" maxlength="1000" placeholder="例如：训练频次、输入命中和实际替换次数有什么区别？"></textarea><button id="bpe-agent-send" type="submit" disabled>发送给NLP WhyLab</button></div></form><p class="agent-footnote">训练规则与输入回放都来自本页固定语料的本地 trace。Agent 不可用时仍可完成证据核对与反思记录。</p></section>
         <aside class="agent-evidence" aria-label="BPE 本次实验依据"><div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div><span class="rnn-evidence-mark">BPE</span></div><div class="agent-lessons" role="group" aria-label="选择 BPE 实验主题"><button type="button" data-bpe-lesson="merges" class="active" aria-pressed="true">① 规则学习</button><button type="button" data-bpe-lesson="segmentation" aria-pressed="false">② 输入切分</button></div><p id="bpe-agent-goal" class="agent-lesson-goal">解释为什么训练语料中的高频 pair 会被依次选为合并规则。</p><div class="agent-journal"><label for="bpe-agent-hypothesis">第一步 · 先写预测</label><p id="bpe-agent-prediction-prompt">当前规则会命中输入吗？训练频次与替换次数是否相同？</p><textarea id="bpe-agent-hypothesis" rows="2" maxlength="500" placeholder="写下你预计发生的合并和一项待核对的读数。"></textarea><button id="bpe-agent-inspect" type="button" disabled>提交预测，读取证据</button><p id="bpe-agent-journal-status" role="status">等待 BPE 轨迹。</p></div><div class="agent-evidence-heading">第二步 · 查看本次运行的数值</div><div id="bpe-agent-evidence" class="agent-evidence-body" aria-live="polite">运行文本并选择合并步骤，写下预测后读取本地证据。</div><div class="agent-checklist"><b>读数时核对</b><ul id="bpe-agent-checklist"><li>训练频次是否决定规则顺序？</li><li>当前输入是否包含这个相邻 pair？</li><li>实际替换是否因重叠命中而少于输入命中？</li></ul></div><div class="agent-journal reflection"><label for="bpe-agent-reflection">第三步 · 用证据解释</label><p id="bpe-agent-reflection-prompt">指出一项支持或修正预测的读数，并说明本次切分不能证明什么。</p><textarea id="bpe-agent-reflection" rows="3" maxlength="700" placeholder="我原先预计……；实际读数是……；因此我会……"></textarea><button id="bpe-agent-save" type="button" disabled>记录我的解释</button><div id="bpe-agent-journal-result" class="agent-journal-result" role="status"></div><div id="bpe-agent-saved" class="bpe-agent-saved" aria-live="polite"></div></div></aside>
       </div>
     </section>
@@ -41,8 +39,7 @@
     <footer>本页使用教学用的字符级 BPE 简化实现：从汉字、英文字母和标点等基础符号开始，按固定 CCSD 语料学习规则；可能学到标点组合。它展示频次驱动的切分过程，不等同于实际大模型的 byte-level tokenizer，也不代表语义质量或分类准确率。</footer>
   </main>
   <script src="/bpe.js?v=4"></script>
-  <script src="/course-map.js?v=6"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=6"></script>
+  <script src="/model-navigation.js?v=11"></script>
 </body>
 </html>

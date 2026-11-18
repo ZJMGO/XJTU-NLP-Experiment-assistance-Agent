@@ -119,7 +119,7 @@
     const item = document.createElement('div');
     item.className = `agent-message ${role}`;
     const caption = document.createElement('small');
-    caption.textContent = role === 'user' ? '你' : '欲证 Agent';
+    caption.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
     const body = document.createElement('div');
     body.className = 'agent-message-body';
     renderMessage(body, content);
@@ -313,7 +313,7 @@
     }
     $('agent-journal-result').textContent = '本轮预测与解释已记录。你可以修改后再次提交。';
     if (configured) send(`当前实验主题：${lesson}。这是我在看结果前的预测：${hypothesis}\n这是我根据实验数据写的解释：${explanation}\n请先指出我解释中最需要核查的一点，给我一个提示，不要替我写完整实验结论。`);
-    else $('agent-journal-result').textContent += ' 服务端接入模型后，可让欲证 Agent 针对你的解释给反馈。';
+    else $('agent-journal-result').textContent += ' 服务端接入模型后，可让NLP WhyLab Agent 针对你的解释给反馈。';
   });
 
   async function send(text) {
@@ -352,7 +352,7 @@
 
   request('/api/agent/status').then(status => {
     configured = Boolean(status.configured);
-    $('agent-save-reflection').textContent = configured ? '记录解释并请欲证点评' : '记录我的解释';
+    $('agent-save-reflection').textContent = configured ? '记录解释并请NLP WhyLab点评' : '记录我的解释';
     $('agent-status').textContent = configured ? '模型已接入 · 可提问' : '服务端尚未接入模型 · 可先查看实验依据';
     $('agent-status').classList.toggle('offline', !configured);
     $('agent-send').disabled = !configured || !current;

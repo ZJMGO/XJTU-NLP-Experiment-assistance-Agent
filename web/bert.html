@@ -3,19 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BERT 预训练表示 · 欲证</title>
+  <title>BERT 预训练表示 · NLP WhyLab</title>
   <link rel="stylesheet" href="/bert.css?v=5">
-  <link rel="stylesheet" href="/course-map.css?v=3">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=3">
   <link rel="stylesheet" href="/visual-shell.css?v=6">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=2"></script>
+  <script src="/model-registry.js?v=4"></script>
 </head>
 <body class="bert-page model-experiment">
   <header class="bert-topbar model-topbar">
-    <a class="bert-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="bert-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ BERT 预训练表示</small></span></a>
-    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>BERT</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>预训练模型实验</span><p>BERT 使用双向上下文编码；本页通过遮盖预测查看预训练表示，不把预测词当作分类结论。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <a class="bert-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="bert-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ BERT 预训练表示</small></span></a>
     <nav class="bert-nav model-topbar-actions" aria-label="页面操作"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></nav>
   </header>
 
@@ -97,7 +95,7 @@
     <section class="bert-lesson" id="bert-lesson" aria-label="BERT 课程讲解与观察任务">
       <div class="bert-lesson-heading"><div><div class="bert-eyebrow">READ · INSPECT · QUESTION</div><h2>从遮盖预测读懂双向预训练</h2><p>把词元化、输入表示、层间状态和预测分布连接起来，逐步核对这次运行的真实数值。</p></div><a href="#bert-flow">↑ 返回计算路径</a></div>
       <div class="bert-lesson-layout">
-        <nav class="bert-lesson-toc" aria-label="课程目录"><strong>本节目录</strong><a href="#bert-token-lesson">01 · WordPiece</a><a href="#bert-embedding-lesson">02 · 输入表示</a><a href="#bert-attention-lesson">03 · 双向注意力</a><a href="#bert-mlm-lesson">04 · 遮盖预测</a><a href="#bert-observation">05 · 对照实验</a><a href="#bert-agent">06 · 欲证 Agent</a></nav>
+        <nav class="bert-lesson-toc" aria-label="课程目录"><strong>本节目录</strong><a href="#bert-token-lesson">01 · WordPiece</a><a href="#bert-embedding-lesson">02 · 输入表示</a><a href="#bert-attention-lesson">03 · 双向注意力</a><a href="#bert-mlm-lesson">04 · 遮盖预测</a><a href="#bert-observation">05 · 对照实验</a><a href="#bert-agent">06 · NLP WhyLab Agent</a></nav>
         <div class="bert-lesson-content">
           <section class="bert-lesson-section" id="bert-token-lesson"><div class="bert-section-number">01 / WORDPIECE</div><h3>中文句子怎样变成词元？</h3><p>预训练词表把文本映射为 WordPiece ID，并在序列两端加入 [CLS] 与 [SEP]。ID 只是查表索引；[MASK] 是预训练任务中的特殊输入符号。</p><div class="bert-concept-flow"><span>原始文本</span><b>→</b><span>WordPiece</span><b>→</b><span>整数 ID</span><b>→</b><span>Embedding 查表</span></div><div class="bert-live-strip"><span>当前输入</span><strong id="bert-lesson-token-count">等待运行</strong><span id="bert-lesson-mask">等待遮盖位置</span></div></section>
           <section class="bert-lesson-section" id="bert-embedding-lesson"><div class="bert-section-number">02 / INPUT REPRESENTATION</div><h3>Embedding 是怎样组合的？</h3><p>每个输入位置将词元、位置与句段类型向量相加，再经过 LayerNorm 形成首层 Encoder 的输入。单句任务中 token type 通常相同；它编码序列段落身份，不等于词性。推理模式下 Dropout 关闭。</p><div class="bert-formula"><span>本次输入</span><code>h₀ = LayerNorm(Eword + Eposition + Esegment)</code></div><div class="bert-observe"><b>核对一个位置</b><p id="bert-lesson-embedding">选择 [MASK] 的输入向量，比较归一化前的和与首层输入。</p><button type="button" data-bert-jump="bert-embedding-panel">查看向量证据 ↗</button></div></section>
@@ -107,8 +105,8 @@
             <div class="bert-experiment-grid"><div class="bert-experiment-controls"><div class="bert-experiment-source"><small>输入 A · 当前运行</small><strong id="bert-experiment-a">等待 BERT 运行</strong></div><label for="bert-experiment-hypothesis">第一步 · 写下可检验的预测</label><textarea id="bert-experiment-hypothesis" rows="2" maxlength="500" placeholder="例如：加入积极的右侧上下文后，我预计 top-1 候选及其概率会……"></textarea><label for="bert-experiment-text">输入 B · 只改等长右侧上下文，保留一个 [MASK]</label><textarea id="bert-experiment-text" rows="2" maxlength="240" spellcheck="false">我今天心情很[MASK]，收到好消息。</textarea><small class="bert-experiment-hint">一次只运行一条短文本；Tokenizer 会按 48 个词元上限校验。</small><button id="bert-experiment-run" type="button" disabled>提交预测并运行对照</button><p id="bert-experiment-status" role="status" aria-live="polite">等待上方 BERT 推理完成。</p></div><div class="bert-experiment-result" id="bert-experiment-result" aria-live="polite"><div class="bert-empty">写下预测并运行后，这里会并列显示 A / B 的候选概率与变化。</div></div></div>
             <div class="bert-observation-prompt"><b>解释边界</b><span>上下文改变后分布随之变化，说明模型对这次输入敏感；它不能单独证明某个词造成了最终判断。结合词元、[MASK] 注意力行和不同层表示继续核对。</span></div>
           </section>
-          <section class="bert-lesson-section bert-agent-section" id="bert-agent"><div class="bert-section-number">06 / EVIDENCE-BASED DIALOGUE</div><h3>和欲证 Agent 一起找证据</h3><p>围绕刚完成的 A / B 对照提问。欲证会收到两条输入的预测摘要与 [MASK] 注意力读数，不会把注意力权重解释成因果贡献。</p>
-            <div class="bert-agent-grid"><section class="bert-agent-chat" aria-label="BERT 实验对话"><div id="bert-agent-thread" class="bert-agent-thread" aria-live="polite" aria-relevant="additions text"><div class="bert-agent-message assistant"><small>欲证 Agent</small><p>先完成上方的预测与上下文对照，再围绕两次运行的候选分布、词元切分或注意力读数提问。</p></div></div><div class="bert-agent-starters"><button type="button" data-bert-prompt="A 和 B 的 top-1 候选概率相差多少？请带我核对这次变化。">比较 top-1 概率</button><button type="button" data-bert-prompt="[MASK] 的注意力行显示了什么？这些权重不能说明什么？">解释注意力证据</button><button type="button" data-bert-prompt="两条输入的 WordPiece 切分是否一致？这会怎样影响对照？">检查词元切分</button></div><form id="bert-agent-form" class="bert-agent-form"><label for="bert-agent-question">围绕当前对照提问</label><div><textarea id="bert-agent-question" rows="2" maxlength="1000" placeholder="例如：概率变化是百分点还是相对百分比？" disabled></textarea><button id="bert-agent-send" type="submit" disabled>发送给欲证</button></div></form><p id="bert-agent-status" class="bert-agent-status" role="status">正在检查 Agent 状态…</p></section>
+          <section class="bert-lesson-section bert-agent-section" id="bert-agent"><div class="bert-section-number">06 / EVIDENCE-BASED DIALOGUE</div><h3>和NLP WhyLab Agent 一起找证据</h3><p>围绕刚完成的 A / B 对照提问。NLP WhyLab会收到两条输入的预测摘要与 [MASK] 注意力读数，不会把注意力权重解释成因果贡献。</p>
+            <div class="bert-agent-grid"><section class="bert-agent-chat" aria-label="BERT 实验对话"><div id="bert-agent-thread" class="bert-agent-thread" aria-live="polite" aria-relevant="additions text"><div class="bert-agent-message assistant"><small>NLP WhyLab Agent</small><p>先完成上方的预测与上下文对照，再围绕两次运行的候选分布、词元切分或注意力读数提问。</p></div></div><div class="bert-agent-starters"><button type="button" data-bert-prompt="A 和 B 的 top-1 候选概率相差多少？请带我核对这次变化。">比较 top-1 概率</button><button type="button" data-bert-prompt="[MASK] 的注意力行显示了什么？这些权重不能说明什么？">解释注意力证据</button><button type="button" data-bert-prompt="两条输入的 WordPiece 切分是否一致？这会怎样影响对照？">检查词元切分</button></div><form id="bert-agent-form" class="bert-agent-form"><label for="bert-agent-question">围绕当前对照提问</label><div><textarea id="bert-agent-question" rows="2" maxlength="1000" placeholder="例如：概率变化是百分点还是相对百分比？" disabled></textarea><button id="bert-agent-send" type="submit" disabled>发送给NLP WhyLab</button></div></form><p id="bert-agent-status" class="bert-agent-status" role="status">正在检查 Agent 状态…</p></section>
               <aside class="bert-agent-journal" aria-label="BERT 对照实验记录"><div class="bert-agent-journal-heading"><small>EXPERIMENT NOTE</small><strong>第三步 · 用证据解释</strong></div><p>回看你提交的预测与 A / B 数值，指出一项支持或修正预测的证据，并写明它仍不能证明什么。</p><textarea id="bert-experiment-reflection" rows="4" maxlength="700" placeholder="我原先预计……；A / B 的实际 top-1 概率是……；这还不能说明……" disabled></textarea><button id="bert-experiment-save" type="button" disabled>记录我的解释</button><div id="bert-experiment-reflection-status" role="status"></div></aside>
             </div>
           </section>
@@ -119,8 +117,7 @@
     <footer>模型：google-bert/bert-base-chinese。页面展示预训练模型的词元、表示、注意力和遮盖预测证据；当前不做微调。不同模型的注意力权重、候选概率和分类指标不应直接排名。</footer>
   </main>
   <script src="/bert.js?v=3"></script>
-  <script src="/course-map.js?v=6"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=6"></script>
+  <script src="/model-navigation.js?v=11"></script>
 </body>
 </html>

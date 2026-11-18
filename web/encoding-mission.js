@@ -38,7 +38,7 @@
       <textarea id="mission-explanation" rows="2" maxlength="300" placeholder="我看到「店」的 ID ……，词向量距离 ……，但位置向量距离 ……，所以……"></textarea>
       <button id="mission-explain-check" type="button" class="mission-primary">检查我的解释</button>
       <button id="mission-hint" type="button" class="mission-quiet">给我一条提示</button>
-      <button id="mission-ask-agent" type="button" class="mission-quiet">让欲证 Agent 看我的解释</button>
+      <button id="mission-ask-agent" type="button" class="mission-quiet">让NLP WhyLab Agent 看我的解释</button>
       <p id="mission-explain-status" class="mission-status" role="status"></p>
     </section>
     <section class="mission-stage" id="mission-stage-3" hidden><h5>第三步 · 换一个字再试</h5>

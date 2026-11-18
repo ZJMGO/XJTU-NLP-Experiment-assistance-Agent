@@ -3,10 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GRU 门控状态 · 欲证</title>
+  <title>GRU 门控状态 · NLP WhyLab</title>
   <link rel="stylesheet" href="/rnn.css?v=4">
   <link rel="stylesheet" href="/gru.css">
-  <link rel="stylesheet" href="/course-map.css?v=3">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=3">
   <link rel="stylesheet" href="/sequence-upgrade.css?v=4">
@@ -14,12 +13,11 @@
   <link rel="stylesheet" href="/rnn-workbench.css?v=4">
   <link rel="stylesheet" href="/visual-shell.css?v=6">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=2"></script>
+  <script src="/model-registry.js?v=4"></script>
 </head>
 <body class="rnn-page gru-page model-experiment" data-sequence-model="gru">
   <header class="rnn-topbar model-topbar">
-    <a class="rnn-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="rnn-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>欲证 <small>/ GRU 门控状态</small></span></a>
-    <div class="course-picker"><button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong>GRU</strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span>当前开放 4 项</span><p>BPE、Add-One、Embedding 与 Word2Vec 的角色不同。选择面板按课程知识关系组织；灰色条目表示独立实验尚未开发。</p></div><div id="course-picker-groups" class="course-picker-groups"></div></div></div>
+    <a class="rnn-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="rnn-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ GRU 门控状态</small></span></a>
     <div class="rnn-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
   <main class="rnn-main">
@@ -33,10 +31,10 @@
     </section>
     <details class="rnn-more rnn-evidence-more"><summary><span>查看当前词元数据</span><small>门值、候选状态与分类概率</small></summary><section class="rnn-evidence"><article><div class="rnn-kicker">当前门控步骤</div><h2 id="gru-evidence-title">等待输入</h2><p id="gru-evidence-copy">选择词元后查看门值、候选状态与新隐藏状态的数值证据。</p><div id="gru-gates" class="gru-gates"></div><div id="gru-vectors" class="rnn-vectors"></div></article><article><div class="rnn-kicker">句子分类</div><h2>最后状态进入分类层</h2><p>模型读取最后一个有效词元的隐藏状态，输出三个类别概率。</p><div id="gru-probabilities" class="rnn-probabilities"></div><div id="gru-model-facts" class="rnn-model-facts"></div></article></section></details>
     <footer>本页运行本地 PyTorch 单层 GRU。门控值展示模型的内部状态，不等于词元对分类结果的因果贡献。</footer>
-    <section class="agent-shell sequence-agent-shell" id="sequence-agent" aria-label="GRU 欲证实验工作台">
-      <div class="agent-heading"><div><div class="rnn-course-eyebrow">ASK · INSPECT · VERIFY</div><h2>和欲证 Agent 一起找证据</h2><p>从当前 GRU 运行选择一个问题，先作预测，再核对重置门、更新门与句末分类的真实数值。</p></div><span class="agent-status offline" data-sequence-agent-status role="status">读取 Agent 状态中…</span></div>
+    <section class="agent-shell sequence-agent-shell" id="sequence-agent" aria-label="GRU NLP WhyLab实验工作台">
+      <div class="agent-heading"><div><div class="rnn-course-eyebrow">ASK · INSPECT · VERIFY</div><h2>和NLP WhyLab Agent 一起找证据</h2><p>从当前 GRU 运行选择一个问题，先作预测，再核对重置门、更新门与句末分类的真实数值。</p></div><span class="agent-status offline" data-sequence-agent-status role="status">读取 Agent 状态中…</span></div>
       <div class="agent-grid">
-        <section class="agent-chat" aria-label="GRU 实验对话"><div class="agent-thread" data-sequence-thread aria-live="polite"><div class="agent-message assistant"><small>欲证 Agent</small><p>选择实验主题并读取当前运行的证据后，可以围绕具体数值继续提问。</p></div></div><div class="agent-starters"><button type="button" data-sequence-prompt="请引导我核对当前 GRU 时间步的重置门、更新门和候选状态。">追踪门控状态</button><button type="button" data-sequence-prompt="当前选中位置是否参与整句分类？请结合真实读出位置说明。">核对句末分类</button></div><form class="agent-form" data-sequence-form><label for="gru-agent-question">围绕当前运行提问</label><div><textarea id="gru-agent-question" data-sequence-question rows="3" maxlength="1000" placeholder="例如：更新门均值高时，当前隐藏状态会怎样混合？"></textarea><button type="submit" data-sequence-send disabled>发送给欲证</button></div></form><p class="agent-footnote">数值证据来自当前 GRU 前向轨迹；未接入对话模型时，仍可完成本地预测、核对与反思。</p></section>
+        <section class="agent-chat" aria-label="GRU 实验对话"><div class="agent-thread" data-sequence-thread aria-live="polite"><div class="agent-message assistant"><small>NLP WhyLab Agent</small><p>选择实验主题并读取当前运行的证据后，可以围绕具体数值继续提问。</p></div></div><div class="agent-starters"><button type="button" data-sequence-prompt="请引导我核对当前 GRU 时间步的重置门、更新门和候选状态。">追踪门控状态</button><button type="button" data-sequence-prompt="当前选中位置是否参与整句分类？请结合真实读出位置说明。">核对句末分类</button></div><form class="agent-form" data-sequence-form><label for="gru-agent-question">围绕当前运行提问</label><div><textarea id="gru-agent-question" data-sequence-question rows="3" maxlength="1000" placeholder="例如：更新门均值高时，当前隐藏状态会怎样混合？"></textarea><button type="submit" data-sequence-send disabled>发送给NLP WhyLab</button></div></form><p class="agent-footnote">数值证据来自当前 GRU 前向轨迹；未接入对话模型时，仍可完成本地预测、核对与反思。</p></section>
         <aside class="agent-evidence" aria-label="GRU 当前实验依据"><div class="agent-evidence-head"><div><small>LIVE EVIDENCE</small><h3>本次实验依据</h3></div><span class="rnn-evidence-mark">GRU</span></div>
           <div class="agent-lessons" role="group" aria-label="选择 GRU 实验主题"><button type="button" data-sequence-lesson="encoding" aria-pressed="false">① 输入编码</button><button type="button" data-sequence-lesson="gates" class="active" aria-pressed="true">② 门控状态</button><button type="button" data-sequence-lesson="classification" aria-pressed="false">③ 句末分类</button></div>
           <p class="agent-lesson-goal" data-sequence-goal>核对重置门如何影响候选状态，以及更新门如何混合新旧状态。</p>
@@ -51,8 +49,7 @@
   <script src="/gru.js?v=3"></script>
   <script src="/sequence-lesson.js?v=1"></script>
   <script src="/sequence-workbench.js?v=1"></script>
-  <script src="/course-map.js?v=6"></script>
   <script src="/session.js"></script>
-  <script src="/model-navigation.js?v=6"></script>
+  <script src="/model-navigation.js?v=11"></script>
 </body>
 </html>

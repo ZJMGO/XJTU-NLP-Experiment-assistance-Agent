@@ -74,7 +74,7 @@ STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css
           "/sequence-lesson.css", "/sequence-lesson.js", "/sequence-workbench.js",
           "/rnn-workbench.css", "/rnn-workbench.js", "/rnn-lab.css", "/rnn-lab.js"}
 STATIC.update(model_static_assets())
-STATIC.update({"/model-registry.js", "/model-navigation.js", "/models.js"})
+STATIC.update({"/model-registry.js", "/model-navigation.js", "/experiment-return.js", "/models.js"})
 STATIC.add("/grammar-shared.css")
 STATIC.update({"/ngram-guide.css", "/ngram-guide-workbench.css", "/ngram-guide.js"})
 STATIC.update({"/experiments.css", "/experiments.js", "/portfolio.css", "/portfolio.js", "/experiment-workbench.css", "/experiment-workbench.js",
@@ -930,7 +930,7 @@ class Handler(BaseHTTPRequestHandler):
                 provider, byok = agent_provider(user["id"])
                 agent = evidence_agent_for(user["id"])
                 if not agent.configured:
-                    raise AgentUnavailable("欲证 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
+                    raise AgentUnavailable("NLP WhyLab Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
                 consume_agent_request(user["id"], byok)
                 # The browser trace is useful as conversational context only. Re-run
                 # the selected model here and make this verified result authoritative.
@@ -998,7 +998,7 @@ class Handler(BaseHTTPRequestHandler):
             if route == "/api/rnn/agent":
                 provider, byok = agent_provider(user["id"])
                 if not provider.configured:
-                    raise AgentUnavailable("欲证 Agent 尚未接入模型；仍可使用本地 RNN 证据、训练和代码练习。")
+                    raise AgentUnavailable("NLP WhyLab Agent 尚未接入模型；仍可使用本地 RNN 证据、训练和代码练习。")
                 message = payload.get("message", "")
                 if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
                     raise ValueError("问题须为 1–1000 个字符")
@@ -1218,7 +1218,7 @@ class Handler(BaseHTTPRequestHandler):
                 validate_training_submission(submission)
                 provider, byok = agent_provider(user["id"])
                 if not provider.configured:
-                    raise AgentUnavailable("欲证 Agent 尚未接入模型。仍可根据上方真实指标完成实验记录。")
+                    raise AgentUnavailable("NLP WhyLab Agent 尚未接入模型。仍可根据上方真实指标完成实验记录。")
                 probe_text = payload.get("probe_text", "")
                 if not isinstance(probe_text, str) or len(probe_text) > 240:
                     raise ValueError("反例文本须在 240 字以内")
@@ -1245,7 +1245,7 @@ class Handler(BaseHTTPRequestHandler):
             if route == "/api/agent":
                 provider, byok = agent_provider(user["id"])
                 if not provider.configured:
-                    raise AgentUnavailable("欲证 Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
+                    raise AgentUnavailable("NLP WhyLab Agent 尚未接入模型。请由服务端管理员设置 NLP_AGENT_API_KEY。")
                 message = payload.get("message", "")
                 if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
                     raise ValueError("问题须为 1–1000 个字符")

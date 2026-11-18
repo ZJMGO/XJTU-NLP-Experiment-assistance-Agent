@@ -52,10 +52,8 @@
   const workbenchHref = `/workbench.html?model=${encodeURIComponent(model)}`;
   const pageHref = metadata?.page || '/models.html';
   const transformerVersions = [
-    { href: '/', label: '当前讲解' },
-    { href: '/graph.html', label: '旧版可视化' },
-    { href: '/lab.html', label: '旧版控制台' },
-    { href: workbenchHref, label: '新版指导' },
+    { href: '/', label: '原理讲解' },
+    { href: workbenchHref, label: '实验指导' },
   ];
 
   // RNN and N-gram have dedicated guided pages. The generic workbench keeps
@@ -93,7 +91,7 @@
       brand.className = 'model-topbar-brand';
       brand.href = '/models.html';
       brand.setAttribute('aria-label', '返回模型实验中心');
-      brand.innerHTML = '<span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>欲证 <small>/ Transformer 旧版实验控制台</small></span>';
+      brand.innerHTML = '<span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>NLP WhyLab <small>/ Transformer 旧版实验控制台</small></span>';
       header.prepend(brand);
     }
   } else {
@@ -147,7 +145,39 @@
     node.setAttribute('aria-hidden', 'true');
     return node;
   };
+  const guidedPaths = new Set(['/experiment.html','/bpe-experiment.html','/word2vec-experiment.html','/recurrent-experiment.html','/transformer-experiment.html','/bert-experiment.html','/rnn.html','/workbench.html']);
+  const requestedReturn = params.get('return');
+  let returnHref = null;
+  if (requestedReturn) {
+    try {
+      const destination = new URL(requestedReturn, window.location.origin);
+      if (destination.origin === window.location.origin && guidedPaths.has(destination.pathname)) {
+        returnHref = destination.pathname + destination.search + destination.hash;
+      }
+    } catch (_) { /* Ignore invalid return destinations. */ }
+  }
+  const brandLink = header.querySelector(':scope > a.model-topbar-brand');
+  if (brandLink && returnHref && !isWorkbench) {
+    brandLink.href = returnHref;
+    brandLink.setAttribute('aria-label', '返回实验流程');
+  } else if (brandLink && (path === '/rnn.html' || path === '/experiment.html' || isWorkbench)) {
+    brandLink.href = '/experiments.html';
+    brandLink.setAttribute('aria-label', '退出实验，返回课程实验列表');
+  }
+  if (returnHref || path === '/rnn.html' || path === '/experiment.html' || isWorkbench) {
+    localAnchors.forEach(anchor => anchor.remove());
+  }
   const insert = node => nav.insertBefore(node, controls[0] || null);
+  if (returnHref && !isWorkbench) {
+    insert(makeLink({href:returnHref,label:'← 返回实验流程'},'global'));
+    insert(makeLink({href:'/experiments.html',label:'退出实验'},'global'));
+    nav.setAttribute('aria-label','实验中查看模型');
+  } else if (path === '/rnn.html' || path === '/experiment.html' || isWorkbench) {
+    const explanation = model === 'rnn' ? '/rnn-explainer.html' : model === 'ngram' ? '/ngram.html' : pageHref;
+    insert(makeLink({href:explanation,label:'查看模型讲解'},'global'));
+    insert(makeLink({href:'/experiments.html',label:'退出实验'},'global'));
+    nav.setAttribute('aria-label','实验流程导航');
+  } else {
   const versions = modelVersions();
   const currentHref = isWorkbench
     ? (model === 'rnn' ? '/rnn.html' : model === 'ngram' ? '/experiment.html' : workbenchHref)
@@ -155,7 +185,7 @@
   const current = versions.find(item => item.href === currentHref) || versions[0];
   const globalLinks = [
     { href: '/models.html', label: '模型中心' },
-    { href: '/experiments.html', label: '课程实验' },
+    { href: '/experiments.html', label: '实验目录' },
     { href: '/portfolio.html', label: '实验档案' },
   ];
   globalLinks.forEach(item => insert(makeLink(item, 'global')));
@@ -176,36 +206,14 @@
     });
   }
 
-  // Keep workbench.js's native select as a hidden state bridge. The shared
-  // course picker is the only visible model selector in every page header.
+  }
+
+  // Keep workbench.js's native select as a hidden state bridge. The model center is the cross-model navigation entry.
   const legacyWorkbenchPicker = header.querySelector('.workbench-model-picker');
   if (legacyWorkbenchPicker && isWorkbench) {
     legacyWorkbenchPicker.hidden = true;
     legacyWorkbenchPicker.setAttribute('aria-hidden', 'true');
   }
-  if (!header.querySelector('.course-picker')) {
-    const slot = document.createElement('div');
-    slot.className = 'course-picker';
-    slot.dataset.modelSelector = 'true';
-    slot.innerHTML = '<button id="course-picker-toggle" class="course-picker-toggle" type="button" aria-expanded="false" aria-controls="course-picker-panel"><span>模型与实验选择</span><strong></strong><span aria-hidden="true">⌄</span></button><div id="course-picker-panel" class="course-picker-panel" aria-label="NLP 课程实验地图" hidden><div class="course-picker-intro"><div><small>COURSE EXPERIMENT MAP</small><h2>从统计方法到上下文模型</h2></div><span></span><p></p></div><div id="course-picker-groups" class="course-picker-groups"></div></div>';
-    slot.querySelector('strong').textContent = metadata?.name || model;
-    header.insertBefore(slot, nav);
-  }
-  if (!document.querySelector('link[href^="/course-map.css"]')) {
-    const style = document.createElement('link');
-    style.rel = 'stylesheet';
-    style.href = '/course-map.css?v=3';
-    document.head.append(style);
-  }
-  if (window.YUZHENG_COURSE_PICKER) {
-    window.YUZHENG_COURSE_PICKER.initialize();
-  } else if (!document.querySelector('script[data-shared-course-picker]')) {
-    const script = document.createElement('script');
-    script.src = '/course-map.js?v=6';
-    script.dataset.sharedCoursePicker = 'true';
-    document.body.append(script);
-  }
-
   if (!document.querySelector('link[data-agent-settings-style]')) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';

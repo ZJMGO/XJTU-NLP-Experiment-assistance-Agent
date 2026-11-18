@@ -45,7 +45,7 @@
   }
   function message(role, content) {
     const node = document.createElement('div'); node.className = `agent-message ${role}`;
-    const label = document.createElement('small'); label.textContent = role === 'user' ? '你' : '欲证 Agent';
+    const label = document.createElement('small'); label.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
     const body = document.createElement('div'); body.className = 'agent-message-body';
     for (const line of String(content).split(/\n+/).filter(Boolean)) {
       const p = document.createElement('p'); p.textContent = line; body.appendChild(p);

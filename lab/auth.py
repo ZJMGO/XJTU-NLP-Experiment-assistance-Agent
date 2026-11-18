@@ -198,7 +198,7 @@ class AuthStore:
             row = db.execute("SELECT requests FROM agent_usage WHERE user_id = ? AND day = ?", (user_id, today)).fetchone()
             used = row["requests"] if row else 0
             if used >= limit:
-                raise AuthError("今日欲证提问次数已达上限，请明天再试。", 429)
+                raise AuthError("今日NLP WhyLab提问次数已达上限，请明天再试。", 429)
             db.execute("INSERT INTO agent_usage (user_id, day, requests) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET requests = requests + 1", (user_id, today))
             db.execute("INSERT INTO audit_events (user_id, event, occurred_at, metadata) VALUES (?, ?, ?, ?)",
                        (user_id, "agent_request", int(time.time()), today))

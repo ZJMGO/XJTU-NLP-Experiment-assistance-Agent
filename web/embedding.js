@@ -45,7 +45,7 @@
 
   function agentMessage(role, content) {
     const item = document.createElement('div'); item.className = `agent-message ${role}`;
-    const label = document.createElement('small'); label.textContent = role === 'user' ? '你' : '欲证 Agent';
+    const label = document.createElement('small'); label.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
     const paragraph = document.createElement('p'); paragraph.textContent = content;
     item.append(label, paragraph); $('em-agent-thread').appendChild(item);
     $('em-agent-thread').scrollTop = $('em-agent-thread').scrollHeight;
@@ -123,7 +123,7 @@
     if (new TextEncoder().encode(body).byteLength > 7800) throw new Error('本次提问和证据过长，请缩短问题后重试。');
     const response = await fetch('/api/evidence/agent', {method:'POST', headers:{'Content-Type':'application/json'}, body});
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || '欲证 Agent 暂时无法回答。');
+    if (!response.ok) throw new Error(result.error || 'NLP WhyLab Agent 暂时无法回答。');
     return result;
   }
 

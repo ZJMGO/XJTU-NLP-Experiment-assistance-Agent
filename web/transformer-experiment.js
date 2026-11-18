@@ -47,12 +47,28 @@
       <div class="prob-table"><table><caption>本次输入的三类预测概率（0–1 小数）</caption><thead><tr><th>类别</th><th>有 mask</th><th>无 mask</th><th>有减无</th></tr></thead><tbody>${probabilityRows(p)}</tbody></table></div>
       <p class="note">注意力数值来自同一查询行、同一头的 PAD 键列；概率来自整个分类模型。两者都是真实运行结果，但不能仅凭这组对照断言某个注意力位置是分类变化的唯一原因。</p></section>`;
   }
+  function explanationReview() {
+    const evidence = state.main_evidence;
+    const original = '<p><b>你运行前写的是</b>　' + safe(state.prediction) + '</p>';
+    if (!evidence) return original + '<p>回看原句证据，分别比较 PAD 列和分类概率。</p>';
+    const labels = state.main.result.prediction;
+    const question = evidence.label_changed
+      ? '这次分类发生了变化。如果换一句话，你需要看哪项输出才能判断类别是否也变了？'
+      : '这次预测类别相同。如果有人说“两次模型输出完全相同”，你会查概率表里的哪一项？';
+    return original + '<p><b>你已核对的原句证据</b>（有 mask → 无 mask）</p><ul>'
+      + '<li>同一查询行的 PAD 列总权重　' + fmt(evidence.masked_mass) + ' → ' + fmt(evidence.unmasked_mass) + '</li>'
+      + '<li>预测类别　' + safe(labels.masked.label) + ' → ' + safe(labels.unmasked.label) + '</li>'
+      + '<li>' + safe(evidence.probability_class) + '类概率　'
+      + fmt(labels.masked.probabilities[evidence.probability_class]) + ' → '
+      + fmt(labels.unmasked.probabilities[evidence.probability_class]) + '</li></ul>'
+      + '<p><b>对照原预测想一想</b>　' + question + '</p>';
+  }
   function formFor(stage){switch(stage){
     case 0:return form('先写预测','<p>固定文本“这家店的服务很贴心，菜也很好吃。”。如果只关闭 padding mask，PAD 列的权重和分类结果会怎样？你打算观察哪个量？</p>'+area('prediction','我的预测与观察计划','可以写“不确定”，并写准备比较什么'),'保存预测','predict');
     case 1:return form('运行一次同句对照','<p>系统对同一 checkpoint 执行有 mask 与无 mask 两次前向。只改变 PAD 键列遮挡。</p>','运行并保存原句对照','run');
     case 2:return form('先自己读数，再核对','<p>看输入长度、PAD 起点与两种条件的 PAD 列总权重。类别变化需要独立核查；概率差填小数，例如 0.1234。</p><div class="row">'+field('valid_count','有效词元数','','number')+field('first_pad','首个 PAD 索引','','number')+field('pad_count','PAD 数量','','number')+field('masked_mass','有 mask：PAD 列总权重','保留至少三位小数','number')+field('unmasked_mass','无 mask：PAD 列总权重','保留至少三位小数','number')+bool('label_changed','预测类别是否改变？')+field('probability_delta',`${safe(state.main.result.prediction.masked.label)}类概率差：有减无`,'0–1 尺度，可为负数','number')+'</div>','核对七项证据','evidence');
     case 3:return form('补全真正起作用的条件','<p>已知 <code>scores</code> 形状是 [批次, 头, 查询位置, 键位置]；<code>padding_mask</code> 形状是 [批次, 键位置]，True 表示有效词元。填入 <code>scores.masked_fill(____, -1e9)</code> 的第一个参数。</p>'+field('expression','布尔遮挡条件','例如利用 None 扩展维度'),'用固定张量检查','code');
-    case 4:return form('解释：哪一步变了，结论到哪里为止？',area('attention','PAD 列权重为什么变化？请引用两组数值')+area('prediction','类别与概率是否一定变化？请结合本次实测说明')+area('limit','这一句、这一份模型的对照不能证明什么？'),'保存自己的解释','explain');
+    case 4:return form('回看原预测，解释哪一步发生了变化',explanationReview()+area('attention','开关 mask 时，哪一列受到了什么操作？用读数解释。')+area('prediction','本次分类读数支持或修正了你的哪项预测？')+area('limit','如果要判断 mask 是否提高分类准确率，还需要哪些带标签的数据和对照？'),'保存自己的解释','explain');
     case 5:return form('换句前先预测','<p>下一句是“这家店很好”。保持同一模型权重和查询头。预测首个 PAD 在哪里、PAD 列权重与类别会怎样。</p>'+area('prediction','迁移预测与理由'),'保存预测','transfer_predict');
     case 6:return form('运行新句对照','<p>仍使用原权重；如果你中途训练过，系统会阻止跨权重比较。</p>','运行第二句','transfer_run');
     case 7:return form('核对迁移证据','<p>概率差填有 mask 减无 mask 的小数，可为负数。</p><div class="row">'+field('transfer_first_pad','新句首个 PAD 索引','','number')+field('transfer_unmasked_mass','新句无 mask：PAD 列总权重','','number')+bool('transfer_label_changed','新句预测类别是否改变？')+field('transfer_probability_delta',`${safe(state.transfer.result.prediction.masked.label)}类概率差：有减无`,'0–1 尺度，可为负数','number')+'</div>','核对第二句证据','transfer_evidence');

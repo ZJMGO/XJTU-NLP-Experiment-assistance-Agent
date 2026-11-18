@@ -443,12 +443,12 @@
       alternative:$('compare-alternative').value.trim(),next_test:$('compare-next-test').value.trim()};
     const feedback = $('compare-feedback');
     if (Object.values(reflection).some(value => value.length < 8)) {
-      feedback.textContent = '先写完你的结果解释、替代解释和下一次实验。欲证会针对你的具体说法追问。';
+      feedback.textContent = '先写完你的结果解释、替代解释和下一次实验。NLP WhyLab会针对你的具体说法追问。';
       return;
     }
     const request = ++coachRequest;
     const button = $('compare-check'); button.disabled = true;
-    feedback.textContent = '欲证 Agent 正在核对两版真实记录，并寻找你解释中最需要验证的一点…';
+    feedback.textContent = 'NLP WhyLab Agent 正在核对两版真实记录，并寻找你解释中最需要验证的一点…';
     try {
       const payload = {run_a:comparison.a.run,run_b:comparison.b.run,plan:lockedPlan,reflection};
       if (lastReplay && lastReplay.a.run === comparison.a.run && lastReplay.b.run === comparison.b.run) {
@@ -460,9 +460,9 @@
         method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
       });
       const result = await response.json();
-      if (!response.ok) throw Error(result.error || '欲证暂时无法分析这组实验');
+      if (!response.ok) throw Error(result.error || 'NLP WhyLab暂时无法分析这组实验');
       if (request !== coachRequest) return;
-      feedback.textContent = `欲证 Agent 的追问：${result.feedback}${result.probe_status === '已核对单句回放' ? '\n已结合这次单句 A/B 回放。' : ''}`;
+      feedback.textContent = `NLP WhyLab Agent 的追问：${result.feedback}${result.probe_status === '已核对单句回放' ? '\n已结合这次单句 A/B 回放。' : ''}`;
     } catch (error) {
       if (request !== coachRequest) return;
       const gapA = comparison.a.final.train_accuracy - comparison.a.final.valid_accuracy;

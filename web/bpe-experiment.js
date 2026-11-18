@@ -83,7 +83,9 @@
     $('bpe-course-review').innerHTML=`<div class="bpe-course-checklist">${['运行前保存预测','原句完成 2 / 6 条对照','引用命中与跳过两条新增规则','说明长度变化的边界','换句先预测再运行','引用新句规则并写记录'].map((label,index)=>`<div class="${s>=[1,3,4,5,7,8][index]?'done':''}"><b>${s>=[1,3,4,5,7,8][index]?'✓':'○'}</b>${label}</div>`).join('')}</div>${state.evidence?`<div class="bpe-course-pair-results">${resultCard('原句基线',b)}${resultCard('原句对照',c)}</div>`:''}${t?.comparison?`<div class="bpe-course-pair-results">${resultCard('新句基线',t.baseline)}${resultCard('新句对照',t.comparison)}</div>`:''}<p class="bpe-course-muted">检查：原句只改规则上限；换句是另一组对照。长度变化不等于语义或下游任务质量变化。</p>`;
     $('bpe-course-report').innerHTML=s<8?`<div class="experiment-callout">当前进行到第 ${s+1} 步。完成记录后生成报告；此时可先去“验收与反思”回看已保存证据。</div>`:`<div class="bpe-course-report"><b>研究问题：</b>多学几条规则，输入一定更短吗？\n<b>原预测：</b>${esc(state.prediction)}\n<b>唯一变量：</b>同一语料、同一原句，规则上限 2 → 6。\n<b>原句长度：</b>${b.final_sequence_length} → ${c.final_sequence_length}。\n<b>命中规则：</b>#${state.evidence.hit.rank} ${esc(state.evidence.hit.pair.join('+'))}，训练频次 ${state.evidence.hit.training_count}，输入命中 ${state.evidence.hit.input_count}，实际替换 ${state.evidence.hit.replacement_count}。\n<b>跳过规则：</b>#${state.evidence.skipped.rank} ${esc(state.evidence.skipped.pair.join('+'))}，训练频次 ${state.evidence.skipped.training_count}，输入命中 0。\n<b>我的解释：</b>${esc(state.explanation.observation)} ${esc(state.explanation.reason)}\n<b>结论边界：</b>${esc(state.explanation.limit)}\n<b>迁移预测：</b>${esc(t.prediction)}\n<b>新句：</b>${esc(t.text)}；长度 ${t.baseline.final_sequence_length} → ${t.comparison.final_sequence_length}。\n<b>新句规则：</b>#${state.transfer_evidence.rank} ${esc(state.transfer_evidence.pair.join('+'))}，${state.transfer_evidence.status}，实际替换 ${state.transfer_evidence.replacement_count}。\n<b>我的记录：</b>${esc(state.reflection)}${planSummary()}</div><button type="button" class="experiment-secondary" id="bpe-course-download">下载完整记录 JSON</button>`;
     renderCoachContext();
-    $('bpe-course-hint-text').textContent='';$('bpe-course-error').hidden=true;
+    renderHints();$('bpe-course-error').hidden=true;
+    $('bpe-course-coach-reply').hidden=true;
+    $('bpe-course-coach-question').value='';
   }
   function renderCoachContext(){
     if(!state)return;
@@ -94,11 +96,36 @@
     $('bpe-course-coach-previous').hidden=!previous;
     $('bpe-course-coach-previous').textContent=previous?`上次追问：${previous.feedback}`:'';
   }
+  function setBusy(value){
+    busy=value;
+    document.querySelectorAll('#bpe-course-content [data-action], #bpe-course-reset, #bpe-course-coach-button').forEach(button=>{button.disabled=value});
+    $('bpe-course-hint').disabled=value||state?.stage>=8||Number(state?.hints?.[String(state?.stage)]||0)>=(hints[state?.stage]||[]).length;
+  }
+  function renderHints(){
+    const available=hints[state.stage]||[];
+    const count=Math.min(available.length,Number(state.hints?.[String(state.stage)]||0));
+    $('bpe-course-hint-text').textContent=available.slice(0,count).map((text,index)=>`${index+1}. ${text}`).join('\n');
+    setBusy(busy);
+  }
+  async function requestHint(){
+    if(busy||!state||state.stage>=8)return;
+    const available=hints[state.stage]||[];
+    if(Number(state.hints?.[String(state.stage)]||0)>=available.length)return;
+    setBusy(true);
+    const error=$('bpe-course-error');error.hidden=true;
+    try{
+      const response=await fetch('/api/lesson/bpe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'hint'})});
+      const result=await response.json();
+      if(!response.ok)throw Error(result.error||'提示暂时无法读取，请重试。');
+      state=result;renderHints();
+    }catch(exc){error.textContent=exc.message;error.hidden=false;}
+    finally{setBusy(false)}
+  }
   async function send(payload){
-    if(busy)return;busy=true;const error=$('bpe-course-error');error.hidden=true;
+    if(busy)return;setBusy(true);const error=$('bpe-course-error');error.hidden=true;
     try{const response=await fetch('/api/lesson/bpe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw Error(result.error||'保存失败');state=result;render()}
     catch(exc){error.textContent=exc.message;error.hidden=false;error.scrollIntoView({block:'nearest'});try{const response=await fetch('/api/lesson/bpe');if(response.ok){state=await response.json();renderCoachContext()}}catch{}}
-    finally{busy=false}
+    finally{setBusy(false)}
   }
   document.querySelectorAll('[data-card]').forEach(button=>button.addEventListener('click',()=>{location.hash=`#/${button.dataset.card}`}));
   document.querySelectorAll('[data-open-card]').forEach(button=>button.addEventListener('click',()=>{location.hash=`#/${button.dataset.openCard}`}));
@@ -115,7 +142,7 @@
     send(payload);
   });
   $('bpe-course-reset').addEventListener('click',()=>{if(confirm('重新开始会清除本节已保存的预测和证据。确定继续吗？'))send({action:'reset'})});
-  $('bpe-course-hint').addEventListener('click',async()=>{if(!state||state.stage>=8)return;const response=await fetch('/api/lesson/bpe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'hint'})});if(!response.ok)return;state=await response.json();const level=Math.min(3,state.hints?.[String(state.stage)]||1)-1;$('bpe-course-hint-text').textContent=hints[state.stage][level]});
+  $('bpe-course-hint').addEventListener('click',requestHint);
   $('bpe-prep-check-button').addEventListener('click',()=>{
     const questions=[...$('bpe-prep-check').querySelectorAll('fieldset')];
     const selected=questions.map(question=>question.querySelector('input:checked'));
@@ -126,14 +153,14 @@
     feedback.textContent=wrong.length?`第 ${wrong.join('、')} 题需要回看：${wrong.map(index=>reminders[index-1]).join(' ')}`:'准备好了。先写下可检验的预测，再运行基线。';
   });
   $('bpe-course-coach-button').addEventListener('click',async()=>{
-    if(!state||state.stage>=8)return;
+    if(busy||!state||state.stage>=8)return;
     const question=$('bpe-course-coach-question').value.trim();
     const draft=state.stage===4?{observation:$('bpe-course-observation')?.value||'',reason:$('bpe-course-reason')?.value||'',limit:$('bpe-course-limit')?.value||''}:state.stage===7?{next_question:$('bpe-next-question').value,next_change:$('bpe-next-change').value,next_controls:$('bpe-next-controls').value,next_measure:$('bpe-next-measure').value}:{};
     const reply=$('bpe-course-coach-reply');
     if(!question&&!Object.values(draft).some(value=>value.trim())){reply.hidden=false;reply.textContent='请写下你卡住的具体问题，或先填写一段解释草稿。';return}
-    const button=$('bpe-course-coach-button');button.disabled=true;reply.hidden=false;reply.textContent='正在结合当前实验记录整理追问…';
+    setBusy(true);reply.hidden=false;reply.textContent='正在结合当前实验记录整理追问…';
     try{const response=await fetch('/api/lesson/bpe/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,...draft})});const result=await response.json();if(!response.ok)throw Error(result.error||'暂时无法取得反馈');reply.textContent=`${result.feedback}${result.status?'\n'+result.status:''}`;const saved=await fetch('/api/lesson/bpe');if(saved.ok){state=await saved.json();renderCoachContext()}}
-    catch(error){reply.textContent=error.message}finally{button.disabled=false}
+    catch(error){reply.textContent=error.message}finally{setBusy(false)}
   });
   $('bpe-course-report').addEventListener('click',event=>{if(event.target.id!=='bpe-course-download')return;const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='bpe-course-experiment.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
   window.addEventListener('hashchange',showCard);showCard();

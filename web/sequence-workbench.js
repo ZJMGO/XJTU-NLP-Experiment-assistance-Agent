@@ -60,7 +60,7 @@
     const item = document.createElement('div');
     item.className = `agent-message ${role}`;
     const label = document.createElement('small');
-    label.textContent = role === 'user' ? '你' : '欲证 Agent';
+    label.textContent = role === 'user' ? '你' : 'NLP WhyLab Agent';
     const body = document.createElement('div');
     body.className = 'agent-message-body';
     String(content).split(/\n+/).filter(Boolean).forEach(line => {
@@ -272,7 +272,7 @@
         }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || '欲证 Agent 暂时无法回答。');
+      if (!response.ok) throw new Error(result.error || 'NLP WhyLab Agent 暂时无法回答。');
       if (ticket !== state.request || key !== state.key) return;
       state.session = result.session_id || null;
       appendMessage('assistant', result.reply || 'Agent 未返回文本回复。');
