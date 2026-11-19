@@ -1,3 +1,16 @@
+// Page roles are shared by the header, experiment picker and model catalog.
+const modelPageRoutes = {
+  transformer: {explanationPage:'/', guidePage:'/workbench.html?model=transformer', coursePage:'/transformer-experiment.html'},
+  rnn: {explanationPage:'/rnn-explainer.html', guidePage:'/rnn.html', coursePage:'/recurrent-experiment.html'},
+  lstm: {explanationPage:'/lstm.html', guidePage:'/workbench.html?model=lstm', coursePage:'/recurrent-experiment.html?model=lstm'},
+  gru: {explanationPage:'/gru.html', guidePage:'/workbench.html?model=gru', coursePage:'/recurrent-experiment.html?model=gru'},
+  ngram: {explanationPage:'/ngram.html', guidePage:'/experiment.html'},
+  bpe: {explanationPage:'/bpe.html', guidePage:'/workbench.html?model=bpe', coursePage:'/bpe-experiment.html'},
+  embedding: {explanationPage:'/embedding.html', guidePage:'/workbench.html?model=embedding'},
+  word2vec: {explanationPage:'/word2vec.html', guidePage:'/workbench.html?model=word2vec', coursePage:'/word2vec-experiment.html'},
+  bert: {explanationPage:'/bert.html', guidePage:'/workbench.html?model=bert', coursePage:'/bert-experiment.html'},
+  grammar: {explanationPage:'/grammar.html', guidePage:'/workbench.html?model=grammar'},
+};
 window.YUZHENG_MODELS = Object.freeze([
   {id:'transformer', name:'Transformer Encoder', kind:'注意力模型', page:'/', api:'/api/trace', ready:true, mark:'T', description:'沿输入表示、Q/K/V、注意力和 Encoder 追踪中文分类；训练对照与代码练习另有课程指导。', action:'主实验'},
   {id:'rnn', name:'RNN', kind:'序列模型', page:'/rnn.html', api:'/api/rnn/trace', ready:true, mark:'R', description:'逐位置更新隐藏状态；交换语序后比较状态与句末预测，并记录真实证据。', action:'开始实验'},
@@ -9,4 +22,4 @@ window.YUZHENG_MODELS = Object.freeze([
   {id:'word2vec', name:'Word2Vec · CBOW / Skip-gram', kind:'词向量训练目标', page:'/word2vec.html', api:'/api/word2vec/trace', ready:true, mark:'W', description:'固定语料和窗口，对照 CBOW 与 Skip-gram 的训练样本、损失及词向量近邻。', action:'词向量实验'},
   {id:'bert', name:'BERT · Masked Language Model', kind:'预训练双向 Encoder', page:'/bert.html', api:'/api/bert/trace', ready:true, mark:'B', description:'追踪 WordPiece 和双向上下文表示，比较 [MASK] 位置的候选词概率。', action:'遮盖预测实验'},
   {id:'grammar', name:'句法文法 · CFG / CSG', kind:'形式语言与句法分析', page:'/grammar.html', api:'/api/grammar/trace', ready:true, mark:'G', description:'沿产生式逐步推导字符串，比较 CFG 与 CSG 示例能表达的语言。', action:'句法实验'},
-]);
+].map(model => Object.freeze({...model, ...modelPageRoutes[model.id]})));

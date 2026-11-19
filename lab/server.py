@@ -801,9 +801,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(400, {"error": str(error)})
         if route in ("/", "/index.html"):
             return self.page(HTML())
+        # The historical Transformer console and diagram are kept on disk for
+        # source compatibility, but are no longer part of the product surface.
+        # Send old bookmarks to the canonical explanation page instead of
+        # rendering a second, visually different application.
+        if route in ("/graph.html", "/lab.html"):
+            return self.redirect("/")
         if route == "/ngram-guide.html":
             return self.redirect("/experiment.html")
-        if route in ({"/graph.html", "/lab.html", "/models.html", "/experiments.html", "/experiment.html", "/portfolio.html", "/admin.html", "/bpe-experiment.html", "/word2vec-experiment.html", "/recurrent-experiment.html", "/transformer-experiment.html", "/bert-experiment.html",
+        if route in ({"/models.html", "/experiments.html", "/experiment.html", "/portfolio.html", "/admin.html", "/bpe-experiment.html", "/word2vec-experiment.html", "/recurrent-experiment.html", "/transformer-experiment.html", "/bert-experiment.html",
                       "/rnn-explainer.html", "/workbench.html"} | MODEL_PAGES):
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route == "/api/lesson/portfolio":

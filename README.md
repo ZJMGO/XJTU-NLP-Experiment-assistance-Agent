@@ -9,7 +9,7 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 - **课程实验**：`/experiments.html`，选择全部 10 项分步骤实验，按“准备 → 预测 → 对照运行 → 取证 → 解释 → 复验 → 报告”完成实验。
 - **模型中心**：`/models.html`，浏览原理讲解与自由探索；各模型页面的统一导航可切换实验和页面版本。
 - **实验指导工作台**：`/workbench.html?model=transformer`，支持 Transformer、BPE、Embedding、Word2Vec、LSTM、GRU、BERT 和 CFG / CSG；N-gram 与 RNN 分别使用 `/experiment.html` 和 `/rnn.html` 专页。
-- **保留的讲解页**：Transformer 的 `/`、`/graph.html` 与旧实验控制台 `/lab.html` 均保留；RNN 原理讲解在 `/rnn-explainer.html`，其余模型保留原路径。
+- **原理讲解**：Transformer 当前讲解页位于 `/`；`/graph.html` 和 `/lab.html` 仅为历史书签兼容入口，会重定向到 `/`。RNN 原理讲解位于 `/rnn-explainer.html`，其余模型保留各自路径。
 - **教师看板**：配置在 `NLP_ADMIN_USERNAMES` 或 `NLP_TEACHER_USERNAMES` 中的账号登录后可打开 `/admin.html`，只读查看账号概况、学生进度、实验运行摘要和 WhyLab 实验导师用量。
 
 ## 功能

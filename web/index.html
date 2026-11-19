@@ -18,7 +18,7 @@
 <body class="home-page" data-default-text="外观好看但电池不耐用" id="top">
   <header class="topbar home-topbar model-topbar">
     <a class="brand model-topbar-brand" href="#top" aria-label="Transformer 讲解页"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ Transformer 讲解</small></span></a>
-    <nav class="home-links" aria-label="页面导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型实验中心</a><a href="/portfolio.html">实验档案</a><a href="#agent">WhyLab 实验导师</a><a href="#lesson">课程讲解</a><a href="#experiment">训练实验</a><a href="/lab.html">旧版实验控制台</a></nav>
+    <nav class="home-links" aria-label="页面导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型实验中心</a><a href="/portfolio.html">实验档案</a><a href="#agent">WhyLab 实验导师</a><a href="#lesson">课程讲解</a><a href="#experiment">训练实验</a></nav>
     <div class="model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></div>
   </header>
   <main class="page">
@@ -83,7 +83,7 @@
             <button type="button" data-focus-param="learning_rate"><span>学习率</span><code>AdamW(model.parameters(), lr=learning_rate)</code><b id="sync-lr">0.002</b></button>
             <button type="button" data-focus-param="init_seed"><span>初始化种子</span><code>torch.manual_seed(init_seed)</code><b id="sync-seed">2026</b></button>
           </div><p id="code-sync-explain">点击一个参数，查看它在本次训练中的作用和对应代码。</p></div>
-          <p id="lesson-train-status" class="experiment-status" role="status">读取训练记录中…</p><div id="lesson-training-results"></div><a class="secondary-link" href="/lab.html">切换到旧版页面，查看实验与版本记录 ↗</a>
+          <p id="lesson-train-status" class="experiment-status" role="status">读取训练记录中…</p><div id="lesson-training-results"></div>
         </section>
         <section class="lesson-section" id="code-lab">
           <div class="section-number">07 / CODE PRACTICE</div><h2>沿模型数据流补全关键代码</h2>
@@ -178,6 +178,6 @@
   <script src="/encoding-mission.js"></script>
   <script src="/session.js"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=12"></script>
+  <script src="/model-navigation.js?v=13"></script>
 </body>
 </html>

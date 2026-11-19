@@ -1,5 +1,5 @@
 (() => {
-  const modelPages = new Set(['/', '/ngram.html', '/bpe.html', '/word2vec.html', '/embedding.html', '/rnn-explainer.html', '/lstm.html', '/gru.html', '/bert.html', '/graph.html', '/grammar.html', '/lab.html']);
+  const modelPages = new Set(['/', '/ngram.html', '/bpe.html', '/word2vec.html', '/embedding.html', '/rnn-explainer.html', '/lstm.html', '/gru.html', '/bert.html', '/grammar.html']);
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (!link || event.defaultPrevented || event.button !== 0) return;

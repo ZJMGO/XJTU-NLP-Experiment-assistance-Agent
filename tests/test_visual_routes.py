@@ -111,7 +111,7 @@ class VisualNavigationRouteTest(unittest.TestCase):
 
     def test_shared_model_and_version_navigation_targets_are_served(self):
         targets = {"/", "/index.html", "/workbench.html", "/rnn-explainer.html",
-                   "/experiment.html", "/graph.html", "/lab.html"} | app.MODEL_PAGES
+                   "/experiment.html"} | app.MODEL_PAGES
         for filename in ("model-navigation.js", "model-registry.js"):
             source = (app.ROOT / "web" / filename).read_text(encoding="utf-8")
             targets.update(urlsplit(path).path for path in re.findall(
@@ -123,6 +123,16 @@ class VisualNavigationRouteTest(unittest.TestCase):
                 if target != "/portfolio.html":
                     self.assertIn("/model-navigation.js", page)
                 self.assertIn("/visual-shell.css", page)
+
+    def test_historical_transformer_pages_redirect_to_current_explanation(self):
+        for target in ("/graph.html", "/lab.html"):
+            with self.subTest(target=target):
+                request = Request(self.base + target,
+                                  headers={"Cookie": f"nlp_session={self.token}"})
+                with self.assertRaises(HTTPError) as context:
+                    self.opener.open(request, timeout=10)
+                self.assertEqual(context.exception.code, 302)
+                self.assertEqual(context.exception.headers.get("Location"), "/")
 
     def test_course_catalog_links_every_guided_experiment(self):
         page = self.request("/experiments.html").decode("utf-8")

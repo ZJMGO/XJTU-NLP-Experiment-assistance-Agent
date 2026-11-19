@@ -7,18 +7,6 @@
     ['加权汇总', '权重 × V'], ['Encoder', '残差与 FFN'], ['分类', '池化与概率']
   ];
   const ex = {trace: null, stage: 4, query: 0, key: 0, head: 0, timer: null};
-  const graphTabs = new WeakMap();
-  const openedGraphs = new Set();
-  function openGraph(text) {
-    const tab = window.open(`/graph.html?text=${encodeURIComponent(text)}&play=1`, '_blank');
-    if (tab) {graphTabs.set(tab, text);openedGraphs.add(tab)}
-    return tab;
-  }
-  window.openTraceGraph = openGraph;
-  window.addEventListener('message', event => {
-    if (event.origin !== location.origin || event.data?.type !== 'graph-ready') return;
-    if (graphTabs.has(event.source) && ex.trace) event.source.postMessage({type:'graph-trace', trace:ex.trace}, location.origin);
-  });
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = value => Number(value).toFixed(4);
   const validCount = t => t.valid.filter(Boolean).length;
@@ -133,7 +121,7 @@
     }
     const t = ex.trace, n = validCount(t), pad = t.model.max_length - n;
     root.innerHTML = `<div class="ex-top"><div><div class="ex-tag">交互式计算回放 · 本地 PyTorch</div><h3>追踪一个字，在 Transformer 中经历什么</h3><p class="ex-lead">点字选查询位置；选目标字看 Q·K、mask 与 V 汇总。每一步均读取本次推理记录。</p></div><div class="ex-live">● 真实推理数据</div></div>
-      <div class="ex-controls"><button data-action="graph" class="ex-demo">当前文本 · 网状图 ↗</button><button data-action="demo" class="ex-demo">固定短句示例 · 新页面</button><button data-action="prev" aria-label="上一步">← 上一步</button><button data-action="play" class="ex-play">${ex.timer ? 'Ⅱ 暂停' : '▶ 播放步骤'}</button><button data-action="next" aria-label="下一步">下一步 →</button><div class="ex-heads"><button data-head="0" class="${ex.head === 0 ? 'active' : ''}">头 1</button><button data-head="1" class="${ex.head === 1 ? 'active' : ''}">头 2</button></div></div>
+      <div class="ex-controls"><button data-action="demo" class="ex-demo">固定短句示例 · 当前页面播放</button><button data-action="prev" aria-label="上一步">← 上一步</button><button data-action="play" class="ex-play">${ex.timer ? 'Ⅱ 暂停' : '▶ 播放步骤'}</button><button data-action="next" aria-label="下一步">下一步 →</button><div class="ex-heads"><button data-head="0" class="${ex.head === 0 ? 'active' : ''}">头 1</button><button data-head="1" class="${ex.head === 1 ? 'active' : ''}">头 2</button></div></div>
       ${architecture()}
       <div class="ex-pipeline" aria-label="计算步骤，可横向滚动">${names.map(([title,subtitle],p) => `<button class="ex-stage ${p === ex.stage ? 'active' : p < ex.stage ? 'visited' : ''}" data-stage="${p}" aria-current="${p === ex.stage ? 'step' : 'false'}">${title}<small>${subtitle}</small></button>`).join('')}</div>
       <div class="ex-tokenbar" aria-label="选择查询 token">${t.tokens.slice(0,n).map((name,p) => `<button class="ex-token ${p === ex.query ? 'selected' : ''} ${p === ex.key ? 'key' : ''}" data-query="${p}" title="位置 ${p}，ID ${t.ids[p]}">${esc(name)}</button>`).join('')}${pad ? `<button class="ex-token pad ${ex.key >= n ? 'key' : ''}" data-key="${n}" title="第一个补齐位置">&lt;PAD&gt; × ${pad}</button>` : ''}</div>
@@ -160,7 +148,6 @@
   window.explainerLoad = trace => {
     pause(); ex.trace = trace; ex.stage = 4; ex.query = 0; ex.head = 0;
     const n = validCount(trace); ex.key = n < trace.tokens.length ? n : 0;
-    for(const tab of openedGraphs){if(tab.closed)openedGraphs.delete(tab);else tab.postMessage({type:'graph-trace',trace},location.origin)}
     draw();
   };
   window.explainerClear = () => { pause(); ex.trace = null; draw(); };
@@ -175,20 +162,13 @@
     const jump = event.target.closest('[data-jump]');
     if (jump && root.contains(jump)) { pause(); ex.stage = +jump.dataset.jump; draw(); return; }
     const btn = event.target.closest('button'); if (!btn || !root.contains(btn)) return;
-    if (btn.dataset.action === 'graph') {
-      if (!openGraph(ex.trace.text)) document.getElementById('status').textContent = '浏览器阻止了新页面，请允许打开后重试。';
-      return;
-    }
     if (btn.dataset.action === 'demo') {
       pause();
       const demoText = '外观好看但电池不耐用';
-      const tab = openGraph(demoText);
       switchSource('custom'); document.getElementById('custom').value = demoText;
       await run();
       if (ex.trace?.text !== demoText) return;
-      if (tab) tab.postMessage({type:'graph-trace', trace:ex.trace}, location.origin);
       ex.query = 7; ex.key = 7; ex.stage = 0; ex.timer = setInterval(advance, 2300); draw();
-      if (!tab) document.getElementById('status').textContent = '浏览器阻止了新页面；主页面仍可播放。';
       return;
     }
     if (btn.dataset.stage !== undefined) { pause(); ex.stage = +btn.dataset.stage; }

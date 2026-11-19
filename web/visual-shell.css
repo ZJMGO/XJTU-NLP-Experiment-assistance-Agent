@@ -497,16 +497,14 @@ html[data-theme] .model-topbar > .model-topbar-actions {
   grid-row: 2;
   align-items: center;
   justify-content: flex-start;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
   width: auto;
   max-width: 100%;
   min-width: 0;
   margin: 0;
-  padding-bottom: 3px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+  padding-bottom: 0;
+  overflow: visible;
 }
 html[data-theme] .model-topbar > .model-topbar-actions > * { flex: 0 0 auto; }
 html[data-theme] .model-topbar > .session-control { grid-column: 3; grid-row: 1; justify-self: end; max-width: 100%; }
@@ -514,17 +512,15 @@ html[data-theme] .model-topbar > .home-links {
   grid-column: 1 / -1;
   grid-row: 2;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: flex-start;
   gap: 8px;
   width: auto;
   max-width: 100%;
   min-width: 0;
   margin: 0;
-  padding-bottom: 3px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+  padding-bottom: 0;
+  overflow: visible;
 }
 html[data-theme] .model-topbar > .home-links > * { flex: 0 0 auto; }
 html[data-theme] .model-topbar :is(.model-topbar-actions, .home-links) a {
@@ -606,17 +602,6 @@ html[data-theme] :is(.home-page .agent-shell, .lesson-shell, .lesson-section, .g
   html[data-theme] .model-version-nav { gap: 6px; }
   html[data-theme] .model-version-nav .model-version-link { min-height: 32px; padding: 6px 8px; font-size: 11px; }
   html[data-theme] .model-version-nav .model-nav-picker { min-width: 130px; max-width: 190px; }
-  /* Keep every action reachable on phones without an ambiguous scrollbar.
-     The header grows with the wrapped row and its measured height is already
-     shared with sticky lesson rails and anchor offsets. */
-  html[data-theme] .model-topbar > :is(.model-topbar-actions, .home-links) {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    overflow-y: visible;
-    padding-bottom: 0;
-    scrollbar-width: none;
-  }
-  html[data-theme] .model-topbar > :is(.model-topbar-actions, .home-links)::-webkit-scrollbar { display: none; }
 }
 
 /* Catalog headers have a short, stable action row. Keep it beside the brand
@@ -657,27 +642,27 @@ html[data-theme] :is(.home-page .agent-shell, .lesson-shell, .lesson-section, .g
    The named areas keep the picker and action row in the same place even when
    a page adds account controls asynchronously. */
 @media (min-width: 1121px) {
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) {
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) {
     grid-template-areas: "brand picker session" "nav nav nav";
   }
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .model-topbar-brand { grid-area: brand; grid-column: auto; grid-row: auto; }
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .course-picker,
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .model-nav-picker-slot,
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .workbench-model-picker { grid-area: picker; grid-column: auto; grid-row: auto; }
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .session-control { grid-area: session; grid-column: auto; grid-row: auto; }
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > :is(.model-topbar-actions, .home-links) { grid-area: nav; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .model-topbar-brand { grid-area: brand; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .course-picker,
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .model-nav-picker-slot,
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .workbench-model-picker { grid-area: picker; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .session-control { grid-area: session; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > :is(.model-topbar-actions, .home-links) { grid-area: nav; grid-column: auto; grid-row: auto; }
 }
 
 @media (max-width: 1120px) {
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) {
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) {
     grid-template-areas: "brand session" "picker picker" "nav nav";
   }
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .model-topbar-brand { grid-area: brand; grid-column: auto; grid-row: auto; }
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .course-picker,
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .model-nav-picker-slot,
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .workbench-model-picker { grid-area: picker; grid-column: auto; grid-row: auto; }
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > .session-control { grid-area: session; grid-column: auto; grid-row: auto; justify-self: end; }
-  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar) > :is(.model-topbar-actions, .home-links) { grid-area: nav; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .model-topbar-brand { grid-area: brand; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .course-picker,
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .model-nav-picker-slot,
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .workbench-model-picker { grid-area: picker; grid-column: auto; grid-row: auto; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > .session-control { grid-area: session; grid-column: auto; grid-row: auto; justify-self: end; }
+  html[data-theme] .model-topbar:not(.models-topbar):not(.experiments-topbar):not(.shared-navigation) > :is(.model-topbar-actions, .home-links) { grid-area: nav; grid-column: auto; grid-row: auto; }
 }
 
 /* Long model names, generated evidence and SVG traces must shrink their
@@ -687,6 +672,162 @@ html[data-theme] .model-topbar > * { min-width: 0; }
 html[data-theme] .model-topbar .course-picker-toggle { min-width: 0; }
 html[data-theme] .model-topbar .course-picker-toggle > span:first-child { flex: 0 0 auto; }
 html[data-theme] .model-topbar .course-picker-toggle > strong { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* One header for catalogs, model explanations and guided experiments.
+   Its explicit slots keep the same actions in the same place. The groups
+   wrap in normal flow, so every label stays visible without a scroll strip. */
+html[data-theme] header.model-topbar.shared-navigation {
+  grid-template-columns: minmax(240px, 1.15fr) minmax(240px, 280px) minmax(220px, .85fr);
+  grid-template-areas: "brand picker session" "nav nav nav";
+  gap: 10px 20px;
+  padding: 12px var(--visual-gutter);
+}
+html[data-theme] header.model-topbar.shared-navigation > .model-topbar-brand {
+  grid-area: brand;
+  min-width: 0;
+  line-height: 1.45;
+  white-space: normal;
+}
+html[data-theme] .shared-navigation .model-topbar-brand > span:last-child {
+  display: block;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .shared-navigation .model-topbar-brand small {
+  display: block;
+  margin-top: 2px;
+  color: var(--visual-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+html[data-theme] header.model-topbar.shared-navigation > .course-picker {
+  grid-area: picker;
+  justify-self: center;
+  width: 100%;
+  max-width: 300px;
+}
+html[data-theme] .shared-navigation .course-picker-toggle {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.45;
+}
+html[data-theme] .shared-navigation .course-picker-toggle > span { display: inline; }
+html[data-theme] .shared-navigation .course-picker-toggle > strong {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+html[data-theme] header.model-topbar.shared-navigation > .model-topbar-actions {
+  grid-area: nav;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  grid-template-areas: "global versions tools";
+  gap: 8px 18px;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--visual-line);
+  overflow: visible;
+}
+html[data-theme] .shared-navigation :is(.model-global-links, .model-page-links, .model-header-tools) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-theme] .shared-navigation .model-global-links { grid-area: global; }
+html[data-theme] .shared-navigation .model-page-links {
+  grid-area: versions;
+  padding-left: 18px;
+  border-left: 1px solid var(--visual-line);
+}
+html[data-theme] .shared-navigation .model-page-links:empty { border: 0; padding: 0; }
+html[data-theme] .shared-navigation .model-header-tools { grid-area: tools; justify-content: flex-end; }
+html[data-theme] .shared-navigation .model-topbar-actions :is(a, .model-nav-current) {
+  min-height: 34px;
+  margin: 0;
+  padding: 7px 9px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .shared-navigation .model-global-link[aria-current="page"] {
+  background: var(--visual-accent-soft);
+  color: var(--visual-accent);
+  font-weight: 700;
+}
+html[data-theme] .shared-navigation .model-header-tools > button { max-width: 100%; white-space: normal; }
+html[data-theme] .shared-navigation button { margin: 0; font-family: inherit; }
+html[data-theme] .shared-navigation .model-header-tools > button {
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 7px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+html[data-theme] header.model-topbar.shared-navigation > .session-control {
+  grid-area: session;
+  justify-self: end;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+  white-space: normal;
+}
+html[data-theme] .shared-navigation .session-control :is(span, small) {
+  display: inline;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  html[data-theme] header.model-topbar.shared-navigation {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "brand session" "picker picker" "nav nav";
+    gap: 8px 16px;
+  }
+  html[data-theme] header.model-topbar.shared-navigation > .course-picker {
+    justify-self: start;
+    max-width: 420px;
+  }
+}
+@media (max-width: 900px) {
+  html[data-theme] header.model-topbar.shared-navigation > .model-topbar-actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "global tools" "versions versions";
+    gap: 8px 12px;
+  }
+  html[data-theme] .shared-navigation .model-page-links {
+    padding: 8px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--visual-line);
+  }
+}
+@media (max-width: 640px) {
+  html[data-theme] header.model-topbar.shared-navigation {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 150px);
+    gap: 8px 10px;
+    padding: 10px var(--visual-gutter);
+  }
+  html[data-theme] header.model-topbar.shared-navigation > .course-picker { max-width: none; }
+  html[data-theme] header.model-topbar.shared-navigation > .model-topbar-actions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "global" "versions" "tools";
+    gap: 6px;
+    padding-top: 8px;
+  }
+  html[data-theme] .shared-navigation .model-header-tools { justify-content: flex-start; }
+  html[data-theme] .shared-navigation .model-topbar-actions :is(a, .model-nav-current) { padding: 6px 8px; }
+}
 html[data-theme] :is(.home-page > .page, .rnn-main, .bpe-main, .ngram-main, .w2v-main, .em-main, .bert-main, .models-main,
   .agent-shell, .agent-grid, .agent-chat, .agent-evidence, .rnn-visual, .bpe-visual, .ngram-visual, .w2v-sample-view, .em-visual, .bert-panel) {
   min-width: 0;

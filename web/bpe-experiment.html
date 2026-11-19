@@ -10,9 +10,13 @@
   <link rel="stylesheet" href="/bpe-experiment.css?v=1">
   <link rel="stylesheet" href="/session.css">
   <script src="/theme.js?v=1"></script>
+  <link rel="stylesheet" href="/visual-shell.css?v=7">
 </head>
 <body class="bpe-course">
-  <header class="experiment-topbar topbar"><a href="/experiments.html">← 课程实验列表</a><strong>NLP WhyLab / BPE 实验</strong><nav><a href="/bpe.html">BPE 模型工作台 ↗</a><a href="/portfolio.html">实验档案</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
+  <header class="experiment-topbar topbar model-topbar">
+    <a class="model-topbar-brand" href="/experiments.html" aria-label="返回课程实验"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>NLP WhyLab <small>/ BPE 课程训练</small></span></a>
+    <nav class="model-topbar-actions" aria-label="模型页面导航"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
+  </header>
   <main class="experiment-shell">
     <div class="experiment-heading"><span>CONTROLLED EXPERIMENT · BPE</span><h1>多学几条规则，输入一定更短吗？</h1><p>固定训练语料和文本，仅把合并规则上限从 2 条改为 6 条。先预测，再用命中与跳过的规则解释结果，最后换句复验。</p><div id="bpe-course-progress" class="experiment-progress-pill">正在读取个人进度…</div></div>
     <div class="experiment-workbody">
@@ -50,6 +54,9 @@
     </div>
   </main>
   <script src="/bpe-experiment.js?v=4"></script>
+  <script src="/model-registry.js?v=4"></script>
+  <script src="/brand-config.js?v=1"></script>
+  <script src="/model-navigation.js?v=13"></script>
   <script src="/session.js?v=3"></script>
   <script src="/experiment-return.js?v=1"></script>
 </body>

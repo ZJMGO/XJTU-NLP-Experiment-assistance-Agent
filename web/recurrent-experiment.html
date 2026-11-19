@@ -4,9 +4,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>前文变化与循环状态 · 课程实验 · NLP WhyLab</title>
   <link rel="stylesheet" href="/experiment-workbench.css?v=5"><link rel="stylesheet" href="/theme.css?v=2"><link rel="stylesheet" href="/experiment-visual-refresh.css?v=1"><link rel="stylesheet" href="/bpe-experiment.css?v=1"><link rel="stylesheet" href="/recurrent-experiment.css?v=1"><link rel="stylesheet" href="/session.css"><script src="/theme.js?v=1"></script>
+  <link rel="stylesheet" href="/visual-shell.css?v=7">
 </head>
 <body class="bpe-course recurrent-course">
-  <header class="experiment-topbar topbar"><a href="/experiments.html">← 课程实验列表</a><strong>NLP WhyLab / 循环状态实验</strong><nav><a href="/rnn.html">RNN 模型工作台 ↗</a><a href="/portfolio.html">实验档案</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
+  <header class="experiment-topbar topbar model-topbar">
+    <a class="model-topbar-brand" href="/experiments.html" aria-label="返回课程实验"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>NLP WhyLab <small>/ 循环状态 课程训练</small></span></a>
+    <nav class="model-topbar-actions" aria-label="模型页面导航"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
+  </header>
   <main class="experiment-shell"><div class="experiment-heading"><span>CONTROLLED EXPERIMENT · RECURRENT STATE</span><h1>改动前文，后面的状态会怎样？</h1><p>每个模型各自固定一份课程权重。先把“这家店很好”的首字改成“那”，追踪后续隐藏状态；再把第 4 个字改成“挺”，检查变化从哪里开始。RNN、LSTM 和 GRU 分别在自身权重内对照。</p><div id="rec-course-progress" class="experiment-progress-pill">正在读取个人进度…</div></div>
     <div class="experiment-workbody"><nav class="experiment-nav" aria-label="本节实验栏目"><button type="button" data-card="guide"><span>01 · 实验指导</span><small>问题与变量</small></button><button type="button" data-card="preview"><span>02 · 实验准备</span><small>状态与门值</small></button><button type="button" data-card="inlab"><span>03 · 动手实践</span><small>预测、追踪、复验</small></button><button type="button" data-card="acceptance"><span>04 · 验收与反思</span><small>证据与边界</small></button><button type="button" data-card="report"><span>05 · 实验报告</span><small>导出记录</small></button></nav>
       <div class="experiment-panels">
@@ -17,7 +21,11 @@
         <section class="experiment-panel" data-panel="report" hidden><div class="panel-kicker">05 / 实验报告</div><h2>留下可复核的状态证据</h2><p class="panel-lead">报告包含两组等长文本、固定 checkpoint 标识、逐位置状态距离、个人解释与结论边界。</p><div id="rec-course-report"></div><button type="button" class="experiment-primary" data-open-card="inlab">返回动手实践 →</button></section>
       </div>
     </div>
-  </main><script src="/recurrent-experiment.js?v=1"></script><script src="/session.js?v=3"></script>
+  </main><script src="/recurrent-experiment.js?v=1"></script>
+  <script src="/model-registry.js?v=4"></script>
+  <script src="/brand-config.js?v=1"></script>
+  <script src="/model-navigation.js?v=13"></script>
+  <script src="/session.js?v=3"></script>
   <script src="/experiment-return.js?v=1"></script>
 </body>
 </html>

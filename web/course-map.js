@@ -28,6 +28,9 @@
     if (!metadata) return;
     module.ready = metadata.ready;
     module.href = metadata.page;
+    module.explanationPage = metadata.explanationPage;
+    module.guidePage = metadata.guidePage;
+    module.coursePage = metadata.coursePage;
     module.description = metadata.description;
   }));
 
@@ -39,21 +42,27 @@
   if (toggle.dataset.initialized === 'true') return;
   toggle.dataset.initialized = 'true';
   const currentPath = location.pathname === '/index.html' ? '/' : location.pathname;
+  const course = ['/bpe-experiment.html', '/word2vec-experiment.html', '/recurrent-experiment.html', '/transformer-experiment.html', '/bert-experiment.html'].includes(currentPath);
   const guided = ['/rnn.html', '/experiment.html', '/workbench.html'].includes(currentPath);
   const requestedModel = new URLSearchParams(location.search).get('model');
-  const currentModel = currentPath === '/workbench.html'
-    ? (Object.hasOwn(registered, requestedModel) ? requestedModel : 'transformer')
-    : (currentPath === '/rnn-explainer.html' ? 'rnn'
-      : (currentPath === '/experiment.html' ? 'ngram'
-        : (['/', '/graph.html', '/lab.html'].includes(currentPath) ? 'transformer'
-          : (window.YUZHENG_MODELS || []).find(model => model.page === currentPath)?.id)));
+  let currentModel;
+  if (currentPath === '/workbench.html') currentModel = Object.hasOwn(registered, requestedModel) ? requestedModel : 'transformer';
+  else if (currentPath === '/rnn-explainer.html') currentModel = 'rnn';
+  else if (currentPath === '/experiment.html') currentModel = 'ngram';
+  else if (currentPath === '/recurrent-experiment.html') currentModel = ['rnn','lstm','gru'].includes(requestedModel) ? requestedModel : 'rnn';
+  else if (currentPath === '/bpe-experiment.html') currentModel = 'bpe';
+  else if (currentPath === '/word2vec-experiment.html') currentModel = 'word2vec';
+  else if (currentPath === '/transformer-experiment.html') currentModel = 'transformer';
+  else if (currentPath === '/bert-experiment.html') currentModel = 'bert';
+  else if (currentPath === '/') currentModel = 'transformer';
+  else currentModel = (window.YUZHENG_MODELS || []).find(model => model.page === currentPath)?.id;
   const currentLabel = toggle.querySelector('strong');
   if (currentLabel && registered[currentModel]) currentLabel.textContent = registered[currentModel].name;
   toggle.setAttribute('aria-label', `模型与实验选择：${registered[currentModel]?.name || '当前实验'}`);
   const pageForModel = model => {
-    if (guided) return model.id === 'rnn' ? '/rnn.html'
-      : (model.id === 'ngram' ? '/experiment.html' : `/workbench.html?model=${encodeURIComponent(model.id)}`);
-    return model.id === 'rnn' ? '/rnn-explainer.html' : model.href;
+    if (course) return model.coursePage || model.guidePage || model.page;
+    if (guided) return model.guidePage || model.page;
+    return model.explanationPage || (model.id === 'rnn' ? '/rnn-explainer.html' : model.href);
   };
   panel.setAttribute('role', 'dialog');
   const dismiss = document.createElement('button');
