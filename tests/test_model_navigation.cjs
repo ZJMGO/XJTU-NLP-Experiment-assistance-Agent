@@ -179,7 +179,27 @@ for (const url of ['/models.html','/experiments.html']) {
   const {header, document} = page(url);
   assert.deepEqual(links(header, '.model-global-links a'), globalLinks);
   assert.ok(document.getElementById('course-picker-toggle'), `${url}: selector also available from catalogs`);
+  assert.deepEqual(
+    links(document, 'a.course-picker-card').map(link => link.href).sort(),
+    routeRecords.map(model => url === '/experiments.html' ? model.course || model.guide : model.explanation).sort(),
+    `${url}: catalog selection opens the appropriate explanation or experiment`,
+  );
 }
+
+const pickerPage = page('/bert.html');
+const pickerToggle = pickerPage.document.getElementById('course-picker-toggle');
+const pickerPanel = pickerPage.document.getElementById('course-picker-panel');
+pickerToggle.dispatch('click');
+const currentCard = pickerPanel.querySelector('a.course-picker-card[aria-current="page"]');
+currentCard.focus();
+let prevented = false;
+currentCard.dispatch('click', {preventDefault(){prevented = true;}});
+assert.equal(prevented, true, 'selecting the current model keeps the page in place');
+assert.equal(pickerPanel.hidden, true, 'current model selection closes the picker');
+assert.equal(pickerPage.document.activeElement, pickerToggle, 'closing the current model returns focus to the visible toggle');
+pickerToggle.dispatch('click');
+pickerPanel.querySelector('.course-picker-close').dispatch('click');
+assert.equal(pickerPage.document.activeElement, pickerToggle, 'close button returns focus to the toggle');
 
 const returned = page('/bert.html?return=' + encodeURIComponent('/workbench.html?model=bert#/evidence'));
 assert.deepEqual(links(returned.header, '.model-global-links a'), globalLinks, 'return context must not remove navigation');

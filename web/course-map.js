@@ -42,7 +42,7 @@
   if (toggle.dataset.initialized === 'true') return;
   toggle.dataset.initialized = 'true';
   const currentPath = location.pathname === '/index.html' ? '/' : location.pathname;
-  const course = ['/bpe-experiment.html', '/word2vec-experiment.html', '/recurrent-experiment.html', '/transformer-experiment.html', '/bert-experiment.html'].includes(currentPath);
+  const course = ['/experiments.html', '/bpe-experiment.html', '/word2vec-experiment.html', '/recurrent-experiment.html', '/transformer-experiment.html', '/bert-experiment.html'].includes(currentPath);
   const guided = ['/rnn.html', '/experiment.html', '/workbench.html'].includes(currentPath);
   const requestedModel = new URLSearchParams(location.search).get('model');
   let currentModel;
@@ -71,7 +71,7 @@
   dismiss.setAttribute('aria-label', '关闭模型与实验选择');
   dismiss.textContent = '×';
   panel.prepend(dismiss);
-  dismiss.addEventListener('click', () => { close(); toggle.focus(); });
+  dismiss.addEventListener('click', () => close(true));
   document.querySelectorAll('.course-picker-intro > span').forEach(node => {
     node.textContent = `当前开放 ${readyCount} 项`;
   });
@@ -100,7 +100,7 @@
         if (isCurrent) card.setAttribute('aria-current','page');
         card.addEventListener('click', event => {
           if (isCurrent) event.preventDefault();
-          close();
+          close(isCurrent);
         });
       } else {
         card.type = 'button';
@@ -116,9 +116,10 @@
     target.appendChild(section);
   }
 
-  function close() {
+  function close(restoreFocus = false) {
     panel.hidden = true;
     toggle.setAttribute('aria-expanded','false');
+    if (restoreFocus) toggle.focus();
   }
 
   // Anchor vertically to the current header, but center within the viewport.
@@ -149,8 +150,7 @@
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.hidden) {
-      close();
-      toggle.focus();
+      close(true);
     }
   });
   }
