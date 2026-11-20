@@ -10,6 +10,7 @@ if (-not (Test-Path -LiteralPath $configPath)) {
 }
 
 . $configPath
+$env:NLP_PORT = "8000"
 if (-not $env:NLP_INVITE_CODE) {
     throw "NLP_INVITE_CODE is empty in config.local.ps1."
 }

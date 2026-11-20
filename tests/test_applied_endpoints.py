@@ -117,6 +117,63 @@ class AppliedEndpointTest(unittest.TestCase):
             self.assertEqual(self.request(path + "/coach", body, self.cookie)["source"], "rule")
         self.assertEqual(app.AUTH.remaining_agent_requests(user_id, app.AGENT_DAILY_LIMIT), remaining - 1)
 
+    def test_explainer_coach_uses_server_recomputed_model_evidence(self):
+        focus = {"hmm": 1, "text-classifier": 2, "decoder": 1, "pcfg": 4}
+        for model, lesson in LESSONS.items():
+            with self.subTest(model=model):
+                result = self.request(f"/api/lesson/{model}/coach", {
+                    "question": "请结合当前步骤解释这条证据。",
+                    "text": lesson["text"], "settings": lesson["comparison"],
+                    "focus_index": focus[model], "trace": {"forged": True},
+                }, self.cookie)
+                self.assertEqual(result["source"], "rule")
+                self.assertNotEqual(result["evidence"], {"forged": True})
+                if model == "hmm":
+                    self.assertEqual(result["evidence"]["focus"]["token"], "研究")
+                elif model == "text-classifier":
+                    self.assertEqual(result["evidence"]["focus"], "留出集评估")
+                    self.assertIn("macro_f1", result["evidence"]["evaluation"])
+                elif model == "decoder":
+                    self.assertEqual(result["evidence"]["focus"]["step"], 2)
+                    self.assertIn("未训练", result["evidence"]["training_status"])
+                else:
+                    self.assertTrue(result["evidence"]["focus"]["span"])
+
+        self.request("/api/lesson/hmm/coach", {
+            "question": "解释", "text": LESSONS["hmm"]["text"],
+            "settings": LESSONS["hmm"]["baseline"], "focus_index": 99,
+        }, self.cookie, status=400)
+
+    def test_explainer_coach_prompt_receives_verified_focus_and_recent_dialog(self):
+        provider = Mock(configured=True)
+        provider.complete.return_value = {"content": "当前步的 Top-k 候选确实缩小到五个字符。"}
+        history = [{"role": "user", "content": "Top-k 是什么？"},
+                   {"role": "assistant", "content": "它限制候选集合大小。"}]
+        lesson = LESSONS["decoder"]
+        trace_input = {"text": lesson["text"], "settings": lesson["comparison"]}
+        trace = self.request("/api/decoder/trace", trace_input, self.cookie)
+        with patch.object(app, "PROVIDER", provider):
+            result = self.request("/api/lesson/decoder/coach", {
+                **trace_input, "question": "请解释当前候选。", "focus_index": 1,
+                "history": history,
+            }, self.cookie)
+        self.assertEqual(result["source"], "model")
+        self.assertEqual(result["evidence"]["focus"]["step"], 2)
+        messages = provider.complete.call_args.args[0]
+        context = json.loads(messages[1]["content"])
+        self.assertEqual(context["trace"]["focus"]["selected_token"],
+                         result["evidence"]["focus"]["selected_token"])
+        for index, summary in enumerate(context["trace"]["steps"]):
+            step = trace["steps"][index]
+            for candidate in summary["candidates"]:
+                token_id = trace["vocabulary"].index(candidate["token"])
+                self.assertEqual(candidate["logit"], step["next_token_logits"][token_id])
+                self.assertEqual(candidate["probability"], step["next_token_probabilities"][token_id])
+        self.assertEqual(context["trace"]["focus"]["candidates"], context["trace"]["steps"][1]["candidates"])
+        self.assertEqual(context["conversation_history"], history)
+        self.assertEqual(context["current_question"], "请解释当前候选。")
+        self.assertEqual(len(messages), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
