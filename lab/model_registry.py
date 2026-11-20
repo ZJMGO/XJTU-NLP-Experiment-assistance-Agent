@@ -107,6 +107,30 @@ MODEL_REGISTRY = {
         "mark": "G", "assets": ["/grammar.css", "/grammar.js"],
         "description": "逐步查看上下文无关与上下文有关文法的产生式、推导和语言边界。",
     },
+    "hmm": {
+        "id": "hmm", "name": "HMM · Viterbi", "kind": "sequence-tagging",
+        "page": "/hmm.html", "api": "/api/hmm/trace", "ready": True,
+        "mark": "H", "assets": ["/applied-classification.js"],
+        "description": "对照逐词贪心与 Viterbi 全句回溯，核对词性标签的转移和发射概率。",
+    },
+    "text-classifier": {
+        "id": "text-classifier", "name": "TF-IDF · 朴素贝叶斯", "kind": "text-classification",
+        "page": "/text-classifier.html", "api": "/api/text-classifier/trace", "ready": True,
+        "mark": "NB", "assets": ["/applied-classification.js"],
+        "description": "从字符词频追踪到 TF-IDF 与分类得分，再用固定留出集比较平滑。",
+    },
+    "decoder": {
+        "id": "decoder", "name": "Transformer Decoder", "kind": "causal-language-model",
+        "page": "/decoder.html", "api": "/api/decoder/trace", "ready": True,
+        "mark": "D", "assets": ["/applied-generation.js"],
+        "description": "观察因果遮罩和下一词元分布，通过固定参数的教学模型比较 Top-k。",
+    },
+    "pcfg": {
+        "id": "pcfg", "name": "PCFG · CKY", "kind": "constituency-parsing",
+        "page": "/pcfg.html", "api": "/api/pcfg/trace", "ready": True,
+        "mark": "P", "assets": ["/applied-generation.js"],
+        "description": "查看 CKY 表与概率句法树，比较介词短语附着到名词短语或动词短语。",
+    },
 }
 
 

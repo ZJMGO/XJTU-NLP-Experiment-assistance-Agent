@@ -10,6 +10,7 @@ from urllib.request import Request, urlopen
 from unittest.mock import patch
 
 from lab import server as app
+from lab.applied_lesson import advance_lesson as advance_applied_lesson
 from lab.auth import AuthStore
 from lab.learning_portfolio import build_learning_portfolio
 from lab.ngram_lesson import advance_lesson
@@ -73,6 +74,41 @@ class LearningPortfolioTest(unittest.TestCase):
             record = build_learning_portfolio(root, "student")["lessons"][0]
             self.assertTrue(record["flow_complete"])
             self.assertIsNone(record["student"]["next_test"])
+
+    def test_applied_courses_count_in_progress_and_keep_verified_runs_separate(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+
+            def apply(action, **fields):
+                return advance_applied_lesson(root, "student", "decoder", {"action": action, **fields})
+
+            apply("predict", prediction="首步候选会变多。")
+            baseline = apply("baseline")["baseline"]
+            comparison = apply("compare")["comparison"]
+            apply("evidence", baseline_value=1, comparison_value=5)
+            explanation = "首步 logits 相同，候选筛选范围因此由配置决定。"
+            apply("explain", explanation=explanation)
+            apply("transfer_predict", prediction="不确定")
+            apply("transfer_run")
+            report = "我从两次对照读到了候选数量由一个增加到五个。"
+            limitations = "固定教学参数，不能评价生成质量。"
+            apply("report", report=report, limitations=limitations)
+
+            portfolio = build_learning_portfolio(root, "student")
+            self.assertEqual([item["id"] for item in portfolio["lessons"][-4:]],
+                             ["hmm", "text-classifier", "decoder", "pcfg"])
+            self.assertEqual(len(portfolio["lessons"]), 9)
+            self.assertEqual(portfolio["completed_flows"], 1)
+            record = portfolio["lessons"][-2]
+            self.assertTrue(record["flow_complete"])
+            self.assertEqual(record["student"]["explanation"], explanation)
+            self.assertEqual(record["student"]["reflection"], report)
+            self.assertEqual(record["student"]["limitations"], limitations)
+            self.assertEqual(record["student"]["transfer_prediction"], "不确定")
+            self.assertEqual(len(record["verified"]), 2)
+            self.assertIn(f"1 → 5（运行 {baseline['run_id']} → {comparison['run_id']}）",
+                          record["verified"][0]["value"])
+            self.assertEqual(build_learning_portfolio(root, "other")["lessons"][-2]["stage"], 0)
 
     def test_portfolio_page_and_api_require_login_and_isolate_accounts(self):
         with TemporaryDirectory() as temp:

@@ -138,11 +138,12 @@ class VisualNavigationRouteTest(unittest.TestCase):
         page = self.request("/experiments.html").decode("utf-8")
         parser = LocalResources()
         parser.feed(page)
-        expected = {"/experiment.html#/guide", "/bpe-experiment.html#/guide",
+        expected = ["/experiment.html#/guide", "/bpe-experiment.html#/guide",
                     "/word2vec-experiment.html#/guide", "/recurrent-experiment.html#/guide",
-                    "/transformer-experiment.html", "/bert-experiment.html"}
-        self.assertEqual(len(parser.experiment_targets), len(expected))
-        self.assertEqual(set(parser.experiment_targets), expected)
+                    "/transformer-experiment.html", "/bert-experiment.html",
+                    *[f"/applied-experiment.html?model={model}#/guide"
+                      for model in ("hmm", "text-classifier", "decoder", "pcfg")]]
+        self.assertEqual(parser.experiment_targets, expected)
         self.assertNotIn("指导书设计中", page)
         for target in sorted(expected):
             with self.subTest(target=target):

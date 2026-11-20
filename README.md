@@ -6,9 +6,9 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 
 ## 项目入口
 
-- **课程实验**：`/experiments.html`，选择全部 10 项分步骤实验，按“准备 → 预测 → 对照运行 → 取证 → 解释 → 复验 → 报告”完成实验。
-- **模型中心**：`/models.html`，浏览原理讲解与自由探索；各模型页面的统一导航可切换实验和页面版本。
-- **实验指导工作台**：`/workbench.html?model=transformer`，支持 Transformer、BPE、Embedding、Word2Vec、LSTM、GRU、BERT 和 CFG / CSG；N-gram 与 RNN 分别使用 `/experiment.html` 和 `/rnn.html` 专页。
+- **课程实验**：`/experiments.html`，进入 9 项正式分步骤实验；BERT 另有 1 项预览，当前取决于可选推理环境。
+- **模型中心**：`/models.html` 收录 14 个可视化模块，提供原理讲解与自由探索；各模型页可切换到对应课程指导。
+- **实验指导工作台**：`/workbench.html?model=transformer` 提供自由探索；各课程实验则从 `/experiments.html` 按指导步骤进入。
 - **原理讲解**：Transformer 当前讲解页位于 `/`；`/graph.html` 和 `/lab.html` 仅为历史书签兼容入口，会重定向到 `/`。RNN 原理讲解位于 `/rnn-explainer.html`，其余模型保留各自路径。
 - **教师看板**：配置在 `NLP_ADMIN_USERNAMES` 或 `NLP_TEACHER_USERNAMES` 中的账号登录后可打开 `/admin.html`，只读查看账号概况、学生进度、实验运行摘要和 WhyLab 实验导师用量。
 
@@ -17,7 +17,8 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 - N-gram、Add-One、BPE、Embedding、Word2Vec CBOW / Skip-gram。
 - RNN、LSTM、GRU 与 Transformer Encoder 的计算轨迹和实验对照。
 - BERT 遮盖词元预测，以及 CFG / CSG 示例文法推导。
-- N-gram、RNN 指导进度和已有模型训练记录按账号保存；RNN 支持回看历史归档。通用工作台仅在当前浏览器保存文字草稿，刷新后需重新运行，完成后可下载含真实 trace 的 JSON 报告。
+- HMM/Viterbi 序列标注、TF-IDF/朴素贝叶斯分类、因果解码和 PCFG/CKY 歧义解析。
+- N-gram、RNN 及四项新增实验的指导进度按账号保存；模型训练记录也与账号关联。通用自由工作台仅在当前浏览器保存文字草稿，完成后可下载含真实 trace 的 JSON 报告。
 - 原理讲解页保留课程、训练与练习入口；实验导师对话默认使用服务端配置的大模型，也可在页面顶部的“AI 设置”中临时填写个人 OpenAI-compatible API key。
 
 这些实验使用不同词表、数据和目标，页面中的结果用于教学观察，不适合直接横向排名。CFG / CSG 页面是有界的形式文法教学示例，不是通用自然语言解析器。

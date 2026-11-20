@@ -4,10 +4,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'web', 'experiments.js'), 'utf8');
+const courseIds = ['ngram', 'bpe', 'word2vec', 'recurrent', 'transformer', 'hmm', 'text-classifier', 'decoder', 'pcfg'];
 
 async function render(states) {
-  const cards = Object.fromEntries(['ngram', 'bpe', 'word2vec', 'recurrent', 'transformer']
-    .map(id => [id, {href: ''}]));
+  const cards = Object.fromEntries(courseIds.map(id => [id, {href: ''}]));
   const elements = {};
   const document = {
     querySelectorAll: () => [],
@@ -27,16 +27,27 @@ async function render(states) {
     word2vec: {stage: 9, next_test: {question: '语义近邻是否改善？'}},
     recurrent: {stage: 0},
     transformer: {stage: 0},
+    hmm: {stage: 0},
+    'text-classifier': {stage: 0},
+    decoder: {stage: 0},
+    pcfg: {stage: 0},
   });
   assert.equal(partial.cards.ngram.href, '/experiment.html#/inlab');
   assert.match(partial.elements['ngram-course-next'].textContent, /请核对上下文计数/);
   assert.match(partial.elements['ngram-course-next'].textContent, /不确定/);
   assert.match(partial.elements['word2vec-course-next'].textContent, /语义近邻是否改善/);
-  assert.match(partial.elements['learning-route-summary'].textContent, /已读取 5 \/ 5 节进度：1 节流程完成/);
+  assert.match(partial.elements['learning-route-summary'].textContent, /已读取 9 \/ 9 节进度：1 节流程完成/);
   assert.equal(partial.elements['learning-route-link'].href, '/experiment.html#/inlab');
+  assert.equal(partial.cards.hmm.href, '/applied-experiment.html?model=hmm#/guide');
 
-  const done = await render({ngram: {stage: 8}, bpe: {stage: 8}, word2vec: {stage: 9}, recurrent: {stage: 10}, transformer: {stage: 9}});
-  assert.match(done.elements['learning-route-summary'].textContent, /已读取 5 \/ 5 节进度：5 节流程完成/);
-  assert.equal(done.elements['learning-route-link'].href, '/transformer-experiment.html#/report');
+  const completedStages = {ngram: {stage: 8}, bpe: {stage: 8}, word2vec: {stage: 9}, recurrent: {stage: 10}, transformer: {stage: 9},
+    hmm: {stage: 8}, 'text-classifier': {stage: 8}, decoder: {stage: 8}, pcfg: {stage: 8}};
+  const active = await render({...completedStages, decoder: {stage: 3, prediction: '不确定'}});
+  assert.equal(active.elements['learning-route-link'].href, '/applied-experiment.html?model=decoder#/inlab');
+  assert.match(active.elements['decoder-course-next'].textContent, /核对证据/);
+  const done = await render({...completedStages, bert: {stage: 1}});
+  assert.match(done.elements['learning-route-summary'].textContent, /已读取 9 \/ 9 节进度：9 节流程完成/);
+  assert.equal(done.elements['learning-route-link'].href, '/applied-experiment.html?model=pcfg#/report');
+  assert.match(done.elements['bert-preview-status'].textContent, /预测已保存/);
   console.log('experiment overview scenarios passed');
 })().catch(error => {console.error(error); process.exitCode = 1});

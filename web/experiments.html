@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/visual-shell.css?v=6">
   <link rel="stylesheet" href="/agent-settings.css?v=3">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=4"></script>
+  <script src="/model-registry.js?v=5"></script>
 </head>
 <body>
   <header class="experiments-topbar topbar model-topbar"><a class="experiments-brand model-topbar-brand" href="/experiments.html"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ 课程实验</small></span></a><nav class="model-topbar-actions" aria-label="课程导航"><a href="/portfolio.html">实验档案</a><a href="/models.html">模型中心</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
@@ -32,6 +32,10 @@
       <a class="experiment-entry available" data-course="recurrent" href="/recurrent-experiment.html#/guide"><span class="entry-index">04</span><div><div class="entry-heading"><h2>前文变化会传到多远？</h2><span class="entry-status" id="recurrent-course-status">可开始</span></div><p>固定各模型权重，用等长句子只改一字，追踪 RNN、LSTM、GRU 的逐位置状态并换位置复验。</p><div class="entry-tags"><span>RNN · LSTM · GRU</span><span>25–35 分钟</span><span>有固定权重的真实前向轨迹</span></div><p class="entry-next" id="recurrent-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
       <a class="experiment-entry available" data-course="transformer" href="/transformer-experiment.html"><span class="entry-index">05</span><div><div class="entry-heading"><h2>Padding Mask 改变了哪一处计算？</h2><span class="entry-status" id="transformer-course-status">可开始</span></div><p>固定模型权重与文本，只切换 PAD 键列遮挡；核对真实注意力和分类输出，再换句复验。</p><div class="entry-tags"><span>Transformer Encoder</span><span>约 25 分钟</span><span>真实模型前向对照</span></div><p class="entry-next" id="transformer-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
       <a class="experiment-entry preview" data-preview-course="bert" href="/bert-experiment.html"><span class="entry-index">06</span><div><div class="entry-heading"><h2>右侧上下文如何影响遮盖词预测？</h2><span class="entry-status" id="bert-preview-status">指导流程预览 · 需 BERT 环境</span></div><p>固定左侧、掩码位置与 WordPiece 总长度；精确比较同一候选的概率，换句复验。运行需要管理员准备可选依赖与模型权重。</p><div class="entry-tags"><span>BERT MLM</span><span>可先写预测</span><span>需预训练模型</span></div><p class="entry-next" id="bert-preview-next">可以先查看指导并保存运行前预测。</p></div><strong aria-hidden="true">→</strong></a>
+      <a class="experiment-entry available" data-course="hmm" href="/applied-experiment.html?model=hmm#/guide"><span class="entry-index">07</span><div><div class="entry-heading"><h2>逐词选词性，会错过更好的全句路径吗？</h2><span class="entry-status" id="hmm-course-status">可开始</span></div><p>固定中文分词和 HMM 概率表，对照逐步贪心与 Viterbi。沿回溯指针核对两种标签结果。</p><div class="entry-tags"><span>HMM · Viterbi</span><span>词性标注</span></div><p class="entry-next" id="hmm-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
+      <a class="experiment-entry available" data-course="text-classifier" href="/applied-experiment.html?model=text-classifier#/guide"><span class="entry-index">08</span><div><div class="entry-heading"><h2>平滑强度怎样改变文本分类？</h2><span class="entry-status" id="text-classifier-course-status">可开始</span></div><p>固定中文数据划分与 TF-IDF 特征，只改变朴素贝叶斯的平滑系数，比较留出集 Macro-F1 和新句的分类证据。</p><div class="entry-tags"><span>TF-IDF · 朴素贝叶斯</span><span>文本分类</span></div><p class="entry-next" id="text-classifier-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
+      <a class="experiment-entry available" data-course="decoder" href="/applied-experiment.html?model=decoder#/guide"><span class="entry-index">09</span><div><div class="entry-heading"><h2>Top-k 怎样限制下一字符的选择？</h2><span class="entry-status" id="decoder-course-status">可开始</span></div><p>用固定参数的微型因果 Decoder 核对哪里遮挡了未来位置，再比较从同一首步分数筛出的候选。</p><div class="entry-tags"><span>Transformer Decoder</span><span>因果注意力 · 自回归</span></div><p class="entry-next" id="decoder-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
+      <a class="experiment-entry available" data-course="pcfg" href="/applied-experiment.html?model=pcfg#/guide"><span class="entry-index">10</span><div><div class="entry-heading"><h2>同一句话，哪棵句法树得分更高？</h2><span class="entry-status" id="pcfg-course-status">可开始</span></div><p>调整名词短语附着规则的概率，检查 CKY 区间图与两棵候选树，判断介词短语归属是否变化。</p><div class="entry-tags"><span>PCFG · CKY</span><span>句法歧义</span></div><p class="entry-next" id="pcfg-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
     </section>
     <section class="exploration-bridge" aria-labelledby="exploration-title">
       <div><span>MODEL KNOWLEDGE &amp; FREE EXPLORATION</span><h2 id="exploration-title">想自由观察模型结构？</h2><p>课程实验负责一步步完成任务；模型中心集中放置原理讲解、可视化页面和自由工作台。这样同一个模型只需要从一个地方进入。</p></div>
@@ -39,10 +43,10 @@
     </section>
     <p class="experiments-footnote">第 06 节可预览指导流程，真实运行需要管理员准备 BERT 可选依赖与模型权重。课程进度只统计正式指导流程；模型中心中的自由探索不会混入课程完成数。</p>
   </main>
-  <script src="/experiments.js?v=7"></script>
+  <script src="/experiments.js?v=8"></script>
   <script src="/session.js?v=3"></script>
   <script src="/agent-settings.js?v=3"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=13"></script>
+  <script src="/model-navigation.js?v=14"></script>
 </body>
 </html>

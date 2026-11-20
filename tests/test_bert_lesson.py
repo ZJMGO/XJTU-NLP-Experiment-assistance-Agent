@@ -119,7 +119,7 @@ class BertLessonTest(unittest.TestCase):
                 saved = load_bert_lesson(self.root / "users", user["id"])
                 self.assertEqual(saved["stage"], 1)
                 self.assertIn("BERT 依赖", saved["recent_errors"][-1]["message"])
-                self.assertEqual(len(build_learning_portfolio(self.root / "users", user["id"])["lessons"]), 5)
+                self.assertEqual(len(build_learning_portfolio(self.root / "users", user["id"])["lessons"]), 9)
             finally:
                 server.shutdown(); server.server_close(); thread.join(timeout=3)
 

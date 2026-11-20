@@ -148,6 +148,10 @@ const models = [
   ['word2vec','/word2vec.html','/workbench.html?model=word2vec','/word2vec-experiment.html'],
   ['bert','/bert.html','/workbench.html?model=bert','/bert-experiment.html'],
   ['grammar','/grammar.html','/workbench.html?model=grammar'],
+  ['hmm','/hmm.html','/applied-experiment.html?model=hmm'],
+  ['text-classifier','/text-classifier.html','/applied-experiment.html?model=text-classifier'],
+  ['decoder','/decoder.html','/applied-experiment.html?model=decoder'],
+  ['pcfg','/pcfg.html','/applied-experiment.html?model=pcfg'],
 ];
 
 const routeRecords = models.map(([id, explanation, guide, course]) => ({id, explanation, guide, course}));
@@ -164,7 +168,7 @@ for (const [id, ...urls] of models) {
     assert.equal(header.querySelectorAll('a[href^="#"]').length, 0, `${url}: no duplicate top section anchors`);
     const toggle = document.getElementById('course-picker-toggle'), panel = document.getElementById('course-picker-panel');
     assert.ok(toggle && panel, `${url}: experiment selector restored`);
-    assert.equal(document.querySelectorAll('a.course-picker-card').length, 10, `${url}: all models selectable`);
+    assert.equal(document.querySelectorAll('a.course-picker-card').length, routeRecords.length, `${url}: all models selectable`);
     assert.equal(panel.hidden, true); toggle.dispatch('click'); assert.equal(panel.hidden, false); document.dispatch('keydown', {key:'Escape'}); assert.equal(panel.hidden, true);
     const selected = document.querySelector('a.course-picker-card[aria-current="page"]');
     assert.ok(selected, `${url}: picker identifies current model`);
@@ -208,6 +212,11 @@ for (const destination of ['https://example.com/workbench.html?model=bert','//ex
   const {header} = page('/bert.html?return=' + encodeURIComponent(destination));
   assert.ok(!links(header, '.model-page-links a').some(link => link.href === destination), 'unsafe or unrelated return path ignored');
 }
+
+const appliedReturn = '/applied-experiment.html?model=hmm#/inlab';
+const appliedReturned = page('/hmm.html?return=' + encodeURIComponent(appliedReturn));
+assert.equal(appliedReturned.window.WHYLAB_NAVIGATION.returnHref, appliedReturn);
+assert.equal(page('/pcfg.html?return=' + encodeURIComponent(appliedReturn)).window.WHYLAB_NAVIGATION.returnHref, null);
 
 const transformer = page('/');
 assert.deepEqual(links(page('/index.html').header, '.model-page-links a'), links(transformer.header, '.model-page-links a'), 'index alias keeps Transformer navigation');

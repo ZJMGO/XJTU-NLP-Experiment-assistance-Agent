@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/visual-shell.css?v=6">
   <link rel="stylesheet" href="/agent-settings.css?v=3">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=4"></script>
+  <script src="/model-registry.js?v=5"></script>
 </head>
 <body>
   <header class="models-topbar model-topbar">
@@ -30,12 +30,12 @@
       </div>
     </section>
     <section id="models-grid" class="models-grid" aria-label="可运行模型"></section>
-    <div class="models-note">推荐路径：从 N-gram 与 BPE 开始，接着观察词表示和序列网络，再比较 Transformer 与 BERT，最后用 CFG / CSG 查看文法推导。各实验数据和目标不同，概率与指标不能直接排名。</div>
+    <div class="models-note">推荐从 N-gram、BPE 和词表示开始，再用 HMM 学习序列标注、用朴素贝叶斯学习分类。之后可比较 Encoder、BERT 与因果 Decoder，或沿 CFG 进入 PCFG 句法解析。</div>
     <footer class="models-footer">NLP WhyLab / NLP 模型实验中心</footer>
   </main>
   <script src="/session.js"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=13"></script>
+  <script src="/model-navigation.js?v=14"></script>
   <script src="/agent-settings.js?v=3"></script>
   <script src="/models.js?v=2"></script>
 </body>

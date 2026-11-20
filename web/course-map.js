@@ -18,8 +18,14 @@
       {id:'transformer', name:'Transformer Encoder', kind:'当前完整实验', description:'观察 Q/K/V、Mask、Encoder、分类、代码练习与版本回放。', ready:true, href:'/'},
       {id:'bert', name:'BERT', kind:'预训练模型', description:'查看 WordPiece、输入表示、双向注意力与遮盖词候选概率。'}
     ]},
-    {number:'05', name:'形式语言与句法', idea:'用产生式和推导轨迹判断字符串属于什么语言。', modules:[
-      {id:'grammar', name:'句法文法 · CFG / CSG', kind:'形式文法', description:'对照上下文无关与上下文有关规则，逐步检查字符串的推导证据。', ready:true, href:'/grammar.html'}
+    {number:'05', name:'词性标注与文本分类', idea:'从词、标签和概率计算预测，再核对路径和类别证据。', modules:[
+      {id:'hmm', name:'HMM · 词性标注', kind:'概率序列标注'},
+      {id:'text-classifier', name:'TF-IDF · 朴素贝叶斯', kind:'传统文本分类'}
+    ]},
+    {number:'06', name:'自回归生成与句法分析', idea:'探索逐步生成及不同层次的文法解析。', modules:[
+      {id:'decoder', name:'Transformer Decoder', kind:'自回归生成'},
+      {id:'grammar', name:'句法文法 · CFG / CSG', kind:'形式文法', description:'对照上下文无关与上下文有关规则，逐步检查字符串的推导证据。', ready:true, href:'/grammar.html'},
+      {id:'pcfg', name:'PCFG · CKY', kind:'概率成分句法'}
     ]}
   ];
   const registered = Object.fromEntries((window.YUZHENG_MODELS || []).map(model => [model.id, model]));
@@ -43,10 +49,11 @@
   toggle.dataset.initialized = 'true';
   const currentPath = location.pathname === '/index.html' ? '/' : location.pathname;
   const course = ['/experiments.html', '/bpe-experiment.html', '/word2vec-experiment.html', '/recurrent-experiment.html', '/transformer-experiment.html', '/bert-experiment.html'].includes(currentPath);
-  const guided = ['/rnn.html', '/experiment.html', '/workbench.html'].includes(currentPath);
+  const guided = ['/rnn.html', '/experiment.html', '/workbench.html', '/applied-experiment.html'].includes(currentPath);
   const requestedModel = new URLSearchParams(location.search).get('model');
   let currentModel;
-  if (currentPath === '/workbench.html') currentModel = Object.hasOwn(registered, requestedModel) ? requestedModel : 'transformer';
+  if (currentPath === '/applied-experiment.html') currentModel = window.WHYLAB_NAVIGATION?.model;
+  else if (currentPath === '/workbench.html') currentModel = window.WHYLAB_NAVIGATION?.model || 'transformer';
   else if (currentPath === '/rnn-explainer.html') currentModel = 'rnn';
   else if (currentPath === '/experiment.html') currentModel = 'ngram';
   else if (currentPath === '/recurrent-experiment.html') currentModel = ['rnn','lstm','gru'].includes(requestedModel) ? requestedModel : 'rnn';

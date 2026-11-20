@@ -1,9 +1,11 @@
 (() => {
   const links = {ngram:'/experiment.html', bpe:'/bpe-experiment.html',
     word2vec:'/word2vec-experiment.html', recurrent:'/recurrent-experiment.html',
-    transformer:'/transformer-experiment.html', bert:'/bert-experiment.html'};
+    transformer:'/transformer-experiment.html', bert:'/bert-experiment.html',
+    ...Object.fromEntries(['hmm', 'text-classifier', 'decoder', 'pcfg']
+      .map(id => [id, `/applied-experiment.html?model=${id}`]))};
   const labels = {prediction:'运行前预测', transfer_prediction:'迁移预测',
-    boundary_prediction:'无 PAD 负对照预测', reflection:'我的实验记录'};
+    boundary_prediction:'无 PAD 负对照预测', reflection:'我的实验记录', limitations:'结论边界'};
   let portfolio = null;
   const $ = id => document.getElementById(id);
   const element = (tag, className, value) => {
@@ -42,7 +44,9 @@
     student.append(element('h3', '', '学生自己的判断与下一步'));
     const list = element('dl');
     Object.entries(labels).forEach(([key, label]) => addField(list, label, item.student[key]));
-    if (item.student.explanation) {
+    if (typeof item.student.explanation === 'string') {
+      addField(list, '证据解释', item.student.explanation);
+    } else if (item.student.explanation) {
       Object.entries(item.student.explanation).forEach(([key, value]) =>
         addField(list, {unseen:'未见组合解释',seen:'已见组合解释',observation:'观察',reason:'原因',
                         sample_change:'样本变化',training_unit:'训练目标单位',mechanism:'机制',

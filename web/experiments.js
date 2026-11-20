@@ -1,4 +1,12 @@
 (() => {
+  const appliedSteps = ['写下运行前预测','运行固定条件的基线','只改变本节变量运行对照',
+    '从两次轨迹中核对证据','解释结果与原因','写下换句前的预测','运行同条件的换句对照','保存实验结论与局限'];
+  const appliedCourses = [
+    ['hmm', 'HMM / Viterbi'],
+    ['text-classifier', 'TF-IDF / 朴素贝叶斯'],
+    ['decoder', '因果 Decoder / Top-k'],
+    ['pcfg', 'PCFG / CKY'],
+  ].map(([id, title]) => ({id, title, url:`/applied-experiment.html?model=${id}`, final:appliedSteps.length, steps:appliedSteps}));
   const courses = [
     {id:'ngram', title:'N-gram / Add-One', url:'/experiment.html', final:8,
       steps:['写下未见组合的预测','运行无平滑基线','只切换 Add-One 运行对照','引用未见与已见组合的计数和概率','解释概率变化与结论边界','换句前重新预测','运行新句两组对照','引用新句证据，写实验记录']},
@@ -10,6 +18,7 @@
       steps:['预测改首字后的状态变化','运行 RNN 同权重句对','引用首变位置与末位置距离','运行 LSTM 与 GRU 同权重句对','引用细胞状态与门值','解释递推现象和比较边界','预测改第 4 个字的结果','用原权重复验新句对','核对迁移对照的位置与数值','写实验记录，设计下一次验证']},
     {id:'transformer', title:'Transformer Padding Mask', url:'/transformer-experiment.html', final:9,
       steps:['预测关闭 padding mask 的影响','运行同权重同句对照','核对 PAD 列权重与预测类别','补全核心 Mask 条件','解释现象与结论边界','换句前重新预测','原权重复验第二句','核对第二句的真实数值','写实验记录，设计下一次验证']},
+    ...appliedCourses,
   ];
 
   function updateCard(course, state) {

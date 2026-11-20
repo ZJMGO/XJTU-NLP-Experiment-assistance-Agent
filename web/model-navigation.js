@@ -13,17 +13,22 @@
     '/transformer-experiment.html':'transformer', '/bert-experiment.html':'bert',
   };
   const coursePaths = new Set(['/bpe-experiment.html','/word2vec-experiment.html','/recurrent-experiment.html','/transformer-experiment.html','/bert-experiment.html']);
-  const guidedPaths = new Set(['/rnn.html','/experiment.html','/workbench.html',...coursePaths]);
+  const guidedPaths = new Set(['/rnn.html','/experiment.html','/workbench.html','/applied-experiment.html',...coursePaths]);
   const resolveModel = (pathname, searchParams) => {
     if (pathname === '/workbench.html') {
       const requested = searchParams.get('model');
-      return registry.some(item => item.id === requested) ? requested : 'transformer';
+      return registry.some(item => item.id === requested && item.guidePage?.startsWith('/workbench.html?')) || ['rnn','ngram'].includes(requested)
+        ? requested : 'transformer';
     }
     if (pathname === '/recurrent-experiment.html') {
       const requested = searchParams.get('model');
       return ['rnn','lstm','gru'].includes(requested) ? requested : 'rnn';
     }
-    return modelByPath[pathname];
+    if (pathname === '/applied-experiment.html') {
+      const requested = searchParams.get('model');
+      return registry.find(item => item.id === requested && item.guidePage === `/applied-experiment.html?model=${requested}`)?.id;
+    }
+    return modelByPath[pathname] || registry.find(item => item.explanationPage === pathname)?.id;
   };
   const model = resolveModel(path, params);
   const isCatalog = ['/models.html','/experiments.html'].includes(path);
@@ -55,7 +60,8 @@
     link.href = item.href; link.dataset.modelNavGroup = group;
     if (group === 'version') link.dataset.modelVersionLink = 'true';
     const destination = new URL(item.href, location.origin);
-    const active = destination.pathname === path && (path !== '/workbench.html' || destination.searchParams.get('model') === model);
+    const active = destination.pathname === path &&
+      (!destination.searchParams.has('model') || destination.searchParams.get('model') === model);
     if (active && group !== 'return') { link.setAttribute('aria-current','page'); link.classList.add('model-nav-current'); }
     return link;
   };
@@ -67,7 +73,8 @@
   if (legacyIntro) { legacyIntro.classList.add('legacy-page-intro'); header.after(legacyIntro); }
   const current = versions.find(item => {
     const destination = new URL(item.href, location.origin);
-    return destination.pathname === path && (path !== '/workbench.html' || destination.searchParams.get('model') === model);
+    return destination.pathname === path &&
+      (!destination.searchParams.has('model') || destination.searchParams.get('model') === model);
   });
   const pageLabel = isCatalog ? (path === '/models.html' ? '模型中心' : '课程实验') : current?.label || '实验指导';
   const brandDestination = isCatalog ? (path === '/models.html' ? '/models.html' : '/experiments.html') : (role === 'explanation' || role === 'legacy' ? '/models.html' : '/experiments.html');
@@ -85,5 +92,5 @@
   let headerHeight=0; const updateHeaderHeight=()=>{const height=Math.ceil(header.getBoundingClientRect().height); if(height>0&&height!==headerHeight){headerHeight=height; document.documentElement.style.setProperty('--visual-header-height',`${height}px`);}}; updateHeaderHeight(); if(typeof ResizeObserver==='function') new ResizeObserver(updateHeaderHeight).observe(header); else new MutationObserver(updateHeaderHeight).observe(header,{childList:true,subtree:true,characterData:true}); window.addEventListener('resize',updateHeaderHeight,{passive:true});
   const loadStyle=(filename,version,dataName)=>{if(document.querySelector(`link[href^="/${filename}"]`))return;const style=document.createElement('link');style.rel='stylesheet';style.href=`/${filename}?v=${version}`;style.dataset[dataName]='true';document.head.append(style);};
   const loadScript=(filename,version,dataName)=>{if(document.querySelector(`script[src^="/${filename}"]`))return;const script=document.createElement('script');script.src=`/${filename}?v=${version}`;script.dataset[dataName]='true';document.body.append(script);};
-  loadStyle('course-map.css',4,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',6,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',4,'agentSettings');
+  loadStyle('course-map.css',4,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',7,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',4,'agentSettings');
 })();

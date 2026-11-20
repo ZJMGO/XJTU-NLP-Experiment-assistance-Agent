@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import math
+from functools import partial
 from pathlib import Path
 
+from .applied_lesson import STAGES as APPLIED_STAGES, load_lesson as load_applied_lesson
 from .ngram_lesson import load_lesson
 from .bpe_lesson import load_bpe_lesson
 from .word2vec_lesson import load_word2vec_lesson
@@ -12,6 +14,16 @@ from .transformer_lesson import load_transformer_lesson
 from .bert_lesson import load_bert_lesson
 
 
+APPLIED_COURSE_TITLES = {
+    "hmm": "HMM / Viterbi",
+    "text-classifier": "TF-IDF / 朴素贝叶斯",
+    "decoder": "因果 Decoder / Top-k",
+    "pcfg": "PCFG / CKY",
+}
+APPLIED_COURSES = tuple(
+    (model, title, len(APPLIED_STAGES) - 1, partial(load_applied_lesson, model=model))
+    for model, title in APPLIED_COURSE_TITLES.items()
+)
 COURSES = (
     ("ngram", "N-gram / Add-One", 8, load_lesson),
     ("bpe", "BPE", 8, load_bpe_lesson),
@@ -133,9 +145,30 @@ def _verified_bert(state: dict) -> list[dict]:
     return rows
 
 
+def _verified_applied(state: dict) -> list[dict]:
+    def display(run: dict) -> str:
+        value = run["value"]
+        return f"{value:.4f}" if isinstance(value, float) else str(value)
+
+    evidence_label = state["lesson"]["evidence_label"]
+    rows = []
+    for group_label, group in (("原句", state), ("换句复验", state.get("transfer") or {})):
+        baseline = group.get("baseline")
+        comparison = group.get("comparison")
+        if baseline and comparison:
+            rows.append({"label": f"{group_label} · {evidence_label}",
+                         "value": (f"{display(baseline)} → {display(comparison)}"
+                                   f"（运行 {baseline['run_id']} → {comparison['run_id']}）")})
+        elif baseline:
+            rows.append({"label": f"{group_label}基线 · {evidence_label}",
+                         "value": f"{display(baseline)}（运行 {baseline['run_id']}）"})
+    return rows
+
+
 VERIFIED = {"ngram": _verified_ngram, "bpe": _verified_bpe,
             "word2vec": _verified_word2vec, "recurrent": _verified_recurrent,
-            "transformer": _verified_transformer, "bert": _verified_bert}
+            "transformer": _verified_transformer, "bert": _verified_bert,
+            **dict.fromkeys(APPLIED_COURSE_TITLES, _verified_applied)}
 
 # These are prompts to inspect the student's own run, not judgements of an
 # open-ended answer. Keep them aligned with the action at each saved stage.
@@ -205,6 +238,16 @@ NEXT_STEP = {
         "汇总两组证据，提出只改一项的下一次验证。",
     ),
 }
+APPLIED_NEXT_STEP = (
+    "先写下只改变本节变量时，你预期看到的结果。",
+    "运行固定输入与配置的基线。",
+    "只改变本节变量，运行同一输入的对照。",
+    "回到两次真实轨迹，核对本节要求的两条证据。",
+    "用本次证据解释观测结果。",
+    "换句前先写下新的预测。",
+    "在新句上按相同设置运行两组对照。",
+    "整理两组证据与解释，写下本次实验的结论边界。",
+)
 
 
 def _next_step(course_id: str, stage: int, final_stage: int, error: str | None) -> dict:
@@ -212,7 +255,8 @@ def _next_step(course_id: str, stage: int, final_stage: int, error: str | None) 
         return {"title": "复盘结论边界", "instruction":
                 "回看自己的预测、实测数值和下一次计划；在新输入上复验时，记录哪些条件没有被这节实验覆盖。",
                 "basis": "completed"}
-    instruction = NEXT_STEP[course_id][stage]
+    steps = APPLIED_NEXT_STEP if course_id in APPLIED_COURSE_TITLES else NEXT_STEP[course_id]
+    instruction = steps[stage]
     if error:
         return {"title": "先处理当前步骤的程序提示", "instruction": instruction,
                 "basis": "program_error"}
@@ -226,6 +270,7 @@ def build_learning_portfolio(root: Path, user_id: str) -> dict:
     # Preview lessons only enter the portfolio after the real model has run.
     if load_bert_lesson(root, user_id)["stage"] >= 2:
         courses.append(("bert", "BERT MLM", 8, load_bert_lesson))
+    courses.extend(APPLIED_COURSES)
     for course_id, title, final_stage, loader in courses:
         state = loader(root, user_id)
         stage = state["stage"]
@@ -238,7 +283,8 @@ def build_learning_portfolio(root: Path, user_id: str) -> dict:
                                     "transfer_prediction": transfer.get("prediction", state.get("transfer_prediction")),
                                     "boundary_prediction": state.get("boundary_prediction"),
                                     "explanation": state.get("explanation"),
-                                    "reflection": state.get("reflection"),
+                                    "reflection": state.get("reflection", state.get("report")),
+                                    "limitations": state.get("limitations"),
                                     "next_test": state.get("next_test")},
                         "verified": VERIFIED[course_id](state),
                         "current_step_error": errors[-1]["message"] if errors else None,
