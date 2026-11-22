@@ -14,6 +14,7 @@
         const cell = el('span', masked ? '遮挡' : number(weight),
           `applied-heat-cell${masked ? ' is-masked' : ''}`);
         cell.style.setProperty('--attention-weight', String(weight));
+        cell.setAttribute('aria-label', `${query.index} 位置查询 ${step.positions[keyIndex].index} 位置：${label}`);
         cell.title = `${label}。掩码前分数 ${number(query.raw_attention_scores[keyIndex])}`;
         return cell;
       }),
@@ -33,9 +34,14 @@
     }
     label.append(select);
     const detail = el('div');
-    select.value = String(step.positions.length - 1);
+    select.value = String(step.positions.at(-1)?.index ?? 0);
     function showPosition() {
-      const position = step.positions[Number(select.value)];
+      const position = step.positions.find(item => item.index === Number(select.value));
+      if (!position) {
+        detail.replaceChildren(el('p', '当前步骤没有可用的位置级向量。', 'applied-note'));
+        return;
+      }
+      const positionOffset = step.positions.indexOf(position);
       const vectorRows = [
         ['输入表示', position.input],
         ['Q · 查询', position.query],
@@ -51,8 +57,8 @@
         name, el('code', values.map(value => number(value)).join(' · ')),
       ]), `位置 ${position.index} 的向量`);
       detail.replaceChildren(cards([
-        ['可见键数', position.index + 1],
-        ['未来键数', step.positions.length - position.index - 1],
+        ['可见键数', positionOffset + 1],
+        ['未来键数', step.positions.length - positionOffset - 1],
       ]), vectors);
     }
     select.addEventListener('change', showPosition);
@@ -64,9 +70,11 @@
   function decoderRender(trace, index, ui) {
     const {el, number, table, cards} = ui;
     const step = trace.steps[index];
+    if (!step) return [el('p', '当前步骤没有可用的生成轨迹。', 'applied-note')];
     const candidateRows = step.candidate_tokens.map(token => {
       const tokenId = trace.vocabulary.indexOf(token);
-      const probability = step.next_token_probabilities[tokenId];
+      const probability = Number.isFinite(step.next_token_probabilities[tokenId])
+        ? step.next_token_probabilities[tokenId] : 0;
       const value = el('span', null, 'applied-probability');
       const bar = el('meter');
       bar.min = 0;
@@ -120,12 +128,13 @@
           `applied-chart-cell${active ? ' is-active' : ''}`);
         button.type = 'button';
         button.setAttribute('aria-pressed', String(active));
-        button.setAttribute('aria-label', `${interval} ${step.tokens.join(' ')}，${symbols.join('、') || '没有候选'}`);
+        button.setAttribute('aria-label', `${interval} ${step.tokens.join(' ')}，${symbols.join('、') || '没有候选'}${active ? '，当前步骤' : ''}`);
+        button.title = `${interval} · ${step.tokens.join(' ')} · ${symbols.join('、') || '没有候选'}`;
         button.addEventListener('click', () => ui.select(stepIndex));
         return button;
       }),
     ]);
-    return table(headings, rows, 'CKY 区间图。选择单元格查看候选与回溯指针');
+    return table(headings, rows, 'CKY 区间图（区间索引从 0 开始）。选择单元格查看候选与回溯指针');
   }
 
   function ckyProbability(value) {
@@ -149,6 +158,7 @@
 
   function ckyParses(parses, ui) {
     const {el} = ui;
+    if (!parses.length) return el('p', '当前运行没有保留完整候选树。', 'applied-note');
     const grid = el('div', null, 'applied-tree-grid');
     for (const parse of parses) {
       const figure = el('figure', null, 'applied-tree');

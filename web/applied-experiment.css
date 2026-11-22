@@ -15,6 +15,7 @@
 }
 .applied-main h1, .applied-main h2, .applied-main h3 { margin: 0 0 10px; line-height: 1.28; }
 .applied-main h1 { font-size: 2rem; text-wrap: balance; }
+.applied-explainer-hero h1 { overflow-wrap: normal; word-break: normal; }
 .applied-main h2 { font-size: 1.3rem; }
 .applied-main p { margin: 0 0 12px; line-height: 1.65; }
 .applied-main section[id] { scroll-margin-top: var(--visual-header-offset); }
@@ -151,8 +152,10 @@ html[data-theme="dark"] .applied-error { color: #ffc4d2; }
   color: var(--visual-ink);
   font: inherit;
   text-align: center;
+  cursor: pointer;
 }
 .applied-token small { color: var(--visual-muted); font-size: .78em; line-height: 1.25; }
+.applied-token:hover { border-color: var(--visual-accent); }
 .applied-token.is-different { background: var(--visual-accent-soft); border-color: var(--visual-accent); }
 .applied-token.is-selected { box-shadow: inset 0 -3px var(--visual-accent); }
 .applied-heat-cell {
@@ -326,9 +329,12 @@ html[data-theme="dark"] .applied-lesson-shell .observe-card .applied-button { bo
 .applied-route-list li.is-current .applied-route-step::before { border-color: var(--visual-accent); background: var(--visual-accent); color: var(--visual-canvas); }
 .applied-route-list li.is-done .applied-route-step { color: var(--visual-ink); }
 .applied-route-list li.is-done .applied-route-step::before { border-color: #67b89a; color: #34866b; }
-.applied-guide-resource { margin-top: 19px; padding: 14px; border-left: 3px solid #7fcba1; background: #effaf5; color: #427e60; font-size: .78rem; line-height: 1.7; }
-.applied-guide-resource strong { color: #315c47; }
+.applied-guide-resource { margin-top: 19px; padding: 14px; border-left: 3px solid var(--visual-accent); background: var(--visual-accent-soft); color: var(--visual-muted); font-size: .78rem; line-height: 1.7; }
+.applied-guide-resource strong { color: var(--visual-ink); }
 .applied-guide-resource p { margin: 7px 0; }
+.applied-guide-evidence-link { margin: 10px 0 14px; padding: 11px 13px; border-left: 3px solid var(--visual-accent); background: var(--visual-accent-soft); }
+.applied-guide-evidence-link p { margin: 0 0 5px; }
+.applied-guide-evidence-link .applied-link { min-height: 32px; padding: 5px 0; border: 0; background: transparent; color: var(--visual-accent); font-size: .78rem; }
 .applied-guide-workspace { padding: clamp(18px, 3vw, 30px); }
 .applied-guide-workspace > .applied-panel { padding: 0; border: 0; background: transparent; }
 .applied-step-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--visual-accent); font-size: .78rem; font-weight: 800; }
@@ -371,8 +377,8 @@ html[data-theme="dark"] .applied-lesson-shell .observe-card .applied-button { bo
   .applied-lesson-shell .lesson-heading h2 { font-size: 24px; }
   .applied-lesson-shell .lesson-section h2 { font-size: 21px; }
 }
-html[data-theme="dark"] .applied-guide-resource { background: #1f3834; border-left-color: #74c8b0; color: #c0e5d2; }
-html[data-theme="dark"] .applied-guide-resource strong { color: #e1f3e8; }
+html[data-theme="dark"] .applied-guide-resource { background: var(--visual-accent-soft); border-left-color: var(--visual-accent); color: var(--visual-muted); }
+html[data-theme="dark"] .applied-guide-resource strong { color: var(--visual-ink); }
 html[data-theme="dark"] .applied-route-list li.is-done .applied-route-step::before { color: #b2d9c5; }
 html[data-theme="dark"] .applied-empty-state { background: linear-gradient(180deg, var(--visual-soft), var(--visual-surface)); }
 @media (max-width: 600px) {

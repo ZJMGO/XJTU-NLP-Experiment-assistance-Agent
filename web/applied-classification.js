@@ -9,15 +9,21 @@
     const wrapper = ui.el('div', '', 'applied-paths');
     for (const [label, tags] of [['局部贪心', trace.greedy_tags], ['Viterbi 回溯', trace.viterbi_tags]]) {
       const row = ui.el('div', '', 'applied-path-row');
+      const tokenRow = ui.el('div', '', 'applied-path-tokens');
       row.append(ui.el('strong', label));
       trace.tokens.forEach((token, position) => {
         const differs = trace.greedy_tags[position] !== trace.viterbi_tags[position];
-        const chip = ui.el('span', '', 'applied-token');
+        const chip = ui.el('button', '', 'applied-token');
+        chip.type = 'button';
+        chip.setAttribute('aria-label', `选择第 ${position + 1} 个词元“${token}”`);
+        chip.title = '点击查看该词元的候选分数';
+        chip.addEventListener('click', () => ui.select(position));
         if (differs) chip.classList.add('is-different');
         if (position === index) chip.classList.add('is-selected');
         chip.append(ui.el('b', token), ui.el('small', tagLabel(tags[position])));
-        row.append(chip);
+        tokenRow.append(chip);
       });
+      row.append(tokenRow);
       wrapper.append(row);
     }
     return wrapper;
@@ -142,6 +148,7 @@
   function classifierEvaluation(trace, ui) {
     const {evaluation, dataset} = trace;
     const labels = evaluation.labels;
+    const classCount = labels.length;
     return [
       ui.cards([
         ['固定留出集', evaluation.sample_count + ' 条'],
@@ -157,7 +164,7 @@
       ]), '留出集混淆矩阵（对角线为正确分类）'),
       ui.table(['类别', '精确率', '召回率', 'F1', '真实条数'], evaluation.per_class.map(row => [
         row.label, percent(row.precision), percent(row.recall), percent(row.f1), row.support,
-      ]), 'Macro-F1 为三类 F1 的算术平均'),
+      ]), 'Macro-F1 为 ' + classCount + ' 类 F1 的算术平均'),
       ui.el('p', evaluation.warning),
     ];
   }

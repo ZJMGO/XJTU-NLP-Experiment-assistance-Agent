@@ -207,8 +207,18 @@
   }
 
   function traceClipboardText(trace, index, label) {
-    const step = trace.steps?.[index];
-    const detail = step ? JSON.stringify(step, null, 2) : '当前运行没有逐步轨迹。';
+    let detail;
+    if (model === 'text-classifier') {
+      const classifierEvidence = [
+        {features: trace.features, unknown_terms: trace.unknown_terms},
+        {prediction: trace.prediction, class_scores: trace.class_scores},
+        {evaluation: trace.evaluation},
+      ][index];
+      detail = classifierEvidence ? JSON.stringify(classifierEvidence, null, 2) : '当前分类器没有对应阶段证据。';
+    } else {
+      const step = trace.steps?.[index];
+      detail = step ? JSON.stringify(step, null, 2) : '当前运行没有逐步轨迹。';
+    }
     return [metadata.name, `输入：${trace.text}`, `步骤：${label || index + 1}`, detail,
       trace.scope ? `数据范围：${trace.scope}` : ''].filter(Boolean).join('\n');
   }
@@ -233,13 +243,27 @@
       index = position;
       target._stepIndex = index;
       const oldFocus = view.contains(document.activeElement);
+      const oldChartFocus = document.activeElement?.classList.contains('applied-chart-cell');
+      const tableScroll = [...view.querySelectorAll('.applied-table-wrap')]
+        .map(wrapper => [wrapper.scrollLeft, wrapper.scrollTop]);
       selection.value = position;
       before.disabled = position === 0;
       after.disabled = position >= labels.length - 1;
       view.replaceChildren(...chart.render(trace, index, {el, table, number, cards, select}));
+      [...view.querySelectorAll('.applied-table-wrap')].forEach((wrapper, scrollIndex) => {
+        const saved = tableScroll[scrollIndex];
+        if (saved) {
+          wrapper.scrollLeft = saved[0];
+          wrapper.scrollTop = saved[1];
+        }
+      });
       target._selectStep = select;
       onSelect(index);
-      if (oldFocus) (target.closest('.applied-visual-panel') || selection).focus({preventScroll:true});
+      if (oldChartFocus) {
+        view.querySelector('.applied-chart-cell.is-active')?.focus({preventScroll:true});
+      } else if (oldFocus) {
+        (target.closest('.applied-visual-panel') || selection).focus({preventScroll:true});
+      }
     }
     selection.addEventListener('change', () => select(Number(selection.value)));
     target.replaceChildren(status, view, el('p', trace.scope, 'applied-muted'));
@@ -971,7 +995,7 @@
     return tabs;
   }
 
-  function renderGuide(focus = false) {
+  function renderGuide(focus = false, focusViewTab = false) {
     document.title = metadata.name + ' · 实验指导 · NLP WhyLab';
     const {lesson, stage} = state;
     const current = section(stage === 8 ? '实验流程已完成' : state.stage_name);
@@ -1004,7 +1028,14 @@
     ];
     if (stage < 8) {
       current.append(el('p', copy[stage]));
-      if (stage === 3) current.append(el('p', lesson.evidence_label, 'applied-kicker'));
+      if (stage === 3) {
+        const evidencePrompt = el('div', null, 'applied-guide-evidence-link');
+        evidencePrompt.append(
+          el('p', lesson.evidence_label, 'applied-kicker'),
+          link('打开运行证据并选择两次运行', location.pathname + location.search + '#/inlab')
+        );
+        current.append(evidencePrompt);
+      }
       if (stage >= 5) current.append(cards([['复验输入', lesson.transfer_text]]));
       const form = el('form', null, 'applied-form');
       const fields = new Map();
@@ -1090,7 +1121,8 @@
     const layout = el('div', null, 'applied-guide-layout');
     layout.append(route, workspace);
     app.replaceChildren(top, renderViewTabs(view), layout);
-    if (focus) heading.focus();
+    if (focus) heading.focus({preventScroll: true});
+    else if (focusViewTab) app.querySelector('.applied-view-tab.is-active')?.focus({preventScroll: true});
   }
 
   if (!metadata || !chart) {
@@ -1111,6 +1143,9 @@
   }
   loadPage();
   window.addEventListener('hashchange', () => {
-    if (guide && state) renderGuide();
+    if (guide && state) {
+      const focusViewTab = document.activeElement?.classList.contains('applied-view-tab');
+      renderGuide(false, focusViewTab);
+    }
   });
 })();

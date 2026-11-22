@@ -1,3 +1,4 @@
+body.bpe-course { margin:0; }
 .bpe-course .experiment-heading{padding:30px 34px;border:1px solid #dce9e8;border-radius:18px;background:linear-gradient(115deg,#eef8f5,#fff 72%)}
 .bpe-course .experiment-heading h1{font-size:clamp(26px,3vw,36px)}
 .bpe-course .experiment-panel{min-height:650px}
@@ -60,4 +61,8 @@ html[data-theme="dark"] .bpe-course-run,html[data-theme="dark"] .bpe-course-toke
 html[data-theme="dark"] .bpe-course-table th{background:#25354b;color:#c9dae5}
 html[data-theme="dark"] .bpe-course-table td{border-color:#40516d}
 @media(max-width:920px){.bpe-course-layout{grid-template-columns:1fr}.bpe-course-rail{position:static;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.bpe-course-rail small:not(:first-child){margin-top:0}}
+@media(max-width:760px){
+  .bpe-course .experiment-shell,
+  .bpe-course .experiment-panel { box-sizing:border-box; }
+}
 @media(max-width:640px){.bpe-course .experiment-heading{padding:22px}.bpe-course-task,.bpe-course-rail{padding:16px}.bpe-course-pair-results,.bpe-course-fields,.bpe-course-rail{grid-template-columns:1fr}.bpe-course-rail small:not(:first-child){margin-top:12px}}
