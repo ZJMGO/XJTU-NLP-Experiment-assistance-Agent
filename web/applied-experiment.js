@@ -49,6 +49,7 @@
     wrapper.tabIndex = 0;
     wrapper.setAttribute('role', 'region');
     wrapper.setAttribute('aria-label', caption || headers.join(' / '));
+    wrapper.dataset.scrollHint = '可横向滚动查看更多列';
     if (caption) layout.append(el('caption', caption));
     const header = layout.createTHead().insertRow();
     for (const label of headers) {
@@ -511,6 +512,7 @@
       settings[key] = settingControl(key, value);
       inputs.append(field(settingLabels[key], settings[key]));
     }
+    if (Object.keys(settings).length >= 2) inputs.classList.add('is-multi-setting');
     const example = button('恢复示例', () => {
       text.value = state.lesson.text;
       for (const [key, value] of Object.entries(state.lesson.comparison)) settings[key].value = value;
@@ -590,7 +592,12 @@
     outcome.setAttribute('aria-atomic', 'false');
     const empty = el('div', null, 'applied-empty-state');
     empty.append(el('strong', '等待一次真实运行'),
-      el('p', '运行后将在这里呈现模型专属过程：路径分数、特征贡献、注意力矩阵或 CKY 区间表。'));
+      el('p', '填写输入并点击“运行并查看轨迹”，再选择步骤查看模型证据。'),
+      (() => {
+        const steps = el('ol', null, 'applied-empty-steps');
+        ['确认输入与设置', '运行一次教学模型', '点击步骤查看证据'].forEach(label => steps.append(el('li', label)));
+        return steps;
+      })());
     outcome.append(empty);
     visual.append(visualToolbar, outcome);
     const workspace = el('section', null, 'applied-workspace');
@@ -714,7 +721,7 @@
       for (const [label, key] of chapter.facts) {
         const fact = el('div');
         fact.dataset.liveFact = key;
-        fact.append(el('small', label), el('strong', '运行后更新'));
+        fact.append(el('small', label), el('strong', '等待运行'), el('span', '运行后显示本项', 'applied-fact-hint'));
         facts.append(fact);
       }
       const observe = el('div', null, 'observe-card ' + chapter.tone);
@@ -808,8 +815,10 @@
       const values = trace ? liveFactValues(trace, index) : {};
       for (const item of lessonShell.querySelectorAll('[data-live-fact]')) {
         const value = values[item.dataset.liveFact];
-        item.querySelector('strong').textContent = !trace ? '运行后更新'
+        item.querySelector('strong').textContent = !trace ? '等待运行'
           : value === undefined || value === null || value === '' ? '—' : String(value);
+        const hint = item.querySelector('.applied-fact-hint');
+        if (hint) hint.hidden = Boolean(trace);
       }
     }
     loadExplorationAgentStatus();
@@ -837,6 +846,21 @@
     const tracePane = el('div', null, 'applied-outcome');
     const status = el('p', '', 'applied-muted');
     status.setAttribute('role', 'status');
+    const copyRun = button('复制当前证据', async () => {
+      const trace = tracePane._trace;
+      if (!trace) return;
+      copyRun.disabled = true;
+      try {
+        await copyText(traceClipboardText(trace, tracePane._stepIndex || 0,
+          tracePane._stepLabels?.[tracePane._stepIndex || 0]));
+        status.textContent = '已复制当前运行证据';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        copyRun.disabled = false;
+      }
+    });
+    copyRun.disabled = true;
     const sources = [
       ['baseline', state.baseline], ['comparison', state.comparison],
       ['transfer_baseline', state.transfer?.baseline], ['transfer_comparison', state.transfer?.comparison],
@@ -863,12 +887,14 @@
           if (renders.get(tracePane) === sequence) {
             status.textContent = error.message;
             tracePane.replaceChildren();
+            copyRun.disabled = true;
           }
           return;
         }
       }
       if (renders.get(tracePane) !== sequence) return;
       renderTrace(tracePane, traces.get(key), runLabels[key]);
+      copyRun.disabled = false;
     };
     for (const [key, run] of sources) {
       const control = button(runLabels[key], () => update(key, control));
@@ -876,7 +902,7 @@
       control.setAttribute('aria-pressed', 'false');
       buttons.append(control);
     }
-    runsPanel.append(buttons, status, tracePane);
+    runsPanel.append(buttons, copyRun, status, tracePane);
     const index = Math.max(0, sources.findIndex(([key]) => key === activeRun));
     update(sources[index][0], buttons.children[index]);
     return runsPanel;
@@ -895,12 +921,14 @@
     send.type = 'submit';
     const reply = el('p');
     reply.setAttribute('role', 'status');
-    form.append(field('围绕当前步骤提问', question), send, reply);
+    form.append(field('围绕当前课程步骤提问', question),
+      el('p', '指导页导师依据已保存的课程状态和实验记录作答；若要追问某个实时轨迹，请在原理讲解页运行模型。', 'applied-muted'),
+      send, reply);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!question.value.trim() || send.disabled) return;
       send.disabled = true;
-      reply.textContent = '正在读取当前步骤…';
+      reply.textContent = '正在读取当前课程状态…';
       try {
         const result = await request(api + '/coach', {question: question.value.trim()});
         reply.textContent = (result.source === 'model' ? '实验导师 · ' : '步骤提示 · ') + result.feedback;
@@ -918,11 +946,11 @@
   function renderReport() {
     const report = section('实验报告');
     const items = [
-      ['运行前预测', state.prediction],
-      ['基线证据', model === 'text-classifier' ? number(state.evidence.baseline_value) : state.evidence.baseline_value],
-      ['对照证据', model === 'text-classifier' ? number(state.evidence.comparison_value) : state.evidence.comparison_value],
-      ['我的解释', state.explanation], ['复验预测', state.transfer_prediction],
-      ['复验记录', state.report], ['结论的适用范围', state.limitations],
+      ['运行前预测', state.prediction || '—'],
+      ['基线证据', model === 'text-classifier' ? number(state.evidence?.baseline_value) : state.evidence?.baseline_value || '—'],
+      ['对照证据', model === 'text-classifier' ? number(state.evidence?.comparison_value) : state.evidence?.comparison_value || '—'],
+      ['我的解释', state.explanation || '—'], ['复验预测', state.transfer_prediction || '—'],
+      ['复验记录', state.report || '—'], ['结论的适用范围', state.limitations || '—'],
     ];
     report.append(cards(items), link('查看实验档案', '/portfolio.html'));
     return report;
@@ -1069,13 +1097,19 @@
     app.replaceChildren(el('h1', '找不到该实验'), link('返回课程实验', '/experiments.html'));
     return;
   }
-  request(api).then(data => {
+  function loadPage() {
+    app.replaceChildren(el('p', '正在载入实验…', 'applied-loading'));
+    request(api).then(data => {
     state = data;
     if (guide) renderGuide();
     else renderExplanation();
-  }).catch(error => {
-    app.replaceChildren(el('h1', '实验暂时无法载入'), el('p', error.message), link('返回课程实验', '/experiments.html'));
-  });
+    }).catch(error => {
+      const retry = button('重新加载', loadPage, 'applied-button is-primary');
+      app.replaceChildren(el('h1', '实验暂时无法载入'), el('p', error.message), retry,
+        link('返回课程实验', '/experiments.html'));
+    });
+  }
+  loadPage();
   window.addEventListener('hashchange', () => {
     if (guide && state) renderGuide();
   });
