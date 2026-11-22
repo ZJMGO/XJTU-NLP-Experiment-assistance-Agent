@@ -188,6 +188,30 @@
     for (const node of form.querySelectorAll('button, input, textarea, select')) node.disabled = value;
   }
 
+  async function copyText(value) {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+    const fallback = el('textarea');
+    fallback.value = value;
+    fallback.setAttribute('readonly', '');
+    fallback.style.position = 'fixed';
+    fallback.style.opacity = '0';
+    document.body.append(fallback);
+    fallback.select();
+    const copied = document.execCommand('copy');
+    fallback.remove();
+    if (!copied) throw new Error('当前浏览器不支持复制，请手动选择证据。');
+  }
+
+  function traceClipboardText(trace, index, label) {
+    const step = trace.steps?.[index];
+    const detail = step ? JSON.stringify(step, null, 2) : '当前运行没有逐步轨迹。';
+    return [metadata.name, `输入：${trace.text}`, `步骤：${label || index + 1}`, detail,
+      trace.scope ? `数据范围：${trace.scope}` : ''].filter(Boolean).join('\n');
+  }
+
   function renderTrace(target, trace, label, preferredIndex = 0, onSelect = () => {}) {
     const labels = chart.steps(trace);
     let index = Math.max(0, Math.min(preferredIndex, labels.length - 1));
@@ -542,7 +566,25 @@
     const visualTitle = el('div');
     visualTitle.append(el('span', 'REAL-TIME TRACE', 'applied-workbench-kicker'),
       el('h2', '本次运行的结构与证据'), el('p', '模型输出会在这里展开；选择步骤可联动下面课程中的观测任务。', 'applied-muted'));
-    visualToolbar.append(visualTitle);
+    const visualToolbarActions = el('div', null, 'applied-visual-toolbar-actions');
+    const copyEvidence = button('复制当前证据', async () => {
+      if (!outcome._trace) return;
+      copyEvidence.disabled = true;
+      try {
+        await copyText(traceClipboardText(outcome._trace, outcome._stepIndex || 0,
+          outcome._stepLabels?.[outcome._stepIndex || 0]));
+        copyStatus.textContent = '已复制当前步骤证据';
+      } catch (error) {
+        copyStatus.textContent = error.message;
+      } finally {
+        copyEvidence.disabled = false;
+      }
+    }, 'applied-button');
+    copyEvidence.disabled = true;
+    const copyStatus = el('span', '', 'applied-copy-status');
+    copyStatus.setAttribute('role', 'status');
+    visualToolbarActions.append(copyEvidence, copyStatus);
+    visualToolbar.append(visualTitle, visualToolbarActions);
     const outcome = el('div', null, 'applied-trace-slot');
     outcome.setAttribute('aria-live', 'polite');
     outcome.setAttribute('aria-atomic', 'false');
@@ -582,6 +624,7 @@
       }
       previous.disabled = index <= 0;
       next.disabled = index >= labels.length - 1;
+      copyEvidence.disabled = false;
       updateLessonFacts(trace, index);
     }
 
@@ -596,6 +639,8 @@
       stepTotal.textContent = ' / ' + String(defaultSteps.length).padStart(2, '0');
       previous.disabled = true;
       next.disabled = true;
+      copyEvidence.disabled = true;
+      copyStatus.textContent = '';
       renderStepList();
       updateLessonFacts();
     }

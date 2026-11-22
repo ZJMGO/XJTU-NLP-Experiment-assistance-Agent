@@ -41,7 +41,11 @@ html[data-theme="dark"] .applied-error { color: #ffc4d2; }
   cursor: pointer;
 }
 .applied-link { margin: 4px 0; }
-.applied-button.is-primary { background: #7559c5; border-color: #7559c5; color: #fff; }
+.applied-button.is-primary {
+  background: var(--visual-accent);
+  border-color: var(--visual-accent);
+  color: var(--visual-canvas);
+}
 .applied-button:hover:not(:disabled), .applied-link:hover, .applied-chart-cell:hover {
   border-color: var(--visual-accent);
 }
@@ -234,6 +238,8 @@ html[data-theme="dark"] .applied-error { color: #ffc4d2; }
 .applied-workbench-sidebar .applied-workbench-note { margin-top: auto; padding: 10px; border-left: 3px solid #a68ae8; border-radius: 4px; background: #26314a; color: #d5ddef; font-size: .72rem; }
 .applied-visual-panel { min-width: 0; padding: 0 20px 20px; border: 1px solid var(--visual-line); border-radius: var(--visual-radius); background: var(--visual-surface); }
 .applied-visual-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 85px; margin: 0 -20px 12px; padding: 13px 20px; border-bottom: 1px solid var(--visual-line); }
+.applied-visual-toolbar-actions { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 8px; }
+.applied-copy-status { min-width: 8em; color: var(--visual-muted); font-size: .76rem; }
 .applied-visual-toolbar h2 { margin: 4px 0 2px; font-size: 1.08rem; }
 .applied-visual-toolbar p { margin: 0; font-size: .79rem; }
 .applied-visual-toolbar .applied-workbench-kicker { color: var(--visual-accent); }
@@ -343,6 +349,8 @@ html[data-theme="dark"] .applied-empty-state { background: radial-gradient(#4051
   .applied-workbench-sidebar { padding: 16px; }
   .applied-visual-panel { padding: 0 12px 12px; }
   .applied-visual-toolbar { margin-inline: -12px; padding-inline: 13px; }
+  .applied-visual-toolbar-actions { align-items: end; }
+  .applied-copy-status { width: 100%; min-width: 0; text-align: right; }
   .applied-empty-state { min-height: 300px; }
   .applied-guide-resource { margin-top: 12px; }
 }
