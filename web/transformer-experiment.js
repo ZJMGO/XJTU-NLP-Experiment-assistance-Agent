@@ -80,22 +80,49 @@
     default:return `<section class="task report"><h3>学生自己的记录</h3><p><b>原句预测：</b>${safe(state.prediction)}</p><p><b>注意力变化解释：</b>${safe(state.explanation?.attention)}</p><p><b>分类变化解释：</b>${safe(state.explanation?.prediction)}</p><p><b>结论边界：</b>${safe(state.explanation?.limit)}</p><p><b>迁移预测：</b>${safe(state.transfer_prediction)}</p>${state.boundary_prediction?`<p><b>负对照预测：</b>${safe(state.boundary_prediction)}</p>`:''}<p><b>实验结论：</b>${safe(state.reflection)}</p><h3>下一次实验计划</h3><p><b>问题：</b>${safe(state.next_test?.question)}</p><p><b>唯一改动：</b>${safe(state.next_test?.change)}</p><p><b>固定条件：</b>${safe(state.next_test?.controls)}</p><p><b>评价量：</b>${safe(state.next_test?.measure)}</p><p class="note">${state.boundary?'上方三组':'上方两组'}数字由程序生成；本区文字由学生写下。${state.boundary?'':'这是旧版实验记录，重新开始本节可补做无 PAD 负对照。'}完成流程不代表解释已通过科学性评审。</p></section>`;
   }}
   function render(){if(!state)return;const s=state.stage;
-    $('path').innerHTML=names.map((n,i)=>`<li class="${i<s?'done':i===s?'active':''}">${i===9?'完成':String(i+1).padStart(2,'0')} · ${n}</li>`).join('');
+    $('path').innerHTML=names.map((n,i)=>`<li ${i===s?'aria-current="step"':''} class="${i<s?'done':i===s?'active':''}">${i===9?'完成':String(i+1).padStart(2,'0')} · ${n}</li>`).join('');
     $('step-count').textContent=s===9?'实验报告':`第 ${s+1} / 9 步`;$('step-title').textContent=names[s];$('step-why').textContent=why[s];
-    $('controls').innerHTML=formFor(s);
+    $('controls').innerHTML=formFor(s);window.NLPLearning.bindDrafts('transformer',document.querySelector('.workspace'),s,$('controls').querySelector('form')?.dataset.action||'report');
     $('evidence').innerHTML=(s>=2?runView(state.main,'原句证据'):'')+(s>=7?runView(state.transfer,'第二句证据'):'')+(s>=8?runView(state.boundary,'无 PAD 负对照'):'');
     $('hint').hidden=s===9;$('hint-text').textContent=hintText(s,state.hints?.[s]||0);
     $('status').textContent='';
   }
-  async function request(url,payload){const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw Error(data.error||'操作失败');return data;}
-  async function load(){const response=await fetch('/api/lesson/transformer');if(!response.ok)throw Error('请先登录后再进入课程实验');state=await response.json();render();}
-  $('controls').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;busy=true;const form=event.target;const payload={action:form.dataset.action};new FormData(form).forEach((value,key)=>{payload[key]=value});
+  async function request(path,data){return window.NLPLearning.requestJSON(path,data)}
+  async function load(){state=await request('/api/lesson/transformer');render();}
+  function loadPage(){load().catch(error=>window.NLPLearning.loadError($('controls'),error,loadPage));}
+  async function perform(payload, after){
+    if(busy)return;busy=true;
+    const workspace=document.querySelector('.workspace');
+    window.NLPLearning.busy(workspace,true,$('status'));
+    try{
+      state=await request('/api/lesson/transformer',payload);
+      if(payload.action==='reset')window.NLPLearning.clearCourse('transformer');
+      if(after)after();else{render();window.NLPLearning.focusHeading(workspace);}
+    }catch(error){window.NLPLearning.requestError($('status'),error,loadPage);}
+    finally{busy=false;window.NLPLearning.busy(workspace,false);}
+  }
+  $('controls').addEventListener('submit',async event=>{
+    event.preventDefault();if(busy)return;
+    const payload={action:event.target.dataset.action};
+    new FormData(event.target).forEach((value,key)=>{payload[key]=value});
     for(const key of ['valid_count','first_pad','pad_count','transfer_first_pad','boundary_valid_count','boundary_top_key'])if(key in payload)payload[key]=Number(payload[key]);
     for(const key of ['masked_mass','unmasked_mass','probability_delta','transfer_unmasked_mass','transfer_probability_delta','boundary_max_delta'])if(key in payload)payload[key]=Number(payload[key]);
     for(const key of ['label_changed','transfer_label_changed','boundary_label_changed'])if(key in payload)payload[key]=payload[key]==='true';
-    try{state=await request('/api/lesson/transformer',payload);render();}catch(error){$('status').textContent=error.message;}finally{busy=false;}});
-  $('hint').addEventListener('click',async()=>{try{state=await request('/api/lesson/transformer',{action:'hint'});$('hint-text').textContent=hintText(state.stage,state.hints?.[state.stage]||0);}catch(error){$('status').textContent=error.message;}});
-  $('reset').addEventListener('click',async()=>{if(!confirm('重新开始将覆盖本节已保存的进度与报告，确定继续？'))return;try{state=await request('/api/lesson/transformer',{action:'reset'});render();}catch(error){$('status').textContent=error.message;}});
-  $('ask').addEventListener('click',async()=>{const question=$('question').value.trim();const draft={};const form=$('controls').querySelector('form');if(form)new FormData(form).forEach((value,key)=>{if(typeof value==='string'&&value.trim())draft[key]=value.trim()});if(!question&&!Object.values(draft).some(Boolean)){$('feedback').textContent='请先写下具体问题或解释草稿。';return;}$('ask').disabled=true;try{const result=await request('/api/lesson/transformer/coach',{question,...draft});$('feedback').textContent=result.feedback+(result.status?`\n${result.status}`:'');}catch(error){$('feedback').textContent=error.message;}finally{$('ask').disabled=false;}});
-  load().catch(error=>{$('step-title').textContent='暂时无法读取实验';$('step-why').textContent=error.message;});
+    await perform(payload);
+  });
+  $('hint').addEventListener('click',()=>perform({action:'hint'},()=>{$('hint-text').textContent=hintText(state.stage,state.hints?.[state.stage]||0);$('status').textContent='线索已更新，文字草稿已保留。';}));
+  $('reset').addEventListener('click',()=>{if(!busy&&confirm('重新开始将覆盖本节已保存的进度与报告，确定继续？'))perform({action:'reset'});});
+  $('ask').addEventListener('click',async()=>{
+    if(busy)return;
+    const payload={question:$('question').value.trim()};
+    const form=$('controls').querySelector('form');
+    if(form)new FormData(form).forEach((value,key)=>{if(typeof value==='string'&&value.trim())payload[key]=value.trim()});
+    if(!payload.question&&!Object.entries(payload).some(([key,value])=>key!=='question'&&value)){$('feedback').textContent='请先写下具体疑问或解释草稿。';return;}
+    busy=true;window.NLPLearning.busy(document.querySelector('.workspace'),true);
+    $('feedback').textContent='正在依据本次实验记录查找线索…';
+    try{const answer=await request('/api/lesson/transformer/coach',payload);$('feedback').textContent=answer.feedback+(answer.status?`\n${answer.status}`:'');}
+    catch(error){$('feedback').textContent=error.message;}
+    finally{busy=false;window.NLPLearning.busy(document.querySelector('.workspace'),false);}
+  });
+  loadPage();
 })();

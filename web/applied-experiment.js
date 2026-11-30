@@ -80,16 +80,7 @@
     return list;
   }
 
-  async function request(url, body) {
-    const response = await fetch(url, body === undefined ? {} : {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || '请求未完成，请稍后重试。');
-    return data;
-  }
+  async function request(url, body) { return window.NLPLearning.requestJSON(url, body); }
 
   const intro = {
     hmm: ['从发射到回溯', '已知词性时，用发射概率衡量出现某个词的可能性。相邻词性由转移概率连接。Viterbi 为每个当前位置和候选词性保留一条最佳前缀，最后再用回溯指针恢复全句路径。', '先比较两条词性路径，再点击有分歧的词，读该候选的前驱与累计对数分数。'],
@@ -146,7 +137,7 @@
       {id:'factorization', code:'AUTOREGRESSIVE MODEL', title:'生成过程为什么按顺序展开？', body:'自回归语言模型把序列联合概率分解为每个位置在左侧上下文条件下的概率。训练时，目标是让当前位置预测下一个词元；生成时则从已有上下文开始，每一步选出一个新词元并追加到上下文，再进行下一步预测。', formula:'P(x₁:T) = ∏ₜ₌₁ᵀ P(xₜ | x₁:t−1)', tone:'purple', facts:[['输入长度','context_length'],['生成长度','generated_length']], observe:'选择任一生成步，核对本步上下文和被选中的下一个字符。', step:0},
       {id:'causal', code:'CAUSAL SELF-ATTENTION', title:'因果遮罩如何禁止读取未来？', body:'每个位置形成查询 Q、键 K、值 V。缩放点积得到查询与键的匹配分数；因果遮罩把 j>i 的未来键分数设为负无穷，因此 softmax 后权重为零。每行只能分配概率给当前位置及左侧位置。', formula:'Attention(Q,K,V)=softmax(QKᵀ/√dₖ + M)V\nMᵢⱼ=0 (j≤i), −∞ (j>i)', tone:'blue', facts:[['可见键数','visible_keys'],['未来遮挡数','masked_keys']], observe:'查看因果注意力矩阵，确认对角线上方的未来位置全部被遮住。', step:0},
       {id:'logits', code:'NEXT-TOKEN SCORES', title:'隐藏状态如何给出下一个字符？', body:'注意力输出经过残差、归一化和前馈变换，最终隐藏状态映射到词表中的一组 logits。logit 是未归一化分数；softmax 后才得到概率。页面提供位置级 Q/K/V 和中间向量，可用于追踪分数来源，但参数为固定教学构造，没有通过语料训练。', formula:'logitsₜ = W_out hₜ + b_out\np(xₜ₊₁|x₁:ₜ) = softmax(logitsₜ)', tone:'mint', facts:[['词表大小','vocabulary'],['当前隐藏位置','last_position']], observe:'展开位置级向量，并对照候选字符的原始 Logit 与概率。', step:0},
-      {id:'sampling', code:'DECODING', title:'温度和 Top-k 如何改变采样？', body:'温度缩放 logits 后再做 softmax：较低温度会放大相对差异，较高温度会让分布更平。Top-k 则只保留分数最高的 k 个候选并重新归一化。采样随机数决定本次选中项；固定种子与配置便于复现同一教学运行。', formula:'pₜ = softmax(logitsₜ / τ)\npₜ^(k) = Normalize(TopK(pₜ,k))', tone:'purple', facts:[['温度','temperature'],['Top-k','top_k'],['选中字元','selected_token']], observe:'对照 Top-k 候选、概率、随机抽样值和实际选中的字符。', step:'last'},
+      {id:'sampling', code:'DECODING', title:'温度和 Top‑k 如何改变采样？', body:'温度缩放 logits 后再做 softmax：较低温度会放大相对差异，较高温度会让分布更平。Top-k 则只保留分数最高的 k 个候选并重新归一化。采样随机数决定本次选中项；固定种子与配置便于复现同一教学运行。', formula:'pₜ = softmax(logitsₜ / τ)\npₜ^(k) = Normalize(TopK(pₜ,k))', tone:'purple', facts:[['温度','temperature'],['Top-k','top_k'],['选中字元','selected_token']], observe:'对照 Top-k 候选、概率、随机抽样值和实际选中的字符。', step:'last'},
       {id:'experiment', code:'EXPERIMENT', title:'分别检验遮罩与采样设置', body:'先固定随机种子和上下文，改变 Top-k 做对照，再复原设置只调整温度；每次记录候选分布和续写差异。因果遮罩约束的是信息可见范围，温度与 Top-k 改变的是输出选择过程。由于本模型未训练，实验只能说明实现机制，不能证明文本质量或语言能力。', formula:'控制：相同上下文、固定种子\n变量：一次改变温度或 Top-k\n观察：候选分布、所选字符、后续上下文', tone:'mint', facts:[['教学参数','training_status'],['本次生成','generated_text']], observe:'进入实验指导，把对照和复验分开设计，并在报告中明确模型未训练。', step:0},
     ],
     pcfg: [
@@ -1041,6 +1032,7 @@
       const fields = new Map();
       for (const [key, label, max, multiline] of fieldSets[stage] || []) {
         const input = el(multiline ? 'textarea' : 'input');
+        input.name = key;
         input.required = true;
         input.maxLength = max;
         if (multiline) input.rows = 3;
@@ -1121,6 +1113,7 @@
     const layout = el('div', null, 'applied-guide-layout');
     layout.append(route, workspace);
     app.replaceChildren(top, renderViewTabs(view), layout);
+    window.NLPLearning.bindDrafts(model, current, stage);
     if (focus) heading.focus({preventScroll: true});
     else if (focusViewTab) app.querySelector('.applied-view-tab.is-active')?.focus({preventScroll: true});
   }

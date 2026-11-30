@@ -1,6 +1,15 @@
 /* Shared visual shell for the generated brand mark and model detail pages. */
 /* Layout and reading tokens are shared; diagram colours remain model-specific. */
 :root {
+  --learning-canvas: #f7f9fc;
+  --learning-surface: #fff;
+  --learning-soft: #f2f5fa;
+  --learning-line: #dfe6f0;
+  --learning-ink: #25344d;
+  --learning-muted: #61738c;
+  --learning-accent: #287e75;
+  --learning-accent-soft: #e8f4f1;
+  --learning-on-accent: #fff;
   --visual-page-width: 1600px;
   --visual-gutter: 28px;
   --visual-header-offset: calc(var(--visual-header-height, 112px) + 16px);
@@ -15,6 +24,15 @@
   --visual-radius: 14px;
 }
 html[data-theme="dark"] {
+  --learning-canvas: #101827;
+  --learning-surface: #182338;
+  --learning-soft: #202d46;
+  --learning-line: #30415f;
+  --learning-ink: #e7edf8;
+  --learning-muted: #b2c1d6;
+  --learning-accent: #6bc6b6;
+  --learning-accent-soft: #1d3b3a;
+  --learning-on-accent: #102b2a;
   --visual-canvas: #101827;
   --visual-surface: #182338;
   --visual-soft: #202d46;
@@ -263,8 +281,7 @@ html[data-theme] :is(.rnn-input .rnn-secondary, .bpe-input .bpe-secondary, .ngra
   outline: 2px solid #a58cdd;
   outline-offset: 3px;
 }
-html[data-theme] :is(#rnn-run, #lstm-run, #gru-run, #bpe-run, #ngram-run, #w2v-run, #em-run, #bert-run, .sequence-probe-actions button,
-  .bpe-experiment-controls button, .ngram-experiment-controls button, .w2v-experiment-controls button, .em-experiment-controls button) {
+html[data-theme] :is(#rnn-run, #lstm-run, #gru-run, #bpe-run, #ngram-run, #w2v-run, #em-run, #bert-run) {
   min-height: 38px;
   padding: 9px 14px;
   border: 1px solid #7559c5;
@@ -788,6 +805,13 @@ html[data-theme] .shared-navigation .session-control :is(span, small) {
   text-overflow: clip;
   overflow-wrap: anywhere;
 }
+.model-menu-toggle { display: none; }
+.skip-to-content { position: fixed; top: 8px; left: 12px; z-index: 10000; padding: 10px 16px; border: 1px solid var(--learning-line); border-radius: 8px; background: var(--learning-surface); color: var(--learning-accent); transform: translateY(-160%); }
+.skip-to-content:focus { transform: translateY(0); }
+main[tabindex="-1"] { scroll-margin-top: var(--visual-header-offset); }
+.learning-status { margin-block: 8px; color: var(--learning-muted); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.learning-status button { margin-left: 8px; color: var(--learning-accent); background: var(--learning-accent-soft); border: 1px solid var(--learning-line); border-radius: 6px; padding: 5px 10px; font: inherit; }
+#learning-storage-warning { max-width: 1320px; margin: 16px auto; padding: 12px 20px; border: 1px solid var(--learning-line); border-left: 4px solid var(--learning-accent); border-radius: 8px; background: var(--learning-accent-soft); color: var(--learning-ink); }
 
 @media (max-width: 1100px) {
   html[data-theme] header.model-topbar.shared-navigation {
@@ -814,19 +838,42 @@ html[data-theme] .shared-navigation .session-control :is(span, small) {
 }
 @media (max-width: 640px) {
   html[data-theme] header.model-topbar.shared-navigation {
-    grid-template-columns: minmax(0, 1fr) minmax(100px, 150px);
-    gap: 8px 10px;
-    padding: 10px var(--visual-gutter);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand menu" "picker picker" "nav nav";
+    gap: 6px 10px;
+    padding: 8px var(--visual-gutter);
   }
+  html[data-theme] .shared-navigation .model-menu-toggle { grid-area: menu; display: block; min-height: 36px; padding: 6px 10px; border: 1px solid var(--visual-line); border-radius: 7px; background: var(--visual-soft); color: var(--visual-ink); font-size: 12px; }
+  html[data-theme] .shared-navigation .model-topbar-brand small { font-size: 10px; }
   html[data-theme] header.model-topbar.shared-navigation > .course-picker { max-width: none; }
+  html[data-theme] .shared-navigation .course-picker-toggle { min-height: 32px; padding: 6px 10px; }
   html[data-theme] header.model-topbar.shared-navigation > .model-topbar-actions {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "global" "versions" "tools";
+    grid-template-areas: "versions";
     gap: 6px;
-    padding-top: 8px;
+    padding-top: 6px;
   }
+  html[data-theme] .shared-navigation:not(.is-menu-open) :is(.model-global-links, .model-header-tools),
+  html[data-theme] header.shared-navigation:not(.is-menu-open) > .session-control { display: none; }
+  html[data-theme] .shared-navigation .model-page-links { padding: 0; border: 0; }
+  html[data-theme] header.model-topbar.shared-navigation.is-menu-open > .model-topbar-actions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "versions" "global" "tools";
+  }
+  html[data-theme] header.model-topbar.shared-navigation > .model-topbar-actions > :is(.model-page-links, .model-global-links, .model-header-tools) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-theme] header.model-topbar.shared-navigation:not(.is-menu-open) > .model-topbar-actions > :is(.model-global-links, .model-header-tools) { display: none; }
+  html[data-theme] header.shared-navigation.is-menu-open { grid-template-areas: "brand menu" "picker picker" "nav nav" "session session"; }
+  html[data-theme] header.shared-navigation.is-menu-open > .session-control { justify-self: start; }
   html[data-theme] .shared-navigation .model-header-tools { justify-content: flex-start; }
   html[data-theme] .shared-navigation .model-topbar-actions :is(a, .model-nav-current) { padding: 6px 8px; }
+  html[data-theme] .shared-navigation[data-page-role="catalog"]:not(.is-menu-open) > .model-topbar-actions { display: none; }
 }
 html[data-theme] :is(.home-page > .page, .rnn-main, .bpe-main, .ngram-main, .w2v-main, .em-main, .bert-main, .models-main,
   .agent-shell, .agent-grid, .agent-chat, .agent-evidence, .rnn-visual, .bpe-visual, .ngram-visual, .w2v-sample-view, .em-visual, .bert-panel) {

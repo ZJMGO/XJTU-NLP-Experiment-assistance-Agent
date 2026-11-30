@@ -1,17 +1,23 @@
 """Guided, account-scoped Word2Vec window experiment."""
 from __future__ import annotations
 
-import json
 from collections import Counter
 from pathlib import Path
 
 from .word2vec import MIN_COUNT, _make_examples, load_training_sentences, trace_word2vec
+from .state_store import lesson_validator, load_lesson_state, save_lesson_state
 
 WINDOWS = (1, 2, 3)
 EPOCHS = 4
 LEARNING_RATE = 0.1
 STAGES = ("运行前预测", "运行基线", "核对训练目标", "运行窗口对照", "引用样本证据",
           "解释与边界", "迁移预测", "迁移运行", "写实验记录", "已完成")
+STATE_VALIDATOR = lesson_validator(STAGES, {
+    0: {"preview": dict}, 1: {"prediction": str}, 2: {"baseline": dict},
+    3: {"baseline_evidence": dict}, 4: {"comparison": dict},
+    5: {"comparison_evidence": dict}, 6: {"explanation": dict},
+    7: {"transfer_prediction": str}, 8: {"transfer": dict},
+}, {"reflection": str})
 
 
 def _path(root: Path, user_id: str) -> Path:
@@ -38,18 +44,13 @@ def _preview() -> dict:
 
 
 def load_word2vec_lesson(root: Path, user_id: str) -> dict:
-    path = _path(root, user_id)
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
-    return {"stage": 0, "stage_name": STAGES[0], "version": 1, "preview": _preview()}
+    return load_lesson_state(_path(root, user_id), STAGES,
+                             lambda: {"stage": 0, "stage_name": STAGES[0], "version": 1,
+                                      "preview": _preview()}, STATE_VALIDATOR)
 
 
 def _save(root: Path, user_id: str, state: dict) -> dict:
-    path = _path(root, user_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    state["stage_name"] = STAGES[state["stage"]]
-    path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    return state
+    return save_lesson_state(_path(root, user_id), state, STAGES, STATE_VALIDATOR)
 
 
 def _text(value: object, label: str, minimum: int = 8, maximum: int = 500) -> str:

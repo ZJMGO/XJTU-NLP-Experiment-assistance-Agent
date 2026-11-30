@@ -1,5 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
+  const journalStorage = window.NLPLearning.storage('embedding-reflections');
   const state = {trace:null, index:0, timer:null, compare:null, lesson:'lookup', session:null,
     agentEvidence:null, agentHypothesis:'', agentConfigured:false, agentRequest:0, agentBusy:false, runTicket:0, compareTicket:0};
   const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -426,7 +427,7 @@
     }
     const entries = journalEntries();
     entries.push({time:new Date().toLocaleString('zh-CN'), topic:state.lesson, text:state.trace.text, hypothesis:state.agentHypothesis, evidence:state.agentEvidence.evidence, reflection:explanation});
-    try { localStorage.setItem('yuzheng-embedding-reflections', JSON.stringify(entries.slice(-8))); renderJournal(); $('em-agent-journal-result').textContent = '预测、数值证据与解释已保存在本机浏览器。'; }
+    try { if (!journalStorage.set(entries.slice(-8))) throw new Error('storage unavailable'); renderJournal(); $('em-agent-journal-result').textContent = '预测、数值证据与解释已保存在本机，仅当前账号可见。'; }
     catch { $('em-agent-journal-result').textContent = '浏览器存储不可用，请复制预测和解释自行保留。'; }
     if (state.agentConfigured) {
       sendAgent(`实验主题：${state.lesson}。我的预测：${state.agentHypothesis}\n观察后的解释：${explanation}\n请指出一项最需要核查的地方，并给出提示，不要替我写完整结论。`);
@@ -444,12 +445,12 @@
     document.getElementById(button.dataset.emJump)?.scrollIntoView({behavior:'smooth', block:'start'});
   }));
   window.addEventListener('beforeunload', stop);
-  function journalEntries() { try { const entries=JSON.parse(localStorage.getItem('yuzheng-embedding-reflections') || '[]'); return Array.isArray(entries) ? entries : []; } catch { return []; } }
+  function journalEntries() { const entries=journalStorage.get([]); return Array.isArray(entries) ? entries : []; }
   function renderJournal() {
     const entries=journalEntries();
     $('em-agent-saved').innerHTML=entries.length ? `<details><summary>已保存反思 · ${entries.length}</summary><div class="em-saved-list">${entries.slice().reverse().map(entry => `<article><small>${esc(entry.time)} · ${esc(entry.topic)} · ${esc(entry.text)}</small><p><b>预测</b> ${esc(entry.hypothesis)}</p><p><b>词元证据</b> ${esc(entry.evidence?.token)} · ID ${esc(entry.evidence?.token_id)} · 位置 ${esc(entry.evidence?.position)}</p><p><b>反思</b> ${esc(entry.reflection)}</p></article>`).join('')}</div></details>` : '';
   }
-  renderJournal();
+  window.NLPLearning.ready.then(renderJournal);
   selectAgentLesson('lookup');
   loadAgentStatus();
   run();

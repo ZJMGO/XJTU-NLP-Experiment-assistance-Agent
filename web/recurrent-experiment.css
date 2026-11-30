@@ -29,4 +29,12 @@ html[data-theme="dark"] .rec-trace-row{border-color:#3c4d64;color:#c9d8e4}
 html[data-theme="dark"] .rec-trace-row.changed{color:#ffc9a7}
 html[data-theme="dark"] .rec-trace-track{background:#34445b}
 html[data-theme="dark"] .rec-trace-card h3,html[data-theme="dark"] .rec-trace-extra b{color:#d8e8f4}
+
+/* Keep shared course controls on the teal experiment palette; recurrent traces retain their state colours. */
+.recurrent-course .experiment-heading{background:linear-gradient(115deg,#eef8f5,#fff 72%);border-color:#dce9e8}
+.recurrent-course .experiment-heading>span,.recurrent-course .panel-kicker{color:#287e75}
+.recurrent-course .experiment-primary{background:linear-gradient(125deg,#247f75,#196b72)}
+.recurrent-course .experiment-primary:hover{background:#196b72}
+.recurrent-course .bpe-course-task input:focus{outline-color:#8dcac3}
+html[data-theme="dark"] .recurrent-course .experiment-heading{background:linear-gradient(115deg,#1a3b3a,#182338 72%);border-color:#345a62}
 @media(max-width:560px){.rec-trace-row{grid-template-columns:65px minmax(0,1fr) 57px;gap:5px}}

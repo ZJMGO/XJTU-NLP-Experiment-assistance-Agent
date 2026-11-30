@@ -13,7 +13,10 @@
   trigger.type = 'button'; trigger.className = 'agent-settings-trigger';
   trigger.textContent = 'AI 设置'; trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.setAttribute('aria-label', '打开 AI Provider 设置');
-  nav.insertBefore(trigger, nav.querySelector('[data-theme-toggle]') || null);
+  const themeToggle = nav.querySelector('[data-theme-toggle]');
+  const actionRow = themeToggle?.parentElement;
+  if (actionRow) actionRow.insertBefore(trigger, themeToggle);
+  else nav.append(trigger);
   const dialog = document.createElement('dialog');
   dialog.id = 'agent-settings-dialog'; dialog.className = 'agent-settings-dialog';
   dialog.innerHTML = `<form method="dialog" class="agent-settings-card" id="agent-settings-form"><header class="agent-settings-heading"><div><small>AI PROVIDER</small><h2>${brand.assistant} 设置</h2><p>可以使用课程服务，也可以临时携带自己的 OpenAI 兼容密钥。</p></div><button type="button" class="agent-settings-close" data-close aria-label="关闭">×</button></header><div class="agent-settings-status" id="agent-settings-status" role="status">正在读取当前模式…</div><label for="agent-settings-key">API key <span>只在本次提交中使用，不会写入浏览器</span></label><input id="agent-settings-key" type="password" autocomplete="new-password" spellcheck="false" maxlength="512" placeholder="sk-…"><label for="agent-settings-base">Base URL <span>兼容 /v1/chat/completions 的地址</span></label><input id="agent-settings-base" type="url" autocomplete="off" spellcheck="false" maxlength="300" placeholder="https://api.deepseek.com"><label for="agent-settings-model">模型名称</label><input id="agent-settings-model" type="text" autocomplete="off" spellcheck="false" maxlength="128" placeholder="deepseek-chat"><p class="agent-settings-hint">个人 key 不占用课程服务每日次数；清除后恢复课程服务限制。密钥仅保存在当前服务进程内。</p><p class="agent-settings-error" id="agent-settings-error" role="alert" hidden></p><footer><button type="button" class="agent-settings-clear">清除个人 key</button><button type="submit" class="agent-settings-save">保存并使用</button></footer></form>`;

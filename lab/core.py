@@ -8,6 +8,7 @@ from pathlib import Path
 
 import torch
 from torch import nn
+from .checkpoint_store import resolve_transformer_checkpoint
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "chinese_sentiment_2400.jsonl"
@@ -216,6 +217,7 @@ def check_mask_answer(expression: str) -> dict:
 
 
 def load_checkpoint(path: Path = CHECKPOINT) -> tuple[TinyTransformer, dict, list[dict]]:
+    path = resolve_transformer_checkpoint(path)
     if not path.exists():
         raise FileNotFoundError("缺少模型权重，请先运行 python -m lab.train")
     bundle = torch.load(path, map_location="cpu", weights_only=False)

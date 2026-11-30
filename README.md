@@ -18,21 +18,28 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 - RNN、LSTM、GRU 与 Transformer Encoder 的计算轨迹和实验对照。
 - BERT 遮盖词元预测，以及 CFG / CSG 示例文法推导。
 - HMM/Viterbi 序列标注、TF-IDF/朴素贝叶斯分类、因果解码和 PCFG/CKY 歧义解析。
-- N-gram、RNN 及四项新增实验的指导进度按账号保存；模型训练记录也与账号关联。通用自由工作台仅在当前浏览器保存文字草稿，完成后可下载含真实 trace 的 JSON 报告。
+- 正式课程实验的指导进度按账号保存；模型训练记录也与账号关联。通用自由工作台在当前浏览器按账号保存文字草稿，完成后可下载含真实 trace 的 JSON 报告。
 - 原理讲解页保留课程、训练与练习入口；实验导师对话默认使用服务端配置的大模型，也可在页面顶部的“AI 设置”中临时填写个人 OpenAI-compatible API key。
 
 这些实验使用不同词表、数据和目标，页面中的结果用于教学观察，不适合直接横向排名。CFG / CSG 页面是有界的形式文法教学示例，不是通用自然语言解析器。
 
 ## 快速启动
 
-环境：Windows、PowerShell 和 Python 3.12。CPU 可运行当前实验；BERT 首次使用时会下载预训练模型。
+环境：Windows、PowerShell 和 Python 3.12；当前课堂 CPU 环境使用 Python 3.12.14。下面的锁定文件记录已验证的直接及传递依赖；Node.js 22 用于前端回归测试。BERT 是可选推理环境，首次运行需要预训练权重。
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-.\.venv\Scripts\python.exe -m pip install -r requirements-bert.txt -r requirements-word2vec.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-core.lock.txt
 if (-not (Test-Path config.local.ps1)) { Copy-Item config.example.ps1 config.local.ps1 }
 ```
+
+需要 BERT 遮盖预测时，再安装同一环境快照中的可选依赖：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-bert.lock.txt
+```
+
+`requirements-bert.txt` 与 `requirements-word2vec.txt` 保留兼容版本范围，供依赖升级时参考；课堂部署和 CI 使用锁定文件。更换 Python、操作系统或依赖版本后应重新执行完整回归，不能把当前快照视为其他环境的验收结果。
 
 编辑 `config.local.ps1`，填写课程邀请码和逗号分隔的教师/管理员账号名；如果由本机服务提供 WhyLab 实验导师，再配置服务端 API Key。这些账号仍需通过邀请码注册，服务启动时会按 `NLP_ADMIN_USERNAMES` 或 `NLP_TEACHER_USERNAMES` 提升角色。之后启动服务并打开 <http://127.0.0.1:8000>：
 
@@ -40,13 +47,20 @@ if (-not (Test-Path config.local.ps1)) { Copy-Item config.example.ps1 config.loc
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
+启动脚本会核对 8000 端口的服务健康、进程 ID 和当前项目身份，确认成功后才报告可用。它不会停止其他项目的服务。旧版服务缺少 `/api/health` 时，需要先确认并停止旧项目进程，再执行一次启动；新版本可用 `-Restart` 更新，仍只使用 8000 端口。
+
 登录后可从任意模型页顶部打开“AI 设置”：填写个人 API key、Base URL 和模型名称即可使用任意 OpenAI-compatible 服务。个人 key 只提交给当前服务进程并保存在内存中，不写入浏览器、数据库或报告；使用个人 key 时不扣课程服务的每日次数。点击“清除个人 key”即可恢复服务端配置及其每日额度。教师看板当前为只读页面；它不会显示密码、会话令牌、服务端密钥或学生的 BYOK 密钥。正式公网部署前仍需 HTTPS 反向代理、登录限速、CSRF 防护、数据库备份和多进程会话存储。后端代码修改后可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart`。本地配置、账号数据和运行日志不会提交到 Git。
 
 ## 测试
 
+统一入口同时执行 Python 单元/接口测试、网页脚本语法检查和全部 Node 回归（含 Word2Vec 变体）。HTTP 测试串行复用 **8000**，不再创建随机监听端口；先停止当前项目服务，测试结束后用启动脚本恢复。若端口仍被占用，验证入口直接退出，不清理进程。
+
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -X utf8 scripts/check.py
+powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
+
+服务运行期间可只检查前端，避免占用端口：`python scripts/check.py --node-only`。只检查 Python 使用 `--python-only`，可用 `--pattern test_delivery.py` 选择测试文件；Node 不在 PATH 时通过 `NODE_BINARY` 或 `--node` 指定可执行文件。CI 在 Windows、Python 3.12 与 Node 22 中执行同一入口，不下载 BERT 权重；BERT 数值推理与明暗主题、窄屏布局仍需在准备好模型的环境中单独验收。
 
 ## 项目结构
 

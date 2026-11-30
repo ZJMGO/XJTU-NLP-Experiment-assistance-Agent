@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/main.css">
   <link rel="stylesheet" href="/session.css">
   <link rel="stylesheet" href="/theme.css?v=3">
-<link rel="stylesheet" href="/visual-shell.css?v=6">
+<link rel="stylesheet" href="/visual-shell.css?v=10">
   <script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=5"></script>
 </head>
@@ -99,8 +99,8 @@ $('check').onclick=async()=>{try{let r=await api('/api/check',{expression:$('ans
 $('train').onclick=async()=>{const epochs=+$('epochs').value,learning_rate=+$('lr').value,batch_size=+$('batch').value;$('train').disabled=true;$('status').textContent=`正在本地训练 ${epochs} 轮…`;try{let r=await api('/api/train',{epochs,learning_rate,batch_size});state.meta.history=r.history;state.meta.experiments=r.experiments;history(r.history);experimentTable(r.experiments);$('status').textContent='训练完成；可查看指标，或重新运行文本';state.trace=null;$('open-graph').disabled=true;window.explainerClear();state.node='training';flow();render()}catch(e){$('status').textContent=e.message}finally{$('train').disabled=false}};
 (async()=>{try{state.meta=await api('/api/meta');$('example').innerHTML=state.meta.examples.map((x,i)=>`<option value="${i}">${esc(x.title)}</option>`).join('');$('example').onchange=()=>{updateExamplePreview();$('open-graph').disabled=true};updateExamplePreview();history(state.meta.history);experimentTable(state.meta.experiments);flow();await run()}catch(e){$('status').textContent=e.message}})();
 </script>
-<script src="/session.js"></script>
+<script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=14"></script>
+  <script src="/model-navigation.js?v=15"></script>
 </body>
 </html>

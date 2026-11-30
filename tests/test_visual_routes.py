@@ -1,5 +1,6 @@
 """Keep visual-page resources and shared version navigation reachable over HTTP."""
 import re
+import json
 import tempfile
 import threading
 import unittest
@@ -94,6 +95,14 @@ class VisualNavigationRouteTest(unittest.TestCase):
         for resource, pages in sorted(resources.items()):
             with self.subTest(resource=resource, pages=pages):
                 self.assertGreater(len(self.request(resource, authenticated=False)), 0)
+
+    def test_health_identifies_the_service_without_login_or_private_paths(self):
+        health = json.loads(self.request('/api/health', authenticated=False))
+        self.assertEqual(health['service'], 'nlp-whylab')
+        self.assertEqual(health['status'], 'ok')
+        self.assertEqual(health['port'], self.server.server_port)
+        self.assertRegex(health['instance'], r'^[0-9a-f]{16}$')
+        self.assertNotIn(str(app.ROOT), json.dumps(health))
 
     def test_brand_and_webp_assets_use_expected_content_types(self):
         expected = {

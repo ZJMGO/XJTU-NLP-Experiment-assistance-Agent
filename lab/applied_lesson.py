@@ -4,18 +4,23 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import os
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 from .hmm import trace_hmm
 from .pcfg import DEFAULT_SENTENCE, trace_pcfg
 from .text_classifier import trace_text_classifier
+from .state_store import lesson_validator, load_lesson_state, save_lesson_state
 
 STAGES = (
     "运行前预测", "运行基线", "运行对照", "核对证据", "解释结果",
     "迁移前预测", "运行迁移对照", "记录结论", "已完成",
 )
+STATE_VALIDATOR = lesson_validator(STAGES, {
+    1: {"prediction": str}, 2: {"baseline": dict}, 3: {"comparison": dict},
+    4: {"evidence": dict}, 5: {"explanation": str},
+    6: {"transfer_prediction": str},
+    7: {"transfer.baseline": dict, "transfer.comparison": dict},
+}, {"report": str})
 
 LESSONS = {
     "hmm": {
@@ -112,25 +117,12 @@ def _path(root: Path, user_id: str, model: str) -> Path:
 
 
 def _read(root: Path, user_id: str, model: str) -> dict:
-    path = _path(root, user_id, model)
-    if not path.exists():
-        return {"version": 1, "stage": 0}
-    return json.loads(path.read_text(encoding="utf-8"))
+    return load_lesson_state(_path(root, user_id, model), STAGES,
+                             lambda: {"version": 1, "stage": 0}, STATE_VALIDATOR)
 
 
 def _save(root: Path, user_id: str, model: str, state: dict) -> None:
-    path = _path(root, user_id, model)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = None
-    try:
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
-                                prefix=f".{path.stem}-", suffix=".tmp", delete=False) as output:
-            temporary = Path(output.name)
-            json.dump(state, output, ensure_ascii=False)
-        os.replace(temporary, path)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
+    save_lesson_state(_path(root, user_id, model), state, STAGES, STATE_VALIDATOR)
 
 
 def _public(model: str, state: dict) -> dict:

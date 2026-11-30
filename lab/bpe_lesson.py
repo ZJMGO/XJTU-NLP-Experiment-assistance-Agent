@@ -1,10 +1,10 @@
 """Account-scoped, evidence-checked BPE course experiment."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from .bpe import trace_bpe
+from .state_store import lesson_validator, load_lesson_state, save_lesson_state
 
 FIRST_TEXT = "我买的，但是很好。"
 TRANSFER_TEXT = "外观好看但电池不耐用"
@@ -12,6 +12,12 @@ BASE_MERGES = 2
 COMPARE_MERGES = 6
 STAGES = ("运行前预测", "运行基线", "运行对照", "引用规则证据", "解释与局限",
           "迁移预测", "迁移运行", "实验记录", "已完成")
+STATE_VALIDATOR = lesson_validator(STAGES, {
+    1: {"prediction": str}, 2: {"text": str, "baseline": dict},
+    3: {"comparison": dict}, 4: {"evidence": dict}, 5: {"explanation": dict},
+    6: {"transfer.text": str, "transfer.prediction": str},
+    7: {"transfer.baseline": dict, "transfer.comparison": dict},
+}, {"reflection": str})
 
 
 def _path(root: Path, user_id: str) -> Path:
@@ -19,18 +25,12 @@ def _path(root: Path, user_id: str) -> Path:
 
 
 def load_bpe_lesson(root: Path, user_id: str) -> dict:
-    path = _path(root, user_id)
-    if not path.exists():
-        return {"stage": 0, "stage_name": STAGES[0], "version": 1}
-    return json.loads(path.read_text(encoding="utf-8"))
+    return load_lesson_state(_path(root, user_id), STAGES,
+                             lambda: {"stage": 0, "stage_name": STAGES[0], "version": 1}, STATE_VALIDATOR)
 
 
 def _save(root: Path, user_id: str, state: dict) -> dict:
-    path = _path(root, user_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    state["stage_name"] = STAGES[state["stage"]]
-    path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    return state
+    return save_lesson_state(_path(root, user_id), state, STAGES, STATE_VALIDATOR)
 
 
 def _text(value: object, label: str, minimum: int = 6, maximum: int = 500) -> str:

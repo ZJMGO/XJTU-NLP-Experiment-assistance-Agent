@@ -28,3 +28,10 @@ html[data-theme="dark"] .w2v-course .bpe-course-token.center,html[data-theme="da
 html[data-theme="dark"] .w2v-course .bpe-course-token.added{background:#205148;border-color:#478c75;color:#c9f1df}
 html[data-theme="dark"] .w2v-course .w2v-course-sample b,html[data-theme="dark"] .w2v-course .w2v-course-counts strong{color:#cbdaff}
 @media(max-width:640px){.w2v-course .w2v-course-sample,.w2v-course .w2v-course-counts{grid-template-columns:1fr}}
+
+/* Keep shared course controls on the teal experiment palette; token roles stay model-specific. */
+.w2v-course .experiment-heading{background:linear-gradient(115deg,#eef8f5,#fff 72%);border-color:#dce9e8}
+.w2v-course .experiment-heading>span,.w2v-course .panel-kicker{color:#287e75}
+.w2v-course .experiment-primary{background:linear-gradient(125deg,#247f75,#196b72)}
+.w2v-course .experiment-primary:hover{background:#196b72}
+html[data-theme="dark"] .w2v-course .experiment-heading{background:linear-gradient(115deg,#1a3b3a,#182338 72%);border-color:#345a62}

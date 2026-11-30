@@ -1,10 +1,20 @@
 (() => {
-  const target = document.querySelector('.home-links, .topbar, .model-picker, .guide-top, .models-topbar, .experiments-topbar, .portfolio-top');
-  if (!target) return;
-  fetch('/api/auth/me').then(response => {
+  const findTarget = () => document.querySelector('header.model-topbar, .rnn-topbar, .home-links, .topbar, .model-picker, .guide-top, .models-topbar, .experiments-topbar, .portfolio-top');
+  if (!findTarget() && document.readyState !== 'loading') return;
+  const account = window.NLPLearning?.ready || fetch('/api/auth/me').then(response => {
     if (!response.ok) throw Error('登录已失效');
     return response.json();
-  }).then(result => {
+  });
+  account.then(async result => {
+    if (!result?.user) throw Error('登录已失效');
+    if (!findTarget() && document.readyState === 'loading') await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+    // Navigation can replace the legacy children while authentication is pending.
+    // Select the current header after identity resolves, rather than a removed nav.
+    const target = findTarget();
+    if (!target) return;
+    const sharedHeader = target.closest('.model-topbar') || document.querySelector('header.model-topbar');
+    const container = sharedHeader || target;
+    if (container.querySelector('.session-control')) return;
     const control = document.createElement('div');
     control.className = 'session-control';
     if (result.user.role === 'admin' || result.user.role === 'teacher') {
@@ -31,11 +41,18 @@
     logout.textContent = '退出';
     logout.addEventListener('click', async () => {
       logout.disabled = true;
+      if (window.NLPLearning) window.NLPLearning.clearLocalAccount();
+      else try {
+        const prefix = `nlp-learning:${encodeURIComponent(result.user.id)}:`;
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const key = localStorage.key(i);
+          if (key && (key.startsWith(prefix) || key.startsWith('yuzheng-guided-report:') || key === 'yuzheng-embedding-reflections')) localStorage.removeItem(key);
+        }
+      } catch { /* Storage may be disabled. */ }
       try { await fetch('/api/auth/logout', {method:'POST'}); } finally { location.assign('/login.html') }
     });
     control.append(name, quota, logout);
-    const sharedHeader = target.closest('.model-topbar') || document.querySelector('.model-topbar');
-    (sharedHeader || target).appendChild(control);
+    container.appendChild(control);
   }).catch(() => location.assign('/login.html'));
   document.addEventListener('nlp-agent-used', () => {
     fetch('/api/auth/me').then(response=>response.json()).then(result=>{

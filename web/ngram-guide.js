@@ -1,4 +1,5 @@
 (() => {
+  const fetch = (...args) => window.NLPLearning.fetch(...args);
   const $ = id => document.getElementById(id);
   const names = ['运行前预测','运行基线','运行对照','引用两处证据','解释与局限','迁移预测','迁移运行','写实验记录','实验完成'];
   const goals = ['写下一条可检验的预期，并说明准备看什么数据。','运行无平滑模型，找出零频位置。','保持文本与阶数不变，只打开 Add-One。','定位一个未见组合和一个已见组合，用计数核算概率。','区分观察、解释和这次结果的适用范围。','为第二条文本重新写预测。','用相同对照检验预测是否成立。','整理自己的证据、解释与下一步问题。','回看并导出本次实验记录。'];
@@ -147,7 +148,7 @@
     $('guide-stage-goal').textContent = `本步目标：${goals[stage]}`;
     const [why, doNext, lookAt, done] = stageSupport[stage];
     $('guide-stage-support').innerHTML = `<b>这一步怎么做</b><dl><div><dt>为什么</dt><dd>${why}</dd></div><div><dt>现在做</dt><dd>${doNext}</dd></div><div><dt>看哪里</dt><dd>${lookAt}</dd></div><div><dt>何时继续</dt><dd>${done}</dd></div></dl><a href="#/preview">回实验预习 ↗</a><a href="/ngram.html#${conceptAnchors[stage]}">查看对应模型知识点 ↗</a>`;
-    $('guide-steps').innerHTML = names.slice(0, 8).map((name, i) => `<li class="${i < stage ? 'done' : i === stage ? 'active' : ''}">${name}</li>`).join('');
+    $('guide-steps').innerHTML = names.slice(0, 8).map((name, i) => `<li ${i === stage ? 'aria-current="step"' : ''} class="${i < stage ? 'done' : i === stage ? 'active' : ''}">${name}</li>`).join('');
     renderRail();
     $('guide-error').hidden = true;
     let html = '';
@@ -195,6 +196,7 @@
     }
     html += `<div class="guide-hint"><button type="button" id="guide-hint-button">卡住了？逐级查看提示</button><div id="guide-hint-list" class="guide-hint-list"></div></div>`;
     node.innerHTML = html;
+    window.NLPLearning.bindDrafts('ngram', node, stage);
     hintLevel = Math.min((hints[stage] || []).length, Number(state.hints?.[String(stage)] || 0));
     for (let level = 0; level < hintLevel; level++) addHint(stage, level);
     if (hintLevel >= (hints[stage] || []).length) $('guide-hint-button').disabled = true;
@@ -216,7 +218,7 @@
     node.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => submit(button.dataset.action)));
     node.querySelectorAll('[data-uncertain-target]').forEach(button => button.addEventListener('click', () => {
       const field = document.getElementById(button.dataset.uncertainTarget);
-      if (field) {field.value = '不确定'; field.focus();}
+      if (field) {field.value = '不确定'; field.dispatchEvent(new Event('input', {bubbles:true})); field.focus();}
     }));
     if (stage === 2 || stage === 3) {
       $('guide-token-strip').addEventListener('click', event => {
@@ -405,5 +407,5 @@
   $('guide-reset').addEventListener('click', () => { if (confirm('重新开始会清除本节已有记录。确定吗？')) submit('reset'); });
   fetch('/api/lesson/ngram').then(r => r.json().then(data => {if (!r.ok) throw new Error(data.error); return data;}))
     .then(data => {state = data; render(); publish();})
-    .catch(error => {$('guide-content').textContent = error.message;});
+    .catch(error => window.NLPLearning.loadError($('guide-content'), error, () => location.reload()));
 })();

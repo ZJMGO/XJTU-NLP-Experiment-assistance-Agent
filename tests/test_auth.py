@@ -81,6 +81,22 @@ class AccountHttpTest(unittest.TestCase):
                         with urlopen(request, timeout=10) as response:
                             return json.load(response)
 
+                    def identity(username):
+                        request = Request(base + "/api/auth/me", headers={"Cookie": f"nlp_session={tokens[username]}"})
+                        with urlopen(request, timeout=10) as response:
+                            return json.load(response)["user"]
+
+                    # Browser drafts depend on the real authenticated response,
+                    # not only on the internal store or a JavaScript fixture.
+                    identities = {name: identity(name) for name in ("alice", "bob")}
+                    for name, current in identities.items():
+                        self.assertEqual(set(current), {"id", "username", "role", "status"})
+                        self.assertEqual(current["id"], users[name]["id"])
+                        self.assertRegex(current["id"], r"^[0-9a-f]{32}$")
+                        self.assertEqual(current["username"], name)
+                        self.assertEqual(identity(name)["id"], current["id"])
+                    self.assertNotEqual(identities["alice"]["id"], identities["bob"]["id"])
+
                     original_b = meta("bob")["history"][-1]["macro_f1"]
                     meta("alice")
                     alice_path, _ = ensure_user_checkpoint(users["alice"]["id"], root / "users")
@@ -133,6 +149,10 @@ class AccountHttpTest(unittest.TestCase):
             train(epochs=1, learning_rate=0.002, checkpoint_path=checkpoint, experiments_path=records)
             first_run = records.parent / "runs" / "1.pt"
             previous_hash = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+            legacy_records = json.loads(records.read_text(encoding="utf-8"))
+            for record in legacy_records:
+                record.pop("checkpoint", None)  # Legacy manifests did not declare immutable files.
+            records.write_text(json.dumps(legacy_records), encoding="utf-8")
             first_run.unlink()  # Simulate a record created before per-run archives existed.
             train(epochs=1, learning_rate=0.005, checkpoint_path=checkpoint, experiments_path=records)
             second_run = records.parent / "runs" / "2.pt"

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from .checkpoint_store import resolve_transformer_checkpoint
 
 import torch
 
@@ -103,7 +104,7 @@ def trace_embedding_checkpoint(checkpoint: Path, text: str,
                                position_mode: str = "sequence",
                                fixed_position: int | None = None) -> dict:
     """Load and trace the account checkpoint while retaining its init metadata."""
-    path = Path(checkpoint)
+    path = resolve_transformer_checkpoint(Path(checkpoint))
     if not path.exists():
         raise FileNotFoundError("缺少模型权重，请先运行 python -m lab.train")
     bundle = torch.load(path, map_location="cpu", weights_only=False)

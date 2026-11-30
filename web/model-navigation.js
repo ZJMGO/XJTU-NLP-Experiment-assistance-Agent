@@ -88,9 +88,18 @@
   const pages=create('div','model-page-links'); versions.forEach(item=>pages.append(makeLink(item,'version'))); if (returnHref && role === 'explanation') pages.append(makeLink({href:returnHref,label:'返回当前实验'},'return'));
   const headerTools=create('div','model-header-tools'); headerTools.append(...tools); nav.append(globals,pages,headerTools);
   header.replaceChildren(brandLink,picker,nav,...sessions,...(bridge ? [bridge] : [])); header.classList.add('model-topbar','shared-navigation'); header.dataset.model=model || ''; header.dataset.pageRole=role; window.WHYLAB_NAVIGATION=Object.freeze({model,role,returnHref});
+  globals.id='shared-global-navigation'; headerTools.id='shared-navigation-tools';
+  const menu=create('button','model-menu-toggle','导航与账号'); menu.type='button';
+  menu.setAttribute('aria-controls','shared-global-navigation shared-navigation-tools');
+  const setMenu=open=>{header.classList.toggle('is-menu-open',open); menu.setAttribute('aria-expanded',String(open)); menu.setAttribute('aria-label',open?'收起导航与账号':'展开导航与账号');};
+  setMenu(false); header.append(menu);
+  menu.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
+  header.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){setMenu(false);menu.focus();}});
+  const main=document.querySelector('main');
+  if(main){if(!main.id)main.id='main-content'; main.setAttribute('tabindex','-1'); const skip=create('a','skip-to-content','跳到主要内容'); skip.href=`#${main.id}`; skip.addEventListener('click',event=>{event.preventDefault();main.focus({preventScroll:true});main.scrollIntoView({block:'start'});}); header.parentNode.insertBefore(skip,header);}
   if (path === '/workbench.html') document.body.dataset.workbenchModel=model;
   let headerHeight=0; const updateHeaderHeight=()=>{const height=Math.ceil(header.getBoundingClientRect().height); if(height>0&&height!==headerHeight){headerHeight=height; document.documentElement.style.setProperty('--visual-header-height',`${height}px`);}}; updateHeaderHeight(); if(typeof ResizeObserver==='function') new ResizeObserver(updateHeaderHeight).observe(header); else new MutationObserver(updateHeaderHeight).observe(header,{childList:true,subtree:true,characterData:true}); window.addEventListener('resize',updateHeaderHeight,{passive:true});
-  const loadStyle=(filename,version,dataName)=>{if(document.querySelector(`link[href^="/${filename}"]`))return;const style=document.createElement('link');style.rel='stylesheet';style.href=`/${filename}?v=${version}`;style.dataset[dataName]='true';document.head.append(style);};
+  const loadStyle=(filename,version,dataName)=>{const existing=document.querySelector(`link[href^="/${filename}"]`);if(existing){if(existing.getAttribute('href')!==`/${filename}?v=${version}`)existing.href=`/${filename}?v=${version}`;return;}const style=document.createElement('link');style.rel='stylesheet';style.href=`/${filename}?v=${version}`;style.dataset[dataName]='true';document.head.append(style);};
   const loadScript=(filename,version,dataName)=>{if(document.querySelector(`script[src^="/${filename}"]`))return;const script=document.createElement('script');script.src=`/${filename}?v=${version}`;script.dataset[dataName]='true';document.body.append(script);};
-  loadStyle('course-map.css',4,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',7,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',4,'agentSettings');
+  loadStyle('course-map.css',4,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',7,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',5,'agentSettings');
 })();

@@ -6,11 +6,13 @@
   <title>Embedding 输入表示 · NLP WhyLab</title>
   <link rel="stylesheet" href="/embedding.css?v=2">
   <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/agent.css?v=1">
+  <link rel="stylesheet" href="/agent.css?v=3">
   <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=6">
-  <script src="/theme.js?v=1"></script>
+  <link rel="stylesheet" href="/visual-shell.css?v=10">
+  <script src="/learning-state.js?v=2"></script>
+<script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=5"></script>
+  <link rel="stylesheet" href="/lesson-unified.css?v=7">
 </head>
 <body class="embedding-page model-experiment">
   <header class="em-topbar model-topbar">
@@ -50,9 +52,9 @@
     <section class="em-lesson" id="em-lesson" aria-label="Embedding 课程讲解与实验"><div class="em-lesson-heading"><div><div class="em-eyebrow">READ · INSPECT · COMPARE</div><h2>从查表结果理解 Embedding</h2><p>依次核对离散 ID、可学习的词向量、位置表示和输入求和，再用固定 ID 对照不同位置。</p></div><a href="#em-workspace">↑ 返回查表过程</a></div><div class="em-lesson-layout"><nav class="em-lesson-toc" aria-label="课程目录"><strong>本节目录</strong><a href="#em-overview">01 · 离散到连续</a><a href="#em-position">02 · 位置表示</a><a href="#em-context">03 · 上下文阶段</a><a href="#em-experiment">04 · 位置对照</a></nav><div class="em-lesson-content"><section class="em-lesson-section" id="em-overview"><div class="em-section-number">01 / LOOKUP</div><h3>词元 ID 为什么需要查表？</h3><p>神经网络计算数值张量，而词元是离散符号。词表为每个符号分配整数 ID，Embedding 矩阵的第 i 行就是该 ID 的可学习表示。</p><div class="em-concept-flow"><span>词元</span><b>→</b><span>词表 ID</span><b>→</b><span>Embedding 第 i 行</span><b>→</b><span>稠密向量</span></div><div class="em-live-strip"><span>当前样例</span><strong id="em-lesson-sample">等待读取</strong><span id="em-lesson-config">当前账号 checkpoint</span></div></section><section class="em-lesson-section" id="em-position"><div class="em-section-number">02 / POSITION</div><h3>相同词元为什么会有不同输入向量？</h3><p>Transformer 将位置向量加入词向量，以保留序列顺序线索。本模型采用可学习的位置 Embedding，位置从 0 开始编号。</p><div class="em-formula"><span>模型输入</span><code>xₜ = E[token_id] + P[position]</code><small>每个维度分别相加，两个分量形状相同。</small></div><div class="em-observe"><b>观察当前值</b><p id="em-position-evidence">选中词元后查看两行向量与相加结果。</p><button type="button" data-em-jump="em-workspace">到计算图查看 ↗</button></div></section><section class="em-lesson-section" id="em-context"><div class="em-section-number">03 / CONTEXT</div><h3>Embedding 与上下文表示有何不同？</h3><p>查表得到的是逐位置输入表示，尚未与其他词元交互。Self-attention 根据当前句子计算权重并混合 Value，得到依赖上下文的表示。</p><div class="em-boundary-flow"><span>静态查表</span><b>→</b><span>加位置</span><b>→</b><span>Self-attention</span><b>→</b><span>上下文表示</span></div><div class="em-live-strip"><span>词表 ID</span><strong id="em-lesson-id">—</strong><span>与词元位置一一对应</span></div></section><section class="em-lesson-section em-experiment-section" id="em-experiment"><div class="em-section-number">04 / EXPERIMENT</div><h3>固定词元，只改变位置</h3><p>把已选词元移动到另一个位置，再比较输入向量。词向量行应保持一致，位置向量和相加结果应随位置变化。</p><div class="em-experiment-controls"><label for="em-compare-position">对照位置<input id="em-compare-position" type="number" min="0" max="47" value="1"></label><button id="em-compare-run" type="button">运行位置对照</button></div><div id="em-compare-status" class="em-compare-status" role="status">先读取文本并选择一个词元，再运行对照。</div><div id="em-compare-results" class="em-compare-results" aria-live="polite" hidden></div></section></div></div></section>
     <footer class="em-footer">本页展示当前账号 Transformer checkpoint 的真实 Embedding 权重。若 checkpoint 未保存初始化元数据，训练前参数无法恢复；页面不会用随机重建结果代替真实历史。</footer>
   </main>
-  <script src="/embedding.js?v=2"></script>
-  <script src="/session.js"></script>
+  <script src="/embedding.js?v=4"></script>
+  <script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=14"></script>
+  <script src="/model-navigation.js?v=15"></script>
 </body>
 </html>

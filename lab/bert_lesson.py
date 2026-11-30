@@ -1,10 +1,9 @@
 """Guided, controlled BERT MLM experiment; calculations remain in bert.py."""
 from __future__ import annotations
 
-import json
 import math
-import os
 from pathlib import Path
+from .state_store import lesson_validator, load_lesson_state, save_lesson_state
 
 MAIN_A = "我今天心情很[MASK]，想出去走走。"
 MAIN_B = "我今天心情很[MASK]，收到好消息。"
@@ -14,6 +13,11 @@ LAYER = 6
 HEAD = 0
 STAGES = ("运行前预测", "运行右侧上下文对照", "核对同一候选的概率", "解释机制与边界",
           "新句对照前预测", "运行新句对照", "核对迁移证据", "实验报告与下一次计划", "已完成")
+STATE_VALIDATOR = lesson_validator(STAGES, {
+    1: {"prediction": str}, 2: {"main": dict}, 3: {"main_evidence": dict},
+    4: {"explanation": dict}, 5: {"transfer_prediction": str},
+    6: {"transfer": dict}, 7: {"transfer_evidence": dict},
+}, {"reflection": str})
 
 
 def _path(root: Path, user_id: str) -> Path:
@@ -21,19 +25,12 @@ def _path(root: Path, user_id: str) -> Path:
 
 
 def load_bert_lesson(root: Path, user_id: str) -> dict:
-    path = _path(root, user_id)
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
-        "version": 1, "stage": 0, "stage_name": STAGES[0]}
+    return load_lesson_state(_path(root, user_id), STAGES,
+                             lambda: {"version": 1, "stage": 0, "stage_name": STAGES[0]}, STATE_VALIDATOR)
 
 
 def _save(root: Path, user_id: str, state: dict) -> dict:
-    path = _path(root, user_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    state["stage_name"] = STAGES[state["stage"]]
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    os.replace(temporary, path)
-    return state
+    return save_lesson_state(_path(root, user_id), state, STAGES, STATE_VALIDATOR)
 
 
 def _text(value: object, label: str, minimum: int = 8, maximum: int = 700) -> str:

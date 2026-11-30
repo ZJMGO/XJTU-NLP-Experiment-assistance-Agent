@@ -4,9 +4,12 @@ from __future__ import annotations
 import json
 import math
 import random
+import threading
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
+
+from .resources import TRAINING_SLOT, TrainingBusy
 
 try:
     import jieba
@@ -22,6 +25,7 @@ MAX_WINDOW = 4
 MAX_EPOCHS = 40
 VECTOR_SIZE = 12
 DEFAULT_LEARNING_RATE = 0.1
+_TRAINING_LOCK = threading.RLock()
 
 
 def _require_jieba():
@@ -159,6 +163,22 @@ def _nearest_neighbors(target: str, vocabulary: list[str], vectors: list[list[fl
     return sorted(neighbors, key=lambda item: (-item["similarity"], item["word"]))[:6]
 
 
+@lru_cache(maxsize=8)
+def _fit_cached(sentences: tuple, vocabulary: tuple, window: int, epochs: int,
+                learning_rate: float) -> tuple:
+    """Cache training independently of the observed target word."""
+    cbow, skipgram = _make_examples(sentences, vocabulary, window)
+    if not TRAINING_SLOT.acquire(blocking=False):
+        raise TrainingBusy("已有训练正在运行，请稍后重试。")
+    try:
+        first = _train(cbow, len(vocabulary), epochs, learning_rate)
+        second = _train(skipgram, len(vocabulary), epochs, learning_rate)
+    finally:
+        TRAINING_SLOT.release()
+    return tuple((tuple(tuple(row) for row in vectors), tuple(losses))
+                 for vectors, losses in (first, second))
+
+
 def trace_word2vec(window: int = 2, epochs: int = 20,
                    learning_rate: float = DEFAULT_LEARNING_RATE,
                    target_word: str | None = None) -> dict:
@@ -177,8 +197,11 @@ def trace_word2vec(window: int = 2, epochs: int = 20,
     cbow_examples, skipgram_examples = _make_examples(sentences, vocabulary, window)
     if not cbow_examples or not skipgram_examples:
         raise ValueError("当前上下文窗口没有生成有效训练样本")
-    cbow_vectors, cbow_losses = _train(cbow_examples, len(vocabulary), epochs, learning_rate)
-    skipgram_vectors, skipgram_losses = _train(skipgram_examples, len(vocabulary), epochs, learning_rate)
+    # Serialize cache misses as lru_cache alone may evaluate concurrent misses twice.
+    with _TRAINING_LOCK:
+        (cbow_vectors, cbow_losses), (skipgram_vectors, skipgram_losses) = _fit_cached(
+            tuple(tuple(sentence) for sentence in sentences), tuple(vocabulary),
+            window, epochs, float(learning_rate))
     visible_centers = {(sentence_index, center_index)
                        for _, _, sentence_index, center_index in cbow_examples[:12]}
     visible_skipgram = [sample for sample in skipgram_examples
@@ -232,7 +255,7 @@ def trace_word2vec(window: int = 2, epochs: int = 20,
             ],
         },
         "aligned_samples": aligned_samples,
-        "loss_history": {"cbow": cbow_losses, "skipgram": skipgram_losses},
+        "loss_history": {"cbow": list(cbow_losses), "skipgram": list(skipgram_losses)},
         "nearest_neighbors": {
             "cbow": _nearest_neighbors(target_word, vocabulary, cbow_vectors),
             "skipgram": _nearest_neighbors(target_word, vocabulary, skipgram_vectors),

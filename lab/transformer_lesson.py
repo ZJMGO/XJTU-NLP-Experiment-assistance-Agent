@@ -1,10 +1,9 @@
 """Guided Transformer key-padding-mask experiment with one-checkpoint controls."""
 from __future__ import annotations
 
-import json
 import math
-import os
 from pathlib import Path
+from .state_store import lesson_validator, load_lesson_state, save_lesson_state
 
 FIRST_TEXT = "这家店的服务很贴心，菜也很好吃。"
 TRANSFER_TEXT = "这家店很好"
@@ -16,6 +15,13 @@ HEAD_INDEX = 0
 STAGES = ("运行前预测", "运行同句对照", "引用注意力与预测证据", "补全核心 Mask 条件",
           "解释现象与边界", "换句前预测", "运行第二句对照", "核对迁移证据",
           "实验记录与下一次计划", "已完成")
+STATE_VALIDATOR = lesson_validator(STAGES, {
+    1: {"prediction": str}, 2: {"main.result": dict, "main.checkpoint_digest": str},
+    3: {"main_evidence": dict}, 4: {"code_expression": str},
+    5: {"explanation": dict}, 6: {"transfer_prediction": str},
+    7: {"transfer.result": dict, "transfer.checkpoint_digest": str},
+    8: {"transfer_evidence": dict},
+}, {"reflection": str})
 
 
 def _path(root: Path, user_id: str) -> Path:
@@ -23,19 +29,12 @@ def _path(root: Path, user_id: str) -> Path:
 
 
 def load_transformer_lesson(root: Path, user_id: str) -> dict:
-    path = _path(root, user_id)
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
-        "version": 1, "stage": 0, "stage_name": STAGES[0]}
+    return load_lesson_state(_path(root, user_id), STAGES,
+                             lambda: {"version": 1, "stage": 0, "stage_name": STAGES[0]}, STATE_VALIDATOR)
 
 
 def _save(root: Path, user_id: str, state: dict) -> dict:
-    path = _path(root, user_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    state["stage_name"] = STAGES[state["stage"]]
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    os.replace(temporary, path)
-    return state
+    return save_lesson_state(_path(root, user_id), state, STAGES, STATE_VALIDATOR)
 
 
 def _text(value: object, label: str, minimum: int = 8, maximum: int = 500) -> str:

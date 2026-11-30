@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import json
+import io
 import random
-import shutil
+import warnings
 from pathlib import Path
 
 import torch
 from torch import nn
 
 from .core import CHECKPOINT, EXPERIMENTS, LABELS, TinyTransformer, encode, load_rows, make_vocab
+from .checkpoint_store import resolve_transformer_checkpoint, training_records
+from .state_store import atomic_write
 
 
 def train(epochs: int = 4, learning_rate: float = 0.002, batch_size: int = 32,
@@ -81,35 +84,45 @@ def train(epochs: int = 4, learning_rate: float = 0.002, batch_size: int = 32,
                "confusion": confusion}
         history.append(row)
         print(row, flush=True)
-    experiments = json.loads(experiments_path.read_text(encoding="utf-8")) if experiments_path.exists() else []
+    publish_training_result(
+        {"state_dict": model.state_dict(), "vocab": vocab, "history": history,
+         "config": {"epochs": epochs, "learning_rate": learning_rate,
+                    "batch_size": batch_size, "init_seed": init_seed}},
+        {"epochs": epochs, "learning_rate": learning_rate, "batch_size": batch_size,
+         "init_seed": init_seed, "final": history[-1], "history": history},
+        checkpoint_path, experiments_path)
+    return history
+
+
+def publish_training_result(bundle: dict, record: dict, checkpoint_path: Path,
+                            experiments_path: Path) -> None:
+    """Publish immutable weights, then commit their record in one replacement."""
+    experiments = training_records(experiments_path)
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
     runs_dir = checkpoint_path.parent / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
     if experiments and checkpoint_path.exists():
-        previous = runs_dir / f"{experiments[-1]['run']}.pt"
+        previous = runs_dir / f"{max(item['run'] for item in experiments)}.pt"
         if not previous.exists():
-            temporary_previous = previous.with_suffix(".tmp")
-            shutil.copyfile(checkpoint_path, temporary_previous)
-            temporary_previous.replace(previous)
-    run_number = max((item["run"] for item in experiments), default=0) + 1
+            atomic_write(previous, resolve_transformer_checkpoint(checkpoint_path, experiments_path).read_bytes())
+    # A failed publication may leave an uncommitted immutable file. Do not
+    # overwrite it on the next attempt; only the manifest exposes a new run.
+    existing_runs = [int(path.stem) for path in runs_dir.glob("*.pt") if path.stem.isdecimal()]
+    run_number = max([item["run"] for item in experiments] + existing_runs, default=0) + 1
     run_checkpoint = runs_dir / f"{run_number}.pt"
-    temporary_run = run_checkpoint.with_suffix(".tmp")
-    torch.save({"state_dict": model.state_dict(), "vocab": vocab, "history": history,
-                "config": {"epochs": epochs, "learning_rate": learning_rate,
-                           "batch_size": batch_size, "init_seed": init_seed}}, temporary_run)
-    temporary_run.replace(run_checkpoint)
-    temporary_checkpoint = checkpoint_path.with_suffix(".tmp")
-    shutil.copyfile(run_checkpoint, temporary_checkpoint)
-    temporary_checkpoint.replace(checkpoint_path)
-    experiments.append({"run": run_number,
-                        "epochs": epochs, "learning_rate": learning_rate,
-                        "batch_size": batch_size, "init_seed": init_seed,
-                        "final": history[-1], "history": history})
-    experiments_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_experiments = experiments_path.with_suffix(".tmp")
-    temporary_experiments.write_text(json.dumps(experiments, ensure_ascii=False, indent=2), encoding="utf-8")
-    temporary_experiments.replace(experiments_path)
-    return history
+    buffer = io.BytesIO()
+    torch.save(bundle, buffer)
+    atomic_write(run_checkpoint, buffer.getvalue())
+    experiments.append({**record, "run": run_number, "checkpoint": f"runs/{run_number}.pt"})
+    # This atomic manifest replacement is the publication point. All readers
+    # resolve the immutable file named by its run, never the convenience copy.
+    atomic_write(experiments_path, json.dumps(experiments, ensure_ascii=False, indent=2).encode("utf-8"))
+    try:
+        atomic_write(checkpoint_path, run_checkpoint.read_bytes())
+    except OSError:
+        # The committed run remains usable; a stale convenience copy must not
+        # make a successful training response look like a failed publication.
+        warnings.warn("训练版本已发布，当前权重副本未更新；推理仍使用已提交的版本。", RuntimeWarning)
 
 
 if __name__ == "__main__":

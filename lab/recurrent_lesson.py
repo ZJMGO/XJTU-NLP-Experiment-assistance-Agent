@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 from pathlib import Path
 
 from .rnn import CHECKPOINT as RNN_CHECKPOINT, load_rnn_checkpoint, trace_rnn
 from .lstm import CHECKPOINT as LSTM_CHECKPOINT, load_lstm_checkpoint, trace_lstm
 from .gru import CHECKPOINT as GRU_CHECKPOINT, load_gru_checkpoint, trace_gru
+from .state_store import lesson_validator, load_lesson_state, save_lesson_state
 
 BASE_TEXT = "这家店很好"
 FIRST_CHANGE_TEXT = "那家店很好"
@@ -21,6 +21,13 @@ MODELS = {
 STAGES = ("运行前预测", "运行 RNN 对照", "引用 RNN 状态证据", "运行门控模型",
           "引用细胞与门值", "解释传播与局限", "迁移预测", "迁移运行",
           "核对新位置", "实验记录", "已完成")
+STATE_VALIDATOR = lesson_validator(STAGES, {
+    1: {"prediction": str}, 2: {"rnn": dict}, 3: {"rnn_evidence": dict},
+    4: {"lstm": dict, "gru": dict}, 5: {"gate_evidence": dict},
+    6: {"explanation": dict}, 7: {"transfer_prediction": str},
+    8: {"transfer.rnn": dict, "transfer.lstm": dict, "transfer.gru": dict},
+    9: {"transfer_evidence": dict},
+}, {"reflection": str})
 
 
 def _path(root: Path, user_id: str) -> Path:
@@ -28,18 +35,12 @@ def _path(root: Path, user_id: str) -> Path:
 
 
 def load_recurrent_lesson(root: Path, user_id: str) -> dict:
-    path = _path(root, user_id)
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
-    return {"stage": 0, "stage_name": STAGES[0], "version": 1}
+    return load_lesson_state(_path(root, user_id), STAGES,
+                             lambda: {"stage": 0, "stage_name": STAGES[0], "version": 1}, STATE_VALIDATOR)
 
 
 def _save(root: Path, user_id: str, state: dict) -> dict:
-    path = _path(root, user_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    state["stage_name"] = STAGES[state["stage"]]
-    path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    return state
+    return save_lesson_state(_path(root, user_id), state, STAGES, STATE_VALIDATOR)
 
 
 def _text(value: object, label: str, minimum: int = 8, maximum: int = 500) -> str:

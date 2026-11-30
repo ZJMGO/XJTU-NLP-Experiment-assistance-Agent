@@ -1,4 +1,5 @@
 (() => {
+  const fetch = (...args) => window.NLPLearning.fetch(...args);
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const cards = ['guide','preview','inlab','acceptance','report'];
@@ -85,7 +86,7 @@
     renderCoachContext();
     renderHints();$('bpe-course-error').hidden=true;
     $('bpe-course-coach-reply').hidden=true;
-    $('bpe-course-coach-question').value='';
+    $('bpe-course-coach-question').value='';window.NLPLearning.bindDrafts('bpe',$('bpe-course-content'),state.stage);
   }
   function renderCoachContext(){
     if(!state)return;
@@ -98,6 +99,7 @@
   }
   function setBusy(value){
     busy=value;
+    window.NLPLearning.busy($('bpe-course-content'),value);
     document.querySelectorAll('#bpe-course-content [data-action], #bpe-course-reset, #bpe-course-coach-button').forEach(button=>{button.disabled=value});
     $('bpe-course-hint').disabled=value||state?.stage>=8||Number(state?.hints?.[String(state?.stage)]||0)>=(hints[state?.stage]||[]).length;
   }
@@ -123,7 +125,7 @@
   }
   async function send(payload){
     if(busy)return;setBusy(true);const error=$('bpe-course-error');error.hidden=true;
-    try{const response=await fetch('/api/lesson/bpe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw Error(result.error||'保存失败');state=result;render()}
+    try{const response=await fetch('/api/lesson/bpe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw Error(result.error||'保存失败');state=result;render();window.NLPLearning.focusHeading($('bpe-course-content'))}
     catch(exc){error.textContent=exc.message;error.hidden=false;error.scrollIntoView({block:'nearest'});try{const response=await fetch('/api/lesson/bpe');if(response.ok){state=await response.json();renderCoachContext()}}catch{}}
     finally{setBusy(false)}
   }
@@ -131,7 +133,7 @@
   document.querySelectorAll('[data-open-card]').forEach(button=>button.addEventListener('click',()=>{location.hash=`#/${button.dataset.openCard}`}));
   $('bpe-course-content').addEventListener('click',event=>{
     const button=event.target.closest('[data-action],[data-open-card],[data-uncertain-target]');if(!button)return;
-    if(button.dataset.uncertainTarget){const field=$(button.dataset.uncertainTarget);if(field){field.value='不确定';field.focus()}return}
+    if(button.dataset.uncertainTarget){const field=$(button.dataset.uncertainTarget);if(field){field.value='不确定';field.dispatchEvent(new Event('input',{bubbles:true}));field.focus()}return}
     if(button.dataset.openCard){location.hash=`#/${button.dataset.openCard}`;return}
     const action=button.dataset.action;let payload={action};
     if(action==='predict')payload.prediction=$('bpe-course-answer').value;
@@ -164,5 +166,5 @@
   });
   $('bpe-course-report').addEventListener('click',event=>{if(event.target.id!=='bpe-course-download')return;const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='bpe-course-experiment.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
   window.addEventListener('hashchange',showCard);showCard();
-  fetch('/api/lesson/bpe').then(response=>response.json().then(data=>{if(!response.ok)throw Error(data.error||'读取进度失败');return data})).then(data=>{state=data;render()}).catch(error=>{$('bpe-course-content').textContent=error.message});
+  fetch('/api/lesson/bpe').then(response=>response.json().then(data=>{if(!response.ok)throw Error(data.error||'读取进度失败');return data})).then(data=>{state=data;render()}).catch(error=>window.NLPLearning.loadError($('bpe-course-content'),error,()=>location.reload()));
 })();

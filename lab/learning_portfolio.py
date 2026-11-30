@@ -264,20 +264,16 @@ def _next_step(course_id: str, stage: int, final_stage: int, error: str | None) 
             "basis": "saved_stage"}
 
 
-def build_learning_portfolio(root: Path, user_id: str) -> dict:
-    lessons = []
-    courses = list(COURSES)
-    # Preview lessons only enter the portfolio after the real model has run.
-    if load_bert_lesson(root, user_id)["stage"] >= 2:
-        courses.append(("bert", "BERT MLM", 8, load_bert_lesson))
-    courses.extend(APPLIED_COURSES)
-    for course_id, title, final_stage, loader in courses:
-        state = loader(root, user_id)
-        stage = state["stage"]
-        transfer = state.get("transfer") or {}
-        errors = [item for item in state.get("recent_errors", []) if item.get("stage") == stage]
-        lessons.append({"id": course_id, "title": title, "stage": stage,
+def _record(course_id: str, title: str, final_stage: int, state: dict) -> dict:
+    stage = state["stage"]
+    if type(stage) is not int or not 0 <= stage <= final_stage:
+        raise ValueError("实验步骤无效")
+    transfer = state.get("transfer") or {}
+    errors = [item for item in state.get("recent_errors", []) if item.get("stage") == stage]
+    return {"id": course_id, "title": title, "stage": stage,
                         "final_stage": final_stage, "stage_name": state.get("stage_name", ""),
+                        "available": True, "error": None,
+                        "storage_warning": state.get("storage_warning"),
                         "flow_complete": stage == final_stage,
                         "student": {"prediction": state.get("prediction"),
                                     "transfer_prediction": transfer.get("prediction", state.get("transfer_prediction")),
@@ -289,7 +285,41 @@ def build_learning_portfolio(root: Path, user_id: str) -> dict:
                         "verified": VERIFIED[course_id](state),
                         "current_step_error": errors[-1]["message"] if errors else None,
                         "next_step": _next_step(course_id, stage, final_stage,
-                                                errors[-1]["message"] if errors else None)})
+                                                errors[-1]["message"] if errors else None)}
+
+
+def _unavailable(course_id: str, title: str, final_stage: int) -> dict:
+    message = "本节记录或运行环境暂时无法读取，原记录已保留；请联系课程管理员，其他实验可继续。"
+    return {"id": course_id, "title": title, "stage": 0, "final_stage": final_stage,
+            "stage_name": "暂时不可用", "available": False, "error": message,
+            "flow_complete": False, "verified": [], "student": {},
+            "current_step_error": message,
+            "next_step": {"title": "本节暂时无法读取", "instruction": message,
+                          "basis": "storage_error"}}
+
+
+PORTFOLIO_ERRORS = (OSError, ValueError, TypeError, KeyError, IndexError, ImportError, RuntimeError)
+
+
+def build_learning_portfolio(root: Path, user_id: str) -> dict:
+    lessons = []
+    courses = list(COURSES)
+    # A damaged preview record must not suppress every formal course record.
+    try:
+        bert = load_bert_lesson(root, user_id)
+    except PORTFOLIO_ERRORS:
+        lessons.append(_unavailable("bert", "BERT MLM", 8))
+    else:
+        if bert["stage"] >= 2:
+            courses.append(("bert", "BERT MLM", 8, lambda *_: bert))
+    courses.extend(APPLIED_COURSES)
+    for course_id, title, final_stage, loader in courses:
+        try:
+            lessons.append(_record(course_id, title, final_stage, loader(root, user_id)))
+        except PORTFOLIO_ERRORS:
+            lessons.append(_unavailable(course_id, title, final_stage))
     return {"lessons": lessons,
             "completed_flows": sum(item["flow_complete"] for item in lessons),
+            "available_lessons": sum(item["available"] for item in lessons),
+            "unavailable_lessons": [item["id"] for item in lessons if not item["available"]],
             "note": "程序证据与学生文字分开保存；流程完成不等于科学性或掌握程度已获判定。"}

@@ -8,7 +8,7 @@ function setup(){
   const elements=new Map();
   const $=id=>{if(!elements.has(id))elements.set(id,{value:'保留我的解释',hidden:true,disabled:false,scrollIntoView(){}});return elements.get(id)};
   const buttons=[{disabled:false},{disabled:false}];
-  const ctx={$,state:{stage:4,hints:{'4':1}},busy:false,hints:Array.from({length:8},()=>['线索一','线索二','线索三']),document:{querySelectorAll:()=>buttons},render(){},renderCoachContext(){}};
+  const ctx={$,state:{stage:4,hints:{'4':1}},busy:false,hints:Array.from({length:8},()=>['线索一','线索二','线索三']),document:{querySelectorAll:()=>buttons},window:{NLPLearning:{busy(){},focusHeading(){}}},render(){},renderCoachContext(){}};
   vm.createContext(ctx);vm.runInContext(code,ctx);return {ctx,$,buttons};
 }
 (async()=>{

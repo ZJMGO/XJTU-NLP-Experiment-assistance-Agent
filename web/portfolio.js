@@ -22,9 +22,14 @@
     const card = element('article', 'portfolio-card');
     const head = element('div', 'portfolio-card-head');
     const title = element('div');
-    title.append(element('h2', '', item.title), element('p', '', `当前步骤：${item.stage_name || '未开始'} · ${Math.min(item.stage, item.final_stage)} / ${item.final_stage}`));
-    head.append(title, element('span', `portfolio-badge${item.flow_complete ? ' done' : ''}`, item.flow_complete ? '流程已完成 · 待复盘' : '进行中 / 可开始'));
+    title.append(element('h2', '', item.title), element('p', '', item.available === false ? '本节记录暂不可用，其他课程仍可查看。' : `当前步骤：${item.stage_name || '未开始'} · ${Math.min(item.stage, item.final_stage)} / ${item.final_stage}`));
+    head.append(title, element('span', `portfolio-badge${item.flow_complete ? ' done' : ''}`, item.available === false ? '需要恢复记录' : item.flow_complete ? '流程已完成 · 待复盘' : '进行中 / 可开始'));
     card.append(head);
+    if (item.available === false) {
+      card.append(element('p', 'portfolio-error', item.error || '请联系课程管理员恢复记录；刷新不会覆盖已有文件。'));
+      return card;
+    }
+    if (item.storage_warning) card.append(element('p', 'portfolio-error', item.storage_warning));
     if (item.next_step) {
       const guidance = element('section', `portfolio-next${item.next_step.basis === 'program_error' ? ' has-error' : ''}`);
       guidance.append(element('h3', '', item.next_step.title));
@@ -75,7 +80,7 @@
     return data;
   }).then(data => {
     portfolio = data;
-    $('portfolio-status').textContent = `本账号已完成 ${data.completed_flows} / ${data.lessons.length} 节实验流程。${data.note}`;
+    $('portfolio-status').textContent = `本账号已完成 ${data.completed_flows} / ${data.lessons.length} 节实验流程。${data.unavailable_lessons?.length ? `其中 ${data.unavailable_lessons.length} 节记录暂不可用，完成统计可能不完整。` : ''}${data.note}`;
     const root = $('portfolio-lessons');
     data.lessons.forEach(item => root.append(addLesson(item)));
   }).catch(error => {$('portfolio-status').textContent = error.message});

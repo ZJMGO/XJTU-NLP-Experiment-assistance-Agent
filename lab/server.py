@@ -18,6 +18,8 @@ from .core import EXAMPLES, HEADS, LABELS, ROOT, check_mask_answer, encode, load
 from .code_practice import grade_exercise, trace_student_expression
 from .experiment import compare_encoding_positions, compare_padding, inspect_encoder, inspect_encoding
 from .train import train
+from .checkpoint_store import resolve_transformer_checkpoint
+from .resources import TRAINING_SLOT, TrainingBusy
 from .training_compare import compare_training_runs, replay_training_runs
 from .training_coach import critique_training_plan, validate_training_submission
 from .rnn import load_rnn_checkpoint, trace_rnn
@@ -67,7 +69,6 @@ EVIDENCE_AGENTS: dict[str, EvidenceExperimentAgent] = {}
 # BYOK credentials are deliberately process-memory only.  They are never
 # written to AuthStore, user artifacts, browser storage, or response bodies.
 BYOK_PROVIDERS: dict[str, CompatibleChatClient] = {}
-TRAINING_SLOT = threading.BoundedSemaphore(1)
 HTML = (ROOT / "web" / "index.html").read_bytes
 STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
@@ -81,8 +82,9 @@ STATIC.update({"/assets/nlp-model-map.webp", "/assets/course-experiment-flow.web
 STATIC.add("/grammar-shared.css")
 STATIC.update({"/ngram-guide.css", "/ngram-guide-workbench.css", "/ngram-guide.js"})
 STATIC.update({"/experiments.css", "/experiments.js", "/portfolio.css", "/portfolio.js", "/experiment-workbench.css", "/experiment-workbench.js",
-               "/experiment-visual-refresh.css"})
+               "/experiment-visual-refresh.css", "/guide-unified.css", "/lesson-unified.css"})
 STATIC.update({"/agent-settings.css", "/agent-settings.js"})
+STATIC.add("/learning-state.js")
 STATIC.update({"/workbench.css", "/workbench.js"})
 STATIC.update({"/applied-experiment.css", "/applied-experiment.js"})
 STATIC.update({"/admin.css", "/admin.js"})
@@ -506,6 +508,41 @@ def experiments(user_id: str) -> list[dict]:
              or item["run"] == newest and checkpoint.exists()} for item in runs]
 
 
+def learning_portfolio_for_user(user_id: str) -> dict:
+    with user_lock(user_id):
+        return build_learning_portfolio(USER_ROOT, user_id)
+
+
+def account_training_runs(user_id: str) -> dict:
+    """Read saved training versions without creating checkpoints or running models."""
+    rows, unavailable = [], []
+    checkpoint, transformer_path = user_paths(user_id, USER_ROOT)
+    sources = (("transformer", "Transformer Encoder", transformer_path),
+               ("rnn", "RNN", checkpoint.parent / "rnn" / "experiments.json"))
+    with user_lock(user_id):
+        for model, name, path in sources:
+            try:
+                if not path.exists():
+                    continue
+                records = json.loads(path.read_text(encoding="utf-8"))
+                if model == "rnn":
+                    records = records["experiments"]
+                if not isinstance(records, list):
+                    raise ValueError("训练记录格式无效")
+                for item in records:
+                    if not isinstance(item, dict) or type(item.get("run")) is not int:
+                        raise ValueError("训练记录格式无效")
+                rows.extend({"model": model, "model_name": f"{name} · 训练版本 {item['run']}",
+                             "run": item["run"], "status": "训练完成",
+                             "created_at": item.get("created_at"),
+                             "summary": f"{item.get('epochs', '—')} 轮 · 账号训练记录"}
+                            for item in records if item["run"] > 0)
+            except (OSError, ValueError, TypeError, KeyError):
+                unavailable.append(model)
+    return {"runs": sorted(rows, key=lambda row: (row["model"], -row["run"])),
+            "unavailable_models": unavailable}
+
+
 def saved_run_model(user_id: str, run: int, runs: list[dict]):
     if isinstance(run, bool) or not isinstance(run, int) or run not in {item["run"] for item in runs}:
         raise ValueError("训练版本不存在")
@@ -683,6 +720,7 @@ def compare_current_padding(user_id: str, text: str, query_index: int, head_inde
 
 def current_transformer_digest(user_id: str) -> str:
     checkpoint, _ = ensure_user_checkpoint(user_id, USER_ROOT)
+    checkpoint = resolve_transformer_checkpoint(checkpoint)
     return hashlib.sha256(checkpoint.read_bytes()).hexdigest()[:16]
 
 
@@ -797,7 +835,25 @@ class Handler(BaseHTTPRequestHandler):
         return parsed.netloc == self.headers.get("Host") and parsed.scheme in ("http", "https")
 
     def do_GET(self) -> None:
+        try:
+            self.get_route()
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except AuthError as error:
+            self.respond(error.status, {"error": str(error)})
+        except (OSError, ValueError, KeyError, RuntimeError, ImportError, TypeError):
+            traceback.print_exc()
+            self.respond(503, {"error": "记录或运行环境暂时不可用，请稍后重试或联系课程管理员。"})
+        except Exception:
+            traceback.print_exc()
+            self.respond(500, {"error": "服务内部出错，请稍后重试。"})
+
+    def get_route(self) -> None:
         route = urlsplit(self.path).path
+        if route == "/api/health":
+            return self.respond(200, {"service": "nlp-whylab", "status": "ok",
+                                      "port": self.server.server_port, "pid": os.getpid(),
+                                      "instance": hashlib.sha256(str(ROOT.resolve()).lower().encode("utf-8")).hexdigest()[:16]})
         if route == "/login.html":
             if self.current_user():
                 return self.redirect("/")
@@ -832,15 +888,18 @@ class Handler(BaseHTTPRequestHandler):
                 attention = 0
                 active_students = 0
                 model_breakdown: dict[str, int] = {}
+                unavailable_records = 0
                 for student in students:
                     profile = student.get("last_login_at")
                     if profile and now - int(profile) <= 7 * 24 * 60 * 60:
                         active_students += 1
-                    portfolio = build_learning_portfolio(USER_ROOT, student["id"])
+                    portfolio = learning_portfolio_for_user(student["id"])
                     lessons = portfolio.get("lessons", [])
                     total_completed += int(portfolio.get("completed_flows", 0))
                     total_flows += len(lessons)
-                    total_runs += len(experiments(student["id"]))
+                    training = account_training_runs(student["id"])
+                    total_runs += len(training["runs"])
+                    unavailable_records += len(portfolio.get("unavailable_lessons", [])) + len(training["unavailable_models"])
                     if not profile or now - int(profile) > 14 * 24 * 60 * 60:
                         attention += 1
                     for lesson in lessons:
@@ -848,7 +907,9 @@ class Handler(BaseHTTPRequestHandler):
                             model_breakdown.get(lesson.get("title", lesson.get("id", "未命名")), 0)
                             + int(lesson.get("flow_complete", False)))
                 overview.update({"completed_experiments": total_completed, "experiment_flows": total_flows,
-                                 "runs": total_runs, "active_today": active_students, "attention": attention,
+                                 "runs": total_runs, "active_last_7_days": active_students, "attention": attention,
+                                 "scope": "近期活跃：近 7 天登录；训练记录：Transformer 与 RNN 的账号训练版本",
+                                 "unavailable_records": unavailable_records,
                                  "model_breakdown": [{"model": name, "count": count}
                                                      for name, count in model_breakdown.items() if count]})
                 overview["attention"] = min(attention, len(students))
@@ -866,9 +927,10 @@ class Handler(BaseHTTPRequestHandler):
                 total = AUTH.admin_user_count(q, status, course)
                 now = int(time.time())
                 for student in students:
-                    portfolio = build_learning_portfolio(USER_ROOT, student["id"])
+                    portfolio = learning_portfolio_for_user(student["id"])
                     student["progress"] = {"completed": int(portfolio.get("completed_flows", 0)),
-                                            "total": len(portfolio.get("lessons", []))}
+                                            "total": len(portfolio.get("lessons", [])),
+                                            "unavailable": len(portfolio.get("unavailable_lessons", []))}
                     last_login = student.get("last_login_at")
                     student["last_active"] = last_login
                     student["activity_status"] = (
@@ -883,14 +945,19 @@ class Handler(BaseHTTPRequestHandler):
                     return self.respond(404, {"error": "账号不存在。"})
                 if detail.get("role") != "student":
                     return self.respond(404, {"error": "学生账号不存在。"})
-                portfolio = build_learning_portfolio(USER_ROOT, student_id)
+                portfolio = learning_portfolio_for_user(student_id)
                 lessons = portfolio.get("lessons", [])
-                progress = {"completed": int(portfolio.get("completed_flows", 0)), "total": len(lessons)}
+                progress = {"completed": int(portfolio.get("completed_flows", 0)), "total": len(lessons),
+                            "unavailable": len(portfolio.get("unavailable_lessons", []))}
                 detail["progress"] = progress
                 detail["progress_by_model"] = [{"model": item.get("title", item.get("id", "")),
                                                   "completed": int(item.get("stage", 0)),
-                                                  "total": int(item.get("final_stage", 0))} for item in lessons]
-                detail["recent_runs"] = experiments(student_id)
+                                                  "total": int(item.get("final_stage", 0)),
+                                                  "available": item.get("available", True)} for item in lessons]
+                training = account_training_runs(student_id)
+                detail["recent_runs"] = training["runs"]
+                detail["unavailable_models"] = training["unavailable_models"]
+                detail["unavailable_lessons"] = portfolio.get("unavailable_lessons", [])
                 if suffix == "progress":
                     return self.respond(200, {"student": detail, "progress": progress,
                                               "progress_by_model": detail["progress_by_model"]})
@@ -986,7 +1053,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(200, load_bert_lesson(USER_ROOT, user["id"]))
         if route == "/api/auth/me":
             profile = AUTH.user_profile(user["id"]) or {"username": user["username"]}
-            return self.respond(200, {"user": {"username": user["username"],
+            return self.respond(200, {"user": {"id": user["id"], "username": user["username"],
                                                 "role": profile.get("role", "student"),
                                                 "status": profile.get("status", "active")},
                                       "registered_users": AUTH.count_users(), "max_users": AUTH.max_users,
@@ -1470,6 +1537,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(503, {"error": str(exc)})
         except BertUnavailable as exc:
             return self.respond(503, {"error": str(exc)})
+        except TrainingBusy as exc:
+            return self.respond(429, {"error": str(exc)})
         except AgentProviderError as exc:
             return self.respond(502, {"error": str(exc)})
         except (ValueError, TypeError, json.JSONDecodeError) as exc:

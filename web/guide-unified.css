@@ -1,0 +1,1499 @@
+/* Shared chrome for the four formal experiment-guide templates. */
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page) {
+  --guide-canvas: var(--learning-canvas);
+  --guide-surface: var(--learning-surface);
+  --guide-soft: var(--learning-soft);
+  --guide-line: var(--learning-line);
+  --guide-ink: var(--learning-ink);
+  --guide-muted: var(--learning-muted);
+  --guide-accent: var(--learning-accent);
+  --guide-accent-soft: var(--learning-accent-soft);
+  --guide-on-accent: var(--learning-on-accent);
+  --visual-canvas: var(--guide-canvas);
+  --visual-surface: var(--guide-surface);
+  --visual-soft: var(--guide-soft);
+  --visual-line: var(--guide-line);
+  --visual-ink: var(--guide-ink);
+  --visual-muted: var(--guide-muted);
+  --visual-accent: var(--guide-accent);
+  --visual-accent-soft: var(--guide-accent-soft);
+  --visual-radius: 8px;
+  --wb-accent: var(--guide-accent);
+  --wb-accent-soft: var(--guide-accent-soft);
+  --wb-on-accent: #fff;
+  --lab-ink: var(--guide-ink);
+  --lab-muted: var(--guide-muted);
+  --lab-line: var(--guide-line);
+  --lab-surface: var(--guide-surface);
+  --lab-soft: var(--guide-soft);
+  --lab-teal: var(--guide-accent);
+  background: var(--guide-canvas);
+  color: var(--guide-ink);
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+html[data-theme="dark"] {
+  background: #101827;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page) {
+  --guide-canvas: var(--learning-canvas);
+  --guide-surface: var(--learning-surface);
+  --guide-soft: var(--learning-soft);
+  --guide-line: var(--learning-line);
+  --guide-ink: var(--learning-ink);
+  --guide-muted: var(--learning-muted);
+  --guide-accent: var(--learning-accent);
+  --guide-accent-soft: var(--learning-accent-soft);
+  --guide-on-accent: var(--learning-on-accent);
+  --wb-on-accent: #102b2a;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.workbench-shell, .applied-main, .rnn-lab-main, .experiment-shell) {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 26px 28px 64px;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.workbench-heading, .applied-guide-hero, .rnn-lab-hero, .experiment-heading) {
+  margin: 0 0 18px;
+  padding: 24px;
+  border: 1px solid var(--guide-line);
+  border-radius: 8px;
+  background: var(--guide-surface);
+  box-shadow: none;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.workbench-heading h1, .applied-guide-hero h1, .rnn-lab-title h1, .experiment-heading h1) {
+  margin: 6px 0 9px;
+  color: var(--guide-ink);
+  font-size: 30px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.workbench-eyebrow, .applied-kicker, .rnn-eyebrow, .experiment-heading > span, .panel-kicker, .applied-step-head, .rnn-lab-section-kicker) {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.workbench-heading p, .applied-guide-hero > p, .rnn-lab-title p, .experiment-heading > p) {
+  max-width: 850px;
+  color: var(--guide-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.workbench-layout, .applied-guide-layout, .rnn-lab-layout, .experiment-workbody) {
+  gap: 20px;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.work-panel, .applied-guide-sidebar, .applied-guide-workspace, .rnn-lab-stage, .rnn-lab-sidebar, .experiment-panel) {
+  border-color: var(--guide-line);
+  border-radius: 8px;
+  background: var(--guide-surface);
+  box-shadow: none;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.work-panel, .applied-guide-workspace, .rnn-lab-stage, .experiment-panel) {
+  padding: 28px;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.work-panel h2, .applied-guide-step h2, .rnn-lab-stage h2, .experiment-panel h2) {
+  color: var(--guide-ink);
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.work-panel p, .applied-guide-step > p, .rnn-lab-lead, .experiment-panel > p) {
+  color: var(--guide-muted);
+  line-height: 1.75;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.work-step, .workbench-old-link, .applied-route-step, .rnn-lab-progress,
+      .experiment-nav button, .experiment-progress-pill) {
+  border-radius: 7px;
+}
+
+html[data-theme] body.model-experiment.workbench-page .work-step.active,
+html[data-theme] body.model-experiment.rnn-lab-page .rnn-lab-progress li.active,
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-nav button.active,
+html[data-theme] body.model-experiment.applied-page .applied-route-list li.is-current .applied-route-step {
+  border-color: var(--guide-accent);
+  background: var(--guide-accent-soft);
+  color: var(--guide-accent);
+  box-shadow: inset 3px 0 var(--guide-accent);
+}
+
+html[data-theme] body.model-experiment.workbench-page .work-step.active :is(span, small),
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-nav button.active small,
+html[data-theme] body.model-experiment.rnn-lab-page .rnn-lab-progress li.active span {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-heading::after {
+  display: none;
+}
+
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-facts > div,
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-route li {
+  border: 1px solid var(--guide-line);
+  border-radius: 8px;
+  background: var(--guide-soft);
+  box-shadow: none;
+}
+
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-facts > div:nth-child(n),
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-route li:nth-child(n) {
+  border-top-color: var(--guide-line);
+}
+
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-facts :is(small, b),
+html[data-theme] body.model-experiment.ngram-guided-page .experiment-route li b {
+  color: var(--guide-ink);
+}
+
+html[data-theme] body.model-experiment.rnn-lab-page .rnn-lab-question {
+  border: 1px solid var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-soft);
+  color: var(--guide-ink);
+}
+
+html[data-theme] body.model-experiment.rnn-lab-page .rnn-lab-question small {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body.model-experiment.rnn-lab-page .rnn-lab-progress li[aria-current="step"] {
+  outline-color: var(--guide-accent);
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.work-primary, .experiment-primary, .rnn-lab-primary, .applied-button.is-primary, .guide-card button.primary) {
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 1px solid var(--guide-accent);
+  border-radius: 6px;
+  background: var(--guide-accent);
+  color: var(--wb-on-accent, #fff);
+  box-shadow: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.work-primary, .experiment-primary, .rnn-lab-primary, .applied-button.is-primary, .guide-card button.primary):hover:not(:disabled) {
+  filter: brightness(.94);
+  transform: none;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(input:not([type="checkbox"]), select, textarea) {
+  min-width: 0;
+  border-color: var(--guide-line);
+  border-radius: 6px;
+  background: var(--guide-surface);
+  color: var(--guide-ink);
+  font: inherit;
+}
+
+html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(input, select, textarea, button, a):focus-visible {
+  outline: 2px solid var(--guide-accent);
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(.workbench-heading, .applied-guide-hero, .rnn-lab-hero, .experiment-heading,
+      .work-panel, .applied-guide-sidebar, .applied-guide-workspace, .rnn-lab-stage, .rnn-lab-sidebar, .experiment-panel) {
+  border-color: var(--guide-line);
+  background: var(--guide-surface);
+}
+
+html[data-theme="dark"] body.model-experiment.applied-page .applied-guide-hero {
+  border-top-width: 1px;
+}
+
+html[data-theme="dark"] body.model-experiment.workbench-page .work-step.active,
+html[data-theme="dark"] body.model-experiment.rnn-lab-page .rnn-lab-progress li.active,
+html[data-theme="dark"] body.model-experiment.ngram-guided-page .experiment-nav button.active,
+html[data-theme="dark"] body.model-experiment.applied-page .applied-route-list li.is-current .applied-route-step {
+  border-color: #3c8f84;
+  background: #1d3b3a;
+  color: #a7dfd3;
+}
+
+html[data-theme="dark"] body.model-experiment.rnn-lab-page .rnn-lab-progress li[aria-current="step"] {
+  outline-color: #6bc6b6;
+}
+
+html[data-theme="dark"] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+  :is(input:not([type="checkbox"]), select, textarea) {
+  border-color: #40516d;
+  background: #111b2c;
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body.model-experiment.ngram-guided-page .experiment-callout,
+html[data-theme="dark"] body.model-experiment.ngram-guided-page .guide-stage-support {
+  border-color: #3c8f84;
+  background: #1d3b3a;
+  color: #c3e3dc;
+}
+
+/* Keep explanatory blocks on the same neutral/teal palette as the shell. */
+html[data-theme] body.model-experiment.rnn-lab-page :is(.rnn-lab-question, .rnn-lab-setup, .rnn-lab-protocol > div, .rnn-lab-run-card, .rnn-lab-delta, .rnn-lab-sidebar-block) {
+  border-color: var(--guide-line);
+  background: var(--guide-soft);
+  color: var(--guide-muted);
+}
+
+html[data-theme] body.model-experiment.rnn-lab-page :is(.rnn-lab-question strong, .rnn-lab-setup code, .rnn-lab-protocol strong, .rnn-lab-run-card h3, .rnn-lab-sidebar-block b) {
+  color: var(--guide-ink);
+}
+
+html[data-theme] body.model-experiment.rnn-lab-page :is(.rnn-lab-question small, .rnn-lab-sidebar small, .rnn-lab-section-kicker) {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body.model-experiment.rnn-lab-page .rnn-lab-setup code {
+  border: 1px solid var(--guide-line);
+  background: var(--guide-surface);
+}
+
+html[data-theme] body.model-experiment.workbench-page .knowledge-note {
+  border-left-color: var(--guide-accent);
+  background: var(--guide-accent-soft);
+  color: var(--guide-muted);
+}
+
+@media (max-width: 900px) {
+  html[data-theme] body.model-experiment.applied-page .applied-guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme] body.model-experiment.applied-page .applied-guide-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+    :is(.workbench-shell, .applied-main, .rnn-lab-main, .experiment-shell) {
+    padding: 18px 14px 42px;
+  }
+
+  html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+    :is(.workbench-heading, .applied-guide-hero, .rnn-lab-hero, .experiment-heading) {
+    padding: 18px;
+  }
+
+  html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+    :is(.workbench-heading h1, .applied-guide-hero h1, .rnn-lab-title h1, .experiment-heading h1) {
+    font-size: 25px;
+  }
+
+  html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
+    :is(.work-panel, .applied-guide-workspace, .rnn-lab-stage, .experiment-panel) {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body.model-experiment.ngram-guided-page .experiment-nav button,
+  html[data-theme] body.model-experiment.ngram-guided-page .experiment-route li {
+    transition: none;
+  }
+}
+
+/* Applied workbench uses a dark rail, but its states should share the guide palette. */
+html[data-theme] body.model-experiment.applied-page .applied-workbench-sidebar {
+  --workbench-bg: var(--guide-soft);
+  --workbench-panel: var(--guide-surface);
+  --workbench-panel-strong: var(--guide-soft);
+  --workbench-line: var(--guide-line);
+  --workbench-ink: var(--guide-ink);
+  --workbench-muted: var(--guide-muted);
+  --workbench-accent: var(--guide-accent);
+  --workbench-note-bg: var(--guide-accent-soft);
+  --workbench-active-bg: var(--guide-accent-soft);
+  color: var(--guide-ink);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-workbench-step {
+  border-color: transparent;
+  background: var(--workbench-panel);
+  color: var(--workbench-muted);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-workbench-step b {
+  background: var(--workbench-panel-strong);
+  color: var(--workbench-muted);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-workbench-step[aria-pressed="true"] {
+  border-color: var(--guide-accent);
+  background: var(--guide-accent-soft);
+  color: var(--guide-ink);
+  box-shadow: inset 3px 0 var(--guide-accent);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-workbench-step[aria-pressed="true"] b {
+  background: var(--guide-accent);
+  color: var(--wb-on-accent);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-workbench-sidebar .applied-workbench-note {
+  border-left-color: var(--guide-accent);
+  background: var(--guide-accent-soft);
+  color: var(--guide-muted);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-step-arrow {
+  border-color: var(--guide-line);
+  background: var(--guide-surface);
+  color: var(--guide-ink);
+}
+
+/* The shared model picker appears in several legacy guide shells. */
+html[data-theme] body.model-experiment .course-picker-toggle {
+  border-color: var(--guide-line) !important;
+  border-radius: 6px;
+  background: var(--guide-surface) !important;
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-toggle strong {
+  color: var(--guide-accent) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-panel {
+  border-color: var(--guide-line) !important;
+  border-radius: 8px;
+  background: var(--guide-surface) !important;
+  color: var(--guide-ink) !important;
+  box-shadow: 0 12px 30px rgb(25 45 75 / 14%);
+}
+
+html[data-theme="dark"] body.model-experiment .course-picker-panel {
+  background: var(--guide-surface) !important;
+  box-shadow: 0 16px 34px rgb(0 0 0 / 28%);
+}
+
+html[data-theme] body.model-experiment .course-picker-panel :is(a, button) {
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-panel :is(a, button):hover,
+html[data-theme] body.model-experiment .course-picker-panel :is(a, button)[aria-current="page"] {
+  background: var(--guide-accent-soft) !important;
+  color: var(--guide-accent) !important;
+}
+
+/* Course experiment guides use different markup, but share the same visual roles. */
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) {
+  --guide-canvas: var(--learning-canvas);
+  --guide-surface: var(--learning-surface);
+  --guide-soft: var(--learning-soft);
+  --guide-line: var(--learning-line);
+  --guide-ink: var(--learning-ink);
+  --guide-muted: var(--learning-muted);
+  --guide-accent: var(--learning-accent);
+  --guide-accent-soft: var(--learning-accent-soft);
+  --visual-canvas: var(--guide-canvas);
+  --visual-surface: var(--guide-surface);
+  --visual-soft: var(--guide-soft);
+  --visual-line: var(--guide-line);
+  --visual-ink: var(--guide-ink);
+  --visual-muted: var(--guide-muted);
+  --visual-accent: var(--guide-accent);
+  --visual-accent-soft: var(--guide-accent-soft);
+  margin: 0;
+  background: var(--guide-canvas);
+  color: var(--guide-ink);
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) {
+  --guide-canvas: var(--learning-canvas);
+  --guide-surface: var(--learning-surface);
+  --guide-soft: var(--learning-soft);
+  --guide-line: var(--learning-line);
+  --guide-ink: var(--learning-ink);
+  --guide-muted: var(--learning-muted);
+  --guide-accent: var(--learning-accent);
+  --guide-accent-soft: var(--learning-accent-soft);
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .experiment-topbar {
+  background: var(--guide-surface);
+  border-bottom: 1px solid var(--guide-line);
+  box-shadow: none;
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle {
+  border-color: var(--guide-line) !important;
+  border-radius: 6px;
+  background: var(--guide-surface) !important;
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle strong {
+  color: var(--guide-accent) !important;
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle {
+  border-color: var(--guide-line) !important;
+  background: var(--guide-surface) !important;
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body.bpe-course main.experiment-shell,
+html[data-theme] body.transformer-course main,
+html[data-theme] body.bert-course main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 26px 28px 64px;
+}
+
+html[data-theme] body.bpe-course .experiment-heading,
+html[data-theme] body.transformer-course .hero,
+html[data-theme] body.bert-course .hero {
+  display: block;
+  margin: 0 0 20px;
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid var(--guide-line);
+  border-radius: 8px;
+  background: var(--guide-surface);
+  box-shadow: none;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .hero h1,
+html[data-theme] body.bpe-course .experiment-heading h1 {
+  max-width: 850px;
+  margin: 6px 0 9px;
+  color: var(--guide-ink);
+  font-size: 30px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-heading > span, .eyebrow, .panel-kicker, .step-head) {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-heading p, .hero > p:not(.eyebrow), .why, .task p, .coach p) {
+  max-width: 850px;
+  color: var(--guide-muted);
+  font-size: 14px;
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .hero-tags span {
+  padding: 6px 9px;
+  border: 1px solid var(--guide-line);
+  border-radius: 6px;
+  background: var(--guide-soft);
+  color: var(--guide-muted);
+  font-size: 12px;
+}
+
+html[data-theme] body.bpe-course .experiment-workbody,
+html[data-theme] body:is(.transformer-course, .bert-course) .layout {
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+  margin-top: 20px;
+}
+
+html[data-theme] body.bpe-course .experiment-nav button {
+  border: 1px solid var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-surface);
+  color: var(--guide-ink);
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-theme] body.bpe-course .experiment-nav button:hover {
+  border-color: var(--guide-accent);
+  background: var(--guide-soft);
+  box-shadow: none;
+}
+
+html[data-theme] body.bpe-course .experiment-nav button.active {
+  border-color: var(--guide-accent);
+  background: var(--guide-accent-soft);
+  color: var(--guide-accent);
+  box-shadow: inset 3px 0 var(--guide-accent);
+}
+
+html[data-theme] body.bpe-course .experiment-nav button.active small {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body.bpe-course .experiment-panel,
+html[data-theme] body:is(.transformer-course, .bert-course) .layout > :is(aside, .workspace) {
+  min-width: 0;
+  border: 1px solid var(--guide-line);
+  border-radius: 8px;
+  background: var(--guide-surface);
+  box-shadow: none;
+}
+
+html[data-theme] body.bpe-course .experiment-panel {
+  padding: 28px;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .layout > :is(aside, .workspace) {
+  padding: 24px;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .layout > aside h2,
+html[data-theme] body:is(.transformer-course, .bert-course) .workspace h2,
+html[data-theme] body.bpe-course .experiment-panel h2 {
+  color: var(--guide-ink);
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-facts > div, .experiment-route li, .preview-list article, .task, .metric, .bpe-course-task, .bpe-course-rail) {
+  border-color: var(--guide-line);
+  border-radius: 8px;
+  background: var(--guide-soft);
+  box-shadow: none;
+}
+
+html[data-theme] body.bpe-course :is(.experiment-facts > div, .experiment-route li, .preview-list article) {
+  border: 1px solid var(--guide-line);
+  border-top: 1px solid var(--guide-line);
+}
+
+html[data-theme] body.bpe-course :is(.experiment-facts small, .experiment-facts b, .experiment-route li b, .preview-list b) {
+  color: var(--guide-ink);
+}
+
+html[data-theme] body.bpe-course .experiment-callout,
+html[data-theme] body:is(.transformer-course, .bert-course) .resource {
+  border-color: var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-accent-soft);
+  color: var(--guide-ink);
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .layout ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .layout li {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--guide-line);
+  border-left: 1px solid var(--guide-line);
+  border-radius: 6px;
+  background: var(--guide-surface);
+  color: var(--guide-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .layout li.done {
+  border-color: var(--guide-line);
+  background: var(--guide-soft);
+  color: var(--guide-muted);
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) .layout li.active {
+  border-color: var(--guide-accent);
+  border-left: 3px solid var(--guide-accent);
+  background: var(--guide-accent-soft);
+  color: var(--guide-accent);
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) :is(input:not([type="checkbox"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--guide-line);
+  border-radius: 6px;
+  background: var(--guide-surface);
+  color: var(--guide-ink);
+  font: inherit;
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--guide-accent);
+  outline-offset: 2px;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) button:not(.quiet):not(.secondary) {
+  min-height: 40px;
+  border: 1px solid var(--guide-accent);
+  border-radius: 6px;
+  background: var(--guide-accent);
+  color: #fff;
+  box-shadow: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html[data-theme] body:is(.transformer-course, .bert-course) button.secondary {
+  border: 1px solid var(--guide-line);
+  border-radius: 6px;
+  background: var(--guide-soft);
+  color: var(--guide-ink);
+  box-shadow: none;
+}
+
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .experiment-primary {
+  min-height: 40px;
+  border: 1px solid var(--guide-accent);
+  border-radius: 6px;
+  background: var(--guide-accent);
+  color: #fff;
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-heading, .hero, .experiment-panel, .layout > aside, .layout > .workspace, .task, .metric, .bpe-course-task, .bpe-course-rail, .preview-list article, .experiment-facts > div, .experiment-route li, .hero-tags span) {
+  border-color: var(--guide-line);
+  background: var(--guide-surface);
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-heading p, .hero > p:not(.eyebrow), .why, .task p, .coach p, .hero-tags span) {
+  color: var(--guide-muted);
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-facts > div, .experiment-route li, .preview-list article, .task, .metric, .bpe-course-task, .bpe-course-rail, .layout li, .hero-tags span) {
+  background: var(--guide-soft);
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-callout, .resource) {
+  border-color: #3c8f84;
+  background: #1d3b3a;
+  color: #c3e3dc;
+}
+
+html[data-theme="dark"] body:is(.transformer-course, .bert-course) .layout li.active {
+  border-color: #3c8f84;
+  border-left-color: #6bc6b6;
+  background: #1d3b3a;
+  color: #a7dfd3;
+}
+
+html[data-theme="dark"] body:is(.transformer-course, .bert-course) :is(.layout > aside h2, .workspace h2, .task h3) {
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) :is(input:not([type="checkbox"]), select, textarea) {
+  border-color: #40516d;
+  background: #111b2c;
+  color: var(--guide-ink);
+}
+
+@media (max-width: 900px) {
+  html[data-theme] body.bpe-course .experiment-workbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme] body.bpe-course .experiment-nav {
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-theme] body:is(.transformer-course, .bert-course) .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) main {
+    padding: 18px 14px 42px;
+  }
+
+  html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-heading, .hero) {
+    padding: 18px;
+  }
+
+  html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) :is(.experiment-heading h1, .hero h1) {
+    font-size: 25px;
+  }
+
+  html[data-theme] body.bpe-course .experiment-panel,
+  html[data-theme] body:is(.transformer-course, .bert-course) .layout > :is(aside, .workspace) {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body.bpe-course .experiment-nav button {
+    transition: none;
+  }
+}
+
+/* The navigation script appends course-map.css after this file. Keep the
+   picker in the same neutral/teal language on every guide template. */
+html[data-theme] body.model-experiment .course-picker-toggle,
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle {
+  border-color: var(--guide-line) !important;
+  border-radius: 6px;
+  background: var(--guide-surface) !important;
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-toggle strong,
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle strong {
+  color: var(--guide-accent) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-toggle[aria-expanded="true"],
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle[aria-expanded="true"] {
+  border-color: var(--guide-accent) !important;
+  background: var(--guide-accent-soft) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-panel,
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel {
+  border-color: var(--guide-line) !important;
+  border-radius: 8px;
+  background: var(--guide-surface) !important;
+  box-shadow: 0 18px 45px rgb(24 43 66 / 16%);
+  color: var(--guide-ink);
+}
+
+html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-intro, .course-picker-group-heading),
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-intro, .course-picker-group-heading) {
+  border-color: var(--guide-line);
+}
+
+html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-intro small, .course-picker-group-heading span),
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-intro small, .course-picker-group-heading span) {
+  color: var(--guide-accent) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-intro h2, .course-picker-group-heading h3),
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-intro h2, .course-picker-group-heading h3) {
+  color: var(--guide-ink) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-intro p, .course-picker-group > p),
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-intro p, .course-picker-group > p) {
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-card,
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-card {
+  border-color: var(--guide-line) !important;
+  border-radius: 6px;
+  background: var(--guide-soft) !important;
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-card.available,
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-card.available {
+  border-color: var(--guide-accent) !important;
+  background: var(--guide-accent-soft) !important;
+  color: var(--guide-accent) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-card :is(small, .course-picker-card-desc, em),
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-card :is(small, .course-picker-card-desc, em) {
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-close, .course-picker-intro > span),
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-close, .course-picker-intro > span) {
+  border-color: var(--guide-line) !important;
+  background: var(--guide-soft) !important;
+  color: var(--guide-accent) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-panel .course-picker-card.available:hover,
+html[data-theme] body.model-experiment .course-picker-panel .course-picker-card.available:focus-visible,
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel .course-picker-card.available:hover,
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel .course-picker-card.available:focus-visible {
+  outline: 2px solid var(--guide-accent) !important;
+  outline-offset: 1px;
+  background: var(--guide-accent-soft) !important;
+}
+
+html[data-theme] body.model-experiment .course-picker-panel .course-picker-card.available.current,
+html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel .course-picker-card.available.current {
+  border-color: var(--guide-accent) !important;
+  background: var(--guide-accent-soft) !important;
+  box-shadow: inset 3px 0 var(--guide-accent);
+}
+
+html[data-theme="dark"] body.model-experiment .course-picker-panel,
+html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel {
+  box-shadow: 0 18px 45px rgb(0 0 0 / 35%);
+}
+
+/* Applied guide navigation should use the same link and segmented-control
+   treatment as the other experiment guides. */
+html[data-theme] body.model-experiment.applied-page .model-topbar-actions > a {
+  border-radius: 6px;
+  color: var(--guide-muted) !important;
+}
+
+html[data-theme] body.model-experiment.applied-page .model-topbar-actions > a:hover,
+html[data-theme] body.model-experiment.applied-page .model-topbar-actions > a[aria-current="page"] {
+  background: var(--guide-soft) !important;
+  color: var(--guide-accent) !important;
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-view-tabs {
+  border-color: var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-soft);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-view-tab {
+  border-radius: 6px;
+  color: var(--guide-muted);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-view-tab:hover,
+html[data-theme] body.model-experiment.applied-page .applied-view-tab.is-active {
+  color: var(--guide-accent);
+  background: var(--guide-surface);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-link {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body.model-experiment.applied-page .applied-link:hover {
+  border-color: var(--guide-accent);
+  color: var(--guide-accent);
+}
+
+/* BERT's environment note is informational, so use the same teal callout
+   treatment as the other guides instead of the legacy amber block. */
+html[data-theme] body:is(.transformer-course, .bert-course) .note {
+  border-left: 3px solid var(--guide-accent) !important;
+  border-radius: 6px;
+  background: var(--guide-accent-soft) !important;
+  color: var(--guide-muted) !important;
+}
+
+/* Keep instructional details aligned with the model explanation pages. */
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course)
+  :is(.bpe-course-task, .bpe-course-rail, .bpe-course-result,
+      .bpe-course-table-wrap, .w2v-course-sample article, .w2v-course-counts div) {
+  border-color: var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-surface);
+  box-shadow: none;
+}
+
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) :is(.prep-check, .preview-list article) {
+  border-color: var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-soft);
+  box-shadow: none;
+}
+
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .prep-check fieldset {
+  color: var(--guide-muted);
+}
+
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .prep-check legend {
+  color: var(--guide-ink);
+}
+
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .prep-check input {
+  accent-color: var(--guide-accent);
+}
+
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .bpe-course-resource {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .bpe-course-table th {
+  background: var(--guide-soft);
+  color: var(--guide-muted);
+}
+
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) :is(.bpe-course-table th, .bpe-course-table td) {
+  border-color: var(--guide-line);
+}
+
+html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .w2v-course-counts strong {
+  color: var(--guide-accent);
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .recurrent-course, .w2v-course) :is(.prep-check, .preview-list article) {
+  background: var(--guide-surface);
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .recurrent-course, .w2v-course) .prep-check :is(fieldset, label) {
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .recurrent-course, .w2v-course) .prep-check legend {
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.bpe-course, .recurrent-course, .w2v-course) .bpe-course-table th {
+  background: var(--guide-soft);
+}
+
+/* Align lesson-detail controls across the formal guide templates. */
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) {
+  --guide-canvas: var(--learning-canvas);
+  --guide-surface: var(--learning-surface);
+  --guide-soft: var(--learning-soft);
+  --guide-line: var(--learning-line);
+  --guide-ink: var(--learning-ink);
+  --guide-muted: var(--learning-muted);
+  --guide-accent: var(--learning-accent);
+  --guide-accent-soft: var(--learning-accent-soft);
+  --guide-on-accent: var(--learning-on-accent);
+}
+
+@media (max-width: 1440px) {
+  html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course)
+    :is(.experiment-shell, .experiment-workbody, .experiment-panels, .experiment-panel) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .experiment-workbody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .experiment-nav {
+    position: static;
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 0 7px;
+  }
+
+  html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course) .experiment-nav button {
+    flex: 0 0 150px;
+    min-width: 0;
+  }
+
+  html[data-theme] body:is(.bpe-course, .recurrent-course, .w2v-course)
+    :is(.experiment-panels, .experiment-panel, .bpe-course-layout, .bpe-course-task, .bpe-course-rail) {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) {
+  --guide-canvas: var(--learning-canvas);
+  --guide-surface: var(--learning-surface);
+  --guide-soft: var(--learning-soft);
+  --guide-line: var(--learning-line);
+  --guide-ink: var(--learning-ink);
+  --guide-muted: var(--learning-muted);
+  --guide-accent: var(--learning-accent);
+  --guide-accent-soft: var(--learning-accent-soft);
+  --guide-on-accent: var(--learning-on-accent);
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check, .prep-resources article, .preview-list article,
+      .bpe-course-task, .bpe-course-rail, .bpe-course-result,
+      .bpe-course-checklist > div, .bpe-course-report,
+      .w2v-course-sample article, .w2v-course-counts div,
+      .rec-pair, .rec-trace-card, .rec-trace-extra,
+      .experiment-facts > div, .experiment-route li, .metric, .task, .coach,
+      .resource, .guide-coach-panel, .environment-card, .question-grid > div,
+      .run-summary > div, .evidence-card, .archive-summary > div,
+      .completion-card, .candidate, .setup-field) {
+  border-color: var(--guide-line);
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check, .preview-list article, .bpe-course-task, .bpe-course-rail,
+      .bpe-course-result, .bpe-course-checklist > div, .bpe-course-report,
+      .w2v-course-sample article, .w2v-course-counts div, .rec-pair, .rec-trace-card,
+      .rec-trace-extra, .experiment-facts > div, .experiment-route li,
+      .metric, .task, .resource, .guide-coach-panel, .environment-card,
+      .question-grid > div, .run-summary > div, .evidence-card,
+      .archive-summary > div, .completion-card, .candidate, .setup-field) {
+  background: var(--guide-surface);
+  color: var(--guide-muted);
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.experiment-callout, .guide-stage-support, .guide-coach-reply, .note,
+      .knowledge-note, .setup-note, .prediction-box, .reflection-prompts,
+      .evidence-notebook, .applied-guide-resource, .applied-guide-evidence-link) {
+  border-color: var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-accent-soft);
+  color: var(--guide-muted);
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check legend, .prep-resources b, .preview-list article b,
+      .bpe-course-result strong, .bpe-course-report b, .w2v-course-sample b,
+      .rec-trace-card h3, .rec-trace-extra b, .experiment-facts b,
+      .experiment-route li b, .metric b, .task h3, .resource strong,
+      .guide-stage-support dt, .guide-stage-support > b, .note strong) {
+  color: var(--guide-ink);
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check-feedback, .prep-resources p, .bpe-course-result span,
+      .bpe-course-muted, .w2v-course-sample small, .experiment-callout p,
+      .resource p, .task p, .coach p, .note p, .knowledge-note p,
+      .setup-note p, .prediction-box p, .reflection-prompts p,
+      .evidence-notebook p, .applied-guide-resource p,
+      .applied-guide-evidence-link p) {
+  color: var(--guide-muted);
+  line-height: 1.7;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check input, .prep-check input[type="radio"], .prep-check input[type="checkbox"]) {
+  accent-color: var(--guide-accent);
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.bpe-course-task input, .bpe-course-task select, .bpe-course-task textarea,
+      .field input, .field select, .task input, .task select, .task textarea,
+      .coach textarea) {
+  border-color: var(--guide-line);
+  border-radius: 6px;
+  background: var(--guide-surface);
+  color: var(--guide-ink);
+  font: inherit;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.bpe-course-table th, .prob-table thead) {
+  background: var(--guide-soft);
+  color: var(--guide-muted);
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.bpe-course-table th, .bpe-course-table td, .prob-table th, .prob-table td) {
+  border-color: var(--guide-line);
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.bpe-course-resource, .prep-resources a, .resource a) {
+  color: var(--guide-accent);
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.experiment-primary, .bpe-course-task .experiment-primary, .task button:not(.secondary):not(.quiet)) {
+  border-radius: 6px;
+  background: var(--guide-accent);
+  color: var(--guide-on-accent);
+  box-shadow: none;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.experiment-primary, .bpe-course-task .experiment-primary, .task button:not(.secondary):not(.quiet)):hover:not(:disabled) {
+  filter: brightness(.94);
+  transform: none;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.bpe-course-table-wrap, .prob-table) {
+  overflow-x: auto;
+  border-radius: 7px;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--guide-accent);
+  outline-offset: 2px;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  .prep-check fieldset.needs-review legend {
+  color: #9a6139;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  .bpe-course-checklist > div.done {
+  border-color: #b9ded2;
+  background: #edf7f3;
+  color: #356f63;
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check, .prep-resources article, .preview-list article, .bpe-course-task,
+      .bpe-course-rail, .bpe-course-result, .bpe-course-checklist > div,
+      .bpe-course-report, .w2v-course-sample article, .w2v-course-counts div,
+      .rec-pair, .rec-trace-card, .rec-trace-extra, .experiment-facts > div,
+      .experiment-route li, .metric, .task, .resource, .guide-coach-panel) {
+  background: var(--guide-surface);
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check label, .prep-check fieldset, .prep-check-feedback,
+      .bpe-course-result span, .bpe-course-muted, .w2v-course-sample small,
+      .rec-trace-row:not(.changed), .rec-trace-foot, .resource p, .task p, .coach p, .why) {
+  color: var(--guide-muted);
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check legend, .prep-resources b, .bpe-course-result strong,
+      .bpe-course-report b, .w2v-course-sample b, .w2v-course-counts strong,
+      .rec-trace-card h3, .rec-trace-extra b, .experiment-facts b,
+      .experiment-route li b, .metric b, .task h3, .resource strong,
+      .guide-stage-support dt, .guide-stage-support > b) {
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-check, .prep-resources article, .preview-list article, .bpe-course-task,
+      .bpe-course-rail, .bpe-course-result, .bpe-course-checklist > div,
+      .bpe-course-report, .w2v-course-sample article, .w2v-course-counts div,
+      .rec-pair, .rec-trace-card, .rec-trace-extra, .metric, .task, .coach textarea,
+      .bpe-course-task input, .bpe-course-task select, .bpe-course-task textarea,
+      .field input, .field select, .task input, .task select, .task textarea) {
+  border-color: var(--guide-line);
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  .prep-check fieldset.needs-review legend {
+  color: #f0c19a;
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  .bpe-course-checklist > div.done {
+  border-color: #3d766c;
+  background: var(--guide-accent-soft);
+  color: #b9e4d9;
+}
+
+@media (max-width: 640px) {
+  html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+      .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+    :is(.bpe-course-pair-results, .w2v-course-sample, .w2v-course-counts,
+        .experiment-facts, .experiment-route, .prep-resources) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Keep ordinary guidance notes consistent while preserving state colors. */
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.knowledge-note, .setup-note, .prediction-box, .reflection-prompts,
+      .evidence-notebook, .applied-guide-resource, .applied-guide-evidence-link) {
+  margin-block: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--guide-line);
+  border-left: 3px solid var(--guide-accent);
+  border-radius: 7px;
+  background: var(--guide-accent-soft);
+  color: var(--guide-muted);
+  box-shadow: none;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.knowledge-note, .setup-note, .prediction-box, .reflection-prompts,
+      .evidence-notebook, .applied-guide-resource, .applied-guide-evidence-link) :is(p, small) {
+  color: var(--guide-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.knowledge-note, .setup-note, .prediction-box, .reflection-prompts,
+      .evidence-notebook, .applied-guide-resource, .applied-guide-evidence-link) :is(label, strong, b) {
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.knowledge-note, .setup-note, .prediction-box, .reflection-prompts,
+      .evidence-notebook, .applied-guide-resource, .applied-guide-evidence-link) {
+  border-color: var(--guide-line);
+  border-left-color: var(--guide-accent);
+  background: var(--guide-accent-soft);
+  color: var(--guide-muted);
+}
+
+/* RNN setup cards communicate a resource caution; normalize shape only. */
+html[data-theme] body.rnn-lab-page .rnn-lab-setup {
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+/* Keep failed validation distinguishable from informational callouts. */
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.work-error, .guide-error, .error-message, [role="alert"]) {
+  border-color: #dfaaa2;
+  background: #fff2ef;
+  color: #9b4a40;
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.work-error, .guide-error, .error-message, [role="alert"]) {
+  border-color: #81524d;
+  background: #3a2528;
+  color: #f0b8ae;
+}
+
+html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control {
+  border: 1px solid var(--guide-line, #dfe6f0);
+  border-radius: 6px;
+  background: var(--guide-soft, #f2f5fa);
+  color: var(--guide-muted, #61738c);
+}
+
+html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control a {
+  color: var(--guide-accent, #287e75);
+  text-decoration: none;
+}
+
+html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control button {
+  border: 1px solid var(--guide-line, #dfe6f0) !important;
+  border-radius: 5px !important;
+  background: var(--guide-surface, #fff) !important;
+  color: var(--guide-muted, #61738c) !important;
+}
+
+html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control small {
+  color: var(--guide-muted, #61738c);
+}
+
+html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control small.byok {
+  color: var(--guide-accent, #287e75);
+}
+
+html[data-theme="dark"] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control button {
+  border-color: var(--guide-line, #30415f) !important;
+  background: var(--guide-soft, #202d46) !important;
+  color: var(--guide-ink, #e7edf8) !important;
+}
+
+/* Normalize the deeper preparation, route, resource, and evidence cards. */
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-resources article, .preview-list article, .experiment-facts > div,
+      .experiment-route li, .resource, .metric, .task, .coach, .guide-coach-panel,
+      .guide-rail-card, .guide-result > div, .guide-evidence article,
+      .rnn-lab-protocol > div, .rnn-lab-run-card, .rnn-lab-sidebar-block,
+      .rnn-lab-reflection-evidence > div, .bpe-course-task, .bpe-course-rail,
+      .bpe-course-result, .bpe-course-checklist > div, .bpe-course-report,
+      .w2v-course-sample article, .w2v-course-counts div,
+      .rec-pair, .rec-trace-card, .rec-trace-extra,
+      .environment-card, .question-grid > div, .run-summary > div,
+      .evidence-card, .archive-summary > div, .completion-card,
+      .candidate, .setup-field) {
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-surface);
+  color: var(--guide-muted);
+  box-shadow: none;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-resources, .preview-list, .experiment-facts, .experiment-route) {
+  gap: 10px;
+  margin-block: 18px;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-resources small, .experiment-facts small, .rnn-lab-protocol small,
+      .rnn-lab-sidebar-block small, .bpe-course-task small, .bpe-course-rail small,
+      .w2v-course-sample small) {
+  color: var(--guide-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-resources b, .preview-list article b, .experiment-facts b,
+      .experiment-route li b, .resource strong, .metric b, .task h3, .coach h3,
+      .rnn-lab-protocol strong, .rnn-lab-run-card h3, .rnn-lab-sidebar-block b,
+      .bpe-course-result strong, .bpe-course-report b, .w2v-course-sample b,
+      .w2v-course-counts strong, .rec-trace-card h3, .rec-trace-extra b,
+      .candidate strong) {
+  color: var(--guide-ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-resources p, .preview-list article p, .experiment-route li span,
+      .rnn-lab-run-card p, .rnn-lab-sidebar-block span, .resource p, .task p,
+      .coach p, .w2v-course-sample p, .rec-trace-card p, .rec-trace-extra p) {
+  color: var(--guide-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.experiment-callout, .guide-stage-support, .guide-coach-reply, .note, .rnn-lab-delta) {
+  border: 1px solid var(--guide-line);
+  border-radius: 7px;
+  background: var(--guide-accent-soft);
+  color: var(--guide-muted);
+  box-shadow: none;
+  line-height: 1.7;
+}
+
+html[data-theme] body.model-experiment.rnn-lab-page .rnn-lab-setup {
+  border: 1px solid #e2d4bd;
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] body.model-experiment.rnn-lab-page .rnn-lab-setup {
+  border-color: #6d593e;
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-resources article, .preview-list article, .experiment-facts > div,
+      .experiment-route li, .resource, .metric, .task, .coach, .guide-coach-panel,
+      .guide-rail-card, .guide-result > div, .guide-evidence article,
+      .rnn-lab-protocol > div, .rnn-lab-run-card, .rnn-lab-sidebar-block,
+      .rnn-lab-reflection-evidence > div, .bpe-course-task, .bpe-course-rail,
+      .bpe-course-result, .bpe-course-checklist > div, .bpe-course-report,
+      .w2v-course-sample article, .w2v-course-counts div,
+      .rec-pair, .rec-trace-card, .rec-trace-extra,
+      .environment-card, .question-grid > div, .run-summary > div,
+      .evidence-card, .archive-summary > div, .completion-card,
+      .candidate, .setup-field) {
+  border-color: var(--guide-line);
+  background: var(--guide-surface);
+  color: var(--guide-muted);
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-resources b, .preview-list article b, .experiment-facts b,
+      .experiment-route li b, .resource strong, .metric b, .task h3, .coach h3,
+      .rnn-lab-protocol strong, .rnn-lab-run-card h3, .rnn-lab-sidebar-block b,
+      .bpe-course-result strong, .bpe-course-report b, .w2v-course-sample b,
+      .w2v-course-counts strong, .rec-trace-card h3, .rec-trace-extra b) {
+  color: var(--guide-ink);
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.prep-resources p, .preview-list article p, .experiment-route li span,
+      .rnn-lab-run-card p, .rnn-lab-sidebar-block span, .resource p, .task p,
+      .coach p, .w2v-course-sample p, .rec-trace-card p, .rec-trace-extra p,
+      .experiment-callout, .guide-stage-support, .guide-coach-reply, .note, .rnn-lab-delta,
+      .knowledge-note, .setup-note, .prediction-box, .reflection-prompts,
+      .evidence-notebook, .applied-guide-resource, .applied-guide-evidence-link) {
+  color: var(--guide-muted);
+}
+
+html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.experiment-callout, .guide-stage-support, .guide-coach-reply, .note,
+      .rnn-lab-delta, .knowledge-note, .applied-guide-resource,
+      .setup-note, .prediction-box, .reflection-prompts, .evidence-notebook,
+      .applied-guide-evidence-link) {
+  border-color: var(--guide-line);
+  border-left-color: var(--guide-accent);
+  background: var(--guide-accent-soft);
+}
+
+@media (max-width: 640px) {
+  html[data-theme] body:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+      .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+    :is(.prep-resources article, .preview-list article, .experiment-facts > div,
+        .experiment-route li, .resource, .metric, .task, .coach, .guide-coach-panel,
+        .guide-rail-card, .guide-result > div, .guide-evidence article,
+        .rnn-lab-protocol > div, .rnn-lab-run-card, .rnn-lab-sidebar-block,
+        .rnn-lab-reflection-evidence > div, .bpe-course-task, .bpe-course-rail,
+        .bpe-course-result, .bpe-course-checklist > div, .bpe-course-report,
+        .w2v-course-sample article, .w2v-course-counts div,
+        .rec-pair, .rec-trace-card, .rec-trace-extra,
+        .environment-card, .question-grid > div, .run-summary > div,
+        .evidence-card, .archive-summary > div, .completion-card,
+        .candidate, .setup-field) {
+    padding: 12px 13px;
+  }
+}

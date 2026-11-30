@@ -24,7 +24,7 @@ class LearningPortfolioTest(unittest.TestCase):
             user_dir = root / "student-a"
             user_dir.mkdir()
             (user_dir / "ngram_lesson.json").write_text(json.dumps({
-                "stage": 4, "stage_name": "解释", "prediction": "我猜会改变。",
+                "stage": 4, "stage_name": "解释", "prediction": "我猜会改变。", "text": "这家店很好。",
                 "baseline": {"trace": {"zero_probability_steps": 2, "perplexity": math.inf}},
                 "comparison": {"trace": {"zero_probability_steps": 0, "perplexity": 120.5}},
                 "evidence": {"unseen": {"context": ["这"], "token": "家", "count": 0,
@@ -51,6 +51,12 @@ class LearningPortfolioTest(unittest.TestCase):
                     {"stage": 2, "message": "PAD 列数值不符"},
                 ],
                 "prediction": "类别一定改变",
+                "main": {"checkpoint_digest": "fixture-checkpoint", "result": {
+                    "input": {"valid_token_count": 5},
+                    "attention": {"masked": {"pad_attention_mass": 0},
+                                  "unmasked": {"pad_attention_mass": .25}},
+                    "prediction": {"masked": {"label": "正向"}, "unmasked": {"label": "正向"}},
+                }},
             }, ensure_ascii=False), encoding="utf-8")
             lesson = next(item for item in build_learning_portfolio(root, "student")["lessons"]
                           if item["id"] == "transformer")

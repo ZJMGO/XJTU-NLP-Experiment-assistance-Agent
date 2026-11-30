@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 import time
@@ -15,9 +14,14 @@ import torch
 from .core import DATA, load_rows
 from .rnn import CHECKPOINT, load_rnn_checkpoint
 from .rnn_workbench import rnn_meta
+from .state_store import lesson_validator, load_lesson_state, save_lesson_state
 
 STAGE_NAMES = ("准备环境", "提出预测", "运行并取证", "选择证据", "分析结果",
                "迁移复验", "归档", "已完成")
+STATE_VALIDATOR = lesson_validator(STAGE_NAMES, {
+    1: {"conditions": dict}, 2: {"hypothesis": dict}, 3: {"record": dict},
+    4: {"evidence": dict}, 5: {"reflection": dict}, 6: {"transfer": dict},
+}, {"report": dict})
 SEED_TEXTS = ("服务很好，但是菜品很差。", "菜品很差，但是服务很好。")
 TRACE_FN = Callable[[str, str], dict]
 META_FN = Callable[[str], dict]
@@ -30,26 +34,13 @@ def _path(root: Path, user_id: str) -> Path:
 
 
 def _save(root: Path, user_id: str, state: dict) -> dict:
-    path = _path(root, user_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    state["stage_name"] = STAGE_NAMES[state["stage"]]
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    os.replace(temporary, path)
-    return state
+    return save_lesson_state(_path(root, user_id), state, STAGE_NAMES, STATE_VALIDATOR)
 
 
 def load_lesson(root: Path, user_id: str) -> dict:
-    path = _path(root, user_id)
-    if not path.exists():
-        return {"version": 1, "stage": 0, "stage_name": STAGE_NAMES[0], "history": []}
-    state = json.loads(path.read_text(encoding="utf-8"))
-    if (not isinstance(state, dict) or state.get("version") != 1
-            or isinstance(state.get("stage"), bool)
-            or not isinstance(state.get("stage"), int)
-            or not 0 <= state["stage"] < len(STAGE_NAMES)):
-        raise ValueError("RNN 实验记录格式无效")
-    return state
+    return load_lesson_state(_path(root, user_id), STAGE_NAMES,
+                             lambda: {"version": 1, "stage": 0, "stage_name": STAGE_NAMES[0],
+                                      "history": []}, STATE_VALIDATOR)
 
 
 def _text(value: object, label: str, minimum: int, maximum: int) -> str:

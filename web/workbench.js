@@ -98,7 +98,7 @@
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const state = {step:'prepare', traces:null, transfer:null, busy:false, environment:null, evidenceSaved:false, preparedSignature:null, traceSignature:null, evidenceSignature:null, reflectionSignature:null, transferSignature:null, transferReflectionSignature:null, agentConfigured:false, agentBusy:false, agentSession:null};
-  const storageKey = `yuzheng-guided-report:${modelId}`;
+  const draftStorage = window.NLPLearning.storage(`workbench:${modelId}`);
   function initPicker() {
     const picker = $('workbench-model');
     picker.innerHTML = models.filter(item => item.ready).map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join('');
@@ -191,11 +191,11 @@
     const draft={inputs:{},fields:{}};
     for(const field of config.fields || []) if(field.type!=='info') for(const side of field.shared?['shared']:['a','b']) {const id=`${field.id}-${side}`;if($(id))draft.inputs[id]=$(id).value;}
     for(const id of ['prediction','evidence-note','reflection','limitation','transfer-prediction','transfer-reflection','transfer-text-a','transfer-text-b','transfer-text-shared','transfer-target']) if($(id))draft.fields[id]=$(id).value;
-    try {localStorage.setItem(storageKey,JSON.stringify(draft));} catch { /* The page works when browser storage is disabled. */ }
+    draftStorage.set(draft);
   }
   function readDraft() {
     try {
-      const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+      const saved=draftStorage.get();
       if (!saved) return;
       const fields=saved.fields || {};
       state.transferDraft=Object.fromEntries(Object.entries(fields).filter(([id])=>/^transfer-(?:text-(?:a|b|shared)|target)$/.test(id)));
@@ -593,8 +593,8 @@
     const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=`${modelId}-experiment-report.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('report-status').textContent='实验报告已下载；其中包含主实验和换例复验的真实 trace。';$('completion-card').hidden=false;renderArchive();
   }
   if(config.redirect){location.replace(config.redirect);return;}
-  renderPage();bindDraftEvents();document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>goTo(button.dataset.panel)));document.querySelectorAll('[data-next]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.next;if(next==='question'){const validation=validate(payloadFor('a'),payloadFor('b'));if(validation){notice(validation);return;}if(!state.environment?.ok){notice('请先确认服务与登录会话可用，再开始本次实验。');return;}state.preparedSignature=signature();writeDraft();}if(next==='reflect'){if(!state.traces){notice('请先运行主实验。');return;}if(!$('evidence-note').value.trim()){notice('请先写下一条可复核的证据。');$('evidence-note').focus();return;}state.evidenceSaved=true;state.evidenceSignature=evidenceKey();}if(next==='transfer'&&!$('reflection').value.trim()){$('reflection').focus();notice('请先写下解释。');return;}if(next==='transfer'&&!$('limitation').value.trim()){$('limitation').focus();notice('请补充这次实验的边界。');return;}if(next==='transfer'){state.reflectionSignature=evidenceKey();}if(next==='archive'&&(!state.transfer||!$('transfer-reflection').value.trim())){notice('请先完成并解释换例复验。');return;}if(next==='archive'){state.transferReflectionSignature=state.transferSignature;}goTo(next);}));document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>setStep(button.dataset.panel || button.dataset.prev)));$('run-model').addEventListener('click',run);$('run-transfer').addEventListener('click',runTransfer);$('save-report').addEventListener('click',saveReport);$('check-environment').addEventListener('click',checkEnvironment);
+  window.NLPLearning.ready.then(() => { renderPage();bindDraftEvents();document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>goTo(button.dataset.panel)));document.querySelectorAll('[data-next]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.next;if(next==='question'){const validation=validate(payloadFor('a'),payloadFor('b'));if(validation){notice(validation);return;}if(!state.environment?.ok){notice('请先确认服务与登录会话可用，再开始本次实验。');return;}state.preparedSignature=signature();writeDraft();}if(next==='reflect'){if(!state.traces){notice('请先运行主实验。');return;}if(!$('evidence-note').value.trim()){notice('请先写下一条可复核的证据。');$('evidence-note').focus();return;}state.evidenceSaved=true;state.evidenceSignature=evidenceKey();}if(next==='transfer'&&!$('reflection').value.trim()){$('reflection').focus();notice('请先写下解释。');return;}if(next==='transfer'&&!$('limitation').value.trim()){$('limitation').focus();notice('请补充这次实验的边界。');return;}if(next==='transfer'){state.reflectionSignature=evidenceKey();}if(next==='archive'&&(!state.transfer||!$('transfer-reflection').value.trim())){notice('请先完成并解释换例复验。');return;}if(next==='archive'){state.transferReflectionSignature=state.transferSignature;}goTo(next);}));document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>setStep(button.dataset.panel || button.dataset.prev)));$('run-model').addEventListener('click',run);$('run-transfer').addEventListener('click',runTransfer);$('save-report').addEventListener('click',saveReport);$('check-environment').addEventListener('click',checkEnvironment);
   $('workbench-agent-form')?.addEventListener('submit',event=>{event.preventDefault();sendWorkbenchAgent($('workbench-agent-question').value);});
   document.querySelectorAll('[data-workbench-agent-prompt]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;$('workbench-agent-question').value=button.dataset.workbenchAgentPrompt || '';$('workbench-agent-question').focus();}));
-  loadWorkbenchAgentStatus();syncWorkbenchAgentControls();
+  loadWorkbenchAgentStatus();syncWorkbenchAgentControls(); });
 })();

@@ -45,7 +45,7 @@
     const uncertain = state.prediction === '不确定' && stage > 0 && stage <= Math.ceil(course.final / 2)
       ? '预测时记录了“不确定”；运行后请用证据修正判断。' : '';
     const blocked = lastError ? `当前卡点：${lastError.message} 可在本节请助教针对这条提示追问。` : '';
-    next.textContent = [current, uncertain, blocked].filter(Boolean).join(' ');
+    next.textContent = [state.storage_warning || '', current, uncertain, blocked].filter(Boolean).join(' ');
   }
 
   Promise.allSettled(courses.map(async course => {

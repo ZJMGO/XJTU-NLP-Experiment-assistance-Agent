@@ -1,0 +1,894 @@
+/* Shared visual language for model-principle and lesson-detail sections.
+   Diagram/state palettes remain owned by each model stylesheet. */
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell) {
+  --detail-canvas: var(--learning-canvas);
+  --detail-surface: var(--learning-surface);
+  --detail-soft: var(--learning-soft);
+  --detail-line: var(--learning-line);
+  --detail-ink: var(--learning-ink);
+  --detail-muted: var(--learning-muted);
+  --detail-accent: var(--learning-accent);
+  --detail-accent-soft: var(--learning-accent-soft);
+  --detail-on-accent: var(--learning-on-accent);
+  color: var(--detail-ink);
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+/* The detail wrappers share the same panel geometry as the formal guides. */
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell) {
+  border: 1px solid var(--detail-line);
+  border-radius: 8px;
+  background: var(--detail-canvas);
+  box-shadow: none;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-heading, .w2v-lesson-heading, .rnn-course-heading,
+    .sequence-lesson-heading, .bert-lesson-heading, .em-lesson-heading,
+    .grammar-lesson-heading, .ngram-lesson-heading, .lesson-heading) {
+  border-color: var(--detail-line);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-heading, .w2v-lesson-heading, .rnn-course-heading,
+    .sequence-lesson-heading, .bert-lesson-heading, .em-lesson-heading,
+    .grammar-lesson-heading, .ngram-lesson-heading, .lesson-heading) h2 {
+  color: var(--detail-ink);
+  letter-spacing: 0;
+  font-size: 28px;
+  line-height: 1.4;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-heading, .w2v-lesson-heading, .rnn-course-heading,
+    .sequence-lesson-heading, .bert-lesson-heading, .em-lesson-heading,
+    .grammar-lesson-heading, .ngram-lesson-heading, .lesson-heading) p {
+  color: var(--detail-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-heading, .w2v-lesson-heading, .rnn-course-heading,
+    .sequence-lesson-heading, .bert-lesson-heading, .em-lesson-heading,
+    .grammar-lesson-heading, .ngram-lesson-heading, .lesson-heading) a {
+  color: var(--detail-accent);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-toc, .w2v-lesson-toc, .rnn-course-toc, .sequence-lesson-nav,
+    .bert-lesson-toc, .em-lesson-toc, .grammar-toc, .ngram-lesson-toc,
+    .lesson-toc) {
+  color: var(--detail-muted);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-toc, .w2v-lesson-toc, .rnn-course-toc, .sequence-lesson-nav,
+    .bert-lesson-toc, .em-lesson-toc, .grammar-toc, .ngram-lesson-toc,
+    .lesson-toc) a {
+  border-color: transparent;
+  color: var(--detail-muted);
+  text-decoration: none;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-toc, .w2v-lesson-toc, .rnn-course-toc, .sequence-lesson-nav,
+    .bert-lesson-toc, .em-lesson-toc, .grammar-toc, .ngram-lesson-toc,
+    .lesson-toc) a:is(:hover, :focus-visible, .active, [aria-current]) {
+  border-color: var(--detail-accent);
+  background: var(--detail-accent-soft);
+  color: var(--detail-accent);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-section, .w2v-lesson-section, .rnn-course-section,
+    .sequence-lesson-section, .bert-lesson-section, .em-lesson-section,
+    .grammar-lesson-section, .ngram-lesson-section, .lesson-section) {
+  border-color: var(--detail-line);
+  scroll-margin-top: 92px;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-section-number, .w2v-section-number, .rnn-section-number,
+      .sequence-section-title > span, .bert-section-number, .em-section-number,
+      .grammar-section-number, .ngram-section-number, .section-number) {
+  color: var(--detail-accent);
+  letter-spacing: .1em;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-section > p, .w2v-lesson-section > p, .rnn-course-section > p,
+      .sequence-lesson-section > p, .bert-lesson-section > p, .em-lesson-section > p,
+      .grammar-lesson-section > p, .ngram-lesson-section > p, .lesson-section > p,
+      .sequence-lesson-copy) {
+  color: var(--detail-muted);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-section, .w2v-lesson-section, .rnn-course-section,
+      .sequence-lesson-section, .bert-lesson-section, .em-lesson-section,
+      .grammar-lesson-section, .ngram-lesson-section, .lesson-section) h3 {
+  color: var(--detail-ink);
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+/* Labels and explanatory strips use one neutral/teal treatment. */
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-concept-flow, .w2v-concept-flow, .rnn-concept-flow,
+    .bert-concept-flow, .em-concept-flow, .grammar-contrast,
+    .ngram-concept-flow, .concept-flow) {
+  color: var(--detail-muted);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-concept-flow span, .w2v-concept-flow span, .rnn-concept-flow span,
+      .bert-concept-flow span, .em-concept-flow span, .ngram-concept-flow span,
+      .concept-flow button) {
+  border: 1px solid var(--detail-line);
+  border-radius: 6px;
+  background: var(--detail-accent-soft);
+  color: var(--detail-accent);
+  font-size: 12px;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-live-strip, .w2v-live-strip, .rnn-live-strip, .bert-live-strip,
+    .em-live-strip, .grammar-live-strip, .ngram-live-strip, .live-strip) {
+  border-color: var(--detail-line);
+  border-radius: 7px;
+  background: var(--detail-soft);
+  color: var(--detail-muted);
+  padding: 12px 14px;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-live-strip strong, .w2v-live-strip strong, .rnn-live-strip > .rnn-model-version,
+      .bert-live-strip strong, .em-live-strip strong, .grammar-live-strip strong,
+      .ngram-live-strip strong, .live-strip strong) {
+  color: var(--detail-accent);
+  font-size: 13px;
+}
+
+/* Formula blocks keep their model-specific tone, while geometry and type align. */
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-formula, .w2v-objective-formulas > div, .rnn-formula-card,
+      .sequence-formula-row, .bert-formula, .em-formula, .grammar-formula,
+      .ngram-formula, .formula-card) {
+  border-radius: 7px;
+  border-color: var(--detail-accent);
+  background: var(--detail-soft);
+  color: var(--detail-ink);
+  box-shadow: none;
+  line-height: 1.75;
+  font-size: 13px;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-formula, .w2v-objective-formulas > div, .rnn-formula-card,
+      .sequence-formula-row, .bert-formula,
+      .em-formula, .grammar-formula, .ngram-formula, .formula-card)
+  :is(code, pre) {
+  color: var(--detail-accent);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-facts, .w2v-lesson-facts, .rnn-course-facts,
+      .sequence-training-facts, .em-lesson-facts, .ngram-lesson-facts,
+      .lesson-facts) > div {
+  border: 1px solid var(--detail-line);
+  border-radius: 7px;
+  background: var(--detail-surface);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-facts, .w2v-lesson-facts, .rnn-course-facts,
+      .sequence-training-facts, .em-lesson-facts, .ngram-lesson-facts,
+      .lesson-facts) small {
+  color: var(--detail-muted);
+  font-size: 12px;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-facts, .w2v-lesson-facts, .rnn-course-facts,
+      .sequence-training-facts, .em-lesson-facts, .ngram-lesson-facts,
+      .lesson-facts) strong {
+  color: var(--detail-ink);
+  font-size: 16px;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-observe, .w2v-observe, .rnn-observe, .bert-observe, .em-observe,
+      .ngram-observe, .observe-card) {
+  border-color: var(--detail-line);
+  border-radius: 7px;
+  background: var(--detail-soft);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-observe > b, .w2v-observe > b, .rnn-observe > b, .bert-observe > b,
+      .em-observe > b, .ngram-observe > b, .observe-card b) {
+  color: var(--detail-accent);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-observe p, .w2v-observe p, .rnn-observe p, .bert-observe p,
+      .em-observe p, .ngram-observe p, .observe-card p) {
+  color: var(--detail-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-observe button, .w2v-observe button, .rnn-observe button,
+      .bert-observe button, .em-observe button, .ngram-observe button,
+      .observe-card button, .training-controls button, .code-controls button,
+      .sequence-probe-actions button, .grammar-experiment-actions button) {
+  border: 1px solid var(--detail-accent);
+  border-radius: 6px;
+  background: var(--detail-surface);
+  color: var(--detail-accent);
+  font: inherit;
+  font-weight: 700;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-observe button, .w2v-observe button, .rnn-observe button,
+      .bert-observe button, .em-observe button, .ngram-observe button,
+      .observe-card button, .training-controls button, .code-controls button,
+      .sequence-probe-actions button, .grammar-experiment-actions button):hover {
+  background: var(--detail-accent-soft);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-experiment-controls, .w2v-experiment-controls, .em-experiment-controls,
+      .grammar-experiment-actions, .ngram-experiment-controls, .rnn-training-controls,
+      .training-controls, .code-controls, .sequence-probe-grid, .sequence-hypothesis,
+      .sequence-reflection, .rnn-field, .bert-experiment-controls)
+    :is(select, input, textarea) {
+  border-color: var(--detail-line);
+  border-radius: 6px;
+  background: var(--detail-surface);
+  color: var(--detail-ink);
+  font: inherit;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-experiment-controls button, .w2v-experiment-controls button,
+      .em-experiment-controls button, .grammar-experiment-actions button,
+      .ngram-experiment-controls button, .bert-experiment-controls > button,
+      .rnn-training-controls button,
+      .training-controls button, .code-controls button,
+      .sequence-probe-actions button) {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--detail-accent);
+  border-radius: 6px;
+  background: var(--detail-accent);
+  color: var(--detail-on-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-experiment-controls button, .w2v-experiment-controls button,
+      .em-experiment-controls button, .grammar-experiment-actions button,
+      .ngram-experiment-controls button, .bert-experiment-controls > button,
+      .rnn-training-controls button,
+      .training-controls button, .code-controls button,
+      .sequence-probe-actions button):hover:not(:disabled) {
+  filter: brightness(.94);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-table-scroll, .w2v-compare-results, .em-table-scroll,
+      .ngram-table-wrap, .ngram-table-scroll, .sequence-table-wrap,
+      .training-table) {
+  border-color: var(--detail-line);
+}
+
+:is(.bpe-lesson, .sequence-lesson)
+  :is(.bpe-table-scroll th, .sequence-table-wrap th) {
+  background: var(--detail-soft);
+  color: var(--detail-muted);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .sequence-lesson, .applied-lesson-shell)
+  :is(.bpe-table-scroll td, .sequence-table-wrap td, .training-table td,
+      .training-table th) {
+  border-color: var(--detail-line);
+  color: var(--detail-muted);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.lesson-note, .bpe-scope-note, .w2v-embedding-note, .em-note,
+      .grammar-scope-note, .sequence-local-note, .sequence-checkpoint-note,
+      .sequence-training-note, .bert-observation-prompt) {
+  border-color: var(--detail-line);
+  border-radius: 6px;
+  background: var(--detail-soft);
+  color: var(--detail-muted);
+}
+
+:is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+    .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.secondary-link, .lesson-footer a) { color: var(--detail-accent); }
+
+:is(.rnn-course, .sequence-lesson)
+  :is(.rnn-live-calculation, .rnn-practice-given, .rnn-practice-task,
+      .rnn-training-guide > div) {
+  border: 1px solid var(--detail-line);
+  border-radius: 7px;
+  background: var(--detail-soft);
+}
+
+:is(.rnn-course, .sequence-lesson) .rnn-live-calculation code,
+:is(.rnn-course, .sequence-lesson) .rnn-practice-given p,
+:is(.rnn-course, .sequence-lesson) .rnn-practice-task > p,
+:is(.rnn-course, .sequence-lesson) .rnn-training-guide p {
+  color: var(--detail-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+:is(.rnn-course, .sequence-lesson) .rnn-practice-tabs button {
+  border: 1px solid var(--detail-line);
+  border-radius: 6px;
+  background: var(--detail-soft);
+  color: var(--detail-muted);
+}
+
+.rnn-course .rnn-formula-card:is(.purple, .blue, .dark) {
+  border-color: var(--detail-accent);
+  background: var(--detail-soft);
+  color: var(--detail-ink);
+}
+
+.rnn-course .rnn-formula-card:is(.purple, .blue, .dark) :is(span, small) {
+  color: var(--detail-muted);
+}
+
+.rnn-course .rnn-formula-card:is(.purple, .blue, .dark) code {
+  color: var(--detail-accent);
+}
+
+.rnn-course .rnn-observe.purple {
+  background: var(--detail-soft);
+}
+
+:is(.rnn-course, .sequence-lesson)
+  :is(.rnn-practice-tabs button.active, .rnn-practice-tabs button[aria-pressed="true"]) {
+  border-color: var(--detail-accent);
+  background: var(--detail-accent-soft);
+  color: var(--detail-accent);
+}
+
+.bert-lesson .bert-experiment-controls,
+.bert-lesson .bert-experiment-result {
+  border-color: var(--detail-line);
+  border-radius: 7px;
+  background: var(--detail-surface);
+}
+
+.bert-lesson .bert-experiment-controls > button {
+  border-color: var(--detail-accent);
+  border-radius: 6px;
+  background: var(--detail-accent);
+  color: var(--detail-on-accent);
+  font-size: 13px;
+  min-height: 40px;
+}
+
+.bert-lesson .bert-formula-accent { border-left-color: #c18a53; }
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell) {
+  --detail-canvas: var(--learning-canvas);
+  --detail-surface: var(--learning-surface);
+  --detail-soft: var(--learning-soft);
+  --detail-line: var(--learning-line);
+  --detail-ink: var(--learning-ink);
+  --detail-muted: var(--learning-muted);
+  --detail-accent: var(--learning-accent);
+  --detail-accent-soft: var(--learning-accent-soft);
+  --detail-on-accent: var(--learning-on-accent);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-heading, .w2v-lesson-heading, .rnn-course-heading,
+      .sequence-lesson-heading, .bert-lesson-heading, .em-lesson-heading,
+      .grammar-lesson-heading, .ngram-lesson-heading, .lesson-heading) h2,
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-section, .w2v-lesson-section, .rnn-course-section,
+      .sequence-lesson-section, .bert-lesson-section, .em-lesson-section,
+      .grammar-lesson-section, .ngram-lesson-section, .lesson-section) h3 {
+  color: var(--detail-ink);
+  font-size: 21px;
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-heading, .w2v-lesson-heading, .rnn-course-heading,
+      .sequence-lesson-heading, .bert-lesson-heading, .em-lesson-heading,
+      .grammar-lesson-heading, .ngram-lesson-heading, .lesson-heading,
+      .bpe-lesson-section, .w2v-lesson-section, .rnn-course-section,
+      .sequence-lesson-section, .bert-lesson-section, .em-lesson-section,
+      .grammar-lesson-section, .ngram-lesson-section, .lesson-section) {
+  border-color: var(--detail-line);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-heading, .w2v-lesson-heading, .rnn-course-heading,
+      .sequence-lesson-heading, .bert-lesson-heading, .em-lesson-heading,
+      .grammar-lesson-heading, .ngram-lesson-heading, .lesson-heading) p,
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-section > p, .w2v-lesson-section > p, .rnn-course-section > p,
+      .sequence-lesson-section > p, .bert-lesson-section > p, .em-lesson-section > p,
+      .grammar-lesson-section > p, .ngram-lesson-section > p, .lesson-section > p,
+      .sequence-lesson-copy) {
+  color: var(--detail-muted);
+  font-size: 14px;
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-section-number, .w2v-section-number, .rnn-section-number,
+      .sequence-section-title > span, .bert-section-number, .em-section-number,
+      .grammar-section-number, .ngram-section-number, .section-number,
+      .bpe-live-strip strong, .w2v-live-strip strong, .rnn-live-strip > .rnn-model-version,
+      .bert-live-strip strong, .em-live-strip strong, .grammar-live-strip strong,
+      .ngram-live-strip strong, .live-strip strong) {
+  color: var(--detail-accent);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-observe > b, .w2v-observe > b, .rnn-observe > b, .bert-observe > b,
+      .em-observe > b, .ngram-observe > b, .observe-card b) {
+  color: var(--detail-accent);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-formula, .w2v-objective-formulas > div, .rnn-formula-card,
+      .sequence-formula-row, .bert-formula, .em-formula, .grammar-formula,
+      .ngram-formula, .formula-card) {
+  border-color: var(--detail-accent);
+  background: var(--detail-soft);
+  color: var(--detail-ink);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-formula, .rnn-formula-card, .sequence-formula-row, .bert-formula,
+      .em-formula, .grammar-formula, .ngram-formula, .formula-card)
+  :is(code, pre) {
+  color: var(--detail-accent);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-toc, .w2v-lesson-toc, .rnn-course-toc, .sequence-lesson-nav,
+      .bert-lesson-toc, .em-lesson-toc, .grammar-toc, .ngram-lesson-toc,
+      .lesson-toc) a {
+  color: var(--detail-muted);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-observe > b, .w2v-observe > b, .rnn-observe > b, .bert-observe > b,
+      .em-observe > b, .ngram-observe > b, .observe-card b,
+      .bpe-lesson-facts strong, .w2v-lesson-facts strong, .rnn-course-facts strong,
+      .sequence-training-facts strong, .em-lesson-facts strong,
+      .ngram-lesson-facts strong, .lesson-facts strong) {
+  color: var(--detail-accent);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-observe, .w2v-observe, .rnn-observe, .bert-observe, .em-observe,
+      .ngram-observe, .observe-card, .bpe-lesson-facts > div,
+      .w2v-lesson-facts > div, .rnn-course-facts > div,
+      .sequence-training-facts > div, .em-lesson-facts > div,
+      .ngram-lesson-facts > div, .lesson-facts > div,
+      .rnn-live-calculation, .rnn-practice-given, .rnn-practice-task,
+      .rnn-training-guide > div, .bert-experiment-controls, .bert-experiment-result) {
+  background: var(--detail-surface);
+  border-color: var(--detail-line);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(input, select, textarea) {
+  border-color: #40516d;
+  background: #111b2c;
+  color: var(--detail-ink);
+}
+
+html[data-theme="dark"] .bert-lesson .bert-formula-accent {
+  border-left-color: #c18a53;
+}
+
+html[data-theme="dark"] .bert-lesson .bert-observation-prompt {
+  border-color: var(--detail-line);
+  border-left-color: var(--detail-accent);
+  background: var(--detail-soft);
+  color: var(--detail-muted);
+}
+
+html[data-theme] body.model-experiment .session-control {
+  border: 1px solid #dfe6f0;
+  border-radius: 6px;
+  background: #f2f5fa;
+  color: #61738c;
+}
+
+html[data-theme] body.model-experiment .session-control a {
+  color: #287e75;
+  text-decoration: none;
+}
+
+html[data-theme] body.model-experiment .session-control button {
+  border: 1px solid #dfe6f0 !important;
+  border-radius: 5px !important;
+  background: #fff !important;
+  color: #61738c !important;
+}
+
+html[data-theme] body.model-experiment .session-control small {
+  color: #61738c;
+}
+
+html[data-theme] body.model-experiment .session-control small.byok {
+  color: #287e75;
+}
+
+html[data-theme="dark"] body.model-experiment .session-control {
+  border-color: #30415f;
+  background: #202d46;
+  color: #b2c1d6;
+}
+
+html[data-theme="dark"] body.model-experiment .session-control a,
+html[data-theme="dark"] body.model-experiment .session-control small.byok {
+  color: #6bc6b6;
+}
+
+html[data-theme="dark"] body.model-experiment .session-control button {
+  border-color: #30415f !important;
+  background: #202d46 !important;
+  color: #e7edf8 !important;
+}
+
+html[data-theme="dark"] body.model-experiment .session-control small {
+  color: #b2c1d6;
+}
+
+@media (max-width: 900px) {
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+    :is(.bpe-lesson-layout, .w2v-lesson-layout, .rnn-course-layout,
+        .sequence-lesson-layout, .bert-lesson-layout, .em-lesson-layout,
+        .grammar-lesson-layout, .ngram-lesson-layout, .lesson-layout) {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+    :is(.bpe-lesson-toc, .w2v-lesson-toc, .rnn-course-toc, .bert-lesson-toc,
+        .em-lesson-toc, .grammar-toc, .ngram-lesson-toc, .lesson-toc) {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 10px;
+    padding: 0 0 13px;
+    border-bottom: 1px solid var(--detail-line);
+  }
+
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+    :is(.bpe-lesson-toc, .w2v-lesson-toc, .rnn-course-toc, .bert-lesson-toc,
+        .em-lesson-toc, .grammar-toc, .ngram-lesson-toc, .lesson-toc) strong {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell) {
+    border-radius: 7px;
+  }
+
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+    :is(.bpe-lesson-heading, .w2v-lesson-heading, .rnn-course-heading,
+        .sequence-lesson-heading, .bert-lesson-heading, .em-lesson-heading,
+        .grammar-lesson-heading, .ngram-lesson-heading, .lesson-heading) h2 {
+    font-size: 23px;
+  }
+
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+    :is(.bpe-lesson-section, .w2v-lesson-section, .rnn-course-section,
+        .sequence-lesson-section, .bert-lesson-section, .em-lesson-section,
+        .grammar-lesson-section, .ngram-lesson-section, .lesson-section) h3 {
+    font-size: 19px;
+  }
+
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+    :is(.bpe-observe, .w2v-observe, .rnn-observe, .bert-observe, .em-observe,
+        .ngram-observe, .observe-card) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dynamic comparison output uses one result-card hierarchy on every model page. */
+:is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--detail-line);
+  border-radius: 7px;
+  background: var(--detail-soft);
+  color: var(--detail-muted);
+}
+
+:is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) > div {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--detail-line);
+  border-radius: 6px;
+  background: var(--detail-surface);
+}
+
+:is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-status, .ngram-compare-status, .w2v-compare-status, .em-compare-status) {
+  min-height: 20px;
+  margin-top: 9px;
+  color: var(--detail-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+:is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) :is(small, span) {
+  color: var(--detail-muted);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+:is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) strong {
+  color: var(--detail-ink);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+:is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) b {
+  color: var(--detail-accent);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+:is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--detail-line);
+  color: var(--detail-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) {
+  border-color: var(--detail-line);
+  background: var(--detail-soft);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) > div {
+  border-color: var(--detail-line);
+  background: var(--detail-surface);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) :is(small, span, p) {
+  color: var(--detail-muted);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) :is(strong, b) {
+  color: var(--detail-ink);
+}
+
+html[data-theme="dark"]
+  :is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+  :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) b {
+  color: var(--detail-accent);
+}
+
+@media (max-width: 640px) {
+  :is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+    :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 11px;
+  }
+
+  :is(.bpe-lesson, .ngram-lesson, .w2v-lesson, .em-lesson)
+    :is(.bpe-compare-results, .ngram-compare-results, .w2v-compare-results, .em-compare-results) > p {
+    grid-column: 1;
+  }
+}
+
+/* Align remaining fact and comparison detail treatments across lesson pages. */
+html[data-theme]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-facts > div, .w2v-lesson-facts > div, .rnn-course-facts > div,
+      .sequence-training-facts > div, .bert-lesson-facts > div, .em-lesson-facts > div,
+      .ngram-lesson-facts > div, .lesson-facts > div) {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--detail-line);
+  border-radius: 7px;
+  background: var(--detail-surface);
+  box-shadow: none;
+}
+
+html[data-theme]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-facts, .w2v-lesson-facts, .rnn-course-facts, .sequence-training-facts,
+      .bert-lesson-facts, .em-lesson-facts, .ngram-lesson-facts, .lesson-facts) small {
+  color: var(--detail-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+html[data-theme]
+  :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
+      .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)
+  :is(.bpe-lesson-facts, .w2v-lesson-facts, .rnn-course-facts, .sequence-training-facts,
+      .bert-lesson-facts, .em-lesson-facts, .ngram-lesson-facts, .lesson-facts) strong {
+  color: var(--detail-accent);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme] .applied-lesson-shell .lesson-section :is(h2, h3) {
+  color: var(--detail-ink);
+  font-size: 21px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+html[data-theme] .applied-lesson-shell .formula-card code {
+  color: var(--detail-accent);
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme] .grammar-lesson .grammar-contrast > div {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--detail-line);
+  border-top: 2px solid var(--detail-accent);
+  border-radius: 7px;
+  background: var(--detail-surface);
+  box-shadow: none;
+}
+
+html[data-theme] .grammar-lesson .grammar-contrast > div:nth-child(2) {
+  border-top-color: #b7784e;
+}
+
+html[data-theme] .grammar-lesson .grammar-contrast > div:nth-child(3) {
+  border-top-color: #7189b8;
+}
+
+html[data-theme] .grammar-lesson .grammar-contrast small {
+  color: var(--detail-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+html[data-theme] .grammar-lesson .grammar-contrast strong {
+  color: var(--detail-ink);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+html[data-theme] .grammar-lesson .grammar-contrast span {
+  color: var(--detail-accent);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+html[data-theme="dark"] .grammar-lesson .grammar-contrast > div:nth-child(2) {
+  border-top-color: #c18a62;
+}
+
+html[data-theme="dark"] .grammar-lesson .grammar-contrast > div:nth-child(3) {
+  border-top-color: #879cc8;
+}
+
+@media (max-width: 640px) {
+  html[data-theme] .applied-lesson-shell .lesson-section :is(h2, h3) {
+    font-size: 19px;
+  }
+}

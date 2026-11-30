@@ -1,17 +1,22 @@
 """Account-scoped, evidence-checked first guided N-gram experiment."""
 from __future__ import annotations
 
-import json
 import math
-import os
 import uuid
 from pathlib import Path
 
 from .ngram import build_counts, load_training_texts, tokenize, trace_ngram
+from .state_store import lesson_validator, load_lesson_state, save_lesson_state
 
 FIRST_TEXT = "这家店的服务很贴心，菜也很好吃。"
 TRANSFER_TEXT = "外观好看但是电池不耐用"
 STAGE_NAMES = ("预测", "基线", "对照", "取证", "解释", "迁移预测", "迁移运行", "归档", "已完成")
+STATE_VALIDATOR = lesson_validator(STAGE_NAMES, {
+    1: {"prediction": str}, 2: {"text": str, "baseline.trace": dict},
+    3: {"comparison.trace": dict}, 4: {"evidence": dict}, 5: {"explanation": dict},
+    6: {"transfer.text": str, "transfer.prediction": str},
+    7: {"transfer.before": dict, "transfer.after": dict},
+}, {"reflection": str})
 
 
 def _path(root: Path, user_id: str) -> Path:
@@ -19,20 +24,12 @@ def _path(root: Path, user_id: str) -> Path:
 
 
 def load_lesson(root: Path, user_id: str) -> dict:
-    path = _path(root, user_id)
-    if not path.exists():
-        return {"stage": 0, "stage_name": STAGE_NAMES[0], "version": 1}
-    return json.loads(path.read_text(encoding="utf-8"))
+    return load_lesson_state(_path(root, user_id), STAGE_NAMES,
+                             lambda: {"stage": 0, "stage_name": STAGE_NAMES[0], "version": 1}, STATE_VALIDATOR)
 
 
 def _save(root: Path, user_id: str, state: dict) -> dict:
-    path = _path(root, user_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    state["stage_name"] = STAGE_NAMES[state["stage"]]
-    temp = path.with_name(path.name + ".tmp")
-    temp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    os.replace(temp, path)
-    return state
+    return save_lesson_state(_path(root, user_id), state, STAGE_NAMES, STATE_VALIDATOR)
 
 
 def _text(value: object, label: str, minimum: int = 2, maximum: int = 500) -> str:

@@ -148,6 +148,8 @@ html[data-theme="dark"] .rnn-lab-agent-guard { background:#203a3d; color:#c4e2dc
 html[data-theme="dark"] .rnn-page.rnn-lab-page { --lab-ink:#e7edf8; --lab-muted:#adbbcd; --lab-line:#30415f; --lab-surface:#182338; --lab-soft:#202d46; background:#101827; color:#e7edf8; }
 html[data-theme="dark"] .rnn-lab-title h1,html[data-theme="dark"] .rnn-lab-stage h2,html[data-theme="dark"] .rnn-lab-sidebar-head strong,html[data-theme="dark"] .rnn-lab-sidebar-block b { color:#e7edf8; }
 html[data-theme="dark"] .rnn-lab-title p,html[data-theme="dark"] .rnn-lab-lead { color:#adbbcd; }
+html[data-theme="dark"] .rnn-lab-status { color:#c4d5e7; background:#202d46; }
+html[data-theme="dark"] .rnn-lab-status.error { color:#f0c1bd; background:#422b35; }
 html[data-theme="dark"] .rnn-lab-progress,html[data-theme="dark"] .rnn-lab-stage,html[data-theme="dark"] .rnn-lab-sidebar { background:#182338; border-color:#30415f; }
 html[data-theme="dark"] .rnn-lab-progress li + li,html[data-theme="dark"] .rnn-environment-grid,html[data-theme="dark"] .rnn-environment-item,html[data-theme="dark"] .rnn-lab-sidebar-head,html[data-theme="dark"] .rnn-lab-sidebar-block,html[data-theme="dark"] .rnn-lab-report { border-color:#30415f; }
 html[data-theme="dark"] .rnn-lab-progress li.active { color:#a6e0d8; background:#203a3d; }
