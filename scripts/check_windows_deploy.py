@@ -1,0 +1,122 @@
+"""Install-free smoke check of the submission ZIP using the Windows launcher.
+
+Run with a Python environment containing requirements-core.lock.txt. The check
+uses a temporary copy of Git HEAD, fresh accounts and an unoccupied port 8000.
+"""
+from __future__ import annotations
+
+import hashlib
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import sys
+import tempfile
+from urllib.request import build_opener, HTTPCookieProcessor, Request, urlopen
+import zipfile
+
+
+BASE = "http://127.0.0.1:8000"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def api(client, route, payload=None):
+    body = None if payload is None else json.dumps(payload).encode("utf-8")
+    request = Request(BASE + route, data=body, headers={"Content-Type": "application/json"})
+    with client.open(request, timeout=30) as response:
+        return json.load(response)
+
+
+def verify(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def exercise(checkout, env, invite):
+    def start(*args):
+        subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                        "-File", str(checkout / "start.ps1"), *args],
+                       cwd=checkout, env=env, check=True, timeout=100)
+
+    def health():
+        with urlopen(BASE + "/api/health", timeout=3) as response:
+            return json.load(response)
+
+    teacher = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    student = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    identity = hashlib.sha256(str(checkout.resolve()).lower().encode()).hexdigest()[:16]
+    try:
+        start()
+        first = health()
+        verify(first["instance"] == identity and first["status"] == "ok", "Wrong health identity")
+        for client, username in [(student, "demo_student"), (teacher, "demo_teacher")]:
+            api(client, "/api/auth/register", {"username": username, "password": secrets.token_urlsafe(18),
+                                               "invite_code": invite})
+        with student.open(BASE + "/experiments.html", timeout=10) as page:
+            verify("课程实验" in page.read().decode(), "Course catalog not available")
+        trace = api(student, "/api/trace", {"text": "服务很好"})
+        verify(trace["model"]["id"] == "transformer" and len(trace["output"]["probabilities"]) == 3,
+               "Bundled Transformer checkpoint did not produce a prediction")
+        prediction = "我要核对这句话中未见组合的计数。"
+        stage = api(student, "/api/lesson/ngram", {"action": "predict", "prediction": prediction})
+        verify(stage["stage"] == 1, "Student prediction was not saved")
+        baseline = api(student, "/api/lesson/ngram", {"action": "baseline"})
+        verify(baseline["baseline"]["trace"]["zero_probability_steps"] > 0, "Missing corpus evidence")
+        start("-Restart")
+        second = health()
+        verify(second["instance"] == identity and second["pid"] != first["pid"], "Restart not observed")
+        saved = api(student, "/api/lesson/ngram")
+        verify(saved["stage"] == 2 and saved["prediction"] == prediction, "Progress lost at restart")
+        students = api(teacher, "/api/admin/students")["students"]
+        record = next(s for s in students if s["username"] == "demo_student")
+        detail = api(teacher, "/api/admin/students/" + record["id"])
+        verify("demo_student" in json.dumps(detail), "Teacher could not read the student detail")
+    finally:
+        try:
+            owned = health()
+        except OSError:
+            owned = {}
+        if owned.get("service") == "nlp-whylab" and owned.get("instance") == identity:
+            pid = int(owned["pid"])
+            # Only the listener belonging to this temporary project can be stopped.
+            command = (f"$listener=Get-NetTCPConnection -LocalPort 8000 -State Listen; "
+                       f"if ($listener.OwningProcess -eq {pid}) {{ "
+                       f"$p=Get-Process -Id {pid}; $p.Kill(); $p.WaitForExit() }}")
+            subprocess.run(["powershell.exe", "-NoProfile", "-Command", command], check=True)
+
+
+def main():
+    verify(os.name == "nt", "This check exercises the Windows PowerShell launcher")
+    try:
+        connection = socket.create_connection(("127.0.0.1", 8000), timeout=3)
+    except ConnectionRefusedError:
+        pass
+    else:
+        connection.close()
+        raise RuntimeError("Port 8000 is occupied. Run this check on an idle machine.")
+    with tempfile.TemporaryDirectory(prefix="WhyLab ZIP ") as directory:
+        work = Path(directory)
+        archive = work / "submission.zip"
+        checkout = work / "课程 提交"
+        subprocess.run(["git", "archive", "-o", str(archive), "HEAD"], cwd=ROOT, check=True)
+        with zipfile.ZipFile(archive) as source:
+            source.extractall(checkout)
+        config = checkout / "config.local.ps1"
+        verify(not config.exists() and not (checkout / "artifacts/auth.sqlite3").exists(),
+               "Archive contains local runtime data")
+        invite = secrets.token_urlsafe(18)
+        config.write_text((checkout / "config.example.ps1").read_text(encoding="utf-8")
+                          + f'\n$env:NLP_INVITE_CODE = "{invite}"\n'
+                          + '$env:NLP_TEACHER_USERNAMES = "demo_teacher"\n', encoding="utf-8-sig")
+        env = os.environ.copy()
+        env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env["PATH"]
+        exercise(checkout, env, invite)
+    print("ZIP deployment passed: startup, teacher and student registration, local inference, "
+          "saved progress, restart and teacher detail.")
+
+
+if __name__ == "__main__":
+    main()
