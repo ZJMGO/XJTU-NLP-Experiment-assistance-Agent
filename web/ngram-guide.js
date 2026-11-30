@@ -101,14 +101,14 @@
     const metric = (name, trace) => `<div class="metric"><b>${trace.perplexity === null ? '∞' : Number(trace.perplexity).toFixed(2)}</b><span>${esc(name)} · 零概率 ${trace.zero_probability_steps} 处</span></div>`;
     $('guide-live-evidence').innerHTML = baseline ? metric('无平滑', baseline) + (compared ? metric('Add-One', compared) : '') : '运行后，这里会保留本次的关键数据。';
     const journal = [];
-    if (stage > 0) journal.push(`<div class="journal-item"><b>运行前预测</b>${esc(state.prediction)}</div>`);
+    if (state.prediction) journal.push(`<div class="journal-item"><b>运行前预测</b>${esc(state.prediction)}</div>`);
     if (state.baseline_observation) {
       const o = state.baseline_observation;
       journal.push(`<div class="journal-item"><b>基线找到的组合零频</b>索引 ${o.index} · ${esc(o.context.join(''))} → ${esc(o.token)}<br>组合计数 ${o.count}，上下文计数 ${o.context_count}</div>`);
     }
-    if (stage > 3) journal.push(`<div class="journal-item"><b>已核对证据</b>未见组合 ${state.evidence.unseen.before} → ${state.evidence.unseen.after}<br>已见组合 ${state.evidence.seen.before} → ${state.evidence.seen.after}</div>`);
-    if (stage > 4) journal.push(`<div class="journal-item"><b>我的解释</b>${esc(state.explanation.unseen)}<br>${esc(state.explanation.seen)}</div>`);
-    if (stage > 5) journal.push(`<div class="journal-item"><b>迁移预测</b>${esc(state.transfer.prediction)}</div>`);
+    if (state.evidence?.unseen && state.evidence?.seen) journal.push(`<div class="journal-item"><b>已核对证据</b>未见组合 ${state.evidence.unseen.before} → ${state.evidence.unseen.after}<br>已见组合 ${state.evidence.seen.before} → ${state.evidence.seen.after}</div>`);
+    if (state.explanation) journal.push(`<div class="journal-item"><b>我的解释</b>${esc(state.explanation.unseen)}<br>${esc(state.explanation.seen)}</div>`);
+    if (state.transfer?.prediction) journal.push(`<div class="journal-item"><b>迁移预测</b>${esc(state.transfer.prediction)}</div>`);
     if (Object.keys(state.hints || {}).length) journal.push(`<div class="journal-item"><b>已查看提示</b>${Object.values(state.hints).reduce((total, count) => total + Number(count), 0)} 条 · 按步骤保留</div>`);
     $('guide-live-journal').innerHTML = journal.join('') || '先留下预测，再运行模型。';
   }
@@ -180,14 +180,7 @@
       html = html.replace('<button class="primary" data-action="finish">保存实验记录</button>', nextPlan + '<button class="primary" data-action="finish">保存记录与下一次实验计划</button>');
     }
     if (stage === 8) {
-      const e = state.evidence, t = state.transfer;
-      const o = state.transfer_observation;
-      html = `<h2>本节已完成</h2><p>你完成了预测、同句单变量对照、两处证据和换句复验。下面是你自己的实验记录，可以下载留存。</p><div class="guide-record">预测：${esc(state.prediction)}\n唯一变量：Add-One 平滑开关（Bigram、语料和输入固定）\n未见组合：索引 ${e.unseen_index}，${esc(e.unseen.context.join(''))}→${esc(e.unseen.token)}，${e.unseen.before}→${e.unseen.after}\n已见组合：索引 ${e.seen_index}，${esc(e.seen.context.join(''))}→${esc(e.seen.token)}，${e.seen.before}→${e.seen.after}\n我的解释：${esc(state.explanation.unseen)} ${esc(state.explanation.seen)} ${esc(state.explanation.limit)}\n迁移文本：${esc(t.text)}\n迁移预测：${esc(t.prediction)}\n迁移结果：零概率位置 ${t.before.zero_probability_steps}→${t.after.zero_probability_steps}${o ? `\n迁移位置：索引 ${o.index}，${esc(o.context.join(''))}→${esc(o.token)}，计数 ${o.count}/${o.context_count}，概率 ${o.before}→${o.after}` : ''}\n实验记录：${esc(state.reflection)}</div><button class="secondary" id="guide-download" type="button">下载实验记录 JSON</button><a class="guide-link" href="/ngram.html">继续自由探索 N-gram ↗</a><p class="guide-footer">本节记录保存在你的账号下。当前反馈是过程核对，开放式解释仍建议由教师或同伴复核。</p>`;
-    }
-    if (stage === 8 && state.next_test) {
-      const oldRecord = '实验记录：' + esc(state.reflection) + '</div>';
-      const plan = state.next_test;
-      html = html.replace(oldRecord, `实验记录：${esc(state.reflection)}\n下一次问题：${esc(plan.question)}\n唯一改动：${esc(plan.change)}\n固定条件：${esc(plan.controls)}\n观察或评价量：${esc(plan.measure)}</div>`);
+      html = `<h2>本节已归档</h2><div class="guide-record">${window.NLPNgramReport(state)}</div><button class="secondary" id="guide-download" type="button">下载实验记录 JSON</button><a class="guide-link" href="/ngram.html">继续自由探索 N-gram ↗</a>`;
     }
     if (stage < 8) {
       const errors = (state.recent_errors || []).filter(item => item.stage === stage);

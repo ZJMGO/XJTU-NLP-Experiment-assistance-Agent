@@ -10,7 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "chinese_sentiment_2400.jsonl"
-URL = "https://raw.githubusercontent.com/Xu-913/CCSD/main/ccsd_v1.csv"
+CCSD_REVISION = "f6318214d20f88f8e60636d822abc8107ab5e3a8"
+URL = f"https://raw.githubusercontent.com/Xu-913/CCSD/{CCSD_REVISION}/ccsd_v1.csv"
 
 
 def main() -> None:
