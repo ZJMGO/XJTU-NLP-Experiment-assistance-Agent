@@ -31,7 +31,8 @@
     return modelByPath[pathname] || registry.find(item => item.explanationPage === pathname)?.id;
   };
   const model = resolveModel(path, params);
-  const isCatalog = ['/models.html','/experiments.html'].includes(path);
+  const catalogLabels = {'/models.html':'模型中心', '/experiments.html':'课程实验', '/portfolio.html':'实验档案'};
+  const isCatalog = Object.hasOwn(catalogLabels, path);
   if (!model && !isCatalog) return;
   const header = document.querySelector('header.model-topbar, header.site-header, header.topbar, header.models-topbar, header.experiments-topbar');
   if (!header) return;
@@ -76,7 +77,7 @@
     return destination.pathname === path &&
       (!destination.searchParams.has('model') || destination.searchParams.get('model') === model);
   });
-  const pageLabel = isCatalog ? (path === '/models.html' ? '模型中心' : '课程实验') : current?.label || '实验指导';
+  const pageLabel = isCatalog ? catalogLabels[path] : current?.label || '实验指导';
   const brandDestination = isCatalog ? (path === '/models.html' ? '/models.html' : '/experiments.html') : (role === 'explanation' || role === 'legacy' ? '/models.html' : '/experiments.html');
   const brandLink = create('a','brand model-topbar-brand'); brandLink.href=brandDestination; brandLink.setAttribute('aria-label',`NLP WhyLab · 返回${brandDestination === '/models.html' ? '模型中心' : '课程实验'}`);
   const mark = create('span','brand-mark'); const logo = create('img'); logo.src='/yuzheng-mark-candidate-02.png?v=2'; logo.alt=''; mark.append(logo);

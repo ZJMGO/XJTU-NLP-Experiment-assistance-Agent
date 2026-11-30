@@ -95,7 +95,7 @@
     .sequence-lesson-section, .bert-lesson-section, .em-lesson-section,
     .grammar-lesson-section, .ngram-lesson-section, .lesson-section) {
   border-color: var(--detail-line);
-  scroll-margin-top: 92px;
+  scroll-margin-top: var(--visual-header-offset);
 }
 
 :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,

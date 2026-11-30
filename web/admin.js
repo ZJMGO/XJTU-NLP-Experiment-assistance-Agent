@@ -1,172 +1,147 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const state = {overview: null, students: [], selected: null, busy: false};
+  const state = {students: [], selected: null, detail: null, busy: false, detailRequest: 0};
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
-  const first = (object, keys, fallback = null) => {
-    for (const key of keys) {
-      const value = key.split('.').reduce((current, part) => current?.[part], object);
-      if (value !== undefined && value !== null) return value;
-    }
-    return fallback;
-  };
+  const number = value => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
+  const rows = value => Array.isArray(value) ? value : [];
   const dateText = value => {
-    if (!value) return '暂无记录';
+    if (!value) return '未记录时间';
     const numeric = typeof value === 'number' || /^\d+$/.test(String(value)) ? Number(value) : NaN;
     const date = new Date(Number.isFinite(numeric) && numeric < 100000000000 ? numeric * 1000 : value);
-    if (Number.isNaN(date.getTime())) return String(value);
-    return new Intl.DateTimeFormat('zh-CN', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}).format(date);
+    return Number.isNaN(date.getTime()) ? '未记录时间' : new Intl.DateTimeFormat('zh-CN', {
+      timeZone:'Asia/Shanghai', year:'numeric', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'
+    }).format(date);
   };
-  const dateValue = value => {
-    if (!value) return null;
-    const numeric = typeof value === 'number' || /^\d+$/.test(String(value)) ? Number(value) : NaN;
-    const date = new Date(Number.isFinite(numeric) && numeric < 100000000000 ? numeric * 1000 : value);
-    return Number.isNaN(date.getTime()) ? null : date;
-  };
-  const relativeStatus = student => {
-    const raw = String(first(student, ['status','activity_status'], '')).toLowerCase();
-    if (['attention','at_risk','risk','blocked','需要关注'].includes(raw)) return 'attention';
-    if (['inactive','idle','无活动'].includes(raw)) return 'inactive';
-    const last = dateValue(first(student, ['last_active','last_activity','updated_at'], 0));
-    if (last && Date.now() - last.getTime() > 14 * 86400000) return 'inactive';
-    return 'active';
-  };
-  const statusLabel = status => ({active:'近期活跃', attention:'需要关注', inactive:'近期无活动'}[status] || '近期活跃');
+  const statusLabel = status => ({active:'近期活跃', attention:'需要关注', inactive:'近期无活动'}[status] || '暂无活动记录');
+  const lessonLabel = status => ({completed:'已完成流程', in_progress:'进行中', not_started:'未开始', unavailable:'记录不可用'}[status] || '状态未记录');
   const progressValues = student => {
-    const progress = first(student, ['progress','completion'], {}) || {};
-    const completed = number(first(student, ['completed','completed_experiments','progress.completed','completion.completed'], first(progress, ['completed','done'], 0)));
-    const total = Math.max(completed, number(first(student, ['total','total_experiments','progress.total','completion.total'], first(progress, ['total','available'], 0))));
-    return {completed, total, ratio: total ? Math.min(100, completed / total * 100) : 0};
+    const progress = student.progress || {};
+    const completed = number(progress.completed), total = Math.max(completed, number(progress.total));
+    return {...progress, completed, total, ratio:total ? Math.min(100, completed / total * 100) : 0};
   };
-  const normalizeStudents = value => {
-    const rows = Array.isArray(value) ? value : (value?.students || value?.items || value?.users || []);
-    return rows.map((student, index) => ({...student, id: String(student.id ?? student.user_id ?? student.username ?? index), username: String(student.username ?? student.name ?? student.user ?? `学生 ${index + 1}`)}));
-  };
-  const metricValue = (object, keys, fallback = 0) => number(first(object, keys, fallback));
-
-  function setAlert(message, visible = true) {
-    const alert = $('admin-alert');
-    alert.hidden = !visible;
-    alert.innerHTML = visible ? message : '';
+  function setAlert(message) {
+    $('admin-alert').hidden = !message;
+    $('admin-alert').innerHTML = message || '';
   }
-  function explainError(error, response, endpoint) {
-    const status = response?.status;
-    if (status === 401) return '当前会话已失效。<a href="/login.html">重新登录</a>后再打开教师看板。';
-    if (status === 403) return '当前账号没有教师看板权限。请使用课程管理员分配的教师账号。';
-    if (status === 404) return `服务端尚未提供 <code>${esc(endpoint)}</code>，看板页面已经就绪，等待管理员部署接口。`;
-    if (status === 429) return '看板请求过于频繁，请稍后再重新读取。';
-    return `读取教师看板失败：${esc(error?.message || `服务返回 ${status || '未知错误'}`)}。`;
+  function explainError(error) {
+    if (error.status === 401) return '当前会话已失效。<a href="/login.html">重新登录</a>后再打开教师看板。';
+    if (error.status === 403) return '当前账号没有教师看板权限，请使用课程管理员分配的教师账号。';
+    return `读取失败：${esc(error.message || '请稍后重新读取')}。`;
   }
   async function request(endpoint) {
     const response = await fetch(endpoint, {headers:{Accept:'application/json'}, credentials:'same-origin'});
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) { const error = new Error(data.error || `服务返回 ${response.status}`); error.response = response; throw error; }
+    if (!response.ok) { const error = new Error(data.error || `服务返回 ${response.status}`); error.status = response.status; throw error; }
     return data;
   }
-  function renderMetrics(data) {
-    const source = data?.metrics || data?.overview || data || {};
+  function renderOverview(data) {
     const metrics = [
-      ['学生人数', metricValue(source, ['students','student_count','users']) , '已注册账号'],
-      ['近期活跃', metricValue(source, ['active_last_7_days','active_today','active_students','students_active']) , '最近 7 天登录过'],
-      ['已完成实验', metricValue(source, ['completed_experiments','experiments_completed','completed']) , '服务端记录'],
-      ['训练记录', metricValue(source, ['runs','experiment_runs','total_runs']) , 'Transformer 与 RNN 账号训练版本'],
-      ['需要关注', metricValue(source, ['attention','at_risk','students_attention','blocked']) , '超过 14 天未登录'],
+      ['学生人数', data.students, '已注册学生，不含教师'],
+      ['近 7 天登录', data.active_last_7_days, '账号登录记录'],
+      ['正式课程已完成', data.completed_experiments, `${number(data.in_progress_experiments)} 项进行中 · BERT 预览另计`],
+      ['账号训练版本', data.runs, 'Transformer 与 RNN'],
+      ['需要关注', data.attention, '当前卡点、记录异常或长期无活动'],
     ];
-    $('admin-metrics').innerHTML = metrics.map(([label, value, detail], index) => `<article class="admin-metric ${index === 4 && value ? 'attention' : ''}"><small>${label}</small><strong>${value}</strong><p>${detail}</p></article>`).join('');
-    const scope = first(data, ['scope','period','range'], '当前课程账号');
-    $('overview-scope').textContent = String(scope) + (data.unavailable_records ? `；${data.unavailable_records} 项记录暂不可用，统计可能不完整。` : '');
-  }
-  function renderActivity(data) {
-    const activity = first(data, ['recent_activity','activity','timeline'], []) || [];
-    if (!Array.isArray(activity) || !activity.length) { $('admin-activity').innerHTML = '<div class="admin-placeholder">暂无最近活动。</div>'; return; }
-    $('admin-activity').innerHTML = activity.slice(0, 8).map(item => {
-      const who = first(item, ['username','student','user','name'], '学生');
-      const rawAction = first(item, ['message','action','event','title'], '完成一次实验记录');
-      const action = ({register:'注册课程账号', login:'登录课程平台', logout:'退出课程平台', agent_request:'使用 WhyLab 实验导师'})[rawAction] || rawAction;
-      const model = first(item, ['model_name','model','experiment'], '');
-      return `<div class="activity-item"><i class="activity-dot" aria-hidden="true"></i><div><strong>${esc(who)}${model ? ` · ${esc(model)}` : ''}</strong><p>${esc(action)}</p></div><time>${esc(dateText(first(item, ['created_at','occurred_at','timestamp','at','updated_at'], null)))}</time></div>`;
-    }).join('');
-  }
-  function renderModels(data) {
-    const rows = first(data, ['model_breakdown','models','experiment_breakdown'], []) || [];
-    const normalized = Array.isArray(rows) ? rows.map(item => ({label:String(first(item, ['name','model_name','model'], item.label ?? '未命名')), value:number(first(item, ['count','runs','value'], 0))})) : Object.entries(rows).map(([label, value]) => ({label, value:number(value)}));
-    const max = Math.max(...normalized.map(item => item.value), 1);
-    $('admin-models').innerHTML = normalized.length ? normalized.slice(0, 10).map(item => `<div class="model-bar-row"><span>${esc(item.label)}</span><i><b style="width:${Math.max(0, Math.min(100, item.value / max * 100))}%"></b></i><strong>${item.value}</strong></div>`).join('') : '<div class="admin-placeholder">暂无模型统计。</div>';
+    $('admin-metrics').innerHTML = metrics.map(([label, value, detail], index) => `<article class="admin-metric ${index === 4 && value ? 'attention' : ''}"><small>${label}</small><strong>${number(value)}</strong><p>${esc(detail)}</p></article>`).join('');
+    $('overview-scope').textContent = (data.scope || '当前课程账号') + (data.unavailable_records ? `；${number(data.unavailable_records)} 项记录不可读，统计可能不完整。` : '');
+    const activity = rows(data.recent_activity).slice(0, 8);
+    const actions = {register:'注册课程账号', login:'登录课程平台', logout:'退出课程平台', agent_request:'使用课程服务的实验导师'};
+    $('admin-activity').innerHTML = activity.length ? activity.map(item => `<div class="activity-item"><i class="activity-dot" aria-hidden="true"></i><div><strong>${esc(item.username || '学生')}</strong><p>${esc(actions[item.event] || '账号活动')}</p></div><time>${esc(dateText(item.occurred_at))}</time></div>`).join('') : '<p class="admin-placeholder">暂无账号活动记录。</p>';
+    const models = rows(data.model_breakdown).slice(0, 9), max = Math.max(...models.map(item => number(item.count)), 1);
+    $('admin-models').innerHTML = models.length ? models.map(item => `<div class="model-bar-row"><span>${esc(item.model)}</span><i><b style="width:${number(item.count) / max * 100}%"></b></i><strong>${number(item.count)}</strong></div>`).join('') : '<p class="admin-placeholder">尚无正式课程完成记录。</p>';
   }
   function renderStudents() {
-    const search = $('student-search').value.trim().toLowerCase();
-    const filter = $('student-filter').value;
-    const visible = state.students.filter(student => {
-      const status = relativeStatus(student);
-      return (!search || student.username.toLowerCase().includes(search)) && (filter === 'all' || status === filter);
-    });
+    const search = $('student-search').value.trim().toLowerCase(), filter = $('student-filter').value;
+    const visible = state.students.filter(student => (!search || String(student.username).toLowerCase().includes(search)) &&
+      (filter === 'all' || student.activity_status === filter));
     $('student-count').textContent = `${visible.length} / ${state.students.length} 人`;
     $('student-rows').innerHTML = visible.length ? visible.map(student => {
-      const progress = progressValues(student), status = relativeStatus(student), last = first(student, ['last_active','last_activity','updated_at'], null);
-      return `<tr><td><span class="student-name">${esc(student.username)}<small>${esc(first(student, ['id','user_id'], ''))}</small></span></td><td><div class="student-progress"><div><span>${progress.completed} / ${progress.total || '—'} 个实验</span><span>${progress.total ? `${Math.round(progress.ratio)}%` : '—'}</span></div><i><b style="width:${progress.ratio}%"></b></i></div></td><td>${esc(dateText(last))}</td><td><span class="status-pill ${status}">${statusLabel(status)}</span></td><td><button class="student-open" type="button" data-student-id="${esc(student.id)}">查看详情 ↗</button></td></tr>`;
-    }).join('') : '<tr><td colspan="5" class="admin-placeholder">没有符合当前筛选条件的学生。</td></tr>';
+      const progress = progressValues(student), status = student.activity_status;
+      return `<tr><td><span class="student-name">${esc(student.username)}<small>${student.status === 'disabled' ? '账号已停用' : '课程学生'}</small></span></td><td><div class="student-progress"><div><span>${progress.completed} / ${progress.total || '—'} 项已完成</span><span>${Math.round(progress.ratio)}%</span></div><i><b style="width:${progress.ratio}%"></b></i><small>进行中 ${number(progress.in_progress)} · 未开始 ${number(progress.not_started)}${progress.unavailable ? ` · 异常 ${number(progress.unavailable)}` : ''}</small></div></td><td><span class="student-time">${esc(dateText(student.last_learning_at))}<small>${esc(student.last_learning_label || '尚无课程保存时间')}</small><small>最近登录：${esc(dateText(student.last_login_at))}</small></span></td><td><span class="status-pill ${esc(status || 'inactive')}" title="${esc(student.attention_reason || '')}">${statusLabel(status)}</span>${student.attention_reason ? `<small class="student-attention">${esc(student.attention_reason)}</small>` : ''}</td><td><button class="student-open" type="button" data-student-id="${esc(student.id)}">查看详情 ↗</button></td></tr>`;
+    }).join('') : '<tr><td colspan="5" class="admin-placeholder">没有符合筛选条件的学生；可清空账号名或切换为全部。</td></tr>';
     document.querySelectorAll('.student-open').forEach(button => button.addEventListener('click', () => loadDetail(button.dataset.studentId)));
   }
-  function renderUnavailable() {
-    $('admin-metrics').innerHTML = '<div class="admin-placeholder">概况接口暂时不可用。</div>';
-    $('admin-activity').innerHTML = '<div class="admin-placeholder">暂时无法读取最近活动。</div>';
-    $('admin-models').innerHTML = '<div class="admin-placeholder">暂时无法读取模型统计。</div>';
-    $('overview-scope').textContent = '—';
+  function description(items, valueKey = 'text') {
+    return `<dl class="lesson-description">${rows(items).map(item => `<div><dt>${esc(item.label)}</dt><dd>${esc(item[valueKey])}</dd></div>`).join('')}</dl>`;
   }
-  function renderDetail(data, fallback) {
-    const student = data?.student || data?.user || data || fallback || {};
-    const progress = progressValues(student), runs = first(data, ['recent_runs','runs','experiments'], []) || [], modelProgress = first(data, ['progress_by_model','models','progress'], []) || [];
-    const modelRows = Array.isArray(modelProgress) ? modelProgress : Object.entries(modelProgress).map(([label, value]) => ({name:label, ...value}));
-    $('detail-title').textContent = `${student.username || fallback?.username || '学生'} · 详情`;
-    $('detail-content').innerHTML = `<div class="admin-detail-grid"><div class="detail-card"><small>实验进度</small><strong>${progress.completed} / ${progress.total || '—'}</strong><p>${progress.total ? `${Math.round(progress.ratio)}% 已完成` : '接口未提供总实验数'}</p></div><div class="detail-card"><small>最近活动</small><strong>${esc(dateText(first(student, ['last_active','last_activity','updated_at'], null)))}</strong><p>服务端记录时间</p></div><div class="detail-card"><small>当前状态</small><strong>${statusLabel(relativeStatus(student))}</strong><p>只读状态，不替代教师评价</p></div><div class="detail-card"><small>账号标识</small><strong>${esc(student.id || fallback?.id || '—')}</strong><p>仅用于读取详情</p></div></div><div class="detail-columns"><section class="detail-list"><h3>按模型进度</h3>${modelRows.length ? modelRows.slice(0, 12).map(item => { const itemProgress=progressValues(item); return `<div class="progress-line"><div><strong>${esc(first(item, ['name','model_name','model'], '未命名模型'))}</strong><small>${item.available === false ? '记录暂不可用，请联系管理员恢复' : itemProgress.total ? `${itemProgress.completed} / ${itemProgress.total} 个实验` : esc(first(item, ['status','detail'], '暂无细分进度'))}</small></div><span>${item.available === false ? '暂不可用' : itemProgress.total ? `${Math.round(itemProgress.ratio)}%` : '—'}</span></div>`; }).join('') : '<div class="admin-placeholder">暂无按模型拆分的进度。</div>'}</section><section class="detail-list"><h3>最近运行</h3>${Array.isArray(runs) && runs.length ? runs.slice(0, 12).map(run => `<div class="run-line"><div><strong>${esc(first(run, ['model_name','model','experiment'], '实验运行'))}</strong><small>${esc(first(run, ['status','summary','result'], '已记录'))}</small></div><span>${esc(dateText(first(run, ['created_at','timestamp','at'], null)))}</span></div>`).join('') : '<div class="admin-placeholder">暂无最近运行。</div>'}</section></div>`;
+  function renderCourse(lesson, open) {
+    const saved = lesson.saved_time || {}, step = !lesson.available ? '待恢复后读取当前步骤' : lesson.flow_complete ? '流程已归档' : `第 ${number(lesson.stage) + 1} / ${number(lesson.final_stage)} 步 · ${lesson.stage_name || '步骤未记录'}`;
+    const errors = rows(lesson.recent_errors), coaching = rows(lesson.coach_history);
+    return `<details class="teacher-lesson ${esc(lesson.status)}" data-lesson-id="${esc(lesson.id)}" ${open ? 'open' : ''}><summary><span class="teacher-lesson-title"><b>${esc(lesson.title)}</b><small>${esc(step)}${lesson.kind === 'preview' ? ' · 指导预览' : ''}</small></span><span class="teacher-lesson-meta"><span class="status-pill ${lesson.status === 'unavailable' ? 'attention' : lesson.status === 'not_started' ? 'inactive' : ''}">${lessonLabel(lesson.status)}</span><small>${esc(dateText(saved.at))}</small></span></summary><div class="teacher-lesson-body">${lesson.error || lesson.storage_warning ? `<p class="teacher-record-warning" role="note">${esc(lesson.error || lesson.storage_warning)}</p>` : ''}${lesson.available ? `<p class="lesson-saved-time">${esc(saved.label || '尚无课程保存时间')}；本节流程完成不等于解释已获教师评价。</p><div class="teacher-evidence-grid"><section><h4>程序证据 <small>${lesson.evidence_submitted ? '已提交数值核验' : '尚无学生取证提交'}</small></h4>${rows(lesson.verified).length ? description(lesson.verified, 'value') : '<p class="admin-placeholder">尚未保存程序证据；不会根据文字报告补造数值。</p>'}</section><section><h4>学生自述 <small>保存原意，待教师判断</small></h4>${rows(lesson.student_text).length ? description(lesson.student_text) : '<p class="admin-placeholder">尚无已提交的预测、解释或反思。浏览器本机草稿不在此视图中。</p>'}</section></div><section class="teacher-next"><h4>下一步与复验计划</h4><p><strong>${esc(lesson.next_step?.title || '当前步骤')}</strong> · ${esc(lesson.next_step?.instruction || '暂无下一步记录。')}</p>${rows(lesson.next_test).length ? description(lesson.next_test) : '<p class="admin-placeholder">尚未提交下一次实验计划；该课程未要求的字段也不作补全。</p>'}</section>${errors.length || coaching.length ? `<section class="teacher-learning-signals"><h4>最近保存的卡点与求助</h4><p class="lesson-saved-time">按保存顺序显示最近内容；旧记录未保存逐条发生时间。</p>${errors.map(item => `<div class="teacher-signal error"><strong>${item.current ? '当前步骤提示' : `历史步骤 ${(item.stage ?? -1) + 1} 提示`}</strong><p>${esc(item.message)}</p></div>`).join('')}${coaching.map(item => `<div class="teacher-signal"><strong>步骤 ${(item.stage ?? -1) + 1} · 实验导师对话</strong>${item.student_text ? `<p><b>学生：</b>${esc(item.student_text)}</p>` : ''}${item.feedback ? `<p><b>导师：</b>${esc(item.feedback)}</p>` : ''}</div>`).join('')}</section>` : '<p class="lesson-saved-time">本节没有保存的错误或导师对话；这不代表学生没有遇到困难。</p>'}` : '<p class="admin-placeholder">原记录已保留；恢复后可重新读取。其他课程仍可查看。</p>'}</div></details>`;
+  }
+  function renderLessons() {
+    const lessons = rows(state.detail?.learning?.lessons), filter = $('detail-lesson-filter').value;
+    const visible = lessons.filter(item => filter === 'all' || (filter === 'preview' ? item.kind === 'preview' : item.kind === 'formal' && item.status === filter));
+    const firstOpen = visible.find(item => item.status === 'in_progress' || item.status === 'unavailable') || visible.find(item => item.status === 'completed');
+    $('detail-lessons').innerHTML = visible.length ? visible.map(lesson => renderCourse(lesson, lesson === firstOpen)).join('') : '<p class="admin-placeholder">当前筛选下没有课程记录。</p>';
+    $('detail-lesson-count').textContent = `${visible.length} 项`;
+  }
+  function renderDetail(data) {
+    const student = data.student || {}, progress = progressValues(student), learning = data.learning || {}, latest = learning.latest_learning || {}, usage = student.agent_usage || {};
+    state.detail = data;
+    $('detail-title').textContent = `${student.username || '学生'} · 学习详情`;
+    const runs = rows(data.recent_runs);
+    $('detail-content').innerHTML = `<div class="admin-detail-grid"><div class="detail-card"><small>正式课程已完成</small><strong>${progress.completed} / ${progress.total || '—'}</strong><p>进行中 ${number(progress.in_progress)} · 未开始 ${number(progress.not_started)} · 异常 ${number(progress.unavailable)}</p></div><div class="detail-card"><small>最近课程记录</small><strong>${esc(dateText(latest.at))}</strong><p>${esc(latest.label || '尚无课程保存时间')}</p></div><div class="detail-card"><small>今日平台导师调用</small><strong>${number(usage.requests_today)} 次</strong><p>近 ${number(usage.days) || 30} 天共 ${number(usage.requests)} 次；不含个人 key 调用。</p></div><div class="detail-card"><small>账号状态</small><strong>${student.status === 'disabled' ? '已停用' : '正常'}</strong><p>注册：${esc(dateText(student.created_at))}<br>最近登录：${esc(dateText(student.last_login_at))}</p></div></div><p class="teacher-detail-note">${esc(learning.note || '服务端尚未提供课程详情，请更新服务后重新读取。')}</p><section class="teacher-course-section" aria-labelledby="detail-courses-title"><div class="teacher-course-heading"><div><h3 id="detail-courses-title">各课记录</h3><small>展开查看程序证据、学生自述与卡点；BERT 预览单列。</small></div><label>筛选课程<select id="detail-lesson-filter"><option value="all">全部课程</option><option value="in_progress">正式课程 · 进行中</option><option value="completed">正式课程 · 已完成</option><option value="not_started">正式课程 · 未开始</option><option value="unavailable">正式课程 · 记录异常</option><option value="preview">BERT 指导预览</option></select></label><span id="detail-lesson-count"></span></div><div id="detail-lessons"></div></section><section class="detail-list teacher-training"><div class="admin-panel-heading"><h3>账号训练版本</h3><small>共 ${number(data.training_run_count)} 条，最多展示 20 条</small></div>${rows(data.unavailable_models).length ? `<p class="teacher-record-warning">${rows(data.unavailable_models).map(esc).join('、')} 训练记录暂不可读，其他记录仍可查看。</p>` : ''}${runs.length ? runs.map(run => `<div class="run-line"><div><strong>${esc(run.model_name)}</strong><small>${esc(run.summary || '训练完成')}</small></div><span>${esc(dateText(run.created_at))}</span></div>`).join('') : '<p class="admin-placeholder">尚无账号训练版本。查看看板不会自动创建或训练模型。</p>'}</section>`;
+    $('detail-lesson-filter').addEventListener('change', renderLessons);
+    renderLessons();
     $('student-detail').hidden = false;
+    $('detail-title').tabIndex = -1;
+    $('detail-title').focus({preventScroll:true});
     $('student-detail').scrollIntoView({behavior:'smooth', block:'start'});
   }
   async function loadDetail(id) {
-    const fallback = state.students.find(student => String(student.id) === String(id));
-    if (!fallback) return;
-    $('detail-content').innerHTML = '<div class="admin-placeholder">正在读取学生详情…</div>';
+    if (!state.students.some(student => String(student.id) === String(id))) return;
+    state.selected = id;
+    const requestId = ++state.detailRequest;
+    $('detail-content').innerHTML = '<p class="admin-placeholder">正在读取课程证据与学生记录…</p>';
     $('student-detail').hidden = false;
-    try { const data = await request(`/api/admin/students/${encodeURIComponent(id)}`); renderDetail(data, fallback); }
-    catch (error) { setAlert(explainError(error, error.response, `/api/admin/students/${id}`)); $('detail-content').innerHTML = '<div class="admin-placeholder">暂时无法读取该学生详情。</div>'; }
+    try {
+      const data = await request(`/api/admin/students/${encodeURIComponent(id)}`);
+      if (requestId === state.detailRequest && state.selected === id) renderDetail(data);
+    } catch (error) {
+      if (requestId !== state.detailRequest) return;
+      $('detail-content').innerHTML = `<p class="admin-alert" role="alert">${explainError(error)}</p><button type="button" class="admin-back" id="detail-retry">重新读取该学生</button>`;
+      $('detail-retry').addEventListener('click', () => loadDetail(id));
+    }
   }
   async function loadDashboard() {
     if (state.busy) return;
-    state.busy = true; $('admin-refresh').disabled = true; setAlert('', false); $('admin-access').textContent = '正在读取教师数据…'; $('admin-access').className = 'admin-access'; $('admin-data-status').textContent = '正在读取看板数据…';
+    state.busy = true; $('admin-refresh').disabled = true; setAlert('');
+    $('admin-access').textContent = '正在读取教师数据…'; $('admin-access').className = 'admin-access';
+    $('admin-data-status').textContent = '正在读取看板数据…';
     try {
-      const results = await Promise.allSettled([request('/api/admin/overview'), request('/api/admin/students?size=200')]);
-      const overviewResult = results[0], studentsResult = results[1];
-      const overview = overviewResult.status === 'fulfilled' ? overviewResult.value : null;
-      const students = studentsResult.status === 'fulfilled' ? studentsResult.value : null;
-      state.overview = overview;
-      state.students = students ? normalizeStudents(students) : [];
-      if (overview) {
-        renderMetrics(overview); renderActivity(overview); renderModels(overview);
-      } else {
-        renderUnavailable();
+      const results = await Promise.allSettled([request('/api/admin/overview'), request('/api/admin/students?size=500')]);
+      const overview = results[0].status === 'fulfilled' ? results[0].value : null;
+      const students = results[1].status === 'fulfilled' ? results[1].value : null;
+      if (overview) renderOverview(overview);
+      else {
+        $('admin-metrics').innerHTML = '<p class="admin-placeholder">概况暂不可读，请重新读取。</p>';
+        $('admin-activity').innerHTML = $('admin-models').innerHTML = '<p class="admin-placeholder">当前统计不可用。</p>';
+        $('overview-scope').textContent = '—';
       }
+      state.students = rows(students?.students);
       renderStudents();
       const failures = results.filter(result => result.status === 'rejected');
-      if (!failures.length) {
-        const role = first(overview, ['role','viewer_role'], 'teacher'); $('admin-access').textContent = role === 'teacher' ? '教师只读视图 · 已授权' : `只读视图 · ${role}`; $('admin-access').className = 'admin-access ready'; $('admin-data-status').textContent = '看板数据已更新'; $('admin-updated').textContent = `更新于 ${dateText(first(overview, ['generated_at','updated_at'], new Date().toISOString()))}`;
+      if (failures.length) {
+        setAlert(failures.map(result => explainError(result.reason)).join('<br>'));
+        $('admin-access').textContent = failures.some(result => result.reason.status === 403) ? '教师权限不足' : '看板部分不可用';
+        $('admin-access').className = 'admin-access denied';
+        $('admin-data-status').textContent = '部分数据未能读取';
       } else {
-        const messages = failures.map(result => {
-          const index = results.indexOf(result), error = result.reason;
-          const endpoint = index === 0 ? '/api/admin/overview' : '/api/admin/students?size=200';
-          return explainError(error, error.response, endpoint);
-        });
-        setAlert(messages.join('<br>'));
-        const firstError = failures[0].reason;
-        $('admin-access').textContent = firstError.response?.status === 403 ? '教师权限不足' : firstError.response?.status === 401 ? '需要重新登录' : '看板部分不可用'; $('admin-access').className = 'admin-access denied'; $('admin-data-status').textContent = overview || students ? '看板部分数据已更新' : '未能读取看板数据';
+        $('admin-access').textContent = overview.role === 'admin' ? '管理员 · 只读视图' : '教师 · 只读视图';
+        $('admin-access').className = 'admin-access ready';
+        $('admin-data-status').textContent = '课程记录已更新';
+        $('admin-updated').textContent = `更新于 ${dateText(overview.generated_at || Date.now())}（北京时间）${students.total > state.students.length ? ' · 当前展示前 500 名学生' : ''}`;
       }
-    } catch (error) {
-      setAlert(explainError(error, error.response, '/api/admin/*')); $('admin-access').textContent = '看板暂不可用'; $('admin-access').className = 'admin-access denied'; $('admin-data-status').textContent = '未能读取看板数据';
-    } finally { state.busy = false; $('admin-refresh').disabled = false; }
+      if (state.selected && students) await loadDetail(state.selected);
+    } catch (error) { setAlert(explainError(error)); }
+    finally { state.busy = false; $('admin-refresh').disabled = false; }
   }
   $('admin-refresh').addEventListener('click', loadDashboard);
   $('student-search').addEventListener('input', renderStudents);
   $('student-filter').addEventListener('change', renderStudents);
   $('detail-close').addEventListener('click', () => {
+    state.selected = null; state.detailRequest++;
     $('student-detail').hidden = true;
     document.querySelector('.admin-students-section')?.scrollIntoView({behavior:'smooth', block:'start'});
   });

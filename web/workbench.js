@@ -53,7 +53,7 @@
       fixed: '预训练 checkpoint、输入文本、[MASK] 位置、注意力头', variable: '注意力观察层：第 1 层 → 第 12 层', evidence: 'WordPiece 序列、[MASK] 位置、Top-5 预测及该层注意力行',
       task: '注意力切片是观察值，不能单独证明模型使用了哪条因果路径。运行首次请求时可能需要加载预训练权重。',
       fields: [
-        {id:'text', label:'固定带遮盖的文本', type:'text', shared:true, a:'这家酒店的服务很[MASK]。', hint:'必须恰好一个 [MASK]；最多 128 个 token。'},
+        {id:'text', label:'固定带遮盖的文本', type:'text', shared:true, a:'这家酒店的服务很[MASK]。', hint:'必须恰好一个 [MASK]；分词后最多 48 个词元（含 [CLS]、[SEP]）。'},
         {id:'layer', label:'注意力观察层', type:'number', a:1, b:12, min:1, max:12, hint:'只切换被展示的注意力矩阵，不重新定义预测任务。'},
         {id:'head', label:'固定注意力头', type:'number', shared:true, a:0, min:0, max:11, hint:'注意力头编号从 0 开始，BERT-base-Chinese 有 12 个头。'},
       ], api:'/api/bert/trace', oldPage:'/bert.html', oldLabel:'打开 BERT 原理讲解'
@@ -88,6 +88,11 @@
     ngram: {redirect:'/experiment.html', label:'N-gram + Add-One', detail:'N-gram 已有完整课程实验，包含准备、运行、取证、复验和实验报告。'},
   };
   const modelId = params.get('model') || 'transformer';
+  // Preserve old bookmarks after the four applied models gained dedicated guides.
+  if (['hmm', 'text-classifier', 'decoder', 'pcfg'].includes(modelId)) {
+    location.replace(`/applied-experiment.html?${params.toString()}${location.hash}`);
+    return;
+  }
   const model = modelMap.get(modelId);
   const config = guided[modelId];
   if (!model || !config) {
@@ -103,7 +108,7 @@
     const picker = $('workbench-model');
     picker.innerHTML = models.filter(item => item.ready).map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join('');
     picker.value = modelId;
-    picker.addEventListener('change', () => location.assign(guided[picker.value]?.redirect || `/workbench.html?model=${encodeURIComponent(picker.value)}`));
+    picker.addEventListener('change', () => location.assign(guided[picker.value]?.redirect || modelMap.get(picker.value)?.guidePage || `/workbench.html?model=${encodeURIComponent(picker.value)}`));
   }
   const resourceNotes = {
     transformer:'当前账号 Transformer checkpoint；CPU 可完成一次小输入推理。', bpe:'固定 CCSD 教学语料上的规则统计，不需要下载模型。', embedding:'复用当前账号 Transformer checkpoint 的词表和向量表。', word2vec:'固定 CCSD 小语料的 CPU 教学训练，运行时间随轮数增加。', bert:'BERT-base-Chinese 预训练权重；首次运行可能下载，CPU 推理较慢。', grammar:'项目内有限教学文法，按规则进行推导，不需要模型权重。', lstm:'项目内 chinese_lstm.pt 小型 checkpoint，CPU 推理。', gru:'项目内 chinese_gru.pt 小型 checkpoint，CPU 推理。'

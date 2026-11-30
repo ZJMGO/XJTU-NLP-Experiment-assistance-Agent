@@ -34,9 +34,23 @@ COURSES = (
 
 
 def _display_number(value: object) -> object:
+    if value is None:
+        return "未记录"
     if isinstance(value, (int, float)) and not isinstance(value, bool) and not math.isfinite(value):
         return "∞" if value > 0 else "未定义"
     return value
+
+
+def _ngram_perplexity(trace: dict) -> object:
+    if "perplexity" not in trace:
+        return "未记录"
+    value = trace["perplexity"]
+    zeros = trace.get("zero_probability_steps")
+    # The actual trace API represents an infinite perplexity as JSON null.
+    # Infer infinity only when the same saved run confirms a zero event.
+    if value is None and type(zeros) is int and zeros > 0:
+        return "∞"
+    return _display_number(value)
 
 
 def _verified_ngram(state: dict) -> list[dict]:
@@ -46,9 +60,9 @@ def _verified_ngram(state: dict) -> list[dict]:
         before = state["baseline"]["trace"]
         after = state["comparison"]["trace"]
         rows.append({"label": "同句零概率位置（无平滑 → Add-One）",
-                     "value": f"{before['zero_probability_steps']} → {after['zero_probability_steps']}"})
+                     "value": f"{_display_number(before.get('zero_probability_steps'))} → {_display_number(after.get('zero_probability_steps'))}"})
         rows.append({"label": "同句困惑度（无平滑 → Add-One）",
-                     "value": f"{_display_number(before['perplexity'])} → {_display_number(after['perplexity'])}"})
+                     "value": f"{_ngram_perplexity(before)} → {_ngram_perplexity(after)}"})
     for name, label in (("unseen", "未见组合"), ("seen", "已见组合")):
         if name in evidence:
             item = evidence[name]
@@ -264,13 +278,14 @@ def _next_step(course_id: str, stage: int, final_stage: int, error: str | None) 
             "basis": "saved_stage"}
 
 
-def _record(course_id: str, title: str, final_stage: int, state: dict) -> dict:
+def _record(course_id: str, title: str, final_stage: int, state: dict,
+            teacher_context: bool = False) -> dict:
     stage = state["stage"]
     if type(stage) is not int or not 0 <= stage <= final_stage:
         raise ValueError("实验步骤无效")
     transfer = state.get("transfer") or {}
     errors = [item for item in state.get("recent_errors", []) if item.get("stage") == stage]
-    return {"id": course_id, "title": title, "stage": stage,
+    record = {"id": course_id, "title": title, "stage": stage,
                         "final_stage": final_stage, "stage_name": state.get("stage_name", ""),
                         "available": True, "error": None,
                         "storage_warning": state.get("storage_warning"),
@@ -286,6 +301,18 @@ def _record(course_id: str, title: str, final_stage: int, state: dict) -> dict:
                         "current_step_error": errors[-1]["message"] if errors else None,
                         "next_step": _next_step(course_id, stage, final_stage,
                                                 errors[-1]["message"] if errors else None)}
+    if teacher_context:
+        # This intermediate context is projected through an explicit allowlist
+        # in teacher_dashboard.py; never return a raw lesson or trace to staff.
+        record["teacher_context"] = {
+            "updated_at": state.get("updated_at"),
+            "recent_errors": state.get("recent_errors", [])[-3:],
+            "coach_history": state.get("coach_history", [])[-2:],
+            "evidence_submitted": any(bool(state.get(key)) for key in
+                ("evidence", "main_evidence", "rnn_evidence", "comparison_evidence",
+                 "transfer_evidence", "boundary_evidence")),
+        }
+    return record
 
 
 def _unavailable(course_id: str, title: str, final_stage: int) -> dict:
@@ -301,7 +328,7 @@ def _unavailable(course_id: str, title: str, final_stage: int) -> dict:
 PORTFOLIO_ERRORS = (OSError, ValueError, TypeError, KeyError, IndexError, ImportError, RuntimeError)
 
 
-def build_learning_portfolio(root: Path, user_id: str) -> dict:
+def build_learning_portfolio(root: Path, user_id: str, *, teacher_context: bool = False) -> dict:
     lessons = []
     courses = list(COURSES)
     # A damaged preview record must not suppress every formal course record.
@@ -310,12 +337,12 @@ def build_learning_portfolio(root: Path, user_id: str) -> dict:
     except PORTFOLIO_ERRORS:
         lessons.append(_unavailable("bert", "BERT MLM", 8))
     else:
-        if bert["stage"] >= 2:
+        if bert["stage"] >= 2 or teacher_context:
             courses.append(("bert", "BERT MLM", 8, lambda *_: bert))
     courses.extend(APPLIED_COURSES)
     for course_id, title, final_stage, loader in courses:
         try:
-            lessons.append(_record(course_id, title, final_stage, loader(root, user_id)))
+            lessons.append(_record(course_id, title, final_stage, loader(root, user_id), teacher_context))
         except PORTFOLIO_ERRORS:
             lessons.append(_unavailable(course_id, title, final_stage))
     return {"lessons": lessons,

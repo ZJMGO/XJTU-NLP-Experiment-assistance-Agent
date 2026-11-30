@@ -18,6 +18,29 @@ from lab.bpe_lesson import advance_bpe_lesson
 
 
 class LearningPortfolioTest(unittest.TestCase):
+    def test_ngram_null_from_zero_probability_is_infinite_but_missing_fields_stay_unrecorded(self):
+        cases = (
+            ({"zero_probability_steps": 2, "perplexity": None}, "∞ → 120.5"),
+            ({"zero_probability_steps": 2, "perplexity": math.inf}, "∞ → 120.5"),
+            ({"zero_probability_steps": 2}, "未记录 → 120.5"),
+            ({"zero_probability_steps": 0, "perplexity": None}, "未记录 → 120.5"),
+            ({}, "未记录 → 120.5"),
+        )
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "student").mkdir()
+            for before, expected in cases:
+                with self.subTest(before=before):
+                    (root / "student" / "ngram_lesson.json").write_text(json.dumps({
+                        "stage": 3, "prediction": "对照概率可能变化", "text": "测试句子",
+                        "baseline": {"trace": before or {"legacy": True}},
+                        "comparison": {"trace": {"zero_probability_steps": 0, "perplexity": 120.5}},
+                    }), encoding="utf-8")
+                    record = build_learning_portfolio(root, "student")["lessons"][0]
+                    self.assertTrue(record["available"])
+                    self.assertEqual(record["verified"][1]["value"], expected)
+                    self.assertNotIn("None", json.dumps(record["verified"]))
+
     def test_portfolio_separates_verified_values_from_student_text(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

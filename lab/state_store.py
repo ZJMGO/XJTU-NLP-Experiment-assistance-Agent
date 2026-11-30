@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Callable
@@ -106,6 +107,9 @@ def save_lesson_state(path: Path, state: dict, stages: tuple[str, ...],
         validator(state)
     state.pop("storage_warning", None)
     state["stage_name"] = stages[state["stage"]]
+    # Old records remain untimed until their next real save. A dashboard read
+    # must never turn a file's age or the last login into a learning timestamp.
+    state["updated_at"] = int(time.time())
     # N-gram records legitimately contain infinite perplexity from zero events.
     content = json.dumps(state, ensure_ascii=False).encode("utf-8")
     backup = path.with_name(path.name + ".bak")

@@ -1497,3 +1497,53 @@ html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .
     padding: 12px 13px;
   }
 }
+
+/* The page introduction is a title area, not another nested lesson panel. */
+html[data-theme] body.whylab-page:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.workbench-heading, .applied-guide-hero, .rnn-lab-hero, .experiment-heading, main > .hero) {
+  padding: 8px 0 24px;
+  margin-bottom: 20px;
+  border: 0;
+  border-bottom: 1px solid var(--guide-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+html[data-theme] body.whylab-page :is(.workbench-heading, .applied-guide-hero, .rnn-lab-hero, .experiment-heading, main > .hero)::after { display: none; }
+html[data-theme] body.whylab-page:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.workbench-heading h1, .applied-guide-hero h1, .rnn-lab-title h1, .experiment-heading h1, main > .hero h1) {
+  max-width: 30em;
+  font-size: clamp(26px, 2.5vw, 34px);
+  line-height: 1.45;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+/* Metadata reads as a compact band. Independent results and evidence keep
+   their existing panels and semantic colours. */
+html[data-theme] body.whylab-page:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.experiment-facts, .question-grid, .run-summary, .archive-summary) {
+  gap: 0;
+  border-block: 1px solid var(--guide-line);
+}
+html[data-theme] body.whylab-page:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.experiment-facts > div, .question-grid > div, .run-summary > div, .archive-summary > div, .setup-field) {
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-theme] body.whylab-page:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page,
+    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course)
+  :is(.experiment-facts > div, .question-grid > div, .run-summary > div, .archive-summary > div) + div { border-left: 1px solid var(--guide-line); }
+html[data-theme] body.whylab-page .setup-field { padding-inline: 0; }
+@media (max-width: 640px) {
+  html[data-theme] body.whylab-page:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page, .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) :is(.experiment-facts, .question-grid, .run-summary, .archive-summary) { grid-template-columns: 1fr; }
+  html[data-theme] body.whylab-page:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page, .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) :is(.experiment-facts > div, .question-grid > div, .run-summary > div, .archive-summary > div) + div { border-left: 0; border-top: 1px solid var(--guide-line); }
+}

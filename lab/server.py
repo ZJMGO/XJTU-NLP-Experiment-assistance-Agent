@@ -47,6 +47,8 @@ from .bert_lesson import (advance_bert_lesson, load_bert_lesson,
                           record_bert_lesson_error, record_bert_coach_turn)
 from .guided_coach import guided_lesson_feedback
 from .learning_portfolio import build_learning_portfolio
+from .teacher_dashboard import (build_teacher_learning, student_activity,
+                                safe_account_detail, safe_training_summary)
 from .embedding import trace_embedding_checkpoint
 from .bert import BertUnavailable, trace_bert
 from .grammar import trace_grammar
@@ -513,6 +515,12 @@ def learning_portfolio_for_user(user_id: str) -> dict:
         return build_learning_portfolio(USER_ROOT, user_id)
 
 
+def teacher_learning_for_user(user_id: str) -> dict:
+    with user_lock(user_id):
+        portfolio = build_learning_portfolio(USER_ROOT, user_id, teacher_context=True)
+        return build_teacher_learning(USER_ROOT, user_id, portfolio)
+
+
 def account_training_runs(user_id: str) -> dict:
     """Read saved training versions without creating checkpoints or running models."""
     rows, unavailable = [], []
@@ -889,30 +897,42 @@ class Handler(BaseHTTPRequestHandler):
                 active_students = 0
                 model_breakdown: dict[str, int] = {}
                 unavailable_records = 0
+                total_in_progress = 0
+                preview_completed = 0
                 for student in students:
                     profile = student.get("last_login_at")
                     if profile and now - int(profile) <= 7 * 24 * 60 * 60:
                         active_students += 1
-                    portfolio = learning_portfolio_for_user(student["id"])
-                    lessons = portfolio.get("lessons", [])
-                    total_completed += int(portfolio.get("completed_flows", 0))
-                    total_flows += len(lessons)
+                    learning = teacher_learning_for_user(student["id"])
+                    lessons = learning["lessons"]
+                    total_completed += learning["progress"]["completed"]
+                    total_in_progress += learning["progress"]["in_progress"]
+                    preview_completed += learning["progress"]["preview_completed"]
+                    total_flows += learning["progress"]["total"]
                     training = account_training_runs(student["id"])
                     total_runs += len(training["runs"])
-                    unavailable_records += len(portfolio.get("unavailable_lessons", [])) + len(training["unavailable_models"])
-                    if not profile or now - int(profile) > 14 * 24 * 60 * 60:
+                    unavailable_records += sum(not lesson["available"] for lesson in lessons) + len(training["unavailable_models"])
+                    activity = student_activity(student, learning)
+                    if activity["activity_status"] != "active":
                         attention += 1
                     for lesson in lessons:
+                        if lesson["kind"] != "formal":
+                            continue
                         model_breakdown[lesson.get("title", lesson.get("id", "未命名"))] = (
                             model_breakdown.get(lesson.get("title", lesson.get("id", "未命名")), 0)
                             + int(lesson.get("flow_complete", False)))
                 overview.update({"completed_experiments": total_completed, "experiment_flows": total_flows,
+                                 "in_progress_experiments": total_in_progress, "preview_completed": preview_completed,
                                  "runs": total_runs, "active_last_7_days": active_students, "attention": attention,
-                                 "scope": "近期活跃：近 7 天登录；训练记录：Transformer 与 RNN 的账号训练版本",
+                                 "generated_at": now,
+                                 "scope": "正式课程共九项，BERT 预览另计；近期活跃指近 7 天登录；需要关注指当前卡点、记录异常或 14 天无活动",
+                                 "sampled_students": len(students),
                                  "unavailable_records": unavailable_records,
                                  "model_breakdown": [{"model": name, "count": count}
                                                      for name, count in model_breakdown.items() if count]})
                 overview["attention"] = min(attention, len(students))
+                if overview.get("students", 0) > len(students):
+                    overview["scope"] += f"；课程与训练统计仅覆盖前 {len(students)} 名学生"
                 overview["role"] = user.get("role", overview.get("role", "teacher"))
                 return self.respond(200, overview)
             if route == "/api/admin/students":
@@ -925,16 +945,12 @@ class Handler(BaseHTTPRequestHandler):
                 q, status, course = (query.get("q", [""])[0], query.get("status", [""])[0], query.get("course", [""])[0])
                 students = AUTH.admin_users(size, offset, q, status, course)
                 total = AUTH.admin_user_count(q, status, course)
-                now = int(time.time())
                 for student in students:
-                    portfolio = learning_portfolio_for_user(student["id"])
-                    student["progress"] = {"completed": int(portfolio.get("completed_flows", 0)),
-                                            "total": len(portfolio.get("lessons", [])),
-                                            "unavailable": len(portfolio.get("unavailable_lessons", []))}
-                    last_login = student.get("last_login_at")
-                    student["last_active"] = last_login
-                    student["activity_status"] = (
-                        "active" if last_login and now - int(last_login) <= 14 * 24 * 60 * 60 else "inactive")
+                    learning = teacher_learning_for_user(student["id"])
+                    student["progress"] = learning["progress"]
+                    student.update(student_activity(student, learning))
+                    student["current_error_courses"] = learning["current_error_courses"]
+                    student["recovery_warnings"] = learning["recovery_warnings"]
                 return self.respond(200, {"students": students, "items": students, "page": page, "size": size,
                                           "total": total, "pages": (total + size - 1) // size})
             if route.startswith("/api/admin/students/"):
@@ -945,27 +961,27 @@ class Handler(BaseHTTPRequestHandler):
                     return self.respond(404, {"error": "账号不存在。"})
                 if detail.get("role") != "student":
                     return self.respond(404, {"error": "学生账号不存在。"})
-                portfolio = learning_portfolio_for_user(student_id)
-                lessons = portfolio.get("lessons", [])
-                progress = {"completed": int(portfolio.get("completed_flows", 0)), "total": len(lessons),
-                            "unavailable": len(portfolio.get("unavailable_lessons", []))}
-                detail["progress"] = progress
-                detail["progress_by_model"] = [{"model": item.get("title", item.get("id", "")),
-                                                  "completed": int(item.get("stage", 0)),
-                                                  "total": int(item.get("final_stage", 0)),
-                                                  "available": item.get("available", True)} for item in lessons]
-                training = account_training_runs(student_id)
-                detail["recent_runs"] = training["runs"]
-                detail["unavailable_models"] = training["unavailable_models"]
-                detail["unavailable_lessons"] = portfolio.get("unavailable_lessons", [])
+                learning = teacher_learning_for_user(student_id)
+                lessons, progress = learning["lessons"], learning["progress"]
+                account = safe_account_detail(detail)
+                account["progress"] = progress
+                account.update(student_activity(account, learning))
+                model_progress = [{"model": item["title"], "completed": item["stage"],
+                                   "total": item["final_stage"], "available": item["available"]} for item in lessons]
+                training = safe_training_summary(account_training_runs(student_id))
+                response = {"student": account, "progress": progress, "learning": learning,
+                            "progress_by_model": model_progress, **training,
+                            "unavailable_lessons": [item["id"] for item in lessons if not item["available"]]}
                 if suffix == "progress":
-                    return self.respond(200, {"student": detail, "progress": progress,
-                                              "progress_by_model": detail["progress_by_model"]})
+                    return self.respond(200, {"student": account, "progress": progress,
+                                              "progress_by_model": model_progress, "learning": learning})
                 if suffix == "runs":
-                    return self.respond(200, {"student": detail, "runs": detail["recent_runs"]})
+                    return self.respond(200, {"student": account, "runs": training["recent_runs"],
+                                              "training_run_count": training["training_run_count"],
+                                              "unavailable_models": training["unavailable_models"]})
                 if suffix:
                     return self.respond(404, {"error": "未知地址"})
-                return self.respond(200, {"student": detail, **detail})
+                return self.respond(200, response)
             if route == "/api/admin/usage":
                 try:
                     days = int(query.get("days", [30])[0])

@@ -19,8 +19,8 @@
   --visual-line: #dfe6f0;
   --visual-ink: #25344d;
   --visual-muted: #61738c;
-  --visual-accent: #7559c5;
-  --visual-accent-soft: #f1edfc;
+  --visual-accent: var(--learning-accent);
+  --visual-accent-soft: var(--learning-accent-soft);
   --visual-radius: 14px;
 }
 html[data-theme="dark"] {
@@ -39,8 +39,8 @@ html[data-theme="dark"] {
   --visual-line: #30415f;
   --visual-ink: #e7edf8;
   --visual-muted: #b2c1d6;
-  --visual-accent: #c5b4f5;
-  --visual-accent-soft: #30284a;
+  --visual-accent: var(--learning-accent);
+  --visual-accent-soft: var(--learning-accent-soft);
 }
 [hidden] { display: none !important; }
 :is(.rnn-hero, .bpe-hero, .ngram-hero, .w2v-hero, .em-hero, .bert-hero, .models-hero) h1 { text-wrap: balance; }
@@ -278,16 +278,16 @@ html[data-theme] :is(.rnn-input .rnn-secondary, .bpe-input .bpe-secondary, .ngra
 }
 .model-experiment :is(button, select):focus-visible,
 .model-experiment textarea:focus-visible {
-  outline: 2px solid #a58cdd;
+  outline: 2px solid var(--learning-accent);
   outline-offset: 3px;
 }
 html[data-theme] :is(#rnn-run, #lstm-run, #gru-run, #bpe-run, #ngram-run, #w2v-run, #em-run, #bert-run) {
   min-height: 38px;
   padding: 9px 14px;
-  border: 1px solid #7559c5;
+  border: 1px solid var(--learning-accent);
   border-radius: 8px;
-  background: #7559c5;
-  color: #fff;
+  background: var(--learning-accent);
+  color: var(--learning-on-accent);
   font-size: 12px;
   font-weight: 700;
 }
@@ -339,7 +339,7 @@ html[data-theme] .model-experiment :is(.rnn-controls, .bpe-controls, .ngram-cont
 }
 html[data-theme] .model-experiment :is(.rnn-kicker, .bpe-kicker, .ngram-kicker, .w2v-kicker, .em-kicker) { color: var(--visual-accent); }
 html[data-theme] .model-experiment :is(.rnn-controls, .bpe-controls, .ngram-controls, .w2v-controls, .em-controls) :is(.rnn-kicker, .bpe-kicker, .ngram-kicker, .w2v-kicker, .em-kicker) { color: #c5b4f5; }
-html[data-theme] :is(.rnn-step, .bpe-step, .ngram-step, .w2v-step, .em-step) strong { color: #c5b4f5; }
+html[data-theme] :is(.rnn-step, .bpe-step, .ngram-step, .w2v-step, .em-step) strong { color: #84d6c8; }
 html[data-theme] :is(.rnn-step, .bpe-step, .ngram-step, .w2v-step, .em-step) span { color: #becbe0; }
 html[data-theme] :is(.rnn-transport, .bpe-transport, .ngram-transport, .w2v-transport, .em-transport) button {
   min-height: 38px;
@@ -349,8 +349,8 @@ html[data-theme] :is(.rnn-transport, .bpe-transport, .ngram-transport, .w2v-tran
   color: #e7edf8;
 }
 html[data-theme] :is(#rnn-play, #lstm-play, #gru-play, #bpe-play, #ngram-play, #w2v-play, #em-play) {
-  background: #8063d0;
-  border-color: #8063d0;
+  background: #358d82;
+  border-color: #358d82;
   color: #fff;
 }
 html[data-theme] :is(.rnn-token-name, .bpe-token-name, .ngram-token-name, .w2v-token-name, .em-token-name) { background: #263653; color: #e7edf8; }
@@ -887,4 +887,141 @@ html[data-theme] :is(.rnn-svg-wrap, .network-scroll, .bpe-table-scroll, .ngram-t
   html[data-theme] :is(.bpe-summary, .ngram-summary, .w2v-summary, .em-summary, .bert-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html[data-theme] :is(.bpe-summary article, .ngram-summary article, .w2v-summary article, .em-summary article, .bert-summary article) { min-width: 0; }
   html[data-theme] :is(.bpe-lesson-heading, .ngram-lesson-heading, .w2v-lesson-heading, .em-lesson-heading, .bert-lesson-heading) { align-items: flex-start; }
+}
+
+/* Platform chrome. Keep these rules outside model canvases: the teal marks
+   actions and navigation, while each chart keeps its scientific palette. */
+html[data-theme] body.whylab-page {
+  color: var(--learning-ink);
+  background: var(--learning-canvas);
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.whylab-page :is(button, input, select, textarea) { font-family: inherit; }
+.whylab-page :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--learning-accent);
+  outline-offset: 3px;
+}
+.whylab-page :is(button, input, select, textarea):disabled { cursor: not-allowed; }
+.whylab-page :is(input, textarea)::placeholder { color: var(--learning-muted); opacity: 1; }
+.whylab-page :is(h1, h2, h3) { text-wrap: pretty; }
+.whylab-page :is(.rnn-legend, .bert-legend, .ngram-legend, .bpe-legend, .em-legend, .w2v-legend) {
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: 1;
+}
+html[data-theme] .shared-navigation .model-topbar-actions :is(a, .model-nav-current) {
+  border-radius: 6px;
+  font-weight: 600;
+}
+html[data-theme] .shared-navigation .model-version-link:not([aria-current]) {
+  border-color: transparent;
+  background: transparent;
+}
+html[data-theme] .shared-navigation .model-version-link[aria-current] {
+  border-color: var(--visual-accent);
+  background: var(--visual-accent-soft);
+  color: var(--visual-accent);
+}
+html[data-theme] .shared-navigation .course-picker-toggle {
+  border-color: var(--visual-line);
+  border-radius: 8px;
+  background: var(--visual-surface);
+  color: var(--visual-muted);
+}
+html[data-theme] .shared-navigation .course-picker-toggle strong { color: var(--learning-accent); }
+html[data-theme] .shared-navigation .course-picker-card.current,
+html[data-theme] .shared-navigation .course-picker-card.available:hover {
+  border-color: var(--learning-accent);
+  background: var(--learning-accent-soft);
+}
+html[data-theme] .shared-navigation .course-picker-card.current :is(strong, em) { color: var(--learning-accent); }
+html[data-theme] :is(.experiments-intro, .portfolio-head, .models-hero) h1 {
+  max-width: 24em;
+  color: var(--learning-ink);
+  font-size: clamp(27px, 2.8vw, 36px);
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+/* Catalogs use a calm list of tasks instead of a card inside every card. */
+html[data-theme] .experiments-page .experiment-list {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--learning-line);
+  border-radius: 12px;
+  background: var(--learning-surface);
+}
+html[data-theme] .experiments-page .experiment-entry {
+  border: 0;
+  border-bottom: 1px solid var(--learning-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+html[data-theme] .experiments-page .experiment-entry:last-child { border-bottom: 0; }
+html[data-theme] .experiments-page .experiment-entry:hover { background: var(--learning-soft); }
+html[data-theme] .experiments-page .experiment-entry:focus-visible { outline-offset: -4px; }
+html[data-theme] .experiments-page .entry-index { border-radius: 8px; font-variant-numeric: tabular-nums; }
+html[data-theme] .experiments-page .entry-heading h2 { font-size: 18px; line-height: 1.55; }
+html[data-theme] .experiments-page :is(.entry-tags span, .experiment-entry p, .experiments-footnote) { color: var(--learning-muted); }
+html[data-theme] .experiments-page .entry-next { margin-bottom: 0; border-radius: 0; }
+html[data-theme] .experiments-page .evidence-primer { gap: 0; border-block: 1px solid var(--learning-line); }
+html[data-theme] .experiments-page .evidence-primer > div { border: 0; border-radius: 0; background: transparent; }
+html[data-theme] .experiments-page .evidence-primer > div + div { border-left: 1px solid var(--learning-line); }
+html[data-theme] .experiments-page :is(.learning-route, .exploration-bridge) { border-radius: 12px; box-shadow: none; }
+
+/* The portfolio separates verified evidence from student prose with a rule,
+   rather than wrapping both in several competing framed surfaces. */
+html[data-theme] .portfolio-page :is(.portfolio-head p, .portfolio-card-head p, .portfolio-section dt, .portfolio-empty, .portfolio-foot) { color: var(--learning-muted); }
+html[data-theme] .portfolio-page .portfolio-section {
+  padding: 4px 16px;
+  border: 0;
+  border-left: 2px solid var(--learning-line);
+  border-radius: 0;
+  background: transparent;
+}
+html[data-theme] .portfolio-page .portfolio-section.verified { border-left-color: var(--learning-accent); }
+html[data-theme] .portfolio-page :is(.portfolio-section h3, .portfolio-section dd) { color: var(--learning-ink); }
+html[data-theme] .portfolio-page .portfolio-badge { background: var(--learning-soft); color: var(--learning-muted); }
+html[data-theme] .portfolio-page .portfolio-badge.done { background: var(--learning-accent-soft); color: var(--learning-accent); }
+html[data-theme] .portfolio-page .portfolio-actions button { min-height: 42px; }
+html[data-theme] .portfolio-page .portfolio-card-head { flex-wrap: wrap; }
+html[data-theme] .portfolio-page .portfolio-card-head > div { min-width: 0; }
+html[data-theme] .portfolio-page .portfolio-card-head h2 { line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Login is the first view of the same platform, including the dark theme. */
+html[data-theme] .auth-page .auth-layout { max-width: 1140px; gap: 64px; }
+html[data-theme] .auth-page .auth-card { border-color: var(--learning-line); border-radius: 14px; box-shadow: 0 18px 48px #172e4510; }
+html[data-theme] .auth-page .auth-intro h1 { font-size: clamp(32px, 3.6vw, 44px); line-height: 1.4; letter-spacing: -.035em; }
+html[data-theme] .auth-page :is(.eyebrow, .auth-intro h1 span) { color: var(--learning-accent); }
+html[data-theme] .auth-page :is(.auth-intro > p, .card-head p, .note, .card-foot, form label) { color: var(--learning-muted); }
+html[data-theme] .auth-page :is(.note, .card-foot, .card-head p) { font-size: 12px; line-height: 1.75; }
+html[data-theme] .auth-page form label { font-size: 13px; }
+html[data-theme] .auth-page form input { min-height: 44px; border-color: var(--learning-line); background: var(--learning-canvas); color: var(--learning-ink); }
+html[data-theme] .auth-page .auth-tabs { background: var(--learning-soft); }
+html[data-theme] .auth-page .auth-tabs button { min-height: 40px; color: var(--learning-muted); }
+html[data-theme] .auth-page .auth-tabs button.active { background: var(--learning-surface); color: var(--learning-accent); }
+html[data-theme] .auth-page .submit { min-height: 46px; background: var(--learning-accent); color: var(--learning-on-accent); font-size: 14px; }
+html[data-theme] .auth-page .auth-steps span { border-color: var(--learning-line); border-radius: 6px; background: var(--learning-surface); color: var(--learning-muted); }
+html[data-theme] .auth-page .card-foot { border-color: var(--learning-line); }
+html[data-theme] .auth-page .status { font-size: 12px; line-height: 1.7; color: #a54536; }
+html[data-theme="dark"] .auth-page .status { color: #ffb7a8; }
+
+@media (max-width: 860px) {
+  html[data-theme] .auth-page .auth-layout { gap: 24px; padding: 60px 20px 28px; }
+}
+@media (max-width: 640px) {
+  .whylab-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { font-size: 16px; }
+  html[data-theme] .experiments-page .entry-heading h2 { font-size: 16px; }
+  html[data-theme] .experiments-page .evidence-primer > div + div { border-left: 0; border-top: 1px solid var(--learning-line); }
+  html[data-theme] .portfolio-page .portfolio-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  html[data-theme] .portfolio-page .portfolio-actions button { min-width: 0; padding-inline: 8px; }
+  html[data-theme] .auth-page .auth-card { padding: 24px; }
+  html[data-theme] .shared-navigation .model-menu-toggle { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whylab-page *, .whylab-page *::before, .whylab-page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
