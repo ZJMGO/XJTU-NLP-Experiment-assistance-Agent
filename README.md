@@ -14,13 +14,15 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 
 评阅时可先从课程实验页进入 **N-gram / Add-One**，提交预测并运行原句和换句对照，核对零概率位置后查看报告。随后进入 **Transformer Padding Mask**，观察有无 mask 时 PAD 键列的注意力变化，再运行无 PAD 负对照。这两节的实验计算和报告归档均可在本机完成。开放式导师对话需要另行配置模型服务。
 
+制作结题介绍 PPT 时，先在解压后的仓库里打开 [截图与插图选片页](presentations/提交介绍素材/index.html)。点击缩略图可取得原尺寸 PNG，每幅图附有对应的实验入口和讲述要点。
+
 ## 项目入口
 
 - **课程实验**：`/experiments.html`，进入 9 项正式分步骤实验；BERT 另有 1 项预览，当前取决于可选推理环境。
 - **模型中心**：`/models.html` 收录 14 个可视化模块，提供原理讲解与自由探索；各模型页可切换到对应课程指导。
 - **实验指导工作台**：`/workbench.html?model=transformer` 提供自由探索；各课程实验则从 `/experiments.html` 按指导步骤进入。
 - **原理讲解**：Transformer 当前讲解页位于 `/`；`/graph.html` 和 `/lab.html` 仅为历史书签兼容入口，会重定向到 `/`。RNN 原理讲解位于 `/rnn-explainer.html`，其余模型保留各自路径。
-- **教师看板**：配置在 `NLP_ADMIN_USERNAMES` 或 `NLP_TEACHER_USERNAMES` 中的账号登录后可打开 `/admin.html`，只读查看账号概况、学生进度、实验运行摘要和 WhyLab 实验导师用量。
+- **教师看板**：配置在 `NLP_ADMIN_USERNAMES` 或 `NLP_TEACHER_USERNAMES` 中的账号登录后可打开 `/admin.html`。选择一名学生并展开某节课，可查看当前步骤、保存时间、已核对的实验数据、学生解释、复验计划和最近的卡点。正式课程与 BERT 预览分别统计，同时可查该账号的训练版本和课程导师用量。
 
 ## 功能
 
@@ -58,6 +60,10 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
 启动脚本会核对 8000 端口的服务健康、进程 ID 和当前项目身份，确认成功后才报告可用。它不会停止其他项目的服务。旧版服务缺少 `/api/health` 时，需要先确认并停止旧项目进程，再执行一次启动；新版本可用 `-Restart` 更新，仍只使用 8000 端口。
+
+**换一台 Windows 电脑演示**：解压整个 ZIP，按上面的命令新建虚拟环境、安装锁定的 CPU 依赖并创建本机配置。首次安装需要访问 PyPI 和 PyTorch CPU 软件源。随包提供的语料与四个教学 checkpoint 足以在无 API key 时运行核心实验；BERT 需要额外的依赖和约 411 MB 的中文预训练权重。可联网时运行 `python -X utf8 scripts/check_bert_real.py --allow-download`（使用上述虚拟环境的 Python），准备权重后可离线复验。启动后先用自己的邀请码注册，打开课程页运行一次 N-gram。教师账号名需与本机配置中的名称匹配。
+
+GitHub Actions 在独立 Windows 运行器上安装核心依赖，运行回归，再把当前提交解压到含有空格和中文的临时目录。它通过 `start.ps1` 启动，注册临时学生和教师，执行 Transformer 推理和 N-gram 实验，并在重启后核对进度及教师只读访问。[Windows 部署运行记录](https://github.com/ZJMGO/XJTU-NLP-Experiment-assistance-Agent/actions/workflows/checks.yml) · [部署检查脚本](scripts/check_windows_deploy.py)。默认服务地址是本机回环地址，每台演示机各自在浏览器中访问。Linux、macOS 和多机共用一个服务需另外配置及验收。
 
 登录后可从任意模型页顶部打开“AI 设置”：填写个人 API key、Base URL 和模型名称即可使用任意 OpenAI-compatible 服务。个人 key 只提交给当前服务进程并保存在内存中，不写入浏览器、数据库或报告；使用个人 key 时不扣课程服务的每日次数。点击“清除个人 key”即可恢复服务端配置及其每日额度。教师看板当前为只读页面；它不会显示密码、会话令牌、服务端密钥或学生的 BYOK 密钥。正式公网部署前仍需 HTTPS 反向代理、登录限速、CSRF 防护、数据库备份和多进程会话存储。后端代码修改后可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart`。本地配置、账号数据和运行日志不会提交到 Git。
 

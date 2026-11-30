@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NLP WhyLab · 提交介绍素材</title>
+<style>
+:root{color-scheme:light;--ink:#172d3a;--muted:#455f68;--accent:#056659;--line:#c7d6d3}
+*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:var(--ink);font:1rem/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1160px;padding:2rem clamp(1rem,4vw,3rem) 4rem;margin:auto}
+header{padding:1rem 0 1.5rem;border-bottom:2px solid var(--ink)}h1{font-size:clamp(2rem,5vw,3.65rem);line-height:1.1;letter-spacing:-.035em;margin:.3em 0}h2{font-size:1.5rem;margin:1.6rem 0 .45rem}p{margin:.25rem 0 .75rem}a{color:var(--accent);text-underline-offset:.22em}a:focus-visible{outline:3px solid #aa4a22;outline-offset:3px}.intro{max-width:65ch}.collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2.3rem 1.3rem;margin:1.5rem 0}figure{margin:0}.preview{display:block;aspect-ratio:16/10;border:1px solid var(--line);background:#e9eeeb}.preview img{display:block;width:100%;height:100%;object-fit:contain}h3{font-size:1.2rem;line-height:1.4;margin:.65rem 0 .25rem}figcaption p{margin:.15rem 0 .5rem;font-size:.95rem}.path{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}.no{font:600 .75rem/1 ui-monospace,monospace;color:var(--accent);margin-right:.5rem}aside{padding:1rem 0;border-block:1px solid var(--line)}ul{padding-left:1.3rem}li{margin-bottom:.35rem}@media print{body{background:white}main{padding:0}.collection{grid-template-columns:1fr 1fr}figure{break-inside:avoid}}
+</style></head>
+<body><main><header><p>NLP WhyLab / 自然语言处理课程大作业</p><h1>提交介绍素材</h1><p class="intro">点击缩略图打开原尺寸 PNG，可直接插入幻灯片。浏览器截图来自本项目的演示账号，图中学生记录仅用于功能演示。</p></header>
+<section><h2>答辩讲述顺序</h2><p class="intro">从课程入口提出一个能用实验回答的问题。用一张报告和一组模型对照说明学生如何取证，再展示教师怎样查看已保存的回答。Word2Vec、BERT 和句法树可按汇报时长选用。</p>
+<div class="collection">
+<figure><a class="preview" href="01-课程实验入口.png" aria-label="打开课程实验入口原图"><img src="01-课程实验入口.png" alt="课程实验入口的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">01</span>课程实验入口</h3><p>介绍学生如何选择引导实验，以及进入课程后要提交哪些内容。</p><span class="path">/experiments.html</span> · <a href="01-课程实验入口.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="02-模型中心.png" aria-label="打开模型中心原图"><img src="02-模型中心.png" alt="模型中心的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">02</span>模型中心</h3><p>说明课程实验与模型自由探索两种入口；选择一个模型转入演示。</p><span class="path">/models.html</span> · <a href="02-模型中心.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="03-Ngram报告.png" aria-label="打开Add-One 平滑实验报告原图"><img src="03-Ngram报告.png" alt="Add-One 平滑实验报告的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">03</span>Add-One 平滑实验报告</h3><p>先指出一个计数为零的组合，然后引用原句的实测结果，解释为什么加一后出现非零概率。</p><span class="path">/experiment.html#/report</span> · <a href="03-Ngram报告.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="04-Transformer对照.png" aria-label="打开Padding Mask 的同权重对照原图"><img src="04-Transformer对照.png" alt="Padding Mask 的同权重对照的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">04</span>Padding Mask 的同权重对照</h3><p>保持句子和模型权重相同，指认 PAD 键列，比较打开与关闭 mask 的注意力。</p><span class="path">/transformer-experiment.html</span> · <a href="04-Transformer对照.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="05-Word2Vec训练.png" aria-label="打开CBOW 与 Skip-gram原图"><img src="05-Word2Vec训练.png" alt="CBOW 与 Skip-gram的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">05</span>CBOW 与 Skip-gram</h3><p>对照同一语料中两种训练目标的损失曲线；词向量近邻只代表本次小语料实验。</p><span class="path">/word2vec.html</span> · <a href="05-Word2Vec训练.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="06-BERT注意力.png" aria-label="打开BERT 遮盖词预测原图"><img src="06-BERT注意力.png" alt="BERT 遮盖词预测的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">06</span>BERT 遮盖词预测</h3><p>说明选定层与头如何读取注意力，并区分这一张切片与模型最终的遮盖词分布。</p><span class="path">/bert.html</span> · <a href="06-BERT注意力.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="07-PCFG候选树.png" aria-label="打开介词短语的两棵候选树原图"><img src="07-PCFG候选树.png" alt="介词短语的两棵候选树的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">07</span>介词短语的两棵候选树</h3><p>指向同一介词短语的两个附着位置，解释固定文法如何给不同解析排序。此图在截图时临时加宽候选区域并展开括号，以便投影两棵完整的树。</p><span class="path">/pcfg.html</span> · <a href="07-PCFG候选树.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="08-手机实验.png" aria-label="打开手机上的课程实验原图"><img src="08-手机实验.png" alt="手机上的课程实验的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">08</span>手机上的课程实验</h3><p>展示窄屏下如何阅读实验步骤与当前任务。建议在横向幻灯片一侧保留完整竖图。</p><span class="path">/transformer-experiment.html</span> · <a href="08-手机实验.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="09-教师看板.png" aria-label="打开教师看板原图"><img src="09-教师看板.png" alt="教师看板的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">09</span>教师看板</h3><p>演示教师如何从班级概览定位需要跟进的学生，截图使用独立演示账号。</p><span class="path">/admin.html</span> · <a href="09-教师看板.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="10-学生证据详情.png" aria-label="打开一个学生的学习记录原图"><img src="10-学生证据详情.png" alt="一个学生的学习记录的实际页面截图" loading="lazy"></a><figcaption><h3><span class="no">10</span>一个学生的学习记录</h3><p>比较学生提交的文字和系统核对的证据，找出教师下一次可以追问的位置。</p><span class="path">/admin.html</span> · <a href="10-学生证据详情.png" download>保存 PNG</a></figcaption></figure>
+<figure><a class="preview" href="11-实验提示.png" aria-label="打开实验提示原图"><img src="11-实验提示.png" alt="N-gram 实验中的取证提示" loading="lazy"></a><figcaption><h3><span class="no">11</span>取证时如何给提示</h3><p>指向学生当前需要核对的量，示范本地分层提示怎样帮助学生继续操作。这张图展示程序提示。</p><span class="path">/experiment.html</span> · <a href="11-实验提示.png" download>保存 PNG</a></figcaption></figure>
+</div></section>
+<aside><h2>可复用的页面资源</h2><ul>
+<li><a href="../../web/yuzheng-mark-candidate-02.png">平台标志 PNG</a></li>
+<li><a href="../../web/assets/course-experiment-flow.webp">实验流程插图</a> · <a href="../../web/assets/nlp-model-map.webp">课程知识地图插图</a></li>
+<li><a href="../../docs/课程大作业报告.pdf">书面报告</a> · <a href="../../docs/报告附件/实验结果.json">报告中的 N-gram 与 HMM 实验数据</a> · <a href="../../docs/BERT课程实验指导书.md">BERT 验收数据</a></li>
+</ul></aside></main>
+<script>
+  for (const photo of document.querySelectorAll("figure img")) {
+    const showSize = () => {
+      const route = photo.closest("figure").querySelector(".path");
+      route.append(document.createTextNode(" · " + photo.naturalWidth + " × " + photo.naturalHeight + " px"));
+    };
+    if (photo.complete && photo.naturalWidth) showSize();
+    else photo.addEventListener("load", showSize, {once: true});
+  }
+</script>
+</body></html>

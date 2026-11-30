@@ -660,7 +660,7 @@ html[data-theme] body:is(.transformer-course, .bert-course) button:not(.quiet):n
   border: 1px solid var(--guide-accent);
   border-radius: 6px;
   background: var(--guide-accent);
-  color: #fff;
+  color: var(--guide-on-accent);
   box-shadow: none;
   font: inherit;
   font-size: 13px;
@@ -680,7 +680,7 @@ html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .experi
   border: 1px solid var(--guide-accent);
   border-radius: 6px;
   background: var(--guide-accent);
-  color: #fff;
+  color: var(--guide-on-accent);
   box-shadow: none;
   transform: none;
 }

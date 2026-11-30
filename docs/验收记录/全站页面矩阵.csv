@@ -1,0 +1,249 @@
+﻿浏览器,角色,请求路径,最终路径,实际重定向,视口px,主题,页面标题,首标题,整页宽px,HTTP状态,脚本异常数,控制台警告错误数,失败请求数,可见错误提示,检查结果
+158.0.8127.38,学生,/,/,,390×844,dark,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,390,200,0,0,0,,通过
+158.0.8127.38,学生,/,/,,390×844,light,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,390,200,0,0,0,,通过
+158.0.8127.38,学生,/,/,,1440×900,dark,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/,/,,1440×900,light,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,1440,200,0,0,0,,通过
+158.0.8127.38,教师,/admin.html,/admin.html,,390×844,dark,教师看板 · NLP WhyLab,课程学习看板,390,200,0,0,0,,通过
+158.0.8127.38,教师,/admin.html,/admin.html,,390×844,light,教师看板 · NLP WhyLab,课程学习看板,390,200,0,0,0,,通过
+158.0.8127.38,教师,/admin.html,/admin.html,,1440×900,dark,教师看板 · NLP WhyLab,课程学习看板,1440,200,0,0,0,,通过
+158.0.8127.38,教师,/admin.html,/admin.html,,1440×900,light,教师看板 · NLP WhyLab,课程学习看板,1440,200,0,0,0,,通过
+158.0.8127.38,教师详情,/admin.html,/admin.html,,390×844,dark,教师看板 · NLP WhyLab,课程学习看板,390,200,0,0,0,,通过
+158.0.8127.38,教师详情,/admin.html,/admin.html,,390×844,light,教师看板 · NLP WhyLab,课程学习看板,390,200,0,0,0,,通过
+158.0.8127.38,教师详情,/admin.html,/admin.html,,1440×900,dark,教师看板 · NLP WhyLab,课程学习看板,1440,200,0,0,0,,通过
+158.0.8127.38,教师详情,/admin.html,/admin.html,,1440×900,light,教师看板 · NLP WhyLab,课程学习看板,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html,/applied-experiment.html,,390×844,dark,实验指导 · NLP WhyLab,找不到该实验,390,200,0,0,0,,缺少模型参数时显示返回入口
+158.0.8127.38,学生,/applied-experiment.html,/applied-experiment.html,,390×844,light,实验指导 · NLP WhyLab,找不到该实验,390,200,0,0,0,,缺少模型参数时显示返回入口
+158.0.8127.38,学生,/applied-experiment.html,/applied-experiment.html,,1440×900,dark,实验指导 · NLP WhyLab,找不到该实验,1440,200,0,0,0,,缺少模型参数时显示返回入口
+158.0.8127.38,学生,/applied-experiment.html,/applied-experiment.html,,1440×900,light,实验指导 · NLP WhyLab,找不到该实验,1440,200,0,0,0,,缺少模型参数时显示返回入口
+158.0.8127.38,学生,/applied-experiment.html?model=decoder,/applied-experiment.html?model=decoder,,390×844,dark,Transformer Decoder · 实验指导 · NLP WhyLab,固定模型时，Top-k 如何改变下一词元的可选范围？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=decoder,/applied-experiment.html?model=decoder,,390×844,light,Transformer Decoder · 实验指导 · NLP WhyLab,固定模型时，Top-k 如何改变下一词元的可选范围？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=decoder,/applied-experiment.html?model=decoder,,1440×900,dark,Transformer Decoder · 实验指导 · NLP WhyLab,固定模型时，Top-k 如何改变下一词元的可选范围？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=decoder,/applied-experiment.html?model=decoder,,1440×900,light,Transformer Decoder · 实验指导 · NLP WhyLab,固定模型时，Top-k 如何改变下一词元的可选范围？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=hmm,/applied-experiment.html?model=hmm,,390×844,dark,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=hmm,/applied-experiment.html?model=hmm,,390×844,light,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=hmm,/applied-experiment.html?model=hmm,,1440×900,dark,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=hmm,/applied-experiment.html?model=hmm,,1440×900,light,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=hmm#/report,/applied-experiment.html?model=hmm#/report,,390×844,dark,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=hmm#/report,/applied-experiment.html?model=hmm#/report,,390×844,light,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=hmm#/report,/applied-experiment.html?model=hmm#/report,,1440×900,dark,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=hmm#/report,/applied-experiment.html?model=hmm#/report,,1440×900,light,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=pcfg,/applied-experiment.html?model=pcfg,,390×844,dark,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=pcfg,/applied-experiment.html?model=pcfg,,390×844,light,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=pcfg,/applied-experiment.html?model=pcfg,,1440×900,dark,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=pcfg,/applied-experiment.html?model=pcfg,,1440×900,light,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=pcfg#/inlab,/applied-experiment.html?model=pcfg#/inlab,,390×844,dark,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=pcfg#/inlab,/applied-experiment.html?model=pcfg#/inlab,,390×844,light,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=pcfg#/inlab,/applied-experiment.html?model=pcfg#/inlab,,1440×900,dark,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=pcfg#/inlab,/applied-experiment.html?model=pcfg#/inlab,,1440×900,light,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=text-classifier,/applied-experiment.html?model=text-classifier,,390×844,dark,TF-IDF · 朴素贝叶斯 · 实验指导 · NLP WhyLab,只改变平滑强度，分类分数和留出集表现会怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=text-classifier,/applied-experiment.html?model=text-classifier,,390×844,light,TF-IDF · 朴素贝叶斯 · 实验指导 · NLP WhyLab,只改变平滑强度，分类分数和留出集表现会怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=text-classifier,/applied-experiment.html?model=text-classifier,,1440×900,dark,TF-IDF · 朴素贝叶斯 · 实验指导 · NLP WhyLab,只改变平滑强度，分类分数和留出集表现会怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/applied-experiment.html?model=text-classifier,/applied-experiment.html?model=text-classifier,,1440×900,light,TF-IDF · 朴素贝叶斯 · 实验指导 · NLP WhyLab,只改变平滑强度，分类分数和留出集表现会怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bert-experiment.html,/bert-experiment.html,,390×844,dark,BERT MLM 课程实验 · NLP WhyLab,右侧上下文怎样改变遮盖词预测？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bert-experiment.html,/bert-experiment.html,,390×844,light,BERT MLM 课程实验 · NLP WhyLab,右侧上下文怎样改变遮盖词预测？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bert-experiment.html,/bert-experiment.html,,1440×900,dark,BERT MLM 课程实验 · NLP WhyLab,右侧上下文怎样改变遮盖词预测？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bert-experiment.html,/bert-experiment.html,,1440×900,light,BERT MLM 课程实验 · NLP WhyLab,右侧上下文怎样改变遮盖词预测？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bert.html,/bert.html,,390×844,dark,BERT 预训练表示 · NLP WhyLab,一个遮盖位置，如何读懂双向上下文？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bert.html,/bert.html,,390×844,light,BERT 预训练表示 · NLP WhyLab,一个遮盖位置，如何读懂双向上下文？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bert.html,/bert.html,,1440×900,dark,BERT 预训练表示 · NLP WhyLab,一个遮盖位置，如何读懂双向上下文？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bert.html,/bert.html,,1440×900,light,BERT 预训练表示 · NLP WhyLab,一个遮盖位置，如何读懂双向上下文？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe-experiment.html,/bpe-experiment.html,,390×844,dark,BPE 规则迁移 · 课程实验 · NLP WhyLab,多学几条规则，输入一定更短吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe-experiment.html,/bpe-experiment.html,,390×844,light,BPE 规则迁移 · 课程实验 · NLP WhyLab,多学几条规则，输入一定更短吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe-experiment.html,/bpe-experiment.html,,1440×900,dark,BPE 规则迁移 · 课程实验 · NLP WhyLab,多学几条规则，输入一定更短吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe-experiment.html,/bpe-experiment.html,,1440×900,light,BPE 规则迁移 · 课程实验 · NLP WhyLab,多学几条规则，输入一定更短吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe-experiment.html#/inlab,/bpe-experiment.html#/inlab,,390×844,dark,BPE 规则迁移 · 课程实验 · NLP WhyLab,多学几条规则，输入一定更短吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe-experiment.html#/inlab,/bpe-experiment.html#/inlab,,390×844,light,BPE 规则迁移 · 课程实验 · NLP WhyLab,多学几条规则，输入一定更短吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe-experiment.html#/inlab,/bpe-experiment.html#/inlab,,1440×900,dark,BPE 规则迁移 · 课程实验 · NLP WhyLab,多学几条规则，输入一定更短吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe-experiment.html#/inlab,/bpe-experiment.html#/inlab,,1440×900,light,BPE 规则迁移 · 课程实验 · NLP WhyLab,多学几条规则，输入一定更短吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe.html,/bpe.html,,390×844,dark,BPE 子词合并 · NLP WhyLab,看见高频符号怎样合并成子词,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe.html,/bpe.html,,390×844,light,BPE 子词合并 · NLP WhyLab,看见高频符号怎样合并成子词,390,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe.html,/bpe.html,,1440×900,dark,BPE 子词合并 · NLP WhyLab,看见高频符号怎样合并成子词,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/bpe.html,/bpe.html,,1440×900,light,BPE 子词合并 · NLP WhyLab,看见高频符号怎样合并成子词,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/decoder.html,/decoder.html,,390×844,dark,Transformer Decoder · NLP WhyLab,从因果注意力到下一个词元,390,200,0,0,0,,通过
+158.0.8127.38,学生,/decoder.html,/decoder.html,,390×844,light,Transformer Decoder · NLP WhyLab,从因果注意力到下一个词元,390,200,0,0,0,,通过
+158.0.8127.38,学生,/decoder.html,/decoder.html,,1440×900,dark,Transformer Decoder · NLP WhyLab,从因果注意力到下一个词元,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/decoder.html,/decoder.html,,1440×900,light,Transformer Decoder · NLP WhyLab,从因果注意力到下一个词元,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/embedding.html,/embedding.html,,390×844,dark,Embedding 输入表示 · NLP WhyLab,一个 ID 如何变成输入向量,390,200,0,0,0,,通过
+158.0.8127.38,学生,/embedding.html,/embedding.html,,390×844,light,Embedding 输入表示 · NLP WhyLab,一个 ID 如何变成输入向量,390,200,0,0,0,,通过
+158.0.8127.38,学生,/embedding.html,/embedding.html,,1440×900,dark,Embedding 输入表示 · NLP WhyLab,一个 ID 如何变成输入向量,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/embedding.html,/embedding.html,,1440×900,light,Embedding 输入表示 · NLP WhyLab,一个 ID 如何变成输入向量,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html,/experiment.html,,390×844,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html,/experiment.html,,390×844,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html,/experiment.html,,1440×900,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html,/experiment.html,,1440×900,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html#/inlab,/experiment.html#/inlab,,390×844,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html#/inlab,/experiment.html#/inlab,,390×844,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html#/inlab,/experiment.html#/inlab,,1440×900,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html#/inlab,/experiment.html#/inlab,,1440×900,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html#/report,/experiment.html#/report,,390×844,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html#/report,/experiment.html#/report,,390×844,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html#/report,/experiment.html#/report,,1440×900,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/experiment.html#/report,/experiment.html#/report,,1440×900,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/experiments.html,/experiments.html,,390×844,dark,课程实验 · NLP WhyLab,从问题出发，完成一次可核对的实验,390,200,0,0,0,,通过
+158.0.8127.38,学生,/experiments.html,/experiments.html,,390×844,light,课程实验 · NLP WhyLab,从问题出发，完成一次可核对的实验,390,200,0,0,0,,通过
+158.0.8127.38,学生,/experiments.html,/experiments.html,,1440×900,dark,课程实验 · NLP WhyLab,从问题出发，完成一次可核对的实验,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/experiments.html,/experiments.html,,1440×900,light,课程实验 · NLP WhyLab,从问题出发，完成一次可核对的实验,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/grammar.html,/grammar.html,,390×844,dark,句法文法 · CFG / CSG · NLP WhyLab,一串符号如何成为合法句子？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/grammar.html,/grammar.html,,390×844,light,句法文法 · CFG / CSG · NLP WhyLab,一串符号如何成为合法句子？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/grammar.html,/grammar.html,,1440×900,dark,句法文法 · CFG / CSG · NLP WhyLab,一串符号如何成为合法句子？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/grammar.html,/grammar.html,,1440×900,light,句法文法 · CFG / CSG · NLP WhyLab,一串符号如何成为合法句子？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/graph.html,/,302 /,390×844,dark,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,390,200,0,0,0,,通过
+158.0.8127.38,学生,/graph.html,/,302 /,390×844,light,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,390,200,0,0,0,,通过
+158.0.8127.38,学生,/graph.html,/,302 /,1440×900,dark,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/graph.html,/,302 /,1440×900,light,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/gru.html,/gru.html,,390×844,dark,GRU 门控状态 · NLP WhyLab,用两扇门更新隐藏状态,390,200,0,0,0,,通过
+158.0.8127.38,学生,/gru.html,/gru.html,,390×844,light,GRU 门控状态 · NLP WhyLab,用两扇门更新隐藏状态,390,200,0,0,0,,通过
+158.0.8127.38,学生,/gru.html,/gru.html,,1440×900,dark,GRU 门控状态 · NLP WhyLab,用两扇门更新隐藏状态,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/gru.html,/gru.html,,1440×900,light,GRU 门控状态 · NLP WhyLab,用两扇门更新隐藏状态,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/hmm.html,/hmm.html,,390×844,dark,HMM · 词性标注 · NLP WhyLab,从发射到回溯,390,200,0,0,0,,通过
+158.0.8127.38,学生,/hmm.html,/hmm.html,,390×844,light,HMM · 词性标注 · NLP WhyLab,从发射到回溯,390,200,0,0,0,,通过
+158.0.8127.38,学生,/hmm.html,/hmm.html,,1440×900,dark,HMM · 词性标注 · NLP WhyLab,从发射到回溯,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/hmm.html,/hmm.html,,1440×900,light,HMM · 词性标注 · NLP WhyLab,从发射到回溯,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/index.html,/index.html,,390×844,dark,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,390,200,0,0,0,,通过
+158.0.8127.38,学生,/index.html,/index.html,,390×844,light,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,390,200,0,0,0,,通过
+158.0.8127.38,学生,/index.html,/index.html,,1440×900,dark,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/index.html,/index.html,,1440×900,light,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/lab.html,/,302 /,390×844,dark,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,390,200,0,0,0,,通过
+158.0.8127.38,学生,/lab.html,/,302 /,390×844,light,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,390,200,0,0,0,,通过
+158.0.8127.38,学生,/lab.html,/,302 /,1440×900,dark,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/lab.html,/,302 /,1440×900,light,NLP WhyLab · Transformer 交互实验,让证据带你穿过 Transformer,1440,200,0,0,0,,通过
+158.0.8127.38,注册,/login.html,/login.html,,390×844,dark,登录 · NLP WhyLab,把实验做明白， 从一次预测开始。,390,200,0,0,0,,通过
+158.0.8127.38,注册,/login.html,/login.html,,390×844,light,登录 · NLP WhyLab,把实验做明白， 从一次预测开始。,390,200,0,0,0,,通过
+158.0.8127.38,注册,/login.html,/login.html,,1440×900,dark,登录 · NLP WhyLab,把实验做明白， 从一次预测开始。,1440,200,0,0,0,,通过
+158.0.8127.38,注册,/login.html,/login.html,,1440×900,light,登录 · NLP WhyLab,把实验做明白， 从一次预测开始。,1440,200,0,0,0,,通过
+158.0.8127.38,访客,/login.html,/login.html,,390×844,dark,登录 · NLP WhyLab,把实验做明白， 从一次预测开始。,390,200,0,0,0,,通过
+158.0.8127.38,访客,/login.html,/login.html,,390×844,light,登录 · NLP WhyLab,把实验做明白， 从一次预测开始。,390,200,0,0,0,,通过
+158.0.8127.38,访客,/login.html,/login.html,,1440×900,dark,登录 · NLP WhyLab,把实验做明白， 从一次预测开始。,1440,200,0,0,0,,通过
+158.0.8127.38,访客,/login.html,/login.html,,1440×900,light,登录 · NLP WhyLab,把实验做明白， 从一次预测开始。,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/lstm.html,/lstm.html,,390×844,dark,LSTM 门控记忆 · NLP WhyLab,让信息通过门，留在记忆里,390,200,0,0,0,,通过
+158.0.8127.38,学生,/lstm.html,/lstm.html,,390×844,light,LSTM 门控记忆 · NLP WhyLab,让信息通过门，留在记忆里,390,200,0,0,0,,通过
+158.0.8127.38,学生,/lstm.html,/lstm.html,,1440×900,dark,LSTM 门控记忆 · NLP WhyLab,让信息通过门，留在记忆里,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/lstm.html,/lstm.html,,1440×900,light,LSTM 门控记忆 · NLP WhyLab,让信息通过门，留在记忆里,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/models.html,/models.html,,390×844,dark,模型实验中心 · NLP WhyLab,探索 NLP 模型与形式文法,390,200,0,0,0,,通过
+158.0.8127.38,学生,/models.html,/models.html,,390×844,light,模型实验中心 · NLP WhyLab,探索 NLP 模型与形式文法,390,200,0,0,0,,通过
+158.0.8127.38,学生,/models.html,/models.html,,1440×900,dark,模型实验中心 · NLP WhyLab,探索 NLP 模型与形式文法,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/models.html,/models.html,,1440×900,light,模型实验中心 · NLP WhyLab,探索 NLP 模型与形式文法,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/ngram-guide.html,/experiment.html,302 /experiment.html,390×844,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/ngram-guide.html,/experiment.html,302 /experiment.html,390×844,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/ngram-guide.html,/experiment.html,302 /experiment.html,1440×900,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/ngram-guide.html,/experiment.html,302 /experiment.html,1440×900,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/ngram.html,/ngram.html,,390×844,dark,N-gram 统计语言模型 · NLP WhyLab,先数清楚，再谈下一个词,390,200,0,0,0,,通过
+158.0.8127.38,学生,/ngram.html,/ngram.html,,390×844,light,N-gram 统计语言模型 · NLP WhyLab,先数清楚，再谈下一个词,390,200,0,0,0,,通过
+158.0.8127.38,学生,/ngram.html,/ngram.html,,1440×900,dark,N-gram 统计语言模型 · NLP WhyLab,先数清楚，再谈下一个词,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/ngram.html,/ngram.html,,1440×900,light,N-gram 统计语言模型 · NLP WhyLab,先数清楚，再谈下一个词,1440,200,0,0,0,,通过
+158.0.8127.38,手机导航,/ngram.html,/ngram.html,,390×844,dark,N-gram 统计语言模型 · NLP WhyLab,先数清楚，再谈下一个词,390,200,0,0,0,,通过
+158.0.8127.38,手机导航,/ngram.html,/ngram.html,,390×844,light,N-gram 统计语言模型 · NLP WhyLab,先数清楚，再谈下一个词,390,200,0,0,0,,通过
+158.0.8127.38,桌面导航,/ngram.html,/ngram.html,,1440×900,dark,N-gram 统计语言模型 · NLP WhyLab,先数清楚，再谈下一个词,1440,200,0,0,0,,通过
+158.0.8127.38,桌面导航,/ngram.html,/ngram.html,,1440×900,light,N-gram 统计语言模型 · NLP WhyLab,先数清楚，再谈下一个词,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/pcfg.html,/pcfg.html,,390×844,dark,PCFG · CKY · NLP WhyLab,从区间表到句法树,390,200,0,0,0,,通过
+158.0.8127.38,学生,/pcfg.html,/pcfg.html,,390×844,light,PCFG · CKY · NLP WhyLab,从区间表到句法树,390,200,0,0,0,,通过
+158.0.8127.38,学生,/pcfg.html,/pcfg.html,,1440×900,dark,PCFG · CKY · NLP WhyLab,从区间表到句法树,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/pcfg.html,/pcfg.html,,1440×900,light,PCFG · CKY · NLP WhyLab,从区间表到句法树,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/portfolio.html,/portfolio.html,,390×844,dark,我的实验档案 · 课程实验 · NLP WhyLab,我的实验档案,390,200,0,0,0,,通过
+158.0.8127.38,学生,/portfolio.html,/portfolio.html,,390×844,light,我的实验档案 · 课程实验 · NLP WhyLab,我的实验档案,390,200,0,0,0,,通过
+158.0.8127.38,学生,/portfolio.html,/portfolio.html,,1440×900,dark,我的实验档案 · 课程实验 · NLP WhyLab,我的实验档案,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/portfolio.html,/portfolio.html,,1440×900,light,我的实验档案 · 课程实验 · NLP WhyLab,我的实验档案,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html,/recurrent-experiment.html,,390×844,dark,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html,/recurrent-experiment.html,,390×844,light,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html,/recurrent-experiment.html,,1440×900,dark,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html,/recurrent-experiment.html,,1440×900,light,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html#/inlab,/recurrent-experiment.html#/inlab,,390×844,dark,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html#/inlab,/recurrent-experiment.html#/inlab,,390×844,light,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html#/inlab,/recurrent-experiment.html#/inlab,,1440×900,dark,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html#/inlab,/recurrent-experiment.html#/inlab,,1440×900,light,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html?model=gru,/recurrent-experiment.html?model=gru,,390×844,dark,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html?model=gru,/recurrent-experiment.html?model=gru,,390×844,light,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html?model=gru,/recurrent-experiment.html?model=gru,,1440×900,dark,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html?model=gru,/recurrent-experiment.html?model=gru,,1440×900,light,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html?model=lstm,/recurrent-experiment.html?model=lstm,,390×844,dark,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html?model=lstm,/recurrent-experiment.html?model=lstm,,390×844,light,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html?model=lstm,/recurrent-experiment.html?model=lstm,,1440×900,dark,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/recurrent-experiment.html?model=lstm,/recurrent-experiment.html?model=lstm,,1440×900,light,前文变化与循环状态 · 课程实验 · NLP WhyLab,改动前文，后面的状态会怎样？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/rnn-explainer.html,/rnn-explainer.html,,390×844,dark,RNN 递归记忆 · NLP WhyLab,让状态沿着词元逐步传递,390,200,0,0,0,,通过
+158.0.8127.38,学生,/rnn-explainer.html,/rnn-explainer.html,,390×844,light,RNN 递归记忆 · NLP WhyLab,让状态沿着词元逐步传递,390,200,0,0,0,,通过
+158.0.8127.38,学生,/rnn-explainer.html,/rnn-explainer.html,,1440×900,dark,RNN 递归记忆 · NLP WhyLab,让状态沿着词元逐步传递,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/rnn-explainer.html,/rnn-explainer.html,,1440×900,light,RNN 递归记忆 · NLP WhyLab,让状态沿着词元逐步传递,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/rnn.html,/rnn.html,,390×844,dark,RNN 输入顺序实验 · NLP WhyLab,交换分句顺序，RNN 的判断会变吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/rnn.html,/rnn.html,,390×844,light,RNN 输入顺序实验 · NLP WhyLab,交换分句顺序，RNN 的判断会变吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/rnn.html,/rnn.html,,1440×900,dark,RNN 输入顺序实验 · NLP WhyLab,交换分句顺序，RNN 的判断会变吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/rnn.html,/rnn.html,,1440×900,light,RNN 输入顺序实验 · NLP WhyLab,交换分句顺序，RNN 的判断会变吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/text-classifier.html,/text-classifier.html,,390×844,dark,TF-IDF · 朴素贝叶斯 · NLP WhyLab,从词袋到类别分数,390,200,0,0,0,,通过
+158.0.8127.38,学生,/text-classifier.html,/text-classifier.html,,390×844,light,TF-IDF · 朴素贝叶斯 · NLP WhyLab,从词袋到类别分数,390,200,0,0,0,,通过
+158.0.8127.38,学生,/text-classifier.html,/text-classifier.html,,1440×900,dark,TF-IDF · 朴素贝叶斯 · NLP WhyLab,从词袋到类别分数,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/text-classifier.html,/text-classifier.html,,1440×900,light,TF-IDF · 朴素贝叶斯 · NLP WhyLab,从词袋到类别分数,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/transformer-experiment.html,/transformer-experiment.html,,390×844,dark,Transformer 同权重实验 · 课程实验 · NLP WhyLab,Padding Mask 改变了哪一处计算？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/transformer-experiment.html,/transformer-experiment.html,,390×844,light,Transformer 同权重实验 · 课程实验 · NLP WhyLab,Padding Mask 改变了哪一处计算？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/transformer-experiment.html,/transformer-experiment.html,,1440×900,dark,Transformer 同权重实验 · 课程实验 · NLP WhyLab,Padding Mask 改变了哪一处计算？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/transformer-experiment.html,/transformer-experiment.html,,1440×900,light,Transformer 同权重实验 · 课程实验 · NLP WhyLab,Padding Mask 改变了哪一处计算？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec-experiment.html,/word2vec-experiment.html,,390×844,dark,Word2Vec 窗口与训练目标 · 课程实验 · NLP WhyLab,窗口变大，训练样本怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec-experiment.html,/word2vec-experiment.html,,390×844,light,Word2Vec 窗口与训练目标 · 课程实验 · NLP WhyLab,窗口变大，训练样本怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec-experiment.html,/word2vec-experiment.html,,1440×900,dark,Word2Vec 窗口与训练目标 · 课程实验 · NLP WhyLab,窗口变大，训练样本怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec-experiment.html,/word2vec-experiment.html,,1440×900,light,Word2Vec 窗口与训练目标 · 课程实验 · NLP WhyLab,窗口变大，训练样本怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec-experiment.html#/inlab,/word2vec-experiment.html#/inlab,,390×844,dark,Word2Vec 窗口与训练目标 · 课程实验 · NLP WhyLab,窗口变大，训练样本怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec-experiment.html#/inlab,/word2vec-experiment.html#/inlab,,390×844,light,Word2Vec 窗口与训练目标 · 课程实验 · NLP WhyLab,窗口变大，训练样本怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec-experiment.html#/inlab,/word2vec-experiment.html#/inlab,,1440×900,dark,Word2Vec 窗口与训练目标 · 课程实验 · NLP WhyLab,窗口变大，训练样本怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec-experiment.html#/inlab,/word2vec-experiment.html#/inlab,,1440×900,light,Word2Vec 窗口与训练目标 · 课程实验 · NLP WhyLab,窗口变大，训练样本怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec.html,/word2vec.html,,390×844,dark,Word2Vec 训练目标 · NLP WhyLab,同一上下文，两种学习目标,390,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec.html,/word2vec.html,,390×844,light,Word2Vec 训练目标 · NLP WhyLab,同一上下文，两种学习目标,390,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec.html,/word2vec.html,,1440×900,dark,Word2Vec 训练目标 · NLP WhyLab,同一上下文，两种学习目标,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/word2vec.html,/word2vec.html,,1440×900,light,Word2Vec 训练目标 · NLP WhyLab,同一上下文，两种学习目标,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html,/workbench.html,,390×844,dark,Transformer Encoder · 实验工作台 · NLP WhyLab,单个词语变化后，Transformer 的分类概率怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html,/workbench.html,,390×844,light,Transformer Encoder · 实验工作台 · NLP WhyLab,单个词语变化后，Transformer 的分类概率怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html,/workbench.html,,1440×900,dark,Transformer Encoder · 实验工作台 · NLP WhyLab,单个词语变化后，Transformer 的分类概率怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html,/workbench.html,,1440×900,light,Transformer Encoder · 实验工作台 · NLP WhyLab,单个词语变化后，Transformer 的分类概率怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=bert,/workbench.html?model=bert,,390×844,dark,BERT · Masked Language Model · 实验工作台 · NLP WhyLab,BERT 不同层的注意力切片展示什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=bert,/workbench.html?model=bert,,390×844,light,BERT · Masked Language Model · 实验工作台 · NLP WhyLab,BERT 不同层的注意力切片展示什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=bert,/workbench.html?model=bert,,1440×900,dark,BERT · Masked Language Model · 实验工作台 · NLP WhyLab,BERT 不同层的注意力切片展示什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=bert,/workbench.html?model=bert,,1440×900,light,BERT · Masked Language Model · 实验工作台 · NLP WhyLab,BERT 不同层的注意力切片展示什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=bpe,/workbench.html?model=bpe,,390×844,dark,BPE · 实验工作台 · NLP WhyLab,增加合并规则会怎样改变一段文本的切分？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=bpe,/workbench.html?model=bpe,,390×844,light,BPE · 实验工作台 · NLP WhyLab,增加合并规则会怎样改变一段文本的切分？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=bpe,/workbench.html?model=bpe,,1440×900,dark,BPE · 实验工作台 · NLP WhyLab,增加合并规则会怎样改变一段文本的切分？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=bpe,/workbench.html?model=bpe,,1440×900,light,BPE · 实验工作台 · NLP WhyLab,增加合并规则会怎样改变一段文本的切分？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=decoder,/applied-experiment.html?model=decoder,前端导航,390×844,dark,Transformer Decoder · 实验指导 · NLP WhyLab,固定模型时，Top-k 如何改变下一词元的可选范围？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=decoder,/applied-experiment.html?model=decoder,前端导航,390×844,light,Transformer Decoder · 实验指导 · NLP WhyLab,固定模型时，Top-k 如何改变下一词元的可选范围？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=decoder,/applied-experiment.html?model=decoder,前端导航,1440×900,dark,Transformer Decoder · 实验指导 · NLP WhyLab,固定模型时，Top-k 如何改变下一词元的可选范围？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=decoder,/applied-experiment.html?model=decoder,前端导航,1440×900,light,Transformer Decoder · 实验指导 · NLP WhyLab,固定模型时，Top-k 如何改变下一词元的可选范围？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=embedding,/workbench.html?model=embedding,,390×844,dark,Embedding · 实验工作台 · NLP WhyLab,同一个词元放在不同位置时，输入向量改变了什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=embedding,/workbench.html?model=embedding,,390×844,light,Embedding · 实验工作台 · NLP WhyLab,同一个词元放在不同位置时，输入向量改变了什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=embedding,/workbench.html?model=embedding,,1440×900,dark,Embedding · 实验工作台 · NLP WhyLab,同一个词元放在不同位置时，输入向量改变了什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=embedding,/workbench.html?model=embedding,,1440×900,light,Embedding · 实验工作台 · NLP WhyLab,同一个词元放在不同位置时，输入向量改变了什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=grammar,/workbench.html?model=grammar,,390×844,dark,句法文法 · CFG / CSG · 实验工作台 · NLP WhyLab,CFG 与 CSG 对 aⁿbⁿcⁿ 串的判断有何差异？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=grammar,/workbench.html?model=grammar,,390×844,light,句法文法 · CFG / CSG · 实验工作台 · NLP WhyLab,CFG 与 CSG 对 aⁿbⁿcⁿ 串的判断有何差异？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=grammar,/workbench.html?model=grammar,,1440×900,dark,句法文法 · CFG / CSG · 实验工作台 · NLP WhyLab,CFG 与 CSG 对 aⁿbⁿcⁿ 串的判断有何差异？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=grammar,/workbench.html?model=grammar,,1440×900,light,句法文法 · CFG / CSG · 实验工作台 · NLP WhyLab,CFG 与 CSG 对 aⁿbⁿcⁿ 串的判断有何差异？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=gru,/workbench.html?model=gru,,390×844,dark,GRU · 实验工作台 · NLP WhyLab,交换分句顺序后，GRU 更新门如何保留前文？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=gru,/workbench.html?model=gru,,390×844,light,GRU · 实验工作台 · NLP WhyLab,交换分句顺序后，GRU 更新门如何保留前文？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=gru,/workbench.html?model=gru,,1440×900,dark,GRU · 实验工作台 · NLP WhyLab,交换分句顺序后，GRU 更新门如何保留前文？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=gru,/workbench.html?model=gru,,1440×900,light,GRU · 实验工作台 · NLP WhyLab,交换分句顺序后，GRU 更新门如何保留前文？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=hmm,/applied-experiment.html?model=hmm,前端导航,390×844,dark,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=hmm,/applied-experiment.html?model=hmm,前端导航,390×844,light,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=hmm,/applied-experiment.html?model=hmm,前端导航,1440×900,dark,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=hmm,/applied-experiment.html?model=hmm,前端导航,1440×900,light,HMM · 词性标注 · 实验指导 · NLP WhyLab,逐词决定词性会错过更好的全句路径吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=lstm,/workbench.html?model=lstm,,390×844,dark,LSTM · 实验工作台 · NLP WhyLab,交换分句顺序后，LSTM 的细胞记忆如何变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=lstm,/workbench.html?model=lstm,,390×844,light,LSTM · 实验工作台 · NLP WhyLab,交换分句顺序后，LSTM 的细胞记忆如何变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=lstm,/workbench.html?model=lstm,,1440×900,dark,LSTM · 实验工作台 · NLP WhyLab,交换分句顺序后，LSTM 的细胞记忆如何变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=lstm,/workbench.html?model=lstm,,1440×900,light,LSTM · 实验工作台 · NLP WhyLab,交换分句顺序后，LSTM 的细胞记忆如何变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=ngram,/experiment.html,前端导航,390×844,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=ngram,/experiment.html,前端导航,390×844,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=ngram,/experiment.html,前端导航,1440×900,dark,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=ngram,/experiment.html,前端导航,1440×900,light,零频与平滑 · 课程实验,零频与平滑：一个未见组合会发生什么？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=pcfg,/applied-experiment.html?model=pcfg,前端导航,390×844,dark,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=pcfg,/applied-experiment.html?model=pcfg,前端导航,390×844,light,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=pcfg,/applied-experiment.html?model=pcfg,前端导航,1440×900,dark,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=pcfg,/applied-experiment.html?model=pcfg,前端导航,1440×900,light,PCFG · CKY · 实验指导 · NLP WhyLab,改变名词短语的规则概率，介词短语的最佳归属会变化吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=rnn,/rnn.html,前端导航,390×844,dark,RNN 输入顺序实验 · NLP WhyLab,交换分句顺序，RNN 的判断会变吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=rnn,/rnn.html,前端导航,390×844,light,RNN 输入顺序实验 · NLP WhyLab,交换分句顺序，RNN 的判断会变吗？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=rnn,/rnn.html,前端导航,1440×900,dark,RNN 输入顺序实验 · NLP WhyLab,交换分句顺序，RNN 的判断会变吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=rnn,/rnn.html,前端导航,1440×900,light,RNN 输入顺序实验 · NLP WhyLab,交换分句顺序，RNN 的判断会变吗？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=text-classifier,/applied-experiment.html?model=text-classifier,前端导航,390×844,dark,TF-IDF · 朴素贝叶斯 · 实验指导 · NLP WhyLab,只改变平滑强度，分类分数和留出集表现会怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=text-classifier,/applied-experiment.html?model=text-classifier,前端导航,390×844,light,TF-IDF · 朴素贝叶斯 · 实验指导 · NLP WhyLab,只改变平滑强度，分类分数和留出集表现会怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=text-classifier,/applied-experiment.html?model=text-classifier,前端导航,1440×900,dark,TF-IDF · 朴素贝叶斯 · 实验指导 · NLP WhyLab,只改变平滑强度，分类分数和留出集表现会怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=text-classifier,/applied-experiment.html?model=text-classifier,前端导航,1440×900,light,TF-IDF · 朴素贝叶斯 · 实验指导 · NLP WhyLab,只改变平滑强度，分类分数和留出集表现会怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=transformer,/workbench.html?model=transformer,,390×844,dark,Transformer Encoder · 实验工作台 · NLP WhyLab,单个词语变化后，Transformer 的分类概率怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=transformer,/workbench.html?model=transformer,,390×844,light,Transformer Encoder · 实验工作台 · NLP WhyLab,单个词语变化后，Transformer 的分类概率怎样变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=transformer,/workbench.html?model=transformer,,1440×900,dark,Transformer Encoder · 实验工作台 · NLP WhyLab,单个词语变化后，Transformer 的分类概率怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=transformer,/workbench.html?model=transformer,,1440×900,light,Transformer Encoder · 实验工作台 · NLP WhyLab,单个词语变化后，Transformer 的分类概率怎样变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=word2vec,/workbench.html?model=word2vec,,390×844,dark,Word2Vec · CBOW / Skip-gram · 实验工作台 · NLP WhyLab,上下文窗口变大后，CBOW 与 Skip-gram 样本如何变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=word2vec,/workbench.html?model=word2vec,,390×844,light,Word2Vec · CBOW / Skip-gram · 实验工作台 · NLP WhyLab,上下文窗口变大后，CBOW 与 Skip-gram 样本如何变化？,390,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=word2vec,/workbench.html?model=word2vec,,1440×900,dark,Word2Vec · CBOW / Skip-gram · 实验工作台 · NLP WhyLab,上下文窗口变大后，CBOW 与 Skip-gram 样本如何变化？,1440,200,0,0,0,,通过
+158.0.8127.38,学生,/workbench.html?model=word2vec,/workbench.html?model=word2vec,,1440×900,light,Word2Vec · CBOW / Skip-gram · 实验工作台 · NLP WhyLab,上下文窗口变大后，CBOW 与 Skip-gram 样本如何变化？,1440,200,0,0,0,,通过
