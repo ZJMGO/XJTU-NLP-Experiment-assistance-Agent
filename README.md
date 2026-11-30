@@ -4,6 +4,16 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 
 <img src="web/yuzheng-mark-candidate-02.png" alt="NLP WhyLab 标志" width="96">
 
+## 课程作业提交材料
+
+[书面报告（PDF）](docs/课程大作业报告.pdf) 包含系统设计、实验方法、实测结果与局限，另附[可编辑原稿](docs/课程大作业报告.md)和[提交验收记录](docs/开发路线图.md#课程提交验收)。[实验复现脚本](docs/报告附件/复现实验.py) 使用随仓库提供的语料，重新计算报告中的 N-gram 平滑对照和 HMM 解码结果。在项目根目录执行：
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 docs/报告附件/复现实验.py
+```
+
+评阅时可先从课程实验页进入 **N-gram / Add-One**，提交预测并运行原句和换句对照，核对零概率位置后查看报告。随后进入 **Transformer Padding Mask**，观察有无 mask 时 PAD 键列的注意力变化，再运行无 PAD 负对照。这两节的实验计算和报告归档均可在本机完成。开放式导师对话需要另行配置模型服务。
+
 ## 项目入口
 
 - **课程实验**：`/experiments.html`，进入 9 项正式分步骤实验；BERT 另有 1 项预览，当前取决于可选推理环境。
@@ -60,7 +70,7 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-服务运行期间可只检查前端，避免占用端口：`python scripts/check.py --node-only`。只检查 Python 使用 `--python-only`，可用 `--pattern test_delivery.py` 选择测试文件；Node 不在 PATH 时通过 `NODE_BINARY` 或 `--node` 指定可执行文件。CI 在 Windows、Python 3.12 与 Node 22 中执行同一入口，不下载 BERT 权重；BERT 数值推理与明暗主题、窄屏布局仍需在准备好模型的环境中单独验收。
+服务运行期间可只检查前端，避免占用端口：`python scripts/check.py --node-only`。只检查 Python 使用 `--python-only`，可用 `--pattern test_delivery.py` 选择测试文件；Node 不在 PATH 时通过 `NODE_BINARY` 或 `--node` 指定可执行文件。CI 在 Windows、Python 3.12 与 Node 22 中执行同一入口。已备好可选依赖和权重时，可另行运行 `python -X utf8 scripts/check_bert_real.py`，按[真实 BERT 验收记录](docs/BERT课程实验指导书.md#真实权重验收与复现)复核模型和课程归档。
 
 ## 项目结构
 
@@ -83,4 +93,4 @@ presentations/   开题汇报材料与构建脚本
 - [交付与密钥方案](docs/交付与密钥方案.md)：本地演示和正式部署的配置边界。
 - [可视化视觉规范](docs/可视化视觉规范.md)：模型页面的布局与交互约定。
 
-项目代码采用 [MIT License](LICENSE)。语料子集来自 [CCSD 中文口语情感数据集](https://github.com/Xu-913/CCSD)（Apache-2.0）；BERT 使用 `google-bert/bert-base-chinese` 预训练模型。平台服务端 key 只应配置在 `config.local.ps1`；个人 BYOK key 只在登录后的“AI 设置”面板提交，绝不要写入网页、浏览器存储或提交到仓库。
+项目代码采用 [MIT License](LICENSE)。随附语料取自 [CCSD 的固定修订版](https://github.com/Xu-913/CCSD/tree/f6318214d20f88f8e60636d822abc8107ab5e3a8)，按种子 2026 从三个类别各抽取 800 条并转换为 JSONL，保留原始标签。仓库附有[上游 Apache-2.0 许可证](data/LICENSE-CCSD.txt)。BERT 使用 `google-bert/bert-base-chinese` 预训练模型。平台服务端 key 只应配置在 `config.local.ps1`；个人 BYOK key 只在登录后的“AI 设置”面板提交，绝不要写入网页、浏览器存储或提交到仓库。

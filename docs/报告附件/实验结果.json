@@ -1,0 +1,2743 @@
+{
+  "baseline_commit": "536111a",
+  "python": "3.12.14",
+  "hash_convention": "UTF-8 text with CRLF/CR normalized to LF",
+  "inputs_sha256_lf": {
+    "data/chinese_sentiment_2400.jsonl": "c88ca96df9d770b2004dbf5b83e6f27d799699110bb794901e1ff2aafcf2f73a",
+    "lab/ngram.py": "763f9d9e2044ec9be1dfefcad401d889fe0909bbd63328248e3154c7e9154db9",
+    "lab/hmm.py": "6d526f9c4345ad64deaab55f8ebb859c1681400e765af2f9ad3c2e0c71eb6363"
+  },
+  "checks": {
+    "ngram_no_oov": true,
+    "ngram_formula_all_steps": true,
+    "hmm_probability_normalization": true,
+    "hmm_exhaustive_paths": 64,
+    "hmm_matches_exhaustive_optimum": true
+  },
+  "ngram": {
+    "without_smoothing": {
+      "text": "这家店的服务很贴心，菜也很好吃。",
+      "tokens": [
+        "这",
+        "家",
+        "店",
+        "的",
+        "服",
+        "务",
+        "很",
+        "贴",
+        "心",
+        "，",
+        "菜",
+        "也",
+        "很",
+        "好",
+        "吃",
+        "。"
+      ],
+      "sequence": [
+        "这",
+        "家",
+        "店",
+        "的",
+        "服",
+        "务",
+        "很",
+        "贴",
+        "心",
+        "，",
+        "菜",
+        "也",
+        "很",
+        "好",
+        "吃",
+        "。",
+        "<EOS>"
+      ],
+      "order": 2,
+      "smoothing": false,
+      "smoothing_label": "未平滑",
+      "training_sentences": 2400,
+      "vocabulary_size": 2640,
+      "steps": [
+        {
+          "index": 0,
+          "token": "这",
+          "context": [
+            "<BOS>"
+          ],
+          "ngram": [
+            "<BOS>",
+            "这"
+          ],
+          "count": 181,
+          "context_count": 2400,
+          "raw_probability": 0.075417,
+          "probability": 0.075417,
+          "surprisal_bits": 3.729,
+          "top_predictions": [
+            {
+              "token": "这",
+              "count": 181,
+              "raw_probability": 0.075417,
+              "probability": 0.075417
+            },
+            {
+              "token": "新",
+              "count": 163,
+              "raw_probability": 0.067917,
+              "probability": 0.067917
+            },
+            {
+              "token": "在",
+              "count": 123,
+              "raw_probability": 0.05125,
+              "probability": 0.05125
+            },
+            {
+              "token": "买",
+              "count": 101,
+              "raw_probability": 0.042083,
+              "probability": 0.042083
+            },
+            {
+              "token": "去",
+              "count": 70,
+              "raw_probability": 0.029167,
+              "probability": 0.029167
+            },
+            {
+              "token": "emmm",
+              "count": 65,
+              "raw_probability": 0.027083,
+              "probability": 0.027083
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "token": "家",
+          "context": [
+            "这"
+          ],
+          "ngram": [
+            "这",
+            "家"
+          ],
+          "count": 36,
+          "context_count": 729,
+          "raw_probability": 0.049383,
+          "probability": 0.049383,
+          "surprisal_bits": 4.3399,
+          "top_predictions": [
+            {
+              "token": "个",
+              "count": 153,
+              "raw_probability": 0.209877,
+              "probability": 0.209877
+            },
+            {
+              "token": "款",
+              "count": 75,
+              "raw_probability": 0.102881,
+              "probability": 0.102881
+            },
+            {
+              "token": "合",
+              "count": 60,
+              "raw_probability": 0.082305,
+              "probability": 0.082305
+            },
+            {
+              "token": "？",
+              "count": 42,
+              "raw_probability": 0.057613,
+              "probability": 0.057613
+            },
+            {
+              "token": "是",
+              "count": 40,
+              "raw_probability": 0.05487,
+              "probability": 0.05487
+            },
+            {
+              "token": "双",
+              "count": 37,
+              "raw_probability": 0.050754,
+              "probability": 0.050754
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "token": "店",
+          "context": [
+            "家"
+          ],
+          "ngram": [
+            "家",
+            "店"
+          ],
+          "count": 5,
+          "context_count": 312,
+          "raw_probability": 0.016026,
+          "probability": 0.016026,
+          "surprisal_bits": 5.9635,
+          "top_predictions": [
+            {
+              "token": "说",
+              "count": 23,
+              "raw_probability": 0.073718,
+              "probability": 0.073718
+            },
+            {
+              "token": "新",
+              "count": 16,
+              "raw_probability": 0.051282,
+              "probability": 0.051282
+            },
+            {
+              "token": "网",
+              "count": 15,
+              "raw_probability": 0.048077,
+              "probability": 0.048077
+            },
+            {
+              "token": "买",
+              "count": 13,
+              "raw_probability": 0.041667,
+              "probability": 0.041667
+            },
+            {
+              "token": "面",
+              "count": 12,
+              "raw_probability": 0.038462,
+              "probability": 0.038462
+            },
+            {
+              "token": "里",
+              "count": 10,
+              "raw_probability": 0.032051,
+              "probability": 0.032051
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "token": "的",
+          "context": [
+            "店"
+          ],
+          "ngram": [
+            "店",
+            "的"
+          ],
+          "count": 25,
+          "context_count": 189,
+          "raw_probability": 0.132275,
+          "probability": 0.132275,
+          "surprisal_bits": 2.9184,
+          "top_predictions": [
+            {
+              "token": "，",
+              "count": 41,
+              "raw_probability": 0.216931,
+              "probability": 0.216931
+            },
+            {
+              "token": "买",
+              "count": 28,
+              "raw_probability": 0.148148,
+              "probability": 0.148148
+            },
+            {
+              "token": "的",
+              "count": 25,
+              "raw_probability": 0.132275,
+              "probability": 0.132275
+            },
+            {
+              "token": "剪",
+              "count": 8,
+              "raw_probability": 0.042328,
+              "probability": 0.042328
+            },
+            {
+              "token": "员",
+              "count": 7,
+              "raw_probability": 0.037037,
+              "probability": 0.037037
+            },
+            {
+              "token": "点",
+              "count": 7,
+              "raw_probability": 0.037037,
+              "probability": 0.037037
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "token": "服",
+          "context": [
+            "的"
+          ],
+          "ngram": [
+            "的",
+            "服"
+          ],
+          "count": 0,
+          "context_count": 1647,
+          "raw_probability": 0.0,
+          "probability": 0.0,
+          "surprisal_bits": null,
+          "top_predictions": [
+            {
+              "token": "，",
+              "count": 264,
+              "raw_probability": 0.160291,
+              "probability": 0.160291
+            },
+            {
+              "token": "那",
+              "count": 98,
+              "raw_probability": 0.059502,
+              "probability": 0.059502
+            },
+            {
+              "token": "吗",
+              "count": 61,
+              "raw_probability": 0.037037,
+              "probability": 0.037037
+            },
+            {
+              "token": "都",
+              "count": 34,
+              "raw_probability": 0.020644,
+              "probability": 0.020644
+            },
+            {
+              "token": "。",
+              "count": 32,
+              "raw_probability": 0.019429,
+              "probability": 0.019429
+            },
+            {
+              "token": "是",
+              "count": 31,
+              "raw_probability": 0.018822,
+              "probability": 0.018822
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "token": "务",
+          "context": [
+            "服"
+          ],
+          "ngram": [
+            "服",
+            "务"
+          ],
+          "count": 30,
+          "context_count": 166,
+          "raw_probability": 0.180723,
+          "probability": 0.180723,
+          "surprisal_bits": 2.4681,
+          "top_predictions": [
+            {
+              "token": "说",
+              "count": 36,
+              "raw_probability": 0.216867,
+              "probability": 0.216867
+            },
+            {
+              "token": "务",
+              "count": 30,
+              "raw_probability": 0.180723,
+              "probability": 0.180723
+            },
+            {
+              "token": "，",
+              "count": 25,
+              "raw_probability": 0.150602,
+              "probability": 0.150602
+            },
+            {
+              "token": "。",
+              "count": 10,
+              "raw_probability": 0.060241,
+              "probability": 0.060241
+            },
+            {
+              "token": "嗦",
+              "count": 7,
+              "raw_probability": 0.042169,
+              "probability": 0.042169
+            },
+            {
+              "token": "洗",
+              "count": 6,
+              "raw_probability": 0.036145,
+              "probability": 0.036145
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "token": "很",
+          "context": [
+            "务"
+          ],
+          "ngram": [
+            "务",
+            "很"
+          ],
+          "count": 0,
+          "context_count": 41,
+          "raw_probability": 0.0,
+          "probability": 0.0,
+          "surprisal_bits": null,
+          "top_predictions": [
+            {
+              "token": "员",
+              "count": 14,
+              "raw_probability": 0.341463,
+              "probability": 0.341463
+            },
+            {
+              "token": "，",
+              "count": 7,
+              "raw_probability": 0.170732,
+              "probability": 0.170732
+            },
+            {
+              "token": "太",
+              "count": 4,
+              "raw_probability": 0.097561,
+              "probability": 0.097561
+            },
+            {
+              "token": "态",
+              "count": 3,
+              "raw_probability": 0.073171,
+              "probability": 0.073171
+            },
+            {
+              "token": "周",
+              "count": 2,
+              "raw_probability": 0.04878,
+              "probability": 0.04878
+            },
+            {
+              "token": "怪",
+              "count": 2,
+              "raw_probability": 0.04878,
+              "probability": 0.04878
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "token": "贴",
+          "context": [
+            "很"
+          ],
+          "ngram": [
+            "很",
+            "贴"
+          ],
+          "count": 1,
+          "context_count": 93,
+          "raw_probability": 0.010753,
+          "probability": 0.010753,
+          "surprisal_bits": 6.5392,
+          "top_predictions": [
+            {
+              "token": "拉",
+              "count": 12,
+              "raw_probability": 0.129032,
+              "probability": 0.129032
+            },
+            {
+              "token": "有",
+              "count": 9,
+              "raw_probability": 0.096774,
+              "probability": 0.096774
+            },
+            {
+              "token": "大",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.043011
+            },
+            {
+              "token": "好",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.043011
+            },
+            {
+              "token": "快",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.043011
+            },
+            {
+              "token": "高",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.043011
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "token": "心",
+          "context": [
+            "贴"
+          ],
+          "ngram": [
+            "贴",
+            "心"
+          ],
+          "count": 8,
+          "context_count": 39,
+          "raw_probability": 0.205128,
+          "probability": 0.205128,
+          "surprisal_bits": 2.2854,
+          "top_predictions": [
+            {
+              "token": "心",
+              "count": 8,
+              "raw_probability": 0.205128,
+              "probability": 0.205128
+            },
+            {
+              "token": "上",
+              "count": 6,
+              "raw_probability": 0.153846,
+              "probability": 0.153846
+            },
+            {
+              "token": "皮",
+              "count": 5,
+              "raw_probability": 0.128205,
+              "probability": 0.128205
+            },
+            {
+              "token": "合",
+              "count": 4,
+              "raw_probability": 0.102564,
+              "probability": 0.102564
+            },
+            {
+              "token": "了",
+              "count": 2,
+              "raw_probability": 0.051282,
+              "probability": 0.051282
+            },
+            {
+              "token": "人",
+              "count": 2,
+              "raw_probability": 0.051282,
+              "probability": 0.051282
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "token": "，",
+          "context": [
+            "心"
+          ],
+          "ngram": [
+            "心",
+            "，"
+          ],
+          "count": 11,
+          "context_count": 130,
+          "raw_probability": 0.084615,
+          "probability": 0.084615,
+          "surprisal_bits": 3.5629,
+          "top_predictions": [
+            {
+              "token": "率",
+              "count": 13,
+              "raw_probability": 0.1,
+              "probability": 0.1
+            },
+            {
+              "token": "，",
+              "count": 11,
+              "raw_probability": 0.084615,
+              "probability": 0.084615
+            },
+            {
+              "token": "。",
+              "count": 9,
+              "raw_probability": 0.069231,
+              "probability": 0.069231
+            },
+            {
+              "token": "情",
+              "count": 9,
+              "raw_probability": 0.069231,
+              "probability": 0.069231
+            },
+            {
+              "token": "踩",
+              "count": 8,
+              "raw_probability": 0.061538,
+              "probability": 0.061538
+            },
+            {
+              "token": "里",
+              "count": 7,
+              "raw_probability": 0.053846,
+              "probability": 0.053846
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "token": "菜",
+          "context": [
+            "，"
+          ],
+          "ngram": [
+            "，",
+            "菜"
+          ],
+          "count": 8,
+          "context_count": 7192,
+          "raw_probability": 0.001112,
+          "probability": 0.001112,
+          "surprisal_bits": 9.8122,
+          "top_predictions": [
+            {
+              "token": "但",
+              "count": 474,
+              "raw_probability": 0.065907,
+              "probability": 0.065907
+            },
+            {
+              "token": "这",
+              "count": 235,
+              "raw_probability": 0.032675,
+              "probability": 0.032675
+            },
+            {
+              "token": "就",
+              "count": 175,
+              "raw_probability": 0.024333,
+              "probability": 0.024333
+            },
+            {
+              "token": "我",
+              "count": 137,
+              "raw_probability": 0.019049,
+              "probability": 0.019049
+            },
+            {
+              "token": "结",
+              "count": 106,
+              "raw_probability": 0.014739,
+              "probability": 0.014739
+            },
+            {
+              "token": "用",
+              "count": 97,
+              "raw_probability": 0.013487,
+              "probability": 0.013487
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "token": "也",
+          "context": [
+            "菜"
+          ],
+          "ngram": [
+            "菜",
+            "也"
+          ],
+          "count": 1,
+          "context_count": 145,
+          "raw_probability": 0.006897,
+          "probability": 0.006897,
+          "surprisal_bits": 7.1799,
+          "top_predictions": [
+            {
+              "token": "市",
+              "count": 25,
+              "raw_probability": 0.172414,
+              "probability": 0.172414
+            },
+            {
+              "token": "，",
+              "count": 21,
+              "raw_probability": 0.144828,
+              "probability": 0.144828
+            },
+            {
+              "token": "馆",
+              "count": 13,
+              "raw_probability": 0.089655,
+              "probability": 0.089655
+            },
+            {
+              "token": "和",
+              "count": 9,
+              "raw_probability": 0.062069,
+              "probability": 0.062069
+            },
+            {
+              "token": "不",
+              "count": 5,
+              "raw_probability": 0.034483,
+              "probability": 0.034483
+            },
+            {
+              "token": "。",
+              "count": 4,
+              "raw_probability": 0.027586,
+              "probability": 0.027586
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "token": "很",
+          "context": [
+            "也"
+          ],
+          "ngram": [
+            "也",
+            "很"
+          ],
+          "count": 2,
+          "context_count": 235,
+          "raw_probability": 0.008511,
+          "probability": 0.008511,
+          "surprisal_bits": 6.8765,
+          "top_predictions": [
+            {
+              "token": "不",
+              "count": 77,
+              "raw_probability": 0.32766,
+              "probability": 0.32766
+            },
+            {
+              "token": "没",
+              "count": 37,
+              "raw_probability": 0.157447,
+              "probability": 0.157447
+            },
+            {
+              "token": "就",
+              "count": 10,
+              "raw_probability": 0.042553,
+              "probability": 0.042553
+            },
+            {
+              "token": "挺",
+              "count": 10,
+              "raw_probability": 0.042553,
+              "probability": 0.042553
+            },
+            {
+              "token": "能",
+              "count": 7,
+              "raw_probability": 0.029787,
+              "probability": 0.029787
+            },
+            {
+              "token": "还",
+              "count": 7,
+              "raw_probability": 0.029787,
+              "probability": 0.029787
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "token": "好",
+          "context": [
+            "很"
+          ],
+          "ngram": [
+            "很",
+            "好"
+          ],
+          "count": 4,
+          "context_count": 93,
+          "raw_probability": 0.043011,
+          "probability": 0.043011,
+          "surprisal_bits": 4.5392,
+          "top_predictions": [
+            {
+              "token": "拉",
+              "count": 12,
+              "raw_probability": 0.129032,
+              "probability": 0.129032
+            },
+            {
+              "token": "有",
+              "count": 9,
+              "raw_probability": 0.096774,
+              "probability": 0.096774
+            },
+            {
+              "token": "大",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.043011
+            },
+            {
+              "token": "好",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.043011
+            },
+            {
+              "token": "快",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.043011
+            },
+            {
+              "token": "高",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.043011
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "token": "吃",
+          "context": [
+            "好"
+          ],
+          "ngram": [
+            "好",
+            "吃"
+          ],
+          "count": 5,
+          "context_count": 270,
+          "raw_probability": 0.018519,
+          "probability": 0.018519,
+          "surprisal_bits": 5.7549,
+          "top_predictions": [
+            {
+              "token": "，",
+              "count": 90,
+              "raw_probability": 0.333333,
+              "probability": 0.333333
+            },
+            {
+              "token": "用",
+              "count": 18,
+              "raw_probability": 0.066667,
+              "probability": 0.066667
+            },
+            {
+              "token": "的",
+              "count": 16,
+              "raw_probability": 0.059259,
+              "probability": 0.059259
+            },
+            {
+              "token": "看",
+              "count": 14,
+              "raw_probability": 0.051852,
+              "probability": 0.051852
+            },
+            {
+              "token": "。",
+              "count": 13,
+              "raw_probability": 0.048148,
+              "probability": 0.048148
+            },
+            {
+              "token": "久",
+              "count": 13,
+              "raw_probability": 0.048148,
+              "probability": 0.048148
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "token": "。",
+          "context": [
+            "吃"
+          ],
+          "ngram": [
+            "吃",
+            "。"
+          ],
+          "count": 2,
+          "context_count": 142,
+          "raw_probability": 0.014085,
+          "probability": 0.014085,
+          "surprisal_bits": 6.1497,
+          "top_predictions": [
+            {
+              "token": "了",
+              "count": 25,
+              "raw_probability": 0.176056,
+              "probability": 0.176056
+            },
+            {
+              "token": "完",
+              "count": 17,
+              "raw_probability": 0.119718,
+              "probability": 0.119718
+            },
+            {
+              "token": "的",
+              "count": 13,
+              "raw_probability": 0.091549,
+              "probability": 0.091549
+            },
+            {
+              "token": "，",
+              "count": 10,
+              "raw_probability": 0.070423,
+              "probability": 0.070423
+            },
+            {
+              "token": "得",
+              "count": 9,
+              "raw_probability": 0.06338,
+              "probability": 0.06338
+            },
+            {
+              "token": "起",
+              "count": 7,
+              "raw_probability": 0.049296,
+              "probability": 0.049296
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "token": "<EOS>",
+          "context": [
+            "。"
+          ],
+          "ngram": [
+            "。",
+            "<EOS>"
+          ],
+          "count": 1089,
+          "context_count": 1109,
+          "raw_probability": 0.981966,
+          "probability": 0.981966,
+          "surprisal_bits": 0.0263,
+          "top_predictions": [
+            {
+              "token": "<EOS>",
+              "count": 1089,
+              "raw_probability": 0.981966,
+              "probability": 0.981966
+            },
+            {
+              "token": "👎",
+              "count": 3,
+              "raw_probability": 0.002705,
+              "probability": 0.002705
+            },
+            {
+              "token": "💭",
+              "count": 3,
+              "raw_probability": 0.002705,
+              "probability": 0.002705
+            },
+            {
+              "token": "😭",
+              "count": 2,
+              "raw_probability": 0.001803,
+              "probability": 0.001803
+            },
+            {
+              "token": "🥰",
+              "count": 2,
+              "raw_probability": 0.001803,
+              "probability": 0.001803
+            },
+            {
+              "token": "✨",
+              "count": 1,
+              "raw_probability": 0.000902,
+              "probability": 0.000902
+            }
+          ]
+        }
+      ],
+      "top_counts": [
+        {
+          "ngram": [
+            "。",
+            "<EOS>"
+          ],
+          "count": 1089
+        },
+        {
+          "ngram": [
+            ".",
+            "."
+          ],
+          "count": 582
+        },
+        {
+          "ngram": [
+            "，",
+            "但"
+          ],
+          "count": 474
+        },
+        {
+          "ngram": [
+            "了",
+            "，"
+          ],
+          "count": 358
+        },
+        {
+          "ngram": [
+            "买",
+            "的"
+          ],
+          "count": 342
+        },
+        {
+          "ngram": [
+            "的",
+            "，"
+          ],
+          "count": 264
+        },
+        {
+          "ngram": [
+            "就",
+            "是"
+          ],
+          "count": 239
+        },
+        {
+          "ngram": [
+            "，",
+            "这"
+          ],
+          "count": 235
+        },
+        {
+          "ngram": [
+            "有",
+            "点"
+          ],
+          "count": 218
+        },
+        {
+          "ngram": [
+            "？",
+            "<EOS>"
+          ],
+          "count": 183
+        },
+        {
+          "ngram": [
+            "<BOS>",
+            "这"
+          ],
+          "count": 181
+        },
+        {
+          "ngram": [
+            "，",
+            "就"
+          ],
+          "count": 175
+        },
+        {
+          "ngram": [
+            "新",
+            "买"
+          ],
+          "count": 168
+        },
+        {
+          "ngram": [
+            "<BOS>",
+            "新"
+          ],
+          "count": 163
+        },
+        {
+          "ngram": [
+            "买",
+            "了"
+          ],
+          "count": 156
+        },
+        {
+          "ngram": [
+            "那",
+            "个"
+          ],
+          "count": 154
+        },
+        {
+          "ngram": [
+            "这",
+            "个"
+          ],
+          "count": 153
+        },
+        {
+          "ngram": [
+            "分",
+            "钟"
+          ],
+          "count": 152
+        },
+        {
+          "ngram": [
+            "！",
+            "<EOS>"
+          ],
+          "count": 148
+        },
+        {
+          "ngram": [
+            "小",
+            "时"
+          ],
+          "count": 145
+        },
+        {
+          "ngram": [
+            "了",
+            "一"
+          ],
+          "count": 143
+        },
+        {
+          "ngram": [
+            "还",
+            "行"
+          ],
+          "count": 142
+        },
+        {
+          "ngram": [
+            "行",
+            "，"
+          ],
+          "count": 141
+        },
+        {
+          "ngram": [
+            "，",
+            "我"
+          ],
+          "count": 137
+        }
+      ],
+      "perplexity": null,
+      "zero_probability_steps": 2,
+      "scope": "统计语料来自 CCSD 中文口语评论；<BOS>/<EOS> 用于说明句首和句末上下文。"
+    },
+    "with_add_one": {
+      "text": "这家店的服务很贴心，菜也很好吃。",
+      "tokens": [
+        "这",
+        "家",
+        "店",
+        "的",
+        "服",
+        "务",
+        "很",
+        "贴",
+        "心",
+        "，",
+        "菜",
+        "也",
+        "很",
+        "好",
+        "吃",
+        "。"
+      ],
+      "sequence": [
+        "这",
+        "家",
+        "店",
+        "的",
+        "服",
+        "务",
+        "很",
+        "贴",
+        "心",
+        "，",
+        "菜",
+        "也",
+        "很",
+        "好",
+        "吃",
+        "。",
+        "<EOS>"
+      ],
+      "order": 2,
+      "smoothing": true,
+      "smoothing_label": "Add-One 平滑",
+      "training_sentences": 2400,
+      "vocabulary_size": 2640,
+      "steps": [
+        {
+          "index": 0,
+          "token": "这",
+          "context": [
+            "<BOS>"
+          ],
+          "ngram": [
+            "<BOS>",
+            "这"
+          ],
+          "count": 181,
+          "context_count": 2400,
+          "raw_probability": 0.075417,
+          "probability": 0.036111,
+          "surprisal_bits": 4.7914,
+          "top_predictions": [
+            {
+              "token": "这",
+              "count": 181,
+              "raw_probability": 0.075417,
+              "probability": 0.036111
+            },
+            {
+              "token": "新",
+              "count": 163,
+              "raw_probability": 0.067917,
+              "probability": 0.03254
+            },
+            {
+              "token": "在",
+              "count": 123,
+              "raw_probability": 0.05125,
+              "probability": 0.024603
+            },
+            {
+              "token": "买",
+              "count": 101,
+              "raw_probability": 0.042083,
+              "probability": 0.020238
+            },
+            {
+              "token": "去",
+              "count": 70,
+              "raw_probability": 0.029167,
+              "probability": 0.014087
+            },
+            {
+              "token": "emmm",
+              "count": 65,
+              "raw_probability": 0.027083,
+              "probability": 0.013095
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "token": "家",
+          "context": [
+            "这"
+          ],
+          "ngram": [
+            "这",
+            "家"
+          ],
+          "count": 36,
+          "context_count": 729,
+          "raw_probability": 0.049383,
+          "probability": 0.010982,
+          "surprisal_bits": 6.5087,
+          "top_predictions": [
+            {
+              "token": "个",
+              "count": 153,
+              "raw_probability": 0.209877,
+              "probability": 0.045711
+            },
+            {
+              "token": "款",
+              "count": 75,
+              "raw_probability": 0.102881,
+              "probability": 0.022559
+            },
+            {
+              "token": "合",
+              "count": 60,
+              "raw_probability": 0.082305,
+              "probability": 0.018106
+            },
+            {
+              "token": "？",
+              "count": 42,
+              "raw_probability": 0.057613,
+              "probability": 0.012763
+            },
+            {
+              "token": "是",
+              "count": 40,
+              "raw_probability": 0.05487,
+              "probability": 0.01217
+            },
+            {
+              "token": "双",
+              "count": 37,
+              "raw_probability": 0.050754,
+              "probability": 0.011279
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "token": "店",
+          "context": [
+            "家"
+          ],
+          "ngram": [
+            "家",
+            "店"
+          ],
+          "count": 5,
+          "context_count": 312,
+          "raw_probability": 0.016026,
+          "probability": 0.002033,
+          "surprisal_bits": 8.9425,
+          "top_predictions": [
+            {
+              "token": "说",
+              "count": 23,
+              "raw_probability": 0.073718,
+              "probability": 0.00813
+            },
+            {
+              "token": "新",
+              "count": 16,
+              "raw_probability": 0.051282,
+              "probability": 0.005759
+            },
+            {
+              "token": "网",
+              "count": 15,
+              "raw_probability": 0.048077,
+              "probability": 0.00542
+            },
+            {
+              "token": "买",
+              "count": 13,
+              "raw_probability": 0.041667,
+              "probability": 0.004743
+            },
+            {
+              "token": "面",
+              "count": 12,
+              "raw_probability": 0.038462,
+              "probability": 0.004404
+            },
+            {
+              "token": "里",
+              "count": 10,
+              "raw_probability": 0.032051,
+              "probability": 0.003726
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "token": "的",
+          "context": [
+            "店"
+          ],
+          "ngram": [
+            "店",
+            "的"
+          ],
+          "count": 25,
+          "context_count": 189,
+          "raw_probability": 0.132275,
+          "probability": 0.009191,
+          "surprisal_bits": 6.7656,
+          "top_predictions": [
+            {
+              "token": "，",
+              "count": 41,
+              "raw_probability": 0.216931,
+              "probability": 0.014846
+            },
+            {
+              "token": "买",
+              "count": 28,
+              "raw_probability": 0.148148,
+              "probability": 0.010251
+            },
+            {
+              "token": "的",
+              "count": 25,
+              "raw_probability": 0.132275,
+              "probability": 0.009191
+            },
+            {
+              "token": "剪",
+              "count": 8,
+              "raw_probability": 0.042328,
+              "probability": 0.003181
+            },
+            {
+              "token": "员",
+              "count": 7,
+              "raw_probability": 0.037037,
+              "probability": 0.002828
+            },
+            {
+              "token": "点",
+              "count": 7,
+              "raw_probability": 0.037037,
+              "probability": 0.002828
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "token": "服",
+          "context": [
+            "的"
+          ],
+          "ngram": [
+            "的",
+            "服"
+          ],
+          "count": 0,
+          "context_count": 1647,
+          "raw_probability": 0.0,
+          "probability": 0.000233,
+          "surprisal_bits": 12.0658,
+          "top_predictions": [
+            {
+              "token": "，",
+              "count": 264,
+              "raw_probability": 0.160291,
+              "probability": 0.061815
+            },
+            {
+              "token": "那",
+              "count": 98,
+              "raw_probability": 0.059502,
+              "probability": 0.023093
+            },
+            {
+              "token": "吗",
+              "count": 61,
+              "raw_probability": 0.037037,
+              "probability": 0.014462
+            },
+            {
+              "token": "都",
+              "count": 34,
+              "raw_probability": 0.020644,
+              "probability": 0.008164
+            },
+            {
+              "token": "。",
+              "count": 32,
+              "raw_probability": 0.019429,
+              "probability": 0.007698
+            },
+            {
+              "token": "是",
+              "count": 31,
+              "raw_probability": 0.018822,
+              "probability": 0.007464
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "token": "务",
+          "context": [
+            "服"
+          ],
+          "ngram": [
+            "服",
+            "务"
+          ],
+          "count": 30,
+          "context_count": 166,
+          "raw_probability": 0.180723,
+          "probability": 0.011048,
+          "surprisal_bits": 6.5001,
+          "top_predictions": [
+            {
+              "token": "说",
+              "count": 36,
+              "raw_probability": 0.216867,
+              "probability": 0.013186
+            },
+            {
+              "token": "务",
+              "count": 30,
+              "raw_probability": 0.180723,
+              "probability": 0.011048
+            },
+            {
+              "token": "，",
+              "count": 25,
+              "raw_probability": 0.150602,
+              "probability": 0.009266
+            },
+            {
+              "token": "。",
+              "count": 10,
+              "raw_probability": 0.060241,
+              "probability": 0.00392
+            },
+            {
+              "token": "嗦",
+              "count": 7,
+              "raw_probability": 0.042169,
+              "probability": 0.002851
+            },
+            {
+              "token": "洗",
+              "count": 6,
+              "raw_probability": 0.036145,
+              "probability": 0.002495
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "token": "很",
+          "context": [
+            "务"
+          ],
+          "ngram": [
+            "务",
+            "很"
+          ],
+          "count": 0,
+          "context_count": 41,
+          "raw_probability": 0.0,
+          "probability": 0.000373,
+          "surprisal_bits": 11.3886,
+          "top_predictions": [
+            {
+              "token": "员",
+              "count": 14,
+              "raw_probability": 0.341463,
+              "probability": 0.005595
+            },
+            {
+              "token": "，",
+              "count": 7,
+              "raw_probability": 0.170732,
+              "probability": 0.002984
+            },
+            {
+              "token": "太",
+              "count": 4,
+              "raw_probability": 0.097561,
+              "probability": 0.001865
+            },
+            {
+              "token": "态",
+              "count": 3,
+              "raw_probability": 0.073171,
+              "probability": 0.001492
+            },
+            {
+              "token": "周",
+              "count": 2,
+              "raw_probability": 0.04878,
+              "probability": 0.001119
+            },
+            {
+              "token": "怪",
+              "count": 2,
+              "raw_probability": 0.04878,
+              "probability": 0.001119
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "token": "贴",
+          "context": [
+            "很"
+          ],
+          "ngram": [
+            "很",
+            "贴"
+          ],
+          "count": 1,
+          "context_count": 93,
+          "raw_probability": 0.010753,
+          "probability": 0.000732,
+          "surprisal_bits": 10.4163,
+          "top_predictions": [
+            {
+              "token": "拉",
+              "count": 12,
+              "raw_probability": 0.129032,
+              "probability": 0.004757
+            },
+            {
+              "token": "有",
+              "count": 9,
+              "raw_probability": 0.096774,
+              "probability": 0.003659
+            },
+            {
+              "token": "大",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.001829
+            },
+            {
+              "token": "好",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.001829
+            },
+            {
+              "token": "快",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.001829
+            },
+            {
+              "token": "高",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.001829
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "token": "心",
+          "context": [
+            "贴"
+          ],
+          "ngram": [
+            "贴",
+            "心"
+          ],
+          "count": 8,
+          "context_count": 39,
+          "raw_probability": 0.205128,
+          "probability": 0.003359,
+          "surprisal_bits": 8.2176,
+          "top_predictions": [
+            {
+              "token": "心",
+              "count": 8,
+              "raw_probability": 0.205128,
+              "probability": 0.003359
+            },
+            {
+              "token": "上",
+              "count": 6,
+              "raw_probability": 0.153846,
+              "probability": 0.002613
+            },
+            {
+              "token": "皮",
+              "count": 5,
+              "raw_probability": 0.128205,
+              "probability": 0.00224
+            },
+            {
+              "token": "合",
+              "count": 4,
+              "raw_probability": 0.102564,
+              "probability": 0.001866
+            },
+            {
+              "token": "了",
+              "count": 2,
+              "raw_probability": 0.051282,
+              "probability": 0.00112
+            },
+            {
+              "token": "人",
+              "count": 2,
+              "raw_probability": 0.051282,
+              "probability": 0.00112
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "token": "，",
+          "context": [
+            "心"
+          ],
+          "ngram": [
+            "心",
+            "，"
+          ],
+          "count": 11,
+          "context_count": 130,
+          "raw_probability": 0.084615,
+          "probability": 0.004332,
+          "surprisal_bits": 7.8507,
+          "top_predictions": [
+            {
+              "token": "率",
+              "count": 13,
+              "raw_probability": 0.1,
+              "probability": 0.005054
+            },
+            {
+              "token": "，",
+              "count": 11,
+              "raw_probability": 0.084615,
+              "probability": 0.004332
+            },
+            {
+              "token": "。",
+              "count": 9,
+              "raw_probability": 0.069231,
+              "probability": 0.00361
+            },
+            {
+              "token": "情",
+              "count": 9,
+              "raw_probability": 0.069231,
+              "probability": 0.00361
+            },
+            {
+              "token": "踩",
+              "count": 8,
+              "raw_probability": 0.061538,
+              "probability": 0.003249
+            },
+            {
+              "token": "里",
+              "count": 7,
+              "raw_probability": 0.053846,
+              "probability": 0.002888
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "token": "菜",
+          "context": [
+            "，"
+          ],
+          "ngram": [
+            "，",
+            "菜"
+          ],
+          "count": 8,
+          "context_count": 7192,
+          "raw_probability": 0.001112,
+          "probability": 0.000915,
+          "surprisal_bits": 10.0933,
+          "top_predictions": [
+            {
+              "token": "但",
+              "count": 474,
+              "raw_probability": 0.065907,
+              "probability": 0.048312
+            },
+            {
+              "token": "这",
+              "count": 235,
+              "raw_probability": 0.032675,
+              "probability": 0.024003
+            },
+            {
+              "token": "就",
+              "count": 175,
+              "raw_probability": 0.024333,
+              "probability": 0.017901
+            },
+            {
+              "token": "我",
+              "count": 137,
+              "raw_probability": 0.019049,
+              "probability": 0.014036
+            },
+            {
+              "token": "结",
+              "count": 106,
+              "raw_probability": 0.014739,
+              "probability": 0.010883
+            },
+            {
+              "token": "用",
+              "count": 97,
+              "raw_probability": 0.013487,
+              "probability": 0.009967
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "token": "也",
+          "context": [
+            "菜"
+          ],
+          "ngram": [
+            "菜",
+            "也"
+          ],
+          "count": 1,
+          "context_count": 145,
+          "raw_probability": 0.006897,
+          "probability": 0.000718,
+          "surprisal_bits": 10.4435,
+          "top_predictions": [
+            {
+              "token": "市",
+              "count": 25,
+              "raw_probability": 0.172414,
+              "probability": 0.009336
+            },
+            {
+              "token": "，",
+              "count": 21,
+              "raw_probability": 0.144828,
+              "probability": 0.007899
+            },
+            {
+              "token": "馆",
+              "count": 13,
+              "raw_probability": 0.089655,
+              "probability": 0.005027
+            },
+            {
+              "token": "和",
+              "count": 9,
+              "raw_probability": 0.062069,
+              "probability": 0.003591
+            },
+            {
+              "token": "不",
+              "count": 5,
+              "raw_probability": 0.034483,
+              "probability": 0.002154
+            },
+            {
+              "token": "。",
+              "count": 4,
+              "raw_probability": 0.027586,
+              "probability": 0.001795
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "token": "很",
+          "context": [
+            "也"
+          ],
+          "ngram": [
+            "也",
+            "很"
+          ],
+          "count": 2,
+          "context_count": 235,
+          "raw_probability": 0.008511,
+          "probability": 0.001043,
+          "surprisal_bits": 9.9044,
+          "top_predictions": [
+            {
+              "token": "不",
+              "count": 77,
+              "raw_probability": 0.32766,
+              "probability": 0.02713
+            },
+            {
+              "token": "没",
+              "count": 37,
+              "raw_probability": 0.157447,
+              "probability": 0.013217
+            },
+            {
+              "token": "就",
+              "count": 10,
+              "raw_probability": 0.042553,
+              "probability": 0.003826
+            },
+            {
+              "token": "挺",
+              "count": 10,
+              "raw_probability": 0.042553,
+              "probability": 0.003826
+            },
+            {
+              "token": "能",
+              "count": 7,
+              "raw_probability": 0.029787,
+              "probability": 0.002783
+            },
+            {
+              "token": "还",
+              "count": 7,
+              "raw_probability": 0.029787,
+              "probability": 0.002783
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "token": "好",
+          "context": [
+            "很"
+          ],
+          "ngram": [
+            "很",
+            "好"
+          ],
+          "count": 4,
+          "context_count": 93,
+          "raw_probability": 0.043011,
+          "probability": 0.001829,
+          "surprisal_bits": 9.0943,
+          "top_predictions": [
+            {
+              "token": "拉",
+              "count": 12,
+              "raw_probability": 0.129032,
+              "probability": 0.004757
+            },
+            {
+              "token": "有",
+              "count": 9,
+              "raw_probability": 0.096774,
+              "probability": 0.003659
+            },
+            {
+              "token": "大",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.001829
+            },
+            {
+              "token": "好",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.001829
+            },
+            {
+              "token": "快",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.001829
+            },
+            {
+              "token": "高",
+              "count": 4,
+              "raw_probability": 0.043011,
+              "probability": 0.001829
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "token": "吃",
+          "context": [
+            "好"
+          ],
+          "ngram": [
+            "好",
+            "吃"
+          ],
+          "count": 5,
+          "context_count": 270,
+          "raw_probability": 0.018519,
+          "probability": 0.002062,
+          "surprisal_bits": 8.9218,
+          "top_predictions": [
+            {
+              "token": "，",
+              "count": 90,
+              "raw_probability": 0.333333,
+              "probability": 0.031271
+            },
+            {
+              "token": "用",
+              "count": 18,
+              "raw_probability": 0.066667,
+              "probability": 0.006529
+            },
+            {
+              "token": "的",
+              "count": 16,
+              "raw_probability": 0.059259,
+              "probability": 0.005842
+            },
+            {
+              "token": "看",
+              "count": 14,
+              "raw_probability": 0.051852,
+              "probability": 0.005155
+            },
+            {
+              "token": "。",
+              "count": 13,
+              "raw_probability": 0.048148,
+              "probability": 0.004811
+            },
+            {
+              "token": "久",
+              "count": 13,
+              "raw_probability": 0.048148,
+              "probability": 0.004811
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "token": "。",
+          "context": [
+            "吃"
+          ],
+          "ngram": [
+            "吃",
+            "。"
+          ],
+          "count": 2,
+          "context_count": 142,
+          "raw_probability": 0.014085,
+          "probability": 0.001078,
+          "surprisal_bits": 9.8569,
+          "top_predictions": [
+            {
+              "token": "了",
+              "count": 25,
+              "raw_probability": 0.176056,
+              "probability": 0.009346
+            },
+            {
+              "token": "完",
+              "count": 17,
+              "raw_probability": 0.119718,
+              "probability": 0.00647
+            },
+            {
+              "token": "的",
+              "count": 13,
+              "raw_probability": 0.091549,
+              "probability": 0.005032
+            },
+            {
+              "token": "，",
+              "count": 10,
+              "raw_probability": 0.070423,
+              "probability": 0.003954
+            },
+            {
+              "token": "得",
+              "count": 9,
+              "raw_probability": 0.06338,
+              "probability": 0.003595
+            },
+            {
+              "token": "起",
+              "count": 7,
+              "raw_probability": 0.049296,
+              "probability": 0.002876
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "token": "<EOS>",
+          "context": [
+            "。"
+          ],
+          "ngram": [
+            "。",
+            "<EOS>"
+          ],
+          "count": 1089,
+          "context_count": 1109,
+          "raw_probability": 0.981966,
+          "probability": 0.290744,
+          "surprisal_bits": 1.7822,
+          "top_predictions": [
+            {
+              "token": "<EOS>",
+              "count": 1089,
+              "raw_probability": 0.981966,
+              "probability": 0.290744
+            },
+            {
+              "token": "👎",
+              "count": 3,
+              "raw_probability": 0.002705,
+              "probability": 0.001067
+            },
+            {
+              "token": "💭",
+              "count": 3,
+              "raw_probability": 0.002705,
+              "probability": 0.001067
+            },
+            {
+              "token": "😭",
+              "count": 2,
+              "raw_probability": 0.001803,
+              "probability": 0.0008
+            },
+            {
+              "token": "🥰",
+              "count": 2,
+              "raw_probability": 0.001803,
+              "probability": 0.0008
+            },
+            {
+              "token": "✨",
+              "count": 1,
+              "raw_probability": 0.000902,
+              "probability": 0.000533
+            }
+          ]
+        }
+      ],
+      "top_counts": [
+        {
+          "ngram": [
+            "。",
+            "<EOS>"
+          ],
+          "count": 1089
+        },
+        {
+          "ngram": [
+            ".",
+            "."
+          ],
+          "count": 582
+        },
+        {
+          "ngram": [
+            "，",
+            "但"
+          ],
+          "count": 474
+        },
+        {
+          "ngram": [
+            "了",
+            "，"
+          ],
+          "count": 358
+        },
+        {
+          "ngram": [
+            "买",
+            "的"
+          ],
+          "count": 342
+        },
+        {
+          "ngram": [
+            "的",
+            "，"
+          ],
+          "count": 264
+        },
+        {
+          "ngram": [
+            "就",
+            "是"
+          ],
+          "count": 239
+        },
+        {
+          "ngram": [
+            "，",
+            "这"
+          ],
+          "count": 235
+        },
+        {
+          "ngram": [
+            "有",
+            "点"
+          ],
+          "count": 218
+        },
+        {
+          "ngram": [
+            "？",
+            "<EOS>"
+          ],
+          "count": 183
+        },
+        {
+          "ngram": [
+            "<BOS>",
+            "这"
+          ],
+          "count": 181
+        },
+        {
+          "ngram": [
+            "，",
+            "就"
+          ],
+          "count": 175
+        },
+        {
+          "ngram": [
+            "新",
+            "买"
+          ],
+          "count": 168
+        },
+        {
+          "ngram": [
+            "<BOS>",
+            "新"
+          ],
+          "count": 163
+        },
+        {
+          "ngram": [
+            "买",
+            "了"
+          ],
+          "count": 156
+        },
+        {
+          "ngram": [
+            "那",
+            "个"
+          ],
+          "count": 154
+        },
+        {
+          "ngram": [
+            "这",
+            "个"
+          ],
+          "count": 153
+        },
+        {
+          "ngram": [
+            "分",
+            "钟"
+          ],
+          "count": 152
+        },
+        {
+          "ngram": [
+            "！",
+            "<EOS>"
+          ],
+          "count": 148
+        },
+        {
+          "ngram": [
+            "小",
+            "时"
+          ],
+          "count": 145
+        },
+        {
+          "ngram": [
+            "了",
+            "一"
+          ],
+          "count": 143
+        },
+        {
+          "ngram": [
+            "还",
+            "行"
+          ],
+          "count": 142
+        },
+        {
+          "ngram": [
+            "行",
+            "，"
+          ],
+          "count": 141
+        },
+        {
+          "ngram": [
+            "，",
+            "我"
+          ],
+          "count": 137
+        }
+      ],
+      "perplexity": 348.1939,
+      "zero_probability_steps": 0,
+      "scope": "统计语料来自 CCSD 中文口语评论；<BOS>/<EOS> 用于说明句首和句末上下文。"
+    },
+    "selected_evidence": [
+      {
+        "index": 4,
+        "token": "服",
+        "context": [
+          "的"
+        ],
+        "ngram": [
+          "的",
+          "服"
+        ],
+        "count": 0,
+        "context_count": 1647,
+        "raw_probability": 0.0,
+        "probability": 0.000233,
+        "surprisal_bits": 12.0658,
+        "top_predictions": [
+          {
+            "token": "，",
+            "count": 264,
+            "raw_probability": 0.160291,
+            "probability": 0.061815
+          },
+          {
+            "token": "那",
+            "count": 98,
+            "raw_probability": 0.059502,
+            "probability": 0.023093
+          },
+          {
+            "token": "吗",
+            "count": 61,
+            "raw_probability": 0.037037,
+            "probability": 0.014462
+          },
+          {
+            "token": "都",
+            "count": 34,
+            "raw_probability": 0.020644,
+            "probability": 0.008164
+          },
+          {
+            "token": "。",
+            "count": 32,
+            "raw_probability": 0.019429,
+            "probability": 0.007698
+          },
+          {
+            "token": "是",
+            "count": 31,
+            "raw_probability": 0.018822,
+            "probability": 0.007464
+          }
+        ]
+      },
+      {
+        "index": 0,
+        "token": "这",
+        "context": [
+          "<BOS>"
+        ],
+        "ngram": [
+          "<BOS>",
+          "这"
+        ],
+        "count": 181,
+        "context_count": 2400,
+        "raw_probability": 0.075417,
+        "probability": 0.036111,
+        "surprisal_bits": 4.7914,
+        "top_predictions": [
+          {
+            "token": "这",
+            "count": 181,
+            "raw_probability": 0.075417,
+            "probability": 0.036111
+          },
+          {
+            "token": "新",
+            "count": 163,
+            "raw_probability": 0.067917,
+            "probability": 0.03254
+          },
+          {
+            "token": "在",
+            "count": 123,
+            "raw_probability": 0.05125,
+            "probability": 0.024603
+          },
+          {
+            "token": "买",
+            "count": 101,
+            "raw_probability": 0.042083,
+            "probability": 0.020238
+          },
+          {
+            "token": "去",
+            "count": 70,
+            "raw_probability": 0.029167,
+            "probability": 0.014087
+          },
+          {
+            "token": "emmm",
+            "count": 65,
+            "raw_probability": 0.027083,
+            "probability": 0.013095
+          }
+        ]
+      }
+    ]
+  },
+  "hmm": {
+    "trace": {
+      "text": "学生 研究 模型",
+      "tokens": [
+        "学生",
+        "研究",
+        "模型"
+      ],
+      "tags": [
+        "ADJ",
+        "NOUN",
+        "PRON",
+        "VERB"
+      ],
+      "vocabulary": [
+        "喜欢",
+        "学生",
+        "很有趣",
+        "成果",
+        "我们",
+        "文本",
+        "方法",
+        "模型",
+        "研究",
+        "老师",
+        "自然语言",
+        "观察",
+        "语言"
+      ],
+      "training_sentence_count": 36,
+      "smoothing": "Add-One / Laplace",
+      "initial_probabilities": {
+        "ADJ": 0.025,
+        "NOUN": 0.9,
+        "PRON": 0.05,
+        "VERB": 0.025
+      },
+      "transition_probabilities": {
+        "<BOS>": {
+          "ADJ": 0.025,
+          "NOUN": 0.9,
+          "PRON": 0.05,
+          "VERB": 0.025
+        },
+        "ADJ": {
+          "ADJ": 0.16666667,
+          "NOUN": 0.16666667,
+          "PRON": 0.16666667,
+          "VERB": 0.16666667,
+          "<EOS>": 0.33333333
+        },
+        "NOUN": {
+          "ADJ": 0.04255319,
+          "NOUN": 0.06382979,
+          "PRON": 0.0212766,
+          "VERB": 0.10638298,
+          "<EOS>": 0.76595745
+        },
+        "PRON": {
+          "ADJ": 0.16666667,
+          "NOUN": 0.16666667,
+          "PRON": 0.16666667,
+          "VERB": 0.33333333,
+          "<EOS>": 0.16666667
+        },
+        "VERB": {
+          "ADJ": 0.1,
+          "NOUN": 0.6,
+          "PRON": 0.1,
+          "VERB": 0.1,
+          "<EOS>": 0.1
+        }
+      },
+      "emission_probabilities": {
+        "ADJ": {
+          "喜欢": 0.07142857,
+          "学生": 0.07142857,
+          "很有趣": 0.14285714,
+          "成果": 0.07142857,
+          "我们": 0.07142857,
+          "文本": 0.07142857,
+          "方法": 0.07142857,
+          "模型": 0.07142857,
+          "研究": 0.07142857,
+          "老师": 0.07142857,
+          "自然语言": 0.07142857,
+          "观察": 0.07142857,
+          "语言": 0.07142857
+        },
+        "NOUN": {
+          "喜欢": 0.01818182,
+          "学生": 0.07272727,
+          "很有趣": 0.01818182,
+          "成果": 0.03636364,
+          "我们": 0.01818182,
+          "文本": 0.03636364,
+          "方法": 0.03636364,
+          "模型": 0.25454545,
+          "研究": 0.38181818,
+          "老师": 0.03636364,
+          "自然语言": 0.03636364,
+          "观察": 0.01818182,
+          "语言": 0.03636364
+        },
+        "PRON": {
+          "喜欢": 0.07142857,
+          "学生": 0.07142857,
+          "很有趣": 0.07142857,
+          "成果": 0.07142857,
+          "我们": 0.14285714,
+          "文本": 0.07142857,
+          "方法": 0.07142857,
+          "模型": 0.07142857,
+          "研究": 0.07142857,
+          "老师": 0.07142857,
+          "自然语言": 0.07142857,
+          "观察": 0.07142857,
+          "语言": 0.07142857
+        },
+        "VERB": {
+          "喜欢": 0.11111111,
+          "学生": 0.05555556,
+          "很有趣": 0.05555556,
+          "成果": 0.05555556,
+          "我们": 0.05555556,
+          "文本": 0.05555556,
+          "方法": 0.05555556,
+          "模型": 0.05555556,
+          "研究": 0.22222222,
+          "老师": 0.05555556,
+          "自然语言": 0.05555556,
+          "观察": 0.11111111,
+          "语言": 0.05555556
+        }
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token": "学生",
+          "candidates": [
+            {
+              "tag": "ADJ",
+              "emission_probability": 0.07142857,
+              "best_previous_tag": null,
+              "best_path_log_probability": -6.32793678,
+              "predecessor_scores": {
+                "<BOS>": -6.32793678
+              }
+            },
+            {
+              "tag": "NOUN",
+              "emission_probability": 0.07272727,
+              "best_previous_tag": null,
+              "best_path_log_probability": -2.72639934,
+              "predecessor_scores": {
+                "<BOS>": -2.72639934
+              }
+            },
+            {
+              "tag": "PRON",
+              "emission_probability": 0.07142857,
+              "best_previous_tag": null,
+              "best_path_log_probability": -5.6347896,
+              "predecessor_scores": {
+                "<BOS>": -5.6347896
+              }
+            },
+            {
+              "tag": "VERB",
+              "emission_probability": 0.05555556,
+              "best_previous_tag": null,
+              "best_path_log_probability": -6.57925121,
+              "predecessor_scores": {
+                "<BOS>": -6.57925121
+              }
+            }
+          ],
+          "best_prefix_tag": "NOUN",
+          "greedy_tag": "NOUN",
+          "greedy_scores": {
+            "ADJ": -6.32793678,
+            "NOUN": -2.72639934,
+            "PRON": -5.6347896,
+            "VERB": -6.57925121
+          }
+        },
+        {
+          "index": 1,
+          "token": "研究",
+          "candidates": [
+            {
+              "tag": "ADJ",
+              "emission_probability": 0.07142857,
+              "best_previous_tag": "NOUN",
+              "best_path_log_probability": -8.52245709,
+              "predecessor_scores": {
+                "ADJ": -10.75875358,
+                "NOUN": -8.52245709,
+                "PRON": -10.0656064,
+                "VERB": -11.52089363
+              }
+            },
+            {
+              "tag": "NOUN",
+              "emission_probability": 0.38181818,
+              "best_previous_tag": "NOUN",
+              "best_path_log_probability": -6.4407454,
+              "predecessor_scores": {
+                "ADJ": -9.082507,
+                "NOUN": -6.4407454,
+                "PRON": -8.38935982,
+                "VERB": -8.05288758
+              }
+            },
+            {
+              "tag": "PRON",
+              "emission_probability": 0.07142857,
+              "best_previous_tag": "NOUN",
+              "best_path_log_probability": -9.21560427,
+              "predecessor_scores": {
+                "ADJ": -10.75875358,
+                "NOUN": -9.21560427,
+                "PRON": -10.0656064,
+                "VERB": -11.52089363
+              }
+            },
+            {
+              "tag": "VERB",
+              "emission_probability": 0.22222222,
+              "best_previous_tag": "NOUN",
+              "best_path_log_probability": -6.47118643,
+              "predecessor_scores": {
+                "ADJ": -9.62377365,
+                "NOUN": -6.47118643,
+                "PRON": -8.23747929,
+                "VERB": -10.3859137
+              }
+            }
+          ],
+          "best_prefix_tag": "NOUN",
+          "greedy_tag": "NOUN",
+          "greedy_scores": {
+            "ADJ": -5.79605775,
+            "NOUN": -3.71434606,
+            "PRON": -6.48920493,
+            "VERB": -3.74478709
+          }
+        },
+        {
+          "index": 2,
+          "token": "模型",
+          "candidates": [
+            {
+              "tag": "ADJ",
+              "emission_probability": 0.07142857,
+              "best_previous_tag": "VERB",
+              "best_path_log_probability": -11.41282885,
+              "predecessor_scores": {
+                "ADJ": -12.95327389,
+                "NOUN": -12.23680315,
+                "PRON": -13.64642107,
+                "VERB": -11.41282885
+              }
+            },
+            {
+              "tag": "NOUN",
+              "emission_probability": 0.25454545,
+              "best_previous_tag": "VERB",
+              "best_path_log_probability": -8.35028791,
+              "predecessor_scores": {
+                "ADJ": -11.68249242,
+                "NOUN": -10.56055657,
+                "PRON": -12.3756396,
+                "VERB": -8.35028791
+              }
+            },
+            {
+              "tag": "PRON",
+              "emission_probability": 0.07142857,
+              "best_previous_tag": "VERB",
+              "best_path_log_probability": -11.41282885,
+              "predecessor_scores": {
+                "ADJ": -12.95327389,
+                "NOUN": -12.92995033,
+                "PRON": -13.64642107,
+                "VERB": -11.41282885
+              }
+            },
+            {
+              "tag": "VERB",
+              "emission_probability": 0.05555556,
+              "best_previous_tag": "NOUN",
+              "best_path_log_probability": -11.57182685,
+              "predecessor_scores": {
+                "ADJ": -13.20458832,
+                "NOUN": -11.57182685,
+                "PRON": -13.20458832,
+                "VERB": -11.66414328
+              }
+            }
+          ],
+          "best_prefix_tag": "NOUN",
+          "greedy_tag": "NOUN",
+          "greedy_scores": {
+            "ADJ": -5.79605775,
+            "NOUN": -4.11981117,
+            "PRON": -6.48920493,
+            "VERB": -5.13108145
+          },
+          "final_scores_including_eos": {
+            "ADJ": -12.51144114,
+            "NOUN": -8.61691657,
+            "PRON": -13.20458832,
+            "VERB": -13.87441194
+          },
+          "selected_final_tag": "NOUN"
+        }
+      ],
+      "viterbi_tags": [
+        "NOUN",
+        "VERB",
+        "NOUN"
+      ],
+      "greedy_tags": [
+        "NOUN",
+        "NOUN",
+        "NOUN"
+      ],
+      "viterbi_log_probability": -8.61691657,
+      "greedy_log_probability": -10.82718523,
+      "path_difference": true,
+      "scope": "使用手工构造的小型词性标注样例和 Add-One 平滑，词元必须由空格分隔并全部在词表内。本实验用于观察 HMM 概率与动态规划，适用范围限于给定词表和教学词性标签。"
+    },
+    "greedy_joint_probability": 1.98524083202258e-05,
+    "viterbi_joint_probability": 0.000181017550292006,
+    "joint_probability_ratio": 9.118165784832453,
+    "log_probability_gain": 2.2102686599999988
+  }
+}

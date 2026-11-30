@@ -1,0 +1,348 @@
+{
+  "browser": "158.0.8127.38",
+  "checks": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "url": "/experiments.html",
+      "title": "课程实验 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "url": "/models.html",
+      "title": "模型实验中心 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(244, 247, 250)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "url": "/experiment.html",
+      "title": "零频与平滑 · 课程实验",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(247, 249, 252)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "url": "/transformer-experiment.html",
+      "title": "Transformer 同权重实验 · 课程实验 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(247, 249, 252)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "url": "/ngram.html",
+      "title": "N-gram 统计语言模型 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(247, 249, 252)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "url": "/hmm.html",
+      "title": "HMM · 词性标注 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(247, 249, 252)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "url": "/portfolio.html",
+      "title": "我的实验档案 · 课程实验 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "url": "/experiments.html",
+      "title": "课程实验 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "url": "/models.html",
+      "title": "模型实验中心 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "url": "/experiment.html",
+      "title": "零频与平滑 · 课程实验",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "url": "/transformer-experiment.html",
+      "title": "Transformer 同权重实验 · 课程实验 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "url": "/ngram.html",
+      "title": "N-gram 统计语言模型 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "url": "/hmm.html",
+      "title": "HMM · 词性标注 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "url": "/portfolio.html",
+      "title": "我的实验档案 · 课程实验 · NLP WhyLab",
+      "w": 1440,
+      "full": 1440,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "url": "/experiments.html",
+      "title": "课程实验 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "url": "/models.html",
+      "title": "模型实验中心 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(244, 247, 250)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "url": "/experiment.html",
+      "title": "零频与平滑 · 课程实验",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(247, 249, 252)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "url": "/transformer-experiment.html",
+      "title": "Transformer 同权重实验 · 课程实验 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(247, 249, 252)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "url": "/ngram.html",
+      "title": "N-gram 统计语言模型 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(247, 249, 252)",
+      "overflow": [
+        [
+          "BUTTON",
+          "ngram-token  ",
+          ""
+        ],
+        [
+          "SPAN",
+          "",
+          ""
+        ],
+        [
+          "SMALL",
+          "",
+          ""
+        ],
+        [
+          "BUTTON",
+          "ngram-token  ",
+          ""
+        ],
+        [
+          "SPAN",
+          "",
+          ""
+        ],
+        [
+          "SMALL",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "url": "/hmm.html",
+      "title": "HMM · 词性标注 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(247, 249, 252)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "url": "/portfolio.html",
+      "title": "我的实验档案 · 课程实验 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "url": "/experiments.html",
+      "title": "课程实验 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "url": "/models.html",
+      "title": "模型实验中心 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "url": "/experiment.html",
+      "title": "零频与平滑 · 课程实验",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "url": "/transformer-experiment.html",
+      "title": "Transformer 同权重实验 · 课程实验 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "url": "/ngram.html",
+      "title": "N-gram 统计语言模型 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": [
+        [
+          "BUTTON",
+          "ngram-token  ",
+          ""
+        ],
+        [
+          "SPAN",
+          "",
+          ""
+        ],
+        [
+          "SMALL",
+          "",
+          ""
+        ],
+        [
+          "BUTTON",
+          "ngram-token  ",
+          ""
+        ],
+        [
+          "SPAN",
+          "",
+          ""
+        ],
+        [
+          "SMALL",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "url": "/hmm.html",
+      "title": "HMM · 词性标注 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "url": "/portfolio.html",
+      "title": "我的实验档案 · 课程实验 · NLP WhyLab",
+      "w": 390,
+      "full": 390,
+      "bg": "rgb(16, 24, 39)",
+      "overflow": []
+    }
+  ],
+  "errors": []
+}
