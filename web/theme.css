@@ -5,10 +5,10 @@ html[data-theme="dark"] { color-scheme: dark; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #d7dfeb;
-  border-radius: 999px;
-  background: #f7f9fc;
-  color: #526681;
+  border: 1px solid var(--learning-line, #d4d8d6);
+  border-radius: 4px;
+  background: var(--learning-surface, #fff);
+  color: var(--learning-muted, #53616a);
   padding: 7px 10px;
   font-family: inherit;
   font-size: 11px;
@@ -27,9 +27,9 @@ html[data-theme="dark"] body {
   color: #e7edf8;
 }
 html[data-theme="dark"] .theme-toggle {
-  border-color: #40516d;
-  background: #202d46;
-  color: #dce7fa;
+  border-color: var(--learning-line, #414d54);
+  background: var(--learning-surface, #20272c);
+  color: var(--learning-ink, #edf0ed);
 }
 html[data-theme="dark"] .topbar,
 html[data-theme="dark"] .site-header,
@@ -104,10 +104,10 @@ html[data-theme="dark"] .practice-trace-facts > div {
   border-color: #3a4c6b;
   color: #cbd8eb;
 }
-html[data-theme="dark"] a,
+:where(html[data-theme="dark"]) a,
 html[data-theme="dark"] .home-links a,
 html[data-theme="dark"] .lesson-toc a,
-html[data-theme="dark"] .return-course { color: #b8a5f4; }
+html[data-theme="dark"] .return-course { color: var(--learning-accent, #9bc5ee); }
 html[data-theme="dark"] .back-link {
   border-color: #40516d;
   color: #d0dcef;
@@ -170,9 +170,6 @@ html[data-theme="dark"] .code { background: #101a2d; color: #d4e0f3; }
 html[data-theme="dark"] .lesson-section .lesson-note,
 html[data-theme="dark"] .sidebar-hint { background: #2b2d3b; color: #f0d49e; }
 html[data-theme="dark"] .attention-floating { background: #182338; border-color: #40516d; color: #e7edf8; }
-html[data-theme="dark"] .session-control { background: #202d46; color: #dbe6ff; }
-html[data-theme="dark"] .session-control button { background: #35496c !important; color: #fff !important; }
-html[data-theme="dark"] .session-control small { color: #b5a9e1; }
 html[data-theme="dark"] .fact strong,
 html[data-theme="dark"] .metric strong,
 html[data-theme="dark"] .prob,
@@ -219,15 +216,6 @@ html[data-theme="dark"] .learned-weights h4,
 html[data-theme="dark"] .weight-row { color: #dce7f7; }
 html[data-theme="dark"] .weight-row span { color: #aab9d1; }
 html[data-theme="dark"] #network [fill="#e9edf3"] { fill: #273750; }
-html[data-theme="dark"] .auth-card { background: #182338; border-color: #30415f; color: #e7edf8; }
-html[data-theme="dark"] .card-head h2 { color: #eef4ff; }
-html[data-theme="dark"] .card-head p,
-html[data-theme="dark"] .auth-intro > p,
-html[data-theme="dark"] .note,
-html[data-theme="dark"] .card-foot { color: #aab9d1; }
-html[data-theme="dark"] .auth-tabs { background: #202d46; }
-html[data-theme="dark"] .auth-tabs button { color: #aab9d1; }
-html[data-theme="dark"] .auth-tabs button.active { background: #35466a; color: #d8cbff; }
 html[data-theme="dark"] form label { color: #c3d0e5; }
 
 /* Restore readable contrast for the legacy console's light overrides. */

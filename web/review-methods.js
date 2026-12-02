@@ -70,7 +70,7 @@
         metrics:[['当前条件',history],['匹配记录',matched.length+' / '+examples.length],['最高概率的词',leaders.join('、')]],
         summary:'输入“'+(example === '4' ? '球队 ' : '')+first+' '+previous+'”，当前模型按“'+history+'”汇总记录。'+leaders.join('、')+' 的预测概率最高，为 '+top+'。改变条件模型可观察哪些训练记录仍参与估计。',
         panels:[
-          {title:'下一词条件概率',bars,note:details[method]},
+          {title:'下一词条件概率',barMax:1, bars,note:details[method]},
           {title:'参与计数的标注样本',columns:['历史词','相邻词','下一词','主题','给定中心词'],rows:matched,
            note:'固定 12 条末词预测记录。这里只估计所列的条件分布，句法条件以给定中心词近似。'}
         ]
@@ -128,7 +128,7 @@
         summary:'按当前的翻译单位与英语先验，“'+sorted[0].name+'”在所列候选中排名第一。切换至逐词对齐可检验词义组合对“红茶”的影响。',
         metrics:[['源短语',source],['最高分译文',sorted[0].name],['候选内后验',round(sorted[0].score/sum)]],
         panels:[
-          {title:'译文候选内的归一化得分',bars:sorted.map(row => [row.name,round(row.score/sum)]),
+          {title:'译文候选内的归一化得分',barMax:1, bars:sorted.map(row => [row.name,round(row.score/sum)]),
             note:'只在这四个候选之间归一化。比较两种翻译单位时使用各自的教学概率表。'},
           {title:'噪声信道分解',columns:['候选 e','英语先验 P(e)','翻译 P(f | e)','乘积'],rows:scores.map(row => [row.name,round(row.prior),round(row.translation),round(row.score)])},
           {title:channel === 'word' ? '逐词发射概率' : '短语翻译概率',heat:true,

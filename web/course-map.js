@@ -1,45 +1,6 @@
 (() => {
-  const readyCount = (window.YUZHENG_MODELS || []).filter(model => model.ready).length;
-  const groups = [
-    {number:'01', name:'统计语言建模', idea:'先理解计数、条件概率与零概率。', modules:[
-      {id:'ngram', name:'N-gram + Add-One', kind:'统计语言模型', description:'查看计数、条件概率、零频与困惑度；切换 Add-One 观察平滑效果。', ready:true, href:'/ngram.html'}
-    ]},
-    {number:'02', name:'文本切分', idea:'决定文本以什么单位进入模型。', modules:[
-      {id:'bpe', name:'BPE', kind:'子词切分方法', description:'逐步合并高频相邻符号，观察子词序列与词表规模。'}
-    ]},
-    {number:'03', name:'词表示', idea:'让离散词元对应可学习的向量。', modules:[
-      {id:'embedding', name:'Embedding', kind:'表示组件', description:'按词表 ID 查向量；当前可在 Transformer 内观察，独立实验待开发。'},
-      {id:'word2vec', name:'Word2Vec · CBOW / Skip-gram', kind:'成对训练目标', description:'在同一词级语料和窗口上训练两种目标，对照样本、损失与邻近词。', ready:true, href:'/word2vec.html'}
-    ]},
-    {number:'04', name:'上下文建模', idea:'比较词元如何利用句子里的其他位置。', modules:[
-      {id:'rnn', name:'RNN', kind:'序列模型', description:'逐词元更新隐藏状态，观察前文如何进入当前表示。', ready:true, href:'/rnn.html'},
-      {id:'lstm', name:'LSTM', kind:'门控序列模型', description:'逐词元观察遗忘、输入、输出三扇门与细胞状态。', ready:true, href:'/lstm.html'},
-      {id:'gru', name:'GRU', kind:'门控序列模型', description:'逐词元比较重置门、更新门与候选隐藏状态。', ready:true, href:'/gru.html'},
-      {id:'transformer', name:'Transformer Encoder', kind:'当前完整实验', description:'观察 Q/K/V、Mask、Encoder、分类、代码练习与版本回放。', ready:true, href:'/'},
-      {id:'bert', name:'BERT', kind:'预训练模型', description:'查看 WordPiece、输入表示、双向注意力与遮盖词候选概率。'}
-    ]},
-    {number:'05', name:'词性标注与文本分类', idea:'从词、标签和概率计算预测，再核对路径和类别证据。', modules:[
-      {id:'hmm', name:'HMM · 词性标注', kind:'概率序列标注'},
-      {id:'text-classifier', name:'TF-IDF · 朴素贝叶斯', kind:'传统文本分类'}
-    ]},
-    {number:'06', name:'自回归生成与句法分析', idea:'探索逐步生成及不同层次的文法解析。', modules:[
-      {id:'decoder', name:'Transformer Decoder', kind:'自回归生成'},
-      {id:'grammar', name:'句法文法 · CFG / CSG', kind:'形式文法', description:'对照上下文无关与上下文有关规则，逐步检查字符串的推导证据。', ready:true, href:'/grammar.html'},
-      {id:'pcfg', name:'PCFG · CKY', kind:'概率成分句法'}
-    ]}
-  ];
   const registered = Object.fromEntries((window.YUZHENG_MODELS || []).map(model => [model.id, model]));
-  groups.forEach(group => group.modules.forEach(module => {
-    const metadata = registered[module.id];
-    if (!metadata) return;
-    module.ready = metadata.ready;
-    module.href = metadata.page;
-    module.explanationPage = metadata.explanationPage;
-    module.guidePage = metadata.guidePage;
-    module.coursePage = metadata.coursePage;
-    module.description = metadata.description;
-  }));
-
+  const readyCount = Object.values(registered).filter(model => model.ready).length;
   function initializeCoursePicker() {
   const toggle = document.getElementById('course-picker-toggle');
   const panel = document.getElementById('course-picker-panel');
@@ -69,7 +30,7 @@
   const pageForModel = model => {
     if (course) return model.coursePage || model.guidePage || model.page;
     if (guided) return model.guidePage || model.page;
-    return model.explanationPage || (model.id === 'rnn' ? '/rnn-explainer.html' : model.href);
+    return model.explanationPage || (model.id === 'rnn' ? '/rnn-explainer.html' : model.page);
   };
   panel.setAttribute('role', 'dialog');
   const dismiss = document.createElement('button');
@@ -80,10 +41,7 @@
   panel.prepend(dismiss);
   dismiss.addEventListener('click', () => close(true));
   document.querySelectorAll('.course-picker-intro > span').forEach(node => {
-    node.textContent = `当前开放 ${readyCount} 项`;
-  });
-  document.querySelectorAll('.course-picker-intro > p').forEach(node => {
-    node.textContent = '按知识关系浏览已开放实验，查看各模型的计算过程与证据。';
+    node.textContent = `${readyCount} 个模型`;
   });
   const create = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -92,13 +50,15 @@
     return node;
   };
 
-  for (const group of groups) {
+  for (const {title, models: ids} of window.YUZHENG_MODEL_SUBJECTS) {
     const section = create('section','course-picker-group');
     const heading = create('div','course-picker-group-heading');
-    heading.append(create('span','',group.number),create('h3','',group.name));
-    section.append(heading,create('p','',group.idea));
+    heading.append(create('h3','',title));
+    section.append(heading);
     const cards = create('div','course-picker-cards');
-    for (const module of group.modules) {
+    for (const id of ids) {
+      const module = registered[id];
+      if (!module) continue;
       const isCurrent = module.ready && module.id === currentModel;
       const card = create(module.ready ? 'a' : 'button',
         `course-picker-card ${module.ready ? 'available' : 'unavailable'}${isCurrent ? ' current' : ''}`);
@@ -114,9 +74,10 @@
         card.disabled = true;
       }
       const top = create('span','course-picker-card-top');
-      top.append(create('strong','',module.name),create('em','',module.ready ? '可运行' : '待开发'));
-      card.append(top,create('small','',module.kind),create('span','course-picker-card-desc',module.description));
-      if (isCurrent) card.querySelector('em').textContent = '当前页面';
+      top.append(create('strong','',module.name));
+      if (isCurrent || !module.ready) top.append(create('em','',isCurrent ? '当前模型' : '待开放'));
+      card.title = module.description;
+      card.append(top);
       cards.appendChild(card);
     }
     section.appendChild(cards);

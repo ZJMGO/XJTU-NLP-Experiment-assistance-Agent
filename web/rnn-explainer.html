@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RNN 递归记忆 · NLP WhyLab</title>
   <link rel="stylesheet" href="/rnn.css?v=4">
-  <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
+  <link rel="stylesheet" href="/session.css?v=1">
+  <link rel="stylesheet" href="/theme.css?v=4">
   <link rel="stylesheet" href="/sequence-upgrade.css?v=4">
   <link rel="stylesheet" href="/agent.css?v=3">
   <link rel="stylesheet" href="/rnn-workbench.css?v=4">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=5"></script>
+  <script src="/model-registry.js?v=6"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
 </head>
 <body class="rnn-page model-experiment rnn-explainer-page whylab-page" data-sequence-model="rnn">
@@ -21,7 +21,7 @@
     <div class="rnn-nav model-topbar-actions"><a href="/rnn.html">返回 RNN 实验</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
   <main class="rnn-main">
-    <section class="rnn-hero"><div><div class="rnn-eyebrow">RECURRENT NEURAL NETWORK · REAL MODEL TRACE</div><h1>让状态沿着词元逐步传递</h1><p>沿着时间展开图查看每个输入如何更新隐藏状态，并观察句末分类结果。</p></div><div class="rnn-result"><small>本次判断</small><strong id="rnn-result">模型运行中…</strong><div id="rnn-source"></div></div></section>
+    <section class="rnn-hero"><div><h1>RNN 的隐藏状态</h1><p>沿着时间展开图查看每个输入如何更新隐藏状态，并观察句末分类结果。</p></div><div class="rnn-result"><small>本次判断</small><strong id="rnn-result">模型运行中…</strong><div id="rnn-source"></div></div></section>
     <section class="rnn-input"><label for="rnn-text">输入文本</label><textarea id="rnn-text" maxlength="240" rows="2" placeholder="输入一段包含汉字的评论">虽然外观很好看，但是电池不耐用。</textarea><button id="rnn-run" type="button">运行 RNN</button><button id="rnn-example" type="button" class="rnn-secondary">加载转折句</button></section>
     <details class="rnn-more rnn-summary-more"><summary><span>本次运行摘要</span><small>词元、维度与隐藏状态范数</small></summary><section class="rnn-signal-strip" aria-label="本次运行摘要"><article><small>有效词元</small><strong id="rnn-valid-tokens">—</strong><span id="rnn-token-note">等待输入</span></article><article><small>隐藏维度</small><strong id="rnn-hidden-dim">—</strong><span>每个位置的状态长度</span></article><article><small>当前状态范数</small><strong id="rnn-state-norm">—</strong><span id="rnn-state-note">选择一个位置查看</span></article><article><small>词表外词元</small><strong id="rnn-unknown-tokens">—</strong><span>映射到 &lt;UNK&gt;</span></article></section></details>
     <div id="rnn-error" class="rnn-error" role="alert" hidden></div>
@@ -201,6 +201,6 @@
 <script src="/rnn-workbench.js?v=2"></script>
   <script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=17"></script>
+  <script src="/model-navigation.js?v=18"></script>
 </body>
 </html>

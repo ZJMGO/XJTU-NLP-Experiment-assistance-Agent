@@ -43,7 +43,7 @@
         summary:`历史为 “${history.map(i => lmTokens[i]).join(' ')}” 时，概率最高的候选是 ${predicted}。本次监督目标为 ${target}，交叉熵取其概率的负自然对数。`,
         metrics:[['P(' + target + ')', fixed(selected)], ['交叉熵', fixed(-Math.log(selected))], ['参数个数', parameters]],
         panels:[
-          {title:'下一词概率', bars:lmTokens.map((word, i) => [word, fixed(probabilities[i])]), note:'五个候选使用同一次 softmax，概率之和为 1（显示值经四舍五入）。'},
+          {title:'下一词概率', barMax:1, bars:lmTokens.map((word, i) => [word, fixed(probabilities[i])]), note:'五个候选使用同一次 softmax，概率之和为 1（显示值经四舍五入）。'},
           {title:'两条路径对输出的贡献', columns:['候选词','隐藏层贡献','直接连接贡献','logit'],
             rows:lmTokens.map((word, i) => [word, fixed(viaHidden[i]), fixed(shortcut[i]), fixed(logits[i])]), heat:true},
           {title:'两个历史词如何进入网络', steps:[
@@ -112,7 +112,7 @@
           panels:[
             {title:'正负词对的损失', columns:['输出词','标签','内积','P(正例)','损失贡献'], heat:true,
               rows:terms.map(t => [wordLabels[t.index], t.positive ? '正例' : '负例', fixed(scores[t.index]), fixed(t.signal), fixed(t.loss)])},
-            {title:'噪声分布 Pₙ ∝ 词频⁰·⁷⁵', bars:wordLabels.map((word, i) => [word, fixed(noiseWeights[i] / noiseTotal)]),
+            {title:'噪声分布 Pₙ ∝ 词频⁰·⁷⁵', barMax:1, bars:wordLabels.map((word, i) => [word, fixed(noiseWeights[i] / noiseTotal)]),
               note:'固定重放负例便于手算。选择 w₁、输入 [1, 1] 时，w₃ 与 w₅ 是教材第 45 页的两个负样本。'}
           ]
         };
@@ -123,7 +123,7 @@
           summary:`输入 [${hidden.join(', ')}] 与全部六个输出向量计算内积，目标词与其他五词共享同一 softmax 分母。`,
           metrics:[['输出内积数', scores.length], ['目标词概率', fixed(p[selected])], ['负对数似然', fixed(-Math.log(p[selected]))]],
           panels:[
-            {title:'词表概率', bars:wordLabels.map((word, i) => [word, fixed(p[i])])},
+            {title:'词表概率', barMax:1, bars:wordLabels.map((word, i) => [word, fixed(p[i])])},
             {title:'输出词分数', columns:['候选词','内积','指数权重','归一化概率'], heat:true,
               rows:wordLabels.map((word, i) => [word, fixed(scores[i]), fixed(Math.exp(scores[i])), fixed(p[i])])}
           ]
@@ -142,7 +142,7 @@
         panels:[
           {title:'沿 Huffman 树选择分支', columns:['内部节点','编码位','P(左)','选中分支概率'], heat:true,
             rows:selectedPath.map(x => [x.label, x.bit, fixed(x.left), fixed(x.probability)]), note:'左分支编码为 0，取 σ(h·θ)；右分支编码为 1，取其补数。'},
-          {title:'全部叶子的路径概率', bars:wordLabels.map((word, i) => [word, fixed(probability(paths[i]))])},
+          {title:'全部叶子的路径概率', barMax:1, bars:wordLabels.map((word, i) => [word, fixed(probability(paths[i]))])},
           {title:'按频数合并最小的两个节点', steps:tree.merges, note:'词频确定路径；分支概率由输入表示和内部节点参数决定。'}
         ]
       };

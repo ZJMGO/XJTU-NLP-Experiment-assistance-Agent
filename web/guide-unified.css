@@ -20,7 +20,7 @@ html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-l
   --visual-radius: 8px;
   --wb-accent: var(--guide-accent);
   --wb-accent-soft: var(--guide-accent-soft);
-  --wb-on-accent: #fff;
+  --wb-on-accent: var(--learning-on-accent);
   --lab-ink: var(--guide-ink);
   --lab-muted: var(--guide-muted);
   --lab-line: var(--guide-line);
@@ -47,7 +47,7 @@ html[data-theme="dark"] body.model-experiment:is(.workbench-page, .applied-page,
   --guide-accent: var(--learning-accent);
   --guide-accent-soft: var(--learning-accent-soft);
   --guide-on-accent: var(--learning-on-accent);
-  --wb-on-accent: #102b2a;
+  --wb-on-accent: var(--learning-on-accent);
 }
 
 html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
@@ -763,104 +763,6 @@ html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) 
   }
 }
 
-/* The navigation script appends course-map.css after this file. Keep the
-   picker in the same neutral/teal language on every guide template. */
-html[data-theme] body.model-experiment .course-picker-toggle,
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle {
-  border-color: var(--guide-line) !important;
-  border-radius: 6px;
-  background: var(--guide-surface) !important;
-  color: var(--guide-muted) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-toggle strong,
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle strong {
-  color: var(--guide-accent) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-toggle[aria-expanded="true"],
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-toggle[aria-expanded="true"] {
-  border-color: var(--guide-accent) !important;
-  background: var(--guide-accent-soft) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-panel,
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel {
-  border-color: var(--guide-line) !important;
-  border-radius: 8px;
-  background: var(--guide-surface) !important;
-  box-shadow: 0 18px 45px rgb(24 43 66 / 16%);
-  color: var(--guide-ink);
-}
-
-html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-intro, .course-picker-group-heading),
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-intro, .course-picker-group-heading) {
-  border-color: var(--guide-line);
-}
-
-html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-intro small, .course-picker-group-heading span),
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-intro small, .course-picker-group-heading span) {
-  color: var(--guide-accent) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-intro h2, .course-picker-group-heading h3),
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-intro h2, .course-picker-group-heading h3) {
-  color: var(--guide-ink) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-intro p, .course-picker-group > p),
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-intro p, .course-picker-group > p) {
-  color: var(--guide-muted) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-card,
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-card {
-  border-color: var(--guide-line) !important;
-  border-radius: 6px;
-  background: var(--guide-soft) !important;
-  color: var(--guide-muted) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-card.available,
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-card.available {
-  border-color: var(--guide-accent) !important;
-  background: var(--guide-accent-soft) !important;
-  color: var(--guide-accent) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-card :is(small, .course-picker-card-desc, em),
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-card :is(small, .course-picker-card-desc, em) {
-  color: var(--guide-muted) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-panel :is(.course-picker-close, .course-picker-intro > span),
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel :is(.course-picker-close, .course-picker-intro > span) {
-  border-color: var(--guide-line) !important;
-  background: var(--guide-soft) !important;
-  color: var(--guide-accent) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-panel .course-picker-card.available:hover,
-html[data-theme] body.model-experiment .course-picker-panel .course-picker-card.available:focus-visible,
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel .course-picker-card.available:hover,
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel .course-picker-card.available:focus-visible {
-  outline: 2px solid var(--guide-accent) !important;
-  outline-offset: 1px;
-  background: var(--guide-accent-soft) !important;
-}
-
-html[data-theme] body.model-experiment .course-picker-panel .course-picker-card.available.current,
-html[data-theme] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel .course-picker-card.available.current {
-  border-color: var(--guide-accent) !important;
-  background: var(--guide-accent-soft) !important;
-  box-shadow: inset 3px 0 var(--guide-accent);
-}
-
-html[data-theme="dark"] body.model-experiment .course-picker-panel,
-html[data-theme="dark"] body:is(.bpe-course, .transformer-course, .bert-course) .course-picker-panel {
-  box-shadow: 0 18px 45px rgb(0 0 0 / 35%);
-}
-
 /* Applied guide navigation should use the same link and segmented-control
    treatment as the other experiment guides. */
 html[data-theme] body.model-experiment.applied-page .model-topbar-actions > a {
@@ -1303,45 +1205,6 @@ html[data-theme="dark"] body:is(.workbench-page, .applied-page, .rnn-lab-page, .
   border-color: #81524d;
   background: #3a2528;
   color: #f0b8ae;
-}
-
-html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
-    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control {
-  border: 1px solid var(--guide-line, #dfe6f0);
-  border-radius: 6px;
-  background: var(--guide-soft, #f2f5fa);
-  color: var(--guide-muted, #61738c);
-}
-
-html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
-    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control a {
-  color: var(--guide-accent, #287e75);
-  text-decoration: none;
-}
-
-html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
-    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control button {
-  border: 1px solid var(--guide-line, #dfe6f0) !important;
-  border-radius: 5px !important;
-  background: var(--guide-surface, #fff) !important;
-  color: var(--guide-muted, #61738c) !important;
-}
-
-html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
-    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control small {
-  color: var(--guide-muted, #61738c);
-}
-
-html[data-theme] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
-    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control small.byok {
-  color: var(--guide-accent, #287e75);
-}
-
-html[data-theme="dark"] body:is(.model-experiment, .workbench-page, .rnn-lab-page, .ngram-guided-page,
-    .bpe-course, .recurrent-course, .w2v-course, .transformer-course, .bert-course) .session-control button {
-  border-color: var(--guide-line, #30415f) !important;
-  background: var(--guide-soft, #202d46) !important;
-  color: var(--guide-ink, #e7edf8) !important;
 }
 
 /* Normalize the deeper preparation, route, resource, and evidence cards. */

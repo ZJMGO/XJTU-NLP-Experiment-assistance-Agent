@@ -3,42 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>模型实验中心 · NLP WhyLab</title>
-  <link rel="stylesheet" href="/models.css?v=5">
-  <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <title>模型中心 · NLP WhyLab</title>
+  <link rel="stylesheet" href="/session.css?v=1">
+  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
   <link rel="stylesheet" href="/agent-settings.css?v=3">
-  <link rel="stylesheet" href="/review.css?v=1">
+  <link rel="stylesheet" href="/models.css?v=6">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=5"></script>
+  <script src="/model-registry.js?v=6"></script>
 </head>
-<body class="whylab-page models-page">
+<body class="whylab-page catalog-page models-page">
   <header class="models-topbar model-topbar">
     <a class="models-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="models-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ 模型实验中心</small></span></a>
     <nav class="models-nav model-topbar-actions" aria-label="中心导航"><a href="/experiments.html">课程实验</a><a href="/portfolio.html">实验档案</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
   </header>
-  <main class="models-main">
-    <section class="models-hero">
+  <main class="catalog-main">
+    <header class="catalog-heading">
       <div>
-        <div class="models-eyebrow">MODEL EXPERIMENT CENTER</div>
-        <h1>探索 NLP 模型与形式文法</h1>
-        <p>模型中心负责原理讲解、结构可视化和自由探索；课程步骤与账号进度请从课程实验进入，历史证据请查看实验档案。</p>
-        <a class="review-entry" href="/review.html">教材模型对照 <span aria-hidden="true">　→</span></a>
+        <h1>模型目录</h1>
+        <p>共 <strong id="models-count">—</strong> 个模型与方法，按学习主题编排。</p>
       </div>
-      <div class="models-hero-aside">
-        <img class="models-hero-art" src="/assets/nlp-model-map.webp" width="640" height="215" alt="">
-        <div class="models-stat"><strong id="models-count">—</strong><span>已开放模型页面</span></div>
-      </div>
-    </section>
-    <section id="models-grid" class="models-grid" aria-label="可运行模型"></section>
-    <div class="models-note">推荐从 N-gram、BPE 和词表示开始，再用 HMM 学习序列标注、用朴素贝叶斯学习分类。之后可比较 Encoder、BERT 与因果 Decoder，或沿 CFG 进入 PCFG 句法解析。</div>
-    <footer class="models-footer">NLP WhyLab / NLP 模型实验中心</footer>
+      <a class="catalog-link review-entry" href="/review.html">教材模型对照 <span aria-hidden="true">→</span></a>
+    </header>
+    <div class="catalog-layout">
+      <nav class="catalog-aside subject-nav" aria-label="按主题浏览">
+        <h2>按主题浏览</h2>
+        <ul id="model-subjects"></ul>
+      </nav>
+      <div id="models-grid" class="subject-list"></div>
+    </div>
+    <aside class="catalog-related">
+      <img src="/assets/course-experiment-flow.webp" width="640" height="197" alt="" loading="lazy">
+      <div><a class="catalog-link" href="/experiments.html">课程实验 <span aria-hidden="true">→</span></a><p>跟随指导运行模型，保存预测、对照结果和实验报告。</p></div>
+    </aside>
   </main>
   <script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=17"></script>
+  <script src="/model-navigation.js?v=18"></script>
   <script src="/agent-settings.js?v=5"></script>
-  <script src="/models.js?v=3"></script>
+  <script src="/models.js?v=4"></script>
 </body>
 </html>

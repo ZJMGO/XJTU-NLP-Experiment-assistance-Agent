@@ -48,7 +48,7 @@
         summary:`选中“我 → ${target[alignment[0]]}、吃 → ${target[alignment[1]]}”。在 9 种词对齐中，这组的后验概率是 ${rounded(joint / sentence)}。`,
         metrics:[['指定对齐的联合概率',rounded(joint)], ['句子翻译概率',rounded(sentence)], ['最优对齐',`(${best.join(', ')})`]],
         panels:[
-          {...matrix('词对得分', '每格是位置先验 q 乘以词翻译概率 t。选中两格相乘得到联合概率，每行求和后相乘得到句子概率。', source, columns, scores),
+          {...matrix('词对得分', '点选每个源词对应的一格可改变连线。格内得分为 q × t，两个选中得分的乘积是指定对齐的联合概率。', source, columns, scores),
             cellControls:[{key:'first',options:['0','1','2']},{key:'second',options:['0','1','2']}]},
           matrix('位置先验 q(i | j, l, m)', '每个源词在 NULL、I 和 eat 三个目标位置上的先验之和为 1。', source, columns, prior),
           matrix('词翻译概率 t(f | e)', '列对应给定的英语词。这里只列出两个汉语词，其余概率留给其他词。', source, columns, lexical),
@@ -144,7 +144,7 @@
         panels.push(matrix('更新后的转移概率', '按各前驱状态归一化相邻状态对的期望计数。', tags, ['出发状态', ...tags], fit.updatedTransition));
         panels.push(matrix('更新后的发射概率', '按状态汇总每个词的后验计数，再逐行归一化。', tags, ['状态', ...words], fit.updatedEmission));
         metrics[2] = ['一次 EM 后 P(观测)',rounded(fit.likelihood)];
-        panels.push({title:'更新后的初始概率', bars:tags.map((tag, i) => [tag,rounded(fit.initial[i])])});
+        panels.push({title:'更新后的初始概率', barMax:1, bars:tags.map((tag, i) => [tag,rounded(fit.initial[i])])});
       } else {
         const [title, note, rows] = views[values.view];
         panels.push({...matrix(title, note, pos, stateCols, rows),
@@ -212,8 +212,8 @@
         panels:[
           {...matrix('各字的边界概率', '本例用 B 表示一个词的起点，I 表示接在前字后面；首字固定为 B。各格汇总具有该标签的整句路径概率。', chars,
             ['字','B 词首','I 延续'], model.marginals),
-            path:{positions:chars, states:boundary, selected:best.path}},
-          {title:'全部八种切分', note:'每个横条对应一条完整标签路径。', bars:model.paths.map(p => [segments(p.path), rounded(p.probability)])},
+            path:{positions:chars, states:boundary, selected:best.path, starts:[0]}},
+          {title:'全部八种切分', note:'每个横条对应一条完整标签路径。', barMax:1, bars:model.paths.map(p => [segments(p.path), rounded(p.probability)])},
           {title:'字符局部分数', note:'教学特征给出各位置的两项线性打分。首字固定为 B，从第二个位置开始打分。', columns:['位置','B','I'],
             rows:chars.slice(1).map((word,t) => [word,...model.local[t+1]])},
           {title:'相邻标签转移分数', note:values.mode === 'independent' ? '独立分类忽略下表；切换至 MEMM 或 CRF 可观察这些转移。' : '行是前一标签，列是当前标签。正值提高对应路径的原始得分。',
@@ -265,7 +265,7 @@
         metrics:[['当前动作',actions[chosen]], ['该动作的期望回报',rounded(actionValues[chosen])], ['此情境实际回报',rounded(realized)]],
         panels:[
           {title:basis, note:observable ? '真实目的地完全可观测，其状态概率为 1。' : `识别结果为“${cities[heard]}”。按先验乘观测似然，再归一化。`,
-            bars:cities.map((city,i) => [city,rounded(belief[i])])},
+            barMax:1, bars:cities.map((city,i) => [city,rounded(belief[i])])},
           {title:'一次确认后可结束的动作价值', note:'出票正确 +10，错误 −8。询问会准确获得目的地，再出票，因此其回报为 10 减去确认成本。并列最大时优先直接出票。',
             columns:['动作','真实上海','真实上饶','期望回报'], rows:[
               [actions[0],10,-8,rounded(actionValues[0])], [actions[1],-8,10,rounded(actionValues[1])], [actions[2],10-cost,10-cost,rounded(actionValues[2])],

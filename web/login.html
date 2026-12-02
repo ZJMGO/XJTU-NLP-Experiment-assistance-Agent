@@ -4,21 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>登录 · NLP WhyLab</title>
-  <link rel="stylesheet" href="/auth.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
+  <link rel="stylesheet" href="/auth.css?v=2">
   <script src="/theme.js?v=1"></script>
 </head>
 <body class="whylab-page auth-page">
-  <button class="theme-toggle theme-toggle-floating" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button>
+  <header class="auth-masthead">
+    <div class="auth-brand"><span class="auth-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span>NLP WhyLab</div>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button>
+  </header>
   <main class="auth-layout">
-    <section class="auth-intro"><div class="auth-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></div><div class="eyebrow">NLP WhyLab · EVIDENCE-DRIVEN NLP LAB</div><h1>把实验做明白，<br><span>从一次预测开始。</span></h1><p>NLP WhyLab 把模型训练、实验记录和实验导师对话放在同一条证据链上。先写下自己的判断，再用真实运行结果验证。</p><div class="auth-steps"><span>01 · 预测</span><span>02 · 运行</span><span>03 · 查证</span><span>04 · 解释</span></div></section>
-    <section class="auth-card" aria-label="NLP WhyLab 账号登录与注册"><div class="card-head"><h2>进入 NLP WhyLab</h2><p>使用课程账号继续。</p></div><div class="auth-tabs"><button id="login-tab" class="active" type="button">登录</button><button id="register-tab" type="button">注册</button></div>
-      <form id="login-form"><label for="login-username">账号</label><input id="login-username" name="username" required autocomplete="username" placeholder="3–24 位字母、数字或下划线"><label for="login-password">密码</label><input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="输入密码"><button class="submit" type="submit">登录并开始实验 →</button></form>
-      <form id="register-form" hidden><label for="register-username">创建账号</label><input id="register-username" name="username" required pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" placeholder="3–24 位字母、数字或下划线"><label for="register-password">设置密码</label><input id="register-password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="至少 8 个字符"><label for="register-invite">课程邀请码</label><input id="register-invite" name="invite_code" type="password" required autocomplete="off" placeholder="向课程团队获取"><button class="submit" type="submit">创建账号 →</button><p id="registration-note" class="note">名额由课程团队管理。</p></form>
-      <p id="auth-status" class="status" role="status"></p><div class="card-foot">登录后可使用课程提供的 WhyLab 实验导师，也可在 AI 设置中使用个人 API 密钥。</div>
+    <div class="auth-intro">
+      <h1>自然语言处理<br>实验室</h1>
+      <p>从词频到注意力，逐步查看模型怎样处理一句话。用课程账号登录后，可以继续实验、回看预测与运行记录。</p>
+    </div>
+    <section class="auth-card" aria-labelledby="account-title">
+      <h2 id="account-title">课程账号</h2>
+      <div class="auth-tabs"><button id="login-tab" class="active" type="button" aria-controls="login-form" aria-pressed="true">登录</button><button id="register-tab" type="button" aria-controls="register-form" aria-pressed="false">注册</button></div>
+      <form id="login-form"><label for="login-username">账号</label><input id="login-username" name="username" required autocomplete="username" placeholder="3–24 位字母、数字或下划线"><label for="login-password">密码</label><input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="输入密码"><button class="submit" type="submit">登录</button></form>
+      <form id="register-form" hidden><label for="register-username">创建账号</label><input id="register-username" name="username" required pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" placeholder="3–24 位字母、数字或下划线"><label for="register-password">设置密码</label><input id="register-password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="至少 8 个字符"><label for="register-invite">课程邀请码</label><input id="register-invite" name="invite_code" type="password" required autocomplete="off" placeholder="向课程团队获取"><button class="submit" type="submit">创建账号</button><p id="registration-note" class="note">名额由课程团队管理。</p></form>
+      <p id="auth-status" class="status" role="status"></p><div class="card-foot">课程提供实验导师。使用个人 API 密钥时，可在登录后的「AI 设置」中配置。</div>
     </section>
+    <figure class="auth-example">
+      <figcaption><strong>二元语言模型</strong><span>小语料示例</span></figcaption>
+      <div class="auth-observations">
+        <div><h2>分词后的语料</h2><ol><li>我　喜欢　阅读</li><li>我　喜欢　写作</li><li>我　学习　写作</li></ol></div>
+        <div><h2>「我」的下一个词</h2>
+          <ul class="auth-frequencies">
+            <li><span>喜欢</span><meter min="0" max="3" value="2" aria-label="喜欢出现 2 次，共 3 次"></meter><b>2/3</b></li>
+            <li><span>学习</span><meter min="0" max="3" value="1" aria-label="学习出现 1 次，共 3 次"></meter><b>1/3</b></li>
+          </ul>
+        </div>
+      </div>
+    </figure>
   </main>
-  <script src="/auth.js?v=2"></script>
+  <script src="/auth.js?v=3"></script>
 </body>
 </html>

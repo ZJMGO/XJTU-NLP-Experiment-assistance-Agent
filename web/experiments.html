@@ -4,49 +4,161 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>课程实验 · NLP WhyLab</title>
-  <link rel="stylesheet" href="/experiments.css?v=7">
-  <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/session.css?v=1">
+  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
   <link rel="stylesheet" href="/agent-settings.css?v=3">
+  <link rel="stylesheet" href="/models.css?v=6">
+  <link rel="stylesheet" href="/experiments.css?v=8">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=5"></script>
+  <script src="/model-registry.js?v=6"></script>
 </head>
-<body class="whylab-page experiments-page">
+<body class="whylab-page catalog-page experiments-page">
   <header class="experiments-topbar topbar model-topbar"><a class="experiments-brand model-topbar-brand" href="/experiments.html"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ 课程实验</small></span></a><nav class="model-topbar-actions" aria-label="课程导航"><a href="/portfolio.html">实验档案</a><a href="/models.html">模型中心</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav></header>
-  <main class="experiments-main">
-    <div class="experiments-intro">
+  <main class="catalog-main">
+    <header class="catalog-heading">
       <div>
-        <span>COURSE EXPERIMENTS</span>
-        <h1>从问题出发，完成一次可核对的实验</h1>
-        <p>每节实验有自己的指导、准备、动手、验收和报告。第一次使用时，建议先阅读 <a class="intro-recommendation" href="/">Transformer 完整讲解</a>，再回到列表选择课程实验；实验进度留在这里。</p>
+        <h1>课程实验</h1>
+        <p>9 节正式实验，另附 BERT 预览。</p>
       </div>
-      <img class="experiments-intro-art" src="/assets/course-experiment-flow.webp" width="640" height="197" alt="">
+      <a class="catalog-link" href="/">Transformer 入门讲解 <span aria-hidden="true">→</span></a>
+    </header>
+    <div class="catalog-layout">
+      <aside class="catalog-aside course-sidebar">
+        <section class="course-progress" aria-labelledby="learning-route-title" aria-live="polite">
+          <h2 id="learning-route-title">我的进度</h2>
+          <p id="learning-route-summary">正在读取实验进度…</p>
+          <p id="learning-route-next"></p>
+          <a class="resume-link" id="learning-route-link" href="/experiment.html#/guide" hidden>继续实验 →</a>
+          <a class="catalog-link" href="/portfolio.html">查看实验档案 <span aria-hidden="true">→</span></a>
+        </section>
+        <details class="course-help">
+          <summary>实验记录怎么写？</summary>
+          <p>记下两次运行中同一位置的数值，说明改变了哪个条件、结果如何变化，再换一个例子检验你的解释。</p>
+        </details>
+      </aside>
+      <section class="course-index experiment-list" aria-label="实验题目">
+        <a class="experiment-entry" data-course="ngram" href="/experiment.html#/guide">
+          <span class="course-number" aria-label="第 1 节">01</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>N-gram · Add-One</span><span>20–25 分钟</span></div>
+            <h2>没出现过的词对，平滑后概率是多少？</h2>
+            <p>固定句子和 Bigram 计数，比较开启 Add-One 前后的条件概率。</p>
+            <p class="course-next" id="ngram-course-next"></p>
+          </div>
+          <span class="course-status" id="ngram-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-course="bpe" href="/bpe-experiment.html#/guide">
+          <span class="course-number" aria-label="第 2 节">02</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>BPE</span><span>20–25 分钟</span></div>
+            <h2>多学几条合并规则，输入一定更短吗？</h2>
+            <p>固定训练语料和输入，改变规则上限，逐条查看哪些合并实际命中。</p>
+            <p class="course-next" id="bpe-course-next"></p>
+          </div>
+          <span class="course-status" id="bpe-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-course="word2vec" href="/word2vec-experiment.html#/guide">
+          <span class="course-number" aria-label="第 3 节">03</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>Word2Vec</span><span>25–30 分钟</span></div>
+            <h2>窗口变大，训练样本怎样变化？</h2>
+            <p>选择同一个中心词，比较三档窗口下 CBOW 和 Skip-gram 各自产生的样本。</p>
+            <p class="course-next" id="word2vec-course-next"></p>
+          </div>
+          <span class="course-status" id="word2vec-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-course="recurrent" href="/recurrent-experiment.html#/guide">
+          <span class="course-number" aria-label="第 4 节">04</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>RNN · LSTM · GRU</span><span>25–35 分钟</span></div>
+            <h2>前文改一个字，影响会传多远？</h2>
+            <p>保持权重不变，逐个位置比较两句话的隐藏状态，再尝试改变其他位置。</p>
+            <p class="course-next" id="recurrent-course-next"></p>
+          </div>
+          <span class="course-status" id="recurrent-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-course="transformer" href="/transformer-experiment.html">
+          <span class="course-number" aria-label="第 5 节">05</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>Transformer Encoder</span><span>约 25 分钟</span></div>
+            <h2>Padding Mask 改变了哪一处计算？</h2>
+            <p>切换 PAD 键列的遮挡，核对注意力权重和分类输出。</p>
+            <p class="course-next" id="transformer-course-next"></p>
+          </div>
+          <span class="course-status" id="transformer-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-preview-course="bert" href="/bert-experiment.html">
+          <span class="course-number" aria-label="第 6 节">06</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>BERT MLM</span><span>预览</span></div>
+            <h2>右侧上下文如何影响遮盖词预测？</h2>
+            <p>固定左侧文本、遮盖位置和分词长度，比较同一候选词的概率。运行需要 BERT 依赖与权重。</p>
+            <p class="course-next" id="bert-preview-next">可先保存运行前预测。</p>
+          </div>
+          <span class="course-status" id="bert-preview-status">可预览</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-course="hmm" href="/applied-experiment.html?model=hmm#/guide">
+          <span class="course-number" aria-label="第 7 节">07</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>HMM · Viterbi</span><span>词性标注</span></div>
+            <h2>逐词选词性，会错过更好的全句路径吗？</h2>
+            <p>在同一张概率表上比较贪心和 Viterbi，顺着回溯指针查看两条路径。</p>
+            <p class="course-next" id="hmm-course-next"></p>
+          </div>
+          <span class="course-status" id="hmm-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-course="text-classifier" href="/applied-experiment.html?model=text-classifier#/guide">
+          <span class="course-number" aria-label="第 8 节">08</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>TF-IDF · 朴素贝叶斯</span><span>文本分类</span></div>
+            <h2>平滑强度怎样改变文本分类？</h2>
+            <p>保持数据划分和特征不变，查看平滑系数对留出集 Macro-F1 和新句分类的影响。</p>
+            <p class="course-next" id="text-classifier-course-next"></p>
+          </div>
+          <span class="course-status" id="text-classifier-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-course="decoder" href="/applied-experiment.html?model=decoder#/guide">
+          <span class="course-number" aria-label="第 9 节">09</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>Transformer Decoder</span><span>自回归生成</span></div>
+            <h2>Top-k 怎样限制下一字符的选择？</h2>
+            <p>检查因果掩码如何遮住后文，从相同的首步分数筛选不同数量的候选。</p>
+            <p class="course-next" id="decoder-course-next"></p>
+          </div>
+          <span class="course-status" id="decoder-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="experiment-entry" data-course="pcfg" href="/applied-experiment.html?model=pcfg#/guide">
+          <span class="course-number" aria-label="第 10 节">10</span>
+          <div class="course-copy">
+            <div class="course-meta"><span>PCFG · CKY</span><span>句法歧义</span></div>
+            <h2>同一句话，哪棵句法树得分更高？</h2>
+            <p>调整规则概率，对照 CKY 区间表和两棵候选树，判断介词短语属于哪个成分。</p>
+            <p class="course-next" id="pcfg-course-next"></p>
+          </div>
+          <span class="course-status" id="pcfg-course-status">可开始</span>
+          <span class="catalog-arrow" aria-hidden="true">→</span>
+        </a>
+      </section>
     </div>
-    <aside class="evidence-primer" aria-label="如何完成一次实验"><div><b>① 观察</b><span>写出本次运行的具体位置与数值。</span></div><div><b>② 解释</b><span>说明哪个条件改变了，以及数值为何可能变化。</span></div><div><b>③ 边界</b><span>指出这次对照还不能证明什么，再换例检验。</span></div></aside>
-    <section class="learning-route" aria-labelledby="learning-route-title" aria-live="polite"><div><span class="route-kicker">MY EXPERIMENT ROUTE</span><h2 id="learning-route-title">我的实验路线</h2><p id="learning-route-summary">正在读取本账号的实验进度…</p><p id="learning-route-next" class="route-next"></p></div><div class="route-actions"><a id="learning-route-link" href="/experiment.html#/guide" hidden>进入当前任务 →</a><a class="route-secondary" href="/portfolio.html">查看实验档案 →</a></div></section>
-    <section class="experiment-list" aria-label="课程实验列表">
-      <a class="experiment-entry available" data-course="ngram" href="/experiment.html#/guide"><span class="entry-index">01</span><div><div class="entry-heading"><h2>零频与平滑：一个未见组合会发生什么？</h2><span class="entry-status" id="ngram-course-status">可开始</span></div><p>固定句子和 Bigram，只改变 Add-One；先预测，再运行、取证、解释和换句复验。</p><div class="entry-tags"><span>N-gram · Add-One</span><span>20–25 分钟</span><span>有真实运行记录</span></div><p class="entry-next" id="ngram-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" data-course="bpe" href="/bpe-experiment.html#/guide"><span class="entry-index">02</span><div><div class="entry-heading"><h2>多学几条规则，输入一定更短吗？</h2><span class="entry-status" id="bpe-course-status">可开始</span></div><p>固定语料与文本，只改变 BPE 规则上限；追踪命中和跳过，再换句复验。</p><div class="entry-tags"><span>BPE</span><span>20–25 分钟</span><span>有真实规则轨迹</span></div><p class="entry-next" id="bpe-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" data-course="word2vec" href="/word2vec-experiment.html#/guide"><span class="entry-index">03</span><div><div class="entry-heading"><h2>窗口变大，训练样本怎样变化？</h2><span class="entry-status" id="word2vec-course-status">可开始</span></div><p>固定中文语料与训练设置，沿同一中心词比较 CBOW、Skip-gram 在三档窗口下的样本。</p><div class="entry-tags"><span>Embedding · Word2Vec</span><span>25–30 分钟</span><span>有真实训练轨迹</span></div><p class="entry-next" id="word2vec-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" data-course="recurrent" href="/recurrent-experiment.html#/guide"><span class="entry-index">04</span><div><div class="entry-heading"><h2>前文变化会传到多远？</h2><span class="entry-status" id="recurrent-course-status">可开始</span></div><p>固定各模型权重，用等长句子只改一字，追踪 RNN、LSTM、GRU 的逐位置状态并换位置复验。</p><div class="entry-tags"><span>RNN · LSTM · GRU</span><span>25–35 分钟</span><span>有固定权重的真实前向轨迹</span></div><p class="entry-next" id="recurrent-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" data-course="transformer" href="/transformer-experiment.html"><span class="entry-index">05</span><div><div class="entry-heading"><h2>Padding Mask 改变了哪一处计算？</h2><span class="entry-status" id="transformer-course-status">可开始</span></div><p>固定模型权重与文本，只切换 PAD 键列遮挡；核对真实注意力和分类输出，再换句复验。</p><div class="entry-tags"><span>Transformer Encoder</span><span>约 25 分钟</span><span>真实模型前向对照</span></div><p class="entry-next" id="transformer-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry preview" data-preview-course="bert" href="/bert-experiment.html"><span class="entry-index">06</span><div><div class="entry-heading"><h2>右侧上下文如何影响遮盖词预测？</h2><span class="entry-status" id="bert-preview-status">指导流程预览 · 需 BERT 环境</span></div><p>固定左侧、掩码位置与 WordPiece 总长度；精确比较同一候选的概率，换句复验。运行需要管理员准备可选依赖与模型权重。</p><div class="entry-tags"><span>BERT MLM</span><span>可先写预测</span><span>需预训练模型</span></div><p class="entry-next" id="bert-preview-next">可以先查看指导并保存运行前预测。</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" data-course="hmm" href="/applied-experiment.html?model=hmm#/guide"><span class="entry-index">07</span><div><div class="entry-heading"><h2>逐词选词性，会错过更好的全句路径吗？</h2><span class="entry-status" id="hmm-course-status">可开始</span></div><p>固定中文分词和 HMM 概率表，对照逐步贪心与 Viterbi。沿回溯指针核对两种标签结果。</p><div class="entry-tags"><span>HMM · Viterbi</span><span>词性标注</span></div><p class="entry-next" id="hmm-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" data-course="text-classifier" href="/applied-experiment.html?model=text-classifier#/guide"><span class="entry-index">08</span><div><div class="entry-heading"><h2>平滑强度怎样改变文本分类？</h2><span class="entry-status" id="text-classifier-course-status">可开始</span></div><p>固定中文数据划分与 TF-IDF 特征，只改变朴素贝叶斯的平滑系数，比较留出集 Macro-F1 和新句的分类证据。</p><div class="entry-tags"><span>TF-IDF · 朴素贝叶斯</span><span>文本分类</span></div><p class="entry-next" id="text-classifier-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" data-course="decoder" href="/applied-experiment.html?model=decoder#/guide"><span class="entry-index">09</span><div><div class="entry-heading"><h2>Top-k 怎样限制下一字符的选择？</h2><span class="entry-status" id="decoder-course-status">可开始</span></div><p>用固定参数的微型因果 Decoder 核对哪里遮挡了未来位置，再比较从同一首步分数筛出的候选。</p><div class="entry-tags"><span>Transformer Decoder</span><span>因果注意力 · 自回归</span></div><p class="entry-next" id="decoder-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-      <a class="experiment-entry available" data-course="pcfg" href="/applied-experiment.html?model=pcfg#/guide"><span class="entry-index">10</span><div><div class="entry-heading"><h2>同一句话，哪棵句法树得分更高？</h2><span class="entry-status" id="pcfg-course-status">可开始</span></div><p>调整名词短语附着规则的概率，检查 CKY 区间图与两棵候选树，判断介词短语归属是否变化。</p><div class="entry-tags"><span>PCFG · CKY</span><span>句法歧义</span></div><p class="entry-next" id="pcfg-course-next">正在读取下一步…</p></div><strong aria-hidden="true">→</strong></a>
-    </section>
-    <section class="exploration-bridge" aria-labelledby="exploration-title">
-      <div><span>MODEL KNOWLEDGE &amp; FREE EXPLORATION</span><h2 id="exploration-title">想自由观察模型结构？</h2><p>课程实验负责一步步完成任务；模型中心集中放置原理讲解、可视化页面和自由工作台。这样同一个模型只需要从一个地方进入。</p></div>
-      <div class="exploration-actions"><a href="/models.html">打开模型中心 →</a></div>
-    </section>
-    <p class="experiments-footnote">第 06 节可预览指导流程，真实运行需要管理员准备 BERT 可选依赖与模型权重。课程进度只统计正式指导流程；模型中心中的自由探索不会混入课程完成数。</p>
+    <aside class="catalog-related">
+      <img src="/assets/nlp-model-map.webp" width="640" height="215" alt="" loading="lazy">
+      <div><a class="catalog-link" href="/models.html">模型中心 <span aria-hidden="true">→</span></a><p>按主题查看模型讲解、计算图和自由工作台。</p></div>
+    </aside>
   </main>
-  <script src="/experiments.js?v=9"></script>
+  <script src="/experiments.js?v=10"></script>
   <script src="/session.js?v=6"></script>
   <script src="/agent-settings.js?v=5"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=17"></script>
+  <script src="/model-navigation.js?v=18"></script>
 </body>
 </html>

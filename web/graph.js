@@ -178,12 +178,26 @@
     $('inspector').innerHTML=main+(learned?`<div class="learned-weights"><h4>训练后固定的层权重</h4>${learned}<p>这些权重属于当前训练检查点。上方 Q/K/V、注意力与输出向量是这句话运行时计算出的值。</p></div>`:'');
   }
 
+  function weightButton(i, j, value, compact) {
+    const selected = app.mode === 'focus' && i === app.query && j === app.tag;
+    const label = `查询 ${i}「${esc(app.trace.tokens[i])}」读取 ${j}「${esc(app.trace.tokens[j])}」，权重 ${fmt(value)}`;
+    const attr = compact ? 'data-mini' : 'data-cell';
+    const start = app.mode === 'focus' && app.tag < count() ? selected : i === 0 && j === 0;
+    const tab = compact || start ? 0 : -1;
+    return `<button type="button" class="weight-cell ${compact ? 'mini-cell' : 'matrix-cell'} ${selected ? 'selected' : ''}" ${attr}="${i},${j}" tabindex="${tab}" aria-pressed="${selected}" aria-label="${label}" title="${label}" style="--weight:${Math.max(0, Math.min(1, value)) * 100}%">${value.toFixed(2)}</button>`;
+  }
+
   function matrix(){
     const t=app.trace,n=count(),weights=branch().attention.weights[app.head],indices=Array.from({length:n},(_,i)=>i);
-    let html=`<p>行是查询位置，列是被读取的位置。点击格子可同时更换查询字与标记字。</p><div class="matrix-wrap"><table class="matrix"><tr><th>↓ / →</th>${indices.map(i=>`<th>${esc(t.tokens[i])}</th>`).join('')}</tr>`;
-    for(let i=0;i<n;i++){html+=`<tr><th>${esc(t.tokens[i])}</th>`;for(let j=0;j<n;j++){const value=weights[i][j];html+=`<td data-cell="${i},${j}" class="${app.mode==='focus'&&i===app.query&&j===app.tag?'sel':''}" title="查询 ${i} → 读取 ${j}：${fmt(value)}" style="background:rgba(139,108,218,${Math.max(.08,Math.min(.82,value*3.7)).toFixed(2)})">${value.toFixed(2)}</td>`}html+='</tr>'}
-    html+=`</table></div><p class="matrix-note">仅显示 ${n} 个有效字；${app.masked?'补齐列已遮挡，权重约为 0。':'无 mask 时，未画出的补齐位仍参与 softmax，因此可见列权重不一定加和为 1。'}</p>`;
-    $('matrix').innerHTML=html;
+    const previous = $('matrix').querySelector('.matrix-wrap');
+    const scroll = [previous?.scrollLeft || 0, previous?.scrollTop || 0];
+    const headings = indices.map(i => `<th scope="col">${esc(t.tokens[i])}</th>`).join('');
+    const rows = indices.map(i => {
+      const cells = indices.map(j => `<td>${weightButton(i, j, weights[i][j], false)}</td>`).join('');
+      return `<tr><th scope="row">${esc(t.tokens[i])}</th>${cells}</tr>`;
+    }).join('');
+    $('matrix').innerHTML = `<p>行是查询位置，列是被读取的位置。色阶固定为 0 到 1。方向键移动，回车选中。</p><div class="matrix-wrap"><table class="matrix"><thead><tr><th>Q ↓ / K →</th>${headings}</tr></thead><tbody>${rows}</tbody></table></div><p class="matrix-note">共 ${n} 个有效字。${app.masked?'补齐列已遮挡，权重约为 0。':'无 mask 时，未画出的补齐位仍参与 softmax，因此可见列权重不一定加和为 1。'}</p>`;
+    $('matrix').querySelector('.matrix-wrap').scrollTo(...scroll);
   }
 
   function miniMatrix(){
@@ -194,7 +208,10 @@
     const rows=Array.from({length:size},(_,i)=>rowStart+i),cols=Array.from({length:size},(_,i)=>colStart+i),weights=branch().attention.weights[app.head];
     $('floating-head').textContent=`头 ${app.head+1}`;
     let html=`<div class="mini-grid" style="grid-template-columns:repeat(${size+1},1fr)"><span></span>${cols.map(i=>`<span class="mini-label" title="被读取位置 ${i}">${esc(app.trace.tokens[i])}</span>`).join('')}`;
-    for(const i of rows){html+=`<span class="mini-label" title="查询位置 ${i}">${esc(app.trace.tokens[i])}</span>`;for(const j of cols){const value=weights[i][j];html+=`<button class="mini-cell ${app.mode==='focus'&&i===app.query&&j===app.tag?'selected':''}" data-mini="${i},${j}" style="--cell-opacity:${Math.max(.12,Math.min(.95,value*4)).toFixed(2)}" title="查询 ${i} 读取 ${j}：${fmt(value)}" aria-label="查询位置 ${i} 读取位置 ${j}，权重 ${fmt(value)}"></button>`}}
+    for (const i of rows) {
+      html += `<span class="mini-label" title="查询位置 ${i}">${esc(app.trace.tokens[i])}</span>`;
+      html += cols.map(j => weightButton(i, j, weights[i][j], true)).join('');
+    }
     $('attention-mini').innerHTML=html+'</div>';
     $('attention-mini-caption').textContent=app.mode==='focus'?`青色查询「${app.trace.tokens[app.query]}」(${app.query}) 读取金色「${app.trace.tokens[app.tag]}」(${app.tag})，权重 ${fmt(weights[app.query][app.tag])}。行是查询，列是被读取。`:'行是查询，列是被读取。点击格子查看计算。';
   }
@@ -254,8 +271,34 @@
   $('head').onchange=event=>{app.head=+event.target.value;render()};$('mask').onchange=event=>{app.masked=event.target.value==='masked';render()};
   $('network').onclick=event=>{const tag=event.target.closest('[data-tag]'),query=event.target.closest('[data-query]');if(tag){app.mode='focus';app.tag=+tag.dataset.tag;app.query=app.tag;render();revealEvidence()}else if(query){app.mode='focus';app.query=+query.dataset.query;render();revealEvidence()}};
   $('network').onkeydown=event=>{if(event.key!=='Enter'&&event.key!==' ')return;const target=event.target.closest('[data-tag],[data-query]');if(target){event.preventDefault();target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
-  $('matrix').onclick=event=>{const cell=event.target.closest('[data-cell]');if(cell){const [i,j]=cell.dataset.cell.split(',').map(Number);app.mode='focus';app.query=i;app.tag=j;app.step=4;stop();render();revealEvidence()}};
-  $('attention-mini').onclick=event=>{const cell=event.target.closest('[data-mini]');if(cell){const [i,j]=cell.dataset.mini.split(',').map(Number);app.mode='focus';app.query=i;app.tag=j;app.step=4;stop();render();revealEvidence()}};
+  function selectWeight(event) {
+    const cell = event.target.closest('[data-cell], [data-mini]');
+    if (!cell) return;
+    const attr = cell.hasAttribute('data-mini') ? 'data-mini' : 'data-cell';
+    const coord = cell.getAttribute(attr);
+    [app.query, app.tag] = coord.split(',').map(Number);
+    app.mode = 'focus';
+    app.step = 4;
+    stop();
+    render();
+    revealEvidence();
+    event.currentTarget.querySelector(`[${attr}="${coord}"]`)?.focus({preventScroll:true});
+  }
+  $('matrix').onclick = selectWeight;
+  $('attention-mini').onclick = selectWeight;
+  $('matrix').onkeydown = event => {
+    const delta = {ArrowLeft:[0,-1], ArrowRight:[0,1], ArrowUp:[-1,0], ArrowDown:[1,0]}[event.key];
+    const cell = event.target.closest('[data-cell]');
+    if (!delta || !cell) return;
+    event.preventDefault();
+    const [i,j] = cell.dataset.cell.split(',').map(Number);
+    const next = $('matrix').querySelector(`[data-cell="${i+delta[0]},${j+delta[1]}"]`);
+    if (next) {
+      cell.tabIndex = -1;
+      next.tabIndex = 0;
+      next.focus();
+    }
+  };
   window.showGraphEvidence=(ref,text)=>{
     if(!app.trace||app.trace.text!==text||!ref||!Number.isInteger(ref.step)||ref.step<0||ref.step>=steps.length)return false;
     stop();app.step=ref.step;

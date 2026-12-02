@@ -6,14 +6,14 @@
   <title>GRU 门控状态 · NLP WhyLab</title>
   <link rel="stylesheet" href="/rnn.css?v=4">
   <link rel="stylesheet" href="/gru.css">
-  <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
+  <link rel="stylesheet" href="/session.css?v=1">
+  <link rel="stylesheet" href="/theme.css?v=4">
   <link rel="stylesheet" href="/sequence-upgrade.css?v=4">
   <link rel="stylesheet" href="/sequence-lesson.css?v=4">
   <link rel="stylesheet" href="/rnn-workbench.css?v=4">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=5"></script>
+  <script src="/model-registry.js?v=6"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
 </head>
 <body class="rnn-page gru-page model-experiment whylab-page" data-sequence-model="gru">
@@ -22,7 +22,7 @@
     <div class="rnn-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
   <main class="rnn-main">
-    <section class="rnn-hero"><div><div class="rnn-eyebrow">GATED RECURRENT UNIT · REAL MODEL TRACE</div><h1>用两扇门更新隐藏状态</h1><p>逐词元观察重置门如何生成候选状态，更新门如何平衡旧信息与新信息。</p></div><div class="rnn-result"><small>本次判断</small><strong id="gru-result">模型运行中…</strong><div id="gru-source"></div></div></section>
+    <section class="rnn-hero"><div><h1>GRU 的重置门与更新门</h1><p>逐词元观察重置门如何生成候选状态，更新门如何平衡旧信息与新信息。</p></div><div class="rnn-result"><small>本次判断</small><strong id="gru-result">模型运行中…</strong><div id="gru-source"></div></div></section>
     <section class="rnn-input"><label for="gru-text">输入文本</label><textarea id="gru-text" maxlength="240" rows="2" placeholder="输入一段包含汉字的评论">虽然外观很好看，但是电池不耐用。</textarea><button id="gru-run" type="button">运行 GRU</button><button id="gru-example" type="button" class="rnn-secondary">加载门控示例</button></section>
     <details class="rnn-more rnn-summary-more"><summary><span>本次运行摘要</span><small>词元、维度与状态范数</small></summary><section class="rnn-signal-strip" aria-label="本次运行摘要"><article><small>有效词元</small><strong id="gru-valid-tokens">—</strong><span id="gru-token-note">等待输入</span></article><article><small>隐藏维度</small><strong id="gru-hidden-dim">—</strong><span>每个位置的状态长度</span></article><article><small>当前状态范数</small><strong id="gru-state-norm">—</strong><span id="gru-state-note">选择一个位置查看</span></article><article><small>词表外词元</small><strong id="gru-unknown-tokens">—</strong><span>映射到 &lt;UNK&gt;</span></article></section></details>
     <div id="gru-error" class="rnn-error" role="alert" hidden></div>
@@ -52,6 +52,6 @@
   <script src="/sequence-workbench.js?v=1"></script>
   <script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=17"></script>
+  <script src="/model-navigation.js?v=18"></script>
 </body>
 </html>

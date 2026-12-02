@@ -58,6 +58,8 @@ for (const mode of ['independent','memm','crf']) {
   const result = run('crf', {mode});
   const bars = result.panels[1].bars;
   assert.equal(bars.length, 8);
+  assert.deepEqual(result.panels[0].path.starts, [0]);
+  assert.equal(result.panels[1].barMax, 1);
   close(bars.reduce((s, [,p]) => s+p, 0), 1, 0.000005);
   assert.equal(bars[0][0], result.metrics[0][1]);
   result.panels[0].rows.forEach(([,b,i]) => close(b+i,1));

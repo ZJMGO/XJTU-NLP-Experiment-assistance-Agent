@@ -7,6 +7,8 @@
     $('register-form').hidden = !register;
     $('login-tab').classList.toggle('active', !register);
     $('register-tab').classList.toggle('active', register);
+    $('login-tab').setAttribute('aria-pressed', String(!register));
+    $('register-tab').setAttribute('aria-pressed', String(register));
     $('auth-status').textContent = '';
   }
   $('login-tab').addEventListener('click', () => switchTab('login'));

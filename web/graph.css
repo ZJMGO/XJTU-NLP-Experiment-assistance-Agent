@@ -65,3 +65,52 @@ body:not(.home-page) .workspace>.control-drawer{order:2;margin:0}
 .graph-input-drawer .input-bar{margin:0;border:0;border-radius:0;box-shadow:none}
 .evidence-drawer .details{margin:0;padding:16px;background:transparent}
 @media(max-width:720px){.graph-drawer>summary{padding:11px 13px}.graph-drawer>summary small{overflow:hidden;text-overflow:ellipsis}.evidence-drawer .details{padding:10px}.graph-input-drawer .input-bar{padding:13px}}
+
+/* Both views use the same weight scale. Selection leaves the measured fill intact. */
+#matrix, #attention-floating {
+  --weight-low: #f4f7fa;
+  --weight-high: #78a6c9;
+  --weight-ink: #0b253b;
+  --weight-axis: #eff3f6;
+  --weight-side: #445966;
+}
+html[data-theme="dark"] :is(#matrix, #attention-floating) {
+  --weight-low: #202c38;
+  --weight-high: #476f92;
+  --weight-ink: #f5f9ff;
+  --weight-axis: #253445;
+  --weight-side: #cbd8e2;
+}
+#attention-floating { box-shadow: none; border-radius: 6px; }
+.matrix-wrap { isolation: isolate; }
+.matrix th { background: var(--weight-axis); color: var(--weight-side); padding: 2px 5px; }
+.matrix thead th { position: sticky; top: 0; z-index: 2; }
+.matrix tr > th:first-child { position: sticky; left: 0; z-index: 1; }
+.matrix thead th:first-child { z-index: 3; }
+.matrix td { padding: 0; }
+.matrix td:hover { outline: 0; }
+#matrix .weight-cell, #attention-floating .weight-cell {
+  display: block;
+  width: 100%;
+  min-width: 32px;
+  height: 26px;
+  border: 0;
+  border-radius: 1px;
+  padding: 0 3px;
+  color: var(--weight-ink);
+  background: color-mix(in srgb, var(--weight-high) var(--weight), var(--weight-low));
+  font: 10px/1 ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+#matrix .weight-cell.selected, #attention-floating .weight-cell.selected {
+  outline: 2px solid var(--weight-side);
+  outline-offset: -2px;
+}
+#matrix .weight-cell:focus-visible, #attention-floating .weight-cell:focus-visible {
+  outline: 2px dashed var(--weight-ink);
+  outline-offset: -2px;
+}
+#attention-floating .weight-cell { min-width: 0; }
+@media (max-width: 600px) {
+  #attention-floating .mini-grid { gap: 2px; }
+}

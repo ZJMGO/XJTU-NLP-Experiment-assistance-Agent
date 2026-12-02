@@ -8,11 +8,10 @@
   const list = value => Array.isArray(value) ? value : [];
   const fmt = value => Number.isFinite(Number(value)) ? Number(value).toFixed(3) : '—';
   const pct = value => `${(Number(value) * 100).toFixed(2)}%`;
-  const color = value => {
-    const v = Math.max(-1, Math.min(1, Number(value) || 0));
-    const amount = Math.round(45 + Math.abs(v) * 165);
-    return v >= 0 ? `rgb(22, ${amount}, 112)` : `rgb(${amount}, 112, 73)`;
-  };
+  function signedBar(number, maxAbs) {
+    const percent = Math.abs(number) / maxAbs * 50;
+    return `<span aria-hidden="true" class="bert-signed-plot"><i class="${number < 0 ? 'negative' : 'positive'}" style="height:${percent}%"></i></span>`;
+  }
 
   function initSelectors() {
     $('bert-layer').innerHTML = Array.from({length:12}, (_,index) => `<option value="${index + 1}"${index === 11 ? ' selected' : ''}>第 ${index + 1} 层</option>`).join('');
@@ -248,11 +247,10 @@
     $('bert-embedding-components').innerHTML = rows.map(([label,values]) => {
       const dims = list(values).slice(0,16);
       if (!dims.length) return `<tr><th>${label}</th><td><span class="bert-vector-empty">服务未返回该向量</span></td></tr>`;
-      const maxAbs = Math.max(...dims.map(value => Math.abs(Number(value) || 0)), 0.0001);
+      const maxAbs = Math.max(0, ...dims.map(value => Math.abs(Number(value) || 0))) || 1;
       return `<tr><th scope="row">${label}</th><td><div class="bert-dim-strip">${dims.map((value,index) => {
         const number = Number(value) || 0;
-        const height = Math.max(8, Math.abs(number) / maxAbs * 32);
-        return `<span class="bert-dim ${number < 0 ? 'negative' : 'positive'}" title="维度 ${index}: ${fmt(number)}" style="--bar-height:${height}px;--bar-color:${color(number / maxAbs)}"><i></i><small>${fmt(number)}</small></span>`;
+        return `<span class="bert-dim" title="维度 ${index}: ${fmt(number)}">${signedBar(number, maxAbs)}<small>${fmt(number)}</small></span>`;
       }).join('')}</div></td></tr>`;
     }).join('');
     $('bert-lesson-embedding').textContent = `遮盖位置 ${trace.mask_index}：三类向量逐维相加后经 LayerNorm，形成“Encoder 输入”（hidden_states[0]）。推理模式下 Dropout 关闭。`;
@@ -267,12 +265,12 @@
       $('bert-result-note').textContent = '缺少遮盖预测结果';
       return;
     }
-    const max = Math.max(...predictions.map(item => Number(item.probability) || 0), 0.0001);
     $('bert-predictions').innerHTML = predictions.map((item,index) => {
       const probability = Number(item.probability) || 0;
-      return `<div class="bert-prediction-row ${index === 0 ? 'top' : ''}"><b class="bert-rank">${String(index+1).padStart(2,'0')}</b><strong>${esc(item.token ?? '—')}</strong><span class="bert-prediction-track"><i style="width:${Math.max(1, probability/max*100).toFixed(2)}%"></i></span><b class="bert-prediction-score">${pct(probability)}</b><small>ID ${esc(item.id ?? '—')}</small></div>`;
+      return `<div class="bert-prediction-row ${index === 0 ? 'top' : ''}"><b class="bert-rank">${String(index+1).padStart(2,'0')}</b><strong>${esc(item.token ?? '—')}</strong><span class="bert-prediction-track"><i style="width:${Math.max(0, Math.min(1, probability)) * 100}%"></i></span><b class="bert-prediction-score">${pct(probability)}</b><small>ID ${esc(item.id ?? '—')}</small></div>`;
     }).join('');
     const first = predictions[0];
+    $('bert-prediction-note').textContent = '条形满宽对应 100% 的预测概率。';
     $('bert-top-token').textContent = String(first.token ?? '—');
     $('bert-top-probability').textContent = pct(first.probability);
     $('bert-result-token').textContent = String(first.token ?? '[MASK]');
@@ -291,22 +289,21 @@
     const layerRows = [...values].sort((a,b) => Number(a.layer) - Number(b.layer));
     const selected = layerRows.some(row => Number(row.layer) === state.hiddenLayer) ? state.hiddenLayer : Number(layerRows[layerRows.length - 1].layer);
     state.hiddenLayer = selected;
-    const maxNorm = Math.max(...layerRows.map(row => Number(row.norm) || 0), 0.0001);
+    const maxNorm = Math.max(0, ...layerRows.map(row => Number(row.norm) || 0)) || 1;
     $('bert-hidden-layers').innerHTML = layerRows.map(row => {
       const layer = Number(row.layer);
       const norm = Number(row.norm) || 0;
       const input = layer === 0;
       const active = layer === selected;
-      return `<button type="button" class="bert-hidden-row ${active ? 'active' : ''} ${input ? 'input' : ''}" data-hidden-layer="${layer}" aria-pressed="${active}" aria-label="${input ? '输入嵌入' : `第 ${layer} 层`}，向量范数 ${fmt(norm)}"><span>${input ? '输入' : `L${layer}`}</span><i><b style="width:${Math.max(2,norm/maxNorm*100).toFixed(2)}%"></b></i><strong>${fmt(norm)}</strong></button>`;
+      return `<button type="button" class="bert-hidden-row ${active ? 'active' : ''} ${input ? 'input' : ''}" data-hidden-layer="${layer}" aria-pressed="${active}" aria-label="${input ? '输入嵌入' : `第 ${layer} 层`}，向量范数 ${fmt(norm)}"><span>${input ? '输入' : `L${layer}`}</span><i><b style="width:${Math.max(0, norm) / maxNorm * 100}%"></b></i><strong>${fmt(norm)}</strong></button>`;
     }).join('');
     const row = layerRows.find(item => Number(item.layer) === selected) || layerRows[layerRows.length - 1];
     const vector = list(row.vector).slice(0,16);
-    const maxAbs = Math.max(...vector.map(value => Math.abs(Number(value) || 0)), 0.0001);
+    const maxAbs = Math.max(0, ...vector.map(value => Math.abs(Number(value) || 0))) || 1;
     $('bert-hidden-label').textContent = Number(row.layer) === 0 ? '输入嵌入表示' : `第 ${row.layer} 层表示`;
     $('bert-hidden-dimensions').innerHTML = vector.length ? vector.map((value,index) => {
       const number = Number(value) || 0;
-      const height = Math.max(8, Math.abs(number)/maxAbs*54);
-      return `<div class="bert-hidden-dim" title="维度 ${index}: ${fmt(number)}"><i style="height:${height}px;background:${color(number/maxAbs)}"></i><small>${index}</small><b>${fmt(number)}</b></div>`;
+      return `<div class="bert-hidden-dim" title="维度 ${index}: ${fmt(number)}">${signedBar(number, maxAbs)}<small>${index}</small><b>${fmt(number)}</b></div>`;
     }).join('') : '<div class="bert-empty">该层没有返回可显示的向量。</div>';
   }
 
@@ -338,7 +335,7 @@
     grid.append(corner);
     tokens.forEach((token,index) => {
       const head = document.createElement('span');
-      head.className = `bert-attention-axis ${index === query ? 'active' : ''}`;
+      head.className = 'bert-attention-axis bert-column-label';
       head.textContent = token;
       head.title = `Key ${index} · ${token}`;
       grid.append(head);
@@ -356,12 +353,13 @@
         const value = Number(row[columnIndex]) || 0;
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = `bert-attention-cell ${rowIndex === query ? 'query-row' : ''} ${columnIndex === query ? 'query-col' : ''}`;
-        cell.style.setProperty('--heat', String(Math.max(0,Math.min(1,value/max))));
-        cell.style.backgroundColor = `rgba(34, 133, 114, ${0.08 + Math.min(1,value/max)*0.78})`;
+        const heat = Math.max(0, Math.min(1, value / max));
+        cell.className = `bert-attention-cell ${rowIndex === query ? 'query-row' : ''}`;
+        cell.style.setProperty('--heat', `${heat * 100}%`);
         cell.title = `Query ${rowIndex} ${tokens[rowIndex]} → Key ${columnIndex} ${token}: ${fmt(value)}`;
         cell.setAttribute('aria-label', `${tokens[rowIndex]} 对 ${token} 的注意力 ${fmt(value)}`);
         cell.dataset.bertQuery = String(rowIndex);
+        cell.dataset.bertKey = String(columnIndex);
         cell.textContent = value.toFixed(2);
         grid.append(cell);
       });
@@ -662,12 +660,17 @@
     state.query = Number(cell.dataset.bertQuery);
     renderTokens(state.trace);
     renderAttention(state.trace);
+    const selected = cell.hasAttribute('data-bert-key')
+      ? `[data-bert-query="${state.query}"][data-bert-key="${cell.dataset.bertKey}"]`
+      : `.bert-row-label[data-bert-query="${state.query}"]`;
+    $('bert-attention').querySelector(selected)?.focus({preventScroll:true});
   });
   $('bert-hidden-layers').addEventListener('click',event => {
     const row = event.target.closest('[data-hidden-layer]');
     if (!row || !state.trace || state.busy) return;
     state.hiddenLayer = Number(row.dataset.hiddenLayer);
     renderLayers(state.trace);
+    $('bert-hidden-layers').querySelector(`[data-hidden-layer="${state.hiddenLayer}"]`)?.focus({preventScroll:true});
   });
   function jumpTo(id, block = 'center') {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

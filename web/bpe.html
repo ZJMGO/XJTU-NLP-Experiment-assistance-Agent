@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BPE 子词合并 · NLP WhyLab</title>
   <link rel="stylesheet" href="/bpe.css?v=4">
-  <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/session.css?v=1">
+  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
   <link rel="stylesheet" href="/agent.css?v=3">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=5"></script>
+  <script src="/model-registry.js?v=6"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
 </head>
 <body class="bpe-page model-experiment whylab-page">
@@ -19,7 +19,7 @@
     <div class="bpe-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
   <main class="bpe-main">
-    <section class="bpe-hero"><div><div class="bpe-eyebrow">TOKENIZE · MERGE · COMPARE</div><h1>看见高频符号怎样合并成子词</h1><p>先在固定 CCSD 语料上学习有序合并规则，再回放到输入文本。观察哪些规则命中输入、哪些被跳过，以及每次合并的准确位置。</p></div><div class="bpe-result"><small>最终词元数</small><strong id="bpe-final-count">运行中…</strong><div id="bpe-result-note"></div></div></section>
+    <section class="bpe-hero"><div><h1>BPE 子词合并</h1><p>先在固定 CCSD 语料上学习有序合并规则，再回放到输入文本。观察哪些规则命中输入、哪些被跳过，以及每次合并的准确位置。</p></div><div class="bpe-result"><small>最终词元数</small><strong id="bpe-final-count">运行中…</strong><div id="bpe-result-note"></div></div></section>
     <div class="bpe-scope-note"><b>本实验的边界</b><span>这里从字符和标点开始学习，是用于看清规则的简化 BPE。高频规则可能合并标点；词元变短只说明切分改变，不能证明语义表示更好。</span></div>
     <section class="bpe-input"><label for="bpe-text">输入一段文本</label><textarea id="bpe-text" maxlength="240" rows="2" placeholder="输入中文或英文片段">我买的，但是很好。</textarea><div class="bpe-input-actions"><label>训练规则上限<select id="bpe-merges"><option value="4">4 条</option><option value="6" selected>6 条</option><option value="8">8 条</option><option value="10">10 条</option></select></label><button id="bpe-run" type="button">运行 BPE</button><button id="bpe-example" type="button" class="bpe-secondary">载入命中示例</button></div></section>
     <div id="bpe-error" class="bpe-error" role="alert" hidden></div>
@@ -42,6 +42,6 @@
   <script src="/bpe.js?v=4"></script>
   <script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=17"></script>
+  <script src="/model-navigation.js?v=18"></script>
 </body>
 </html>

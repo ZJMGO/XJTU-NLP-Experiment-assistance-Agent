@@ -33,7 +33,8 @@
     title:name, columns:['表示', '科技维', '饮食维'],
     rows:vectors.map(([label,values]) => [label,...values.map(r)]), heat:true,
   });
-  const distPanel = (title, labels, probs) => ({title, bars:labels.map((label,i) => [label,r(probs[i])])});
+  const barPanel = (title, labels, values, barMax) => ({title, barMax, bars:labels.map((label,i) => [label,r(values[i])])});
+  const distPanel = (title, labels, probs) => barPanel(title, labels, probs, 1);
   function knowledgeExample(values) {
     const example = sentences[values.context];
     const k = Number(values.fact), other = 1-k;
@@ -83,7 +84,7 @@
         const loss = -Math.log(logistic(margin-distances[k]))-Math.log(logistic(distances[other]-margin));
         metrics.push(['正负三元组损失',r(loss)]);
         summary = '用句子特征近似实体描述编码，加入“类别”关系向量。比较真实尾实体与替换尾实体的距离，距离越短，三元组得分越高。';
-        panels = [distPanel('描述向量 + 关系 到两个尾实体的 L1 距离',category,distances),
+        panels = [barPanel('描述向量 + 关系 到两个尾实体的 L1 距离',category,distances),
           vectorPanel('三元组的平移计算',[['头实体描述',backbone],['关系向量',relation],['头实体 + 关系',projected],
             [`所选尾实体 · ${category[k]}`,tails[k]]]),
           {title:'训练目标',steps:['将词元遮盖预测和知识嵌入作为联合训练目标。','这里计算知识项，正例拉近、替换尾实体的负例推远；间隔 γ = 1。']}];
@@ -222,7 +223,7 @@
     return {
       summary:`由 C = 1 和 C = 16 两个观测点拟合出指数 b = ${r(exponent)}。在所选算力 ${budget} 下，公式给出的损失为 ${r(predict(budget))}。`,
       metrics:[['算力倍数 C',budget],['拟合指数 b',r(exponent)],['预测损失',r(predict(budget))]],
-      panels:[distPanel('玩具数据的计算规模与预测损失',[1,4,16,64,256,1024].map(n => `C = ${n}`),[1,4,16,64,256,1024].map(predict)),
+      panels:[barPanel('玩具数据的计算规模与预测损失',[1,4,16,64,256,1024].map(n => `C = ${n}`),[1,4,16,64,256,1024].map(predict)),
         {title:'用于拟合的两个观测点',columns:['算力 C','给定损失','可约损失'],rows:[[1,first,r(first-floor)],[16,second,r(second-floor)]]},
         {title:'外推假设',steps:['固定不可约损失 1.5，采用 L(C) = 1.5 + a × C⁻ᵇ。','这组自造数据用于观察规模规律。外推范围内规律是否持续需要额外实测。']}],
     };

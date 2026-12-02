@@ -23,6 +23,7 @@
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.classList.add('review-plot');
+    svg.style.setProperty('--plot-width', width + 'px');
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', label);
@@ -34,49 +35,70 @@
     };
     return {svg, add};
   }
+  function diagram(svg, caption) {
+    const figure = el('figure', 'review-diagram');
+    const scroll = el('div', 'review-diagram-scroll');
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', svg.getAttribute('aria-label'));
+    scroll.append(svg);
+    figure.append(scroll, el('figcaption', '', caption));
+    return figure;
+  }
   function alignmentPlot(panel, fields) {
     const source = panel.rows.map(row => row[0]), target = panel.columns.slice(1);
     const links = panel.cellControls.map(control => control.options.indexOf(fields.namedItem(control.key).value));
     const names = source.map((word, i) => word + ' → ' + target[links[i]]);
-    const {svg, add} = plot(480, 102, '指定词对齐：' + names.join('，'));
-    const x = (i, n) => (i + 0.5) * 480 / n;
-    links.forEach((j, i) => add('line', {x1:x(i,source.length), y1:27, x2:x(j,target.length), y2:72, class:'chosen-edge'}));
-    for (const [row, y] of [[source,23],[target,77]]) {
+    const width = 310, labelWidth = 49;
+    const {svg, add} = plot(width, 108, '指定词对齐：' + names.join('，'));
+    const x = (i, n) => labelWidth + (i + 0.5) * (width - labelWidth) / n;
+    links.forEach((j, i) => add('line', {x1:x(i,source.length), y1:35, x2:x(j,target.length), y2:74, class:'chosen-edge'}));
+    for (const [row, y, axis] of [[source,23,'源词'],[target,86,'目标位']]) {
+      add('text', {x:4, y:y+4, class:'plot-axis'}, axis);
       row.forEach((word,i) => {
         const cx = x(i,row.length);
-        add('rect', {x:cx-34,y:y-15,width:68,height:30,rx:6,class:'plot-word'});
-        add('text', {x:cx,y:y+5}, word);
+        const used = row === source || links.includes(i);
+        add('rect', {x:cx-25,y:y-12,width:50,height:24,rx:3,class:used ? 'plot-word selected' : 'plot-word'});
+        add('text', {x:cx,y:y+4}, word);
       });
     }
-    return svg;
+    return diagram(svg, '指定对齐　' + names.join('　 /　'));
   }
   function pathPlot(path) {
-    const {positions, states, selected} = path;
-    const width = Math.max(300, positions.length * 92), height = 40 + states.length * 38;
-    const {svg, add} = plot(width,height,'最佳路径：' + positions.map((word,i) => word + ' ' + states[selected[i]]).join('，'));
+    const {positions, states, selected, starts, transitions} = path;
+    const width = Math.max(272, positions.length * 70), height = 37 + states.length * 34;
+    const names = positions.map((word,i) => word + ' ' + states[selected[i]]);
+    const {svg, add} = plot(width,height,'最佳路径：' + names.join('，'));
     const x = t => (t + 0.5) * width / positions.length;
-    const y = k => 44 + k * 38;
+    const y = k => 46 + k * 34;
+    const allowedState = (t,k) => t > 0 || !starts || starts.includes(k);
     for (let t = 1; t < positions.length; t++) {
-      for (let i = 0; i < states.length; i++) for (let j = 0; j < states.length; j++) {
-        add('line',{x1:x(t-1),y1:y(i),x2:x(t),y2:y(j),class:'other-edge'});
+      for (let i = 0; i < states.length; i++) {
+        for (let j = 0; j < states.length; j++) {
+          if (allowedState(t-1,i) && (!transitions || transitions[i][j])) {
+            add('line',{x1:x(t-1),y1:y(i),x2:x(t),y2:y(j),class:'other-edge'});
+          }
+        }
       }
       add('line',{x1:x(t-1),y1:y(selected[t-1]),x2:x(t),y2:y(selected[t]),class:'chosen-edge'});
     }
     positions.forEach((word,t) => {
       add('text',{x:x(t),y:17},word);
       states.forEach((name,k) => {
-        add('rect',{x:x(t)-20,y:y(k)-13,width:40,height:26,rx:10,class:k === selected[t] ? 'plot-word selected' : 'plot-word'});
-        add('text',{x:x(t),y:y(k)+5},name);
+        if (!allowedState(t,k)) return;
+        add('rect',{x:x(t)-14,y:y(k)-11,width:28,height:22,rx:3,class:k === selected[t] ? 'plot-word selected' : 'plot-word'});
+        add('text',{x:x(t),y:y(k)+4},name);
       });
     });
-    return svg;
+    return diagram(svg, '整句最优路径　' + selected.map(k => states[k]).join(' → '));
   }
   function makeTable(panel, fields, selectCell) {
     const wrapper = el('div', 'review-table-wrap');
     const table = el('table', panel.heat ? 'review-table is-heat' : 'review-table');
     const head = table.createTHead().insertRow();
-    for (const name of panel.columns) {
-      const cell = el('th', '', name);
+    for (const [index, name] of panel.columns.entries()) {
+      const numeric = index > 0 && panel.rows.some(row => Number.isFinite(heatNumber(row[index])));
+      const cell = el('th', numeric ? 'numeric' : '', name);
       cell.scope = 'col';
       head.append(cell);
     }
@@ -90,13 +112,16 @@
     }
     for (const [r, row] of panel.rows.entries()) {
       const line = body.insertRow();
+      if (r === panel.focusRow) line.setAttribute('aria-current', 'true');
       row.forEach((value, i) => {
         const cell = el(i ? 'td' : 'th', '', value);
         if (!i) cell.scope = 'row';
         const number = heatNumber(value);
+        if (i && Number.isFinite(number)) cell.classList.add('numeric');
         if (i && peak && Number.isFinite(number)) {
           cell.style.setProperty('--intensity', (Math.abs(number) / peak * 36).toFixed(2) + '%');
-          cell.className = number < 0 ? 'heat negative' : 'heat';
+          cell.classList.add('heat');
+          if (number < 0) cell.classList.add('negative');
         }
         const binding = i && panel.cellControls?.[r];
         if (binding) {
@@ -108,6 +133,7 @@
           button.setAttribute('aria-label', row[0] + ' 对齐到 ' + panel.columns[i] + '，得分 ' + value);
           button.setAttribute('aria-pressed', String(fields.namedItem(binding.key).value === option));
           button.addEventListener('click', () => selectCell(binding.key, option));
+          cell.classList.add('review-choice');
           cell.replaceChildren(button);
         }
         line.append(cell);
@@ -119,20 +145,27 @@
     wrapper.append(table);
     return wrapper;
   }
-  function makeBars(bars) {
+  function makeBars(panel) {
+    const {bars} = panel;
+    const maximum = panel.barMax ?? Math.max(1, Math.ceil(Math.max(...bars.map(item => Number(item[1])))));
+    const chart = el('div', 'review-bar-chart');
     const list = el('ul', 'review-bars');
-    const peak = Math.max(0, ...bars.map(item => Number(item[1])));
+    const axis = el('div', 'review-bar-axis');
+    const ticks = el('span', 'bar-ticks');
+    for (const tick of [0, maximum / 2, maximum]) ticks.append(el('span', '', tick));
+    axis.append(ticks);
     for (const [label, value] of bars) {
       const item = el('li');
       const track = el('span', 'bar-track');
       track.setAttribute('aria-hidden', 'true');
       const fill = el('span');
-      fill.style.width = (peak ? Math.max(0, Number(value) / peak) * 100 : 0) + '%';
+      fill.style.width = (Number(value) / maximum * 100) + '%';
       track.append(fill);
       item.append(el('span', 'bar-label', label), track, el('strong', '', value));
       list.append(item);
     }
-    return list;
+    chart.append(list, axis);
+    return chart;
   }
   function renderResult(result, fields, selectCell) {
     const metrics = result.metrics.map(([name, value]) => {
@@ -148,7 +181,7 @@
       if (panel.cellControls) section.append(alignmentPlot(panel, fields));
       if (panel.path) section.append(pathPlot(panel.path));
       if (panel.columns) section.append(makeTable(panel, fields, selectCell));
-      if (panel.bars) section.append(makeBars(panel.bars));
+      if (panel.bars) section.append(makeBars(panel));
       if (panel.steps) {
         const list = el('ol', 'review-steps');
         for (const step of panel.steps) list.append(el('li', '', step));
@@ -161,6 +194,8 @@
   }
   function showTopic(topic) {
     byId('review-index').hidden = true;
+    byId('review-crumb-separator').hidden = false;
+    byId('review-crumb-index').hidden = false;
     byId('review-topic').hidden = false;
     byId('topic-source').textContent = topic.group + ' · 复习资料 ' + topic.pages;
     byId('topic-title').textContent = topic.title;
@@ -236,7 +271,7 @@
       for (const topic of topics) {
         const link = el('a', 'review-catalog-card');
         link.href = topicUrl(topic.id);
-        link.append(el('small', '', topic.pages), el('h3', '', topic.title), el('p', '', topic.description));
+        link.append(el('h3', '', topic.title), el('p', '', topic.description), el('small', '', topic.pages));
         grid.append(link);
         options.append(new Option(topic.title, topic.id));
       }

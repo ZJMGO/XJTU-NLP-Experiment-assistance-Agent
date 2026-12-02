@@ -13,6 +13,29 @@ html[data-theme="dark"] .w2v-chart-grid{stroke:#354b50}
 html[data-theme="dark"] .w2v-chart-line{stroke:#74c7b7}
 html[data-theme="dark"] .w2v-chart-point{fill:#1a2931;stroke:#74c7b7}
 html[data-theme="dark"] .skipgram-panel .w2v-chart-line,html[data-theme="dark"] .skipgram-panel .w2v-chart-point{stroke:#dfa576}
+
+.w2v-chart { padding: 12px 6px 6px 0; }
+.w2v-loss-plot {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 10px;
+  height: 100%;
+  color: #566a72;
+  font: 11px/1.2 ui-monospace, Consolas, "Microsoft YaHei", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.w2v-chart-ticks, .w2v-chart-epochs { display: flex; justify-content: space-between; }
+.w2v-chart-ticks {
+  flex-direction: column;
+  align-items: flex-end;
+  margin-block: -.6em;
+}
+.w2v-chart-epochs { grid-column: 2; }
+.w2v-chart-epochs span:only-child { margin-inline: auto; }
+.w2v-chart .w2v-plot-area { grid-column: 2; }
+html[data-theme="dark"] .w2v-loss-plot { color: #b7c6cf; }
 html[data-theme="dark"] .w2v-neighbor-track{background:#2a3e44}
 html[data-theme="dark"] .w2v-neighbor-track i{background:#6db9ab}
 html[data-theme="dark"] .skipgram-panel .w2v-neighbor-track i{background:#d89c6e}

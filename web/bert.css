@@ -146,3 +146,80 @@ html[data-theme="dark"] .bert-agent-message.user{border-color:#42695d;background
 html[data-theme="dark"] .bert-agent-journal{border-color:var(--line);background:#202a29}
 @media(max-width:900px){.bert-experiment-grid,.bert-agent-grid{grid-template-columns:minmax(0,1fr)}.bert-experiment-result>.bert-empty{min-height:110px}}
 @media(max-width:560px){.bert-experiment-controls,.bert-experiment-result,.bert-agent-chat,.bert-agent-journal{padding:12px}.bert-agent-form>div{grid-template-columns:minmax(0,1fr)}.bert-agent-form button{width:100%}.bert-agent-message{max-width:100%}.bert-agent-starters button{flex:1 1 100%}.bert-experiment-table table{min-width:400px}}
+.bert-page {
+  --vector-up: #246596;
+  --vector-down: #ab572e;
+  --vector-axis: #b2bec8;
+  --attention-low: #f4f7fa;
+  --attention-high: #78a6c9;
+  --attention-ink: #0b253b;
+}
+html[data-theme="dark"] .bert-page {
+  --vector-up: #7cb5e0;
+  --vector-down: #efa677;
+  --vector-axis: #617484;
+  --attention-low: #202c38;
+  --attention-high: #476f92;
+  --attention-ink: #f5f9ff;
+}
+
+.bert-dim-strip {
+  gap: 0;
+  min-width: max-content;
+}
+.bert-dim {
+  width: 38px;
+  height: auto;
+  flex-basis: 38px;
+}
+.bert-hidden-dimensions { gap: 3px 0; }
+.bert-hidden-dimensions .bert-hidden-dim {
+  min-height: 0;
+  padding: 4px 0 6px;
+  border: 0;
+  background: transparent;
+}
+.bert-signed-plot {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 54px;
+}
+.bert-signed-plot::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--vector-axis);
+}
+.bert-signed-plot i {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  min-height: 0;
+  border-radius: 0;
+}
+.bert-signed-plot .positive { bottom: 50%; background: var(--vector-up); }
+.bert-signed-plot .negative { top: 50%; background: var(--vector-down); }
+.bert-page .bert-dim small, .bert-page .bert-hidden-dim b { font-size: 10px; font-variant-numeric: tabular-nums; }
+.bert-page .bert-attention-scale i {
+  background: linear-gradient(90deg, var(--attention-low), var(--attention-high));
+}
+.bert-attention-scroll { isolation: isolate; }
+.bert-attention-axis { max-width: none; }
+.bert-row-label { position: sticky; left: 0; z-index: 1; }
+.bert-column-label { position: sticky; top: 0; z-index: 2; }
+.bert-attention-corner { position: sticky; top: 0; left: 0; z-index: 3; }
+html[data-theme] .bert-page .bert-attention-cell {
+  color: var(--attention-ink);
+  background: color-mix(in srgb, var(--attention-high) var(--heat), var(--attention-low));
+  border: 0;
+  border-radius: 0;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.bert-attention-cell.query-row { outline-color: var(--vector-up); }
+.bert-page .bert-attention-cell:focus-visible, .bert-row-label:focus-visible {
+  outline: 2px solid var(--attention-ink);
+  outline-offset: -3px;
+}

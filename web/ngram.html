@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>N-gram 统计语言模型 · NLP WhyLab</title>
   <link rel="stylesheet" href="/ngram.css?v=4">
-  <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/session.css?v=1">
+  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
   <link rel="stylesheet" href="/agent.css?v=3">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=5"></script>
+  <script src="/model-registry.js?v=6"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
 </head>
 <body class="ngram-page model-experiment whylab-page">
@@ -19,7 +19,7 @@
     <div class="ngram-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
   <main class="ngram-main">
-    <section class="ngram-hero"><div><div class="ngram-eyebrow">COUNT · SMOOTH · COMPARE</div><h1>先数清楚，再谈下一个词</h1><p>逐位置查看 N-gram 的上下文计数、条件概率和困惑度；切换 Add-One，观察未见组合怎样获得非零概率。</p></div><div class="ngram-result"><small>当前困惑度</small><strong id="ngram-perplexity">运行中…</strong><div id="ngram-result-note"></div></div></section>
+    <section class="ngram-hero"><div><h1>N-gram 计数与下一个词的概率</h1><p>逐位置查看 N-gram 的上下文计数、条件概率和困惑度；切换 Add-One，观察未见组合怎样获得非零概率。</p></div><div class="ngram-result"><small>当前困惑度</small><strong id="ngram-perplexity">运行中…</strong><div id="ngram-result-note"></div></div></section>
     <section class="ngram-input"><label for="ngram-text">输入一段文本</label><textarea id="ngram-text" maxlength="240" rows="2" placeholder="输入一段中文文本">虽然外观很好看，但是电池不耐用。</textarea><div class="ngram-input-actions"><label>阶数<select id="ngram-order"><option value="1">Unigram</option><option value="2" selected>Bigram</option><option value="3">Trigram</option></select></label><label class="ngram-check"><input id="ngram-smoothing" type="checkbox" checked> 使用 Add-One 平滑</label><button id="ngram-run" type="button">运行 N-gram</button><button id="ngram-example" type="button" class="ngram-secondary">加载转折例句</button></div></section>
     <div id="ngram-error" class="ngram-error" role="alert" hidden></div>
     <section class="ngram-summary" aria-label="本次运行摘要"><article><small>输入词元</small><strong id="ngram-token-count">—</strong><span id="ngram-token-note">等待输入</span></article><article><small>训练句子</small><strong id="ngram-sentence-count">—</strong><span>CCSD 中文口语评论</span></article><article><small>词表大小</small><strong id="ngram-vocab-size">—</strong><span id="ngram-smoothing-note">—</span></article><article><small>零概率位置</small><strong id="ngram-zero-count">—</strong><span>未平滑时最容易出现</span></article></section>
@@ -53,6 +53,6 @@
   <script src="/ngram.js?v=5"></script>
   <script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=17"></script>
+  <script src="/model-navigation.js?v=18"></script>
 </body>
 </html>

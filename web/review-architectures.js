@@ -282,7 +282,7 @@
         note:variant === 'peephole' ? '输入门和遗忘门读取上一步记忆，输出门读取本步记忆。' : '三个门使用本步输入及上一步隐藏状态。'};
     return {summary:'读到“' + token + '”时，用当前隐藏状态预测下一个词“' + target + '”。下表使用固定教学权重。',
       metrics:[['位置',position], ['目标词概率',round(targetP)], ['交叉熵 −ln p',round(-Math.log(targetP))]],
-      panels:[{title:'当前位置的下一词分布',bars:outputTokens.map((word,i) => [word,round(probs[i])]),note:'分布只使用当前及之前的词元；在句尾用 [EOS] 作为真实目标。'},statePanel]};
+      panels:[{title:'当前位置的下一词分布',barMax:1, bars:outputTokens.map((word,i) => [word,round(probs[i])]),note:'分布只使用当前及之前的词元；在句尾用 [EOS] 作为真实目标。'},statePanel]};
   }
   register({id:'recurrent-lm',group,title:'循环语言模型与双向表示',pages:'第 48、73–80 页',
     description:'追踪前缀如何预测下一词，再比较同一词在完整句子里的双向表示。',
@@ -293,8 +293,8 @@
     ],compute:recurrent});
 
   const examples = {weather:['春天','小雨','落在','嫩绿','树叶'],travel:['今天','高铁','驶过','南方','小城']};
-  function maskPanel(title, queries, keys, visible, note) {
-    return {title,columns:['查询 ↓ / 键 →', ...keys],heat:true,note,
+  function maskPanel(title, queries, keys, visible, note, focusRow) {
+    return {title,columns:['查询 ↓ / 键 →', ...keys],heat:true,note,focusRow,
       rows:queries.map((query,i) => [query,...keys.map((_,j) => Number(visible(i,j)))])};
   }
 
@@ -328,7 +328,7 @@
         '读入“' + original[index] + '”时预测下一词“' + original[index + 1] + '”，只允许访问左侧及当前输入。',
       metrics:[['观察词元',sequence[index]],['该行可见键数',sequence.filter((_,j) => visible(index,j)).length],['监督位置数',target.length]],
       panels:[
-        maskPanel('自注意力可见性',sequence,sequence,visible,'纵轴查询词、横轴被读取的词。1 表示允许访问，0 表示屏蔽。'),
+        maskPanel('自注意力可见性',sequence,sequence,visible,'纵轴为查询词，横轴为被读取的词。带标记的行是当前观察位置，1 表示允许访问，0 表示屏蔽。',index),
         {title:'模型输入与训练目标',steps:['输入词元：' + quote(sequence), '监督目标：' + quote(target),
           bert ? '损失只取被遮盖位置。' : prefix ? '前缀提供条件；只在续写词及结束符位置计算预测损失。' : '语言模型把标签左移一位，用每个位置预测下一个词。'],
           note:'这里对比代表性掩码与目标；BERT 的真实词元概率可在模型中心的 BERT 实验中查看。'}
@@ -432,6 +432,8 @@
       panels:[
         {title:'给定整句时的位置标签后验',columns:['词元','P(O)','P(B)','P(I)','最佳路径标签'],heat:true,
           rows:words.map((word,i)=>[word,...result.marginals[i].map(round),tagNames[result.path[i]]]),
+          path:{positions:words, states:tagNames, selected:result.path, starts:[0,1],
+            transitions:result.trans.map(row => row.map(Number.isFinite))},
           note:'O 为实体外，B 为开始，I 为延续。前向–后向计算每个位置的边缘概率；末列由 Viterbi 整句回溯。'},
         {title:'上下文特征进入发射层',columns:['词元','O 得分','B 得分','I 得分','局部最高'],heat:true,
           rows:words.map((word,i)=>[word,...emissions[i].map(round),independent[i]]),

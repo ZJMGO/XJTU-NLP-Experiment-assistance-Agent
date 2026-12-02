@@ -177,7 +177,7 @@
     return {summary:'在“' + tokens.join(' ') + '”的两种附着中，最佳树的联合概率为 ' + round(root.best) + '，句子概率为 ' + round(root.inside) + '。',
       metrics:[['NP 附着规则概率',prior],['句子 inside',round(root.inside)],['最佳树概率',round(root.best)]],
       panels:[
-        {title:'给定整句的 PP 附着后验',bars:[['修饰 stars（NP）',round(posterior(np))],['修饰 saw（VP）',round(posterior(baseVp))]],
+        {title:'给定整句的 PP 附着后验',barMax:1, bars:[['修饰 stars（NP）',round(posterior(np))],['修饰 saw（VP）',round(posterior(baseVp))]],
           note:'对每个候选结构，后验 = inside × outside ÷ 句子概率。两个互斥分析的后验之和为 1。'},
         {title:'动态规划子区间',columns:['跨度与类别','inside 求和','最佳子树','outside','出现后验'],heat:true,
           rows:nodes.map(node => [tokens.slice(node.start,node.end).join(' ') + ' · ' + node.symbol,round(node.inside),round(node.best),round(node.outside),round(posterior(node))])},

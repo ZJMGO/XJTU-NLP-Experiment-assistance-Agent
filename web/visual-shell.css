@@ -1,46 +1,38 @@
 /* Shared visual shell for the generated brand mark and model detail pages. */
 /* Layout and reading tokens are shared; diagram colours remain model-specific. */
 :root {
-  --learning-canvas: #f7f9fc;
-  --learning-surface: #fff;
-  --learning-soft: #f2f5fa;
-  --learning-line: #dfe6f0;
-  --learning-ink: #25344d;
-  --learning-muted: #61738c;
-  --learning-accent: #287e75;
-  --learning-accent-soft: #e8f4f1;
+  --learning-canvas: #f7f7f4;
+  --learning-surface: #ffffff;
+  --learning-soft: #eeefeb;
+  --learning-line: #d4d8d6;
+  --learning-ink: #202b32;
+  --learning-muted: #53616a;
+  --learning-accent: #24568a;
+  --learning-accent-soft: #e8f0f8;
   --learning-on-accent: #fff;
   --visual-page-width: 1600px;
   --visual-gutter: 28px;
   --visual-header-offset: calc(var(--visual-header-height, 112px) + 16px);
-  --visual-canvas: #f7f9fc;
-  --visual-surface: #fff;
-  --visual-soft: #f2f5fa;
-  --visual-line: #dfe6f0;
-  --visual-ink: #25344d;
-  --visual-muted: #61738c;
+  --visual-canvas: var(--learning-canvas);
+  --visual-surface: var(--learning-surface);
+  --visual-soft: var(--learning-soft);
+  --visual-line: var(--learning-line);
+  --visual-ink: var(--learning-ink);
+  --visual-muted: var(--learning-muted);
   --visual-accent: var(--learning-accent);
   --visual-accent-soft: var(--learning-accent-soft);
-  --visual-radius: 14px;
+  --visual-radius: 6px;
 }
 html[data-theme="dark"] {
-  --learning-canvas: #101827;
-  --learning-surface: #182338;
-  --learning-soft: #202d46;
-  --learning-line: #30415f;
-  --learning-ink: #e7edf8;
-  --learning-muted: #b2c1d6;
-  --learning-accent: #6bc6b6;
-  --learning-accent-soft: #1d3b3a;
-  --learning-on-accent: #102b2a;
-  --visual-canvas: #101827;
-  --visual-surface: #182338;
-  --visual-soft: #202d46;
-  --visual-line: #30415f;
-  --visual-ink: #e7edf8;
-  --visual-muted: #b2c1d6;
-  --visual-accent: var(--learning-accent);
-  --visual-accent-soft: var(--learning-accent-soft);
+  --learning-canvas: #181d21;
+  --learning-surface: #20272c;
+  --learning-soft: #293238;
+  --learning-line: #414d54;
+  --learning-ink: #edf0ed;
+  --learning-muted: #b3bfc4;
+  --learning-accent: #9bc5ee;
+  --learning-accent-soft: #273b4c;
+  --learning-on-accent: #112536;
 }
 [hidden] { display: none !important; }
 :is(.rnn-hero, .bpe-hero, .ngram-hero, .w2v-hero, .em-hero, .bert-hero, .models-hero) h1 { text-wrap: balance; }
@@ -107,10 +99,10 @@ html[data-theme] :is(.brand-mark, .rnn-brand-mark, .bpe-brand-mark, .ngram-brand
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
-  background: linear-gradient(130deg, #3abac1, #8c6de0);
-  box-shadow: 0 4px 12px #5590bf24;
+  background: transparent;
+  box-shadow: none;
 }
 .bert-brand-mark img { transform: scale(1.35); }
 html[data-theme] :is(.rnn-nav, .bpe-nav, .ngram-nav, .w2v-nav, .em-nav, .bert-nav) a {
@@ -237,11 +229,11 @@ html[data-theme] :is(.hero-result, .rnn-result, .bpe-result, .ngram-result, .w2v
   width: 236px;
   max-width: none;
   padding: 15px 18px;
-  border: 1px solid var(--visual-line);
-  border-left: 3px solid var(--visual-accent);
-  border-radius: var(--visual-radius);
-  background: var(--visual-surface);
-  box-shadow: 0 6px 20px #263d6208;
+  border: 0;
+  border-left: 2px solid var(--visual-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 html[data-theme] :is(.hero-result, .rnn-result, .bpe-result, .ngram-result, .w2v-result, .em-result, .bert-result) small,
 html[data-theme] :is(.rnn-result, .bpe-result, .ngram-result, .w2v-result, .em-result, .bert-result) div {
@@ -292,17 +284,25 @@ html[data-theme] :is(#rnn-run, #lstm-run, #gru-run, #bpe-run, #ngram-run, #w2v-r
   font-weight: 700;
 }
 html[data-theme] :is(.bpe-summary, .ngram-summary, .w2v-summary, .em-summary, .bert-summary) {
-  gap: 10px;
+  gap: 0;
   margin: 16px 0;
+  padding-block: 6px;
+  border: 0;
+  border-block: 1px solid var(--visual-line);
+  border-radius: 0;
+  background: transparent;
 }
-html[data-theme] .bert-summary { border: 0; background: transparent; overflow: visible; }
+html[data-theme] .bert-summary { overflow: visible; }
 html[data-theme] :is(.bpe-summary, .ngram-summary, .w2v-summary, .em-summary, .bert-summary) article {
   min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--visual-line);
-  border-radius: 12px;
-  background: var(--visual-surface);
+  padding: 10px 16px;
+  border: 0;
+  border-inline-start: 1px solid var(--visual-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
+html[data-theme] :is(.bpe-summary, .ngram-summary, .w2v-summary, .em-summary, .bert-summary) article:first-child { border-inline-start: 0; }
 html[data-theme] :is(.bpe-summary, .ngram-summary, .w2v-summary, .em-summary, .bert-summary) :is(small, span) {
   font-size: 12px;
   line-height: 1.65;
@@ -349,9 +349,9 @@ html[data-theme] :is(.rnn-transport, .bpe-transport, .ngram-transport, .w2v-tran
   color: #e7edf8;
 }
 html[data-theme] :is(#rnn-play, #lstm-play, #gru-play, #bpe-play, #ngram-play, #w2v-play, #em-play) {
-  background: #358d82;
-  border-color: #358d82;
-  color: #fff;
+  background: #a8caeb;
+  border-color: #a8caeb;
+  color: #14293b;
 }
 html[data-theme] :is(.rnn-token-name, .bpe-token-name, .ngram-token-name, .w2v-token-name, .em-token-name) { background: #263653; color: #e7edf8; }
 html[data-theme] :is(.rnn-definition, .bpe-definition, .ngram-definition, .w2v-definition, .em-definition) { background: #26314a; border-color: #485573; }
@@ -885,11 +885,42 @@ html[data-theme] :is(.rnn-svg-wrap, .network-scroll, .bpe-table-scroll, .ngram-t
 
 @media (max-width: 640px) {
   html[data-theme] :is(.bpe-summary, .ngram-summary, .w2v-summary, .em-summary, .bert-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-theme] :is(.bpe-summary, .ngram-summary, .w2v-summary, .em-summary, .bert-summary) article:nth-child(odd) { border-inline-start: 0; }
   html[data-theme] :is(.bpe-summary article, .ngram-summary article, .w2v-summary article, .em-summary article, .bert-summary article) { min-width: 0; }
   html[data-theme] :is(.bpe-lesson-heading, .ngram-lesson-heading, .w2v-lesson-heading, .em-lesson-heading, .bert-lesson-heading) { align-items: flex-start; }
 }
 
-/* Platform chrome. Keep these rules outside model canvases: the teal marks
+@media (min-width: 641px) and (max-width: 1100px) {
+  html[data-theme] header.model-topbar.shared-navigation[data-page-role="catalog"] {
+    grid-template-columns: minmax(140px, 1fr) minmax(150px, .95fr) minmax(160px, 1.25fr);
+    grid-template-areas: "brand picker session" "nav nav nav";
+  }
+  html[data-theme] header.shared-navigation[data-page-role="catalog"] > .model-topbar-actions {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "global tools";
+  }
+  html[data-theme] .shared-navigation[data-page-role="catalog"] .model-page-links:empty { display: none; }
+}
+
+/* On wide catalog pages the picker and three navigation links fit on one line. */
+@media (min-width: 1240px) {
+  html[data-theme] header.model-topbar.shared-navigation[data-page-role="catalog"] {
+    grid-template-areas: "brand picker nav session";
+    grid-template-columns: minmax(160px, 1fr) minmax(154px, 200px) auto minmax(140px, auto);
+    gap: 18px;
+    min-height: 64px;
+    padding-block: 8px;
+  }
+  html[data-theme] header.shared-navigation[data-page-role="catalog"] > .model-topbar-actions {
+    grid-template-columns: auto auto;
+    grid-template-areas: "global tools";
+    border: 0;
+    padding: 0;
+  }
+  html[data-theme] .shared-navigation[data-page-role="catalog"] .model-page-links:empty { display: none; }
+}
+
+/* Platform chrome. Keep these rules outside model canvases: blue marks
    actions and navigation, while each chart keeps its scientific palette. */
 html[data-theme] body.whylab-page {
   color: var(--learning-ink);
@@ -911,31 +942,29 @@ html[data-theme] body.whylab-page {
   opacity: 1;
 }
 html[data-theme] .shared-navigation .model-topbar-actions :is(a, .model-nav-current) {
-  border-radius: 6px;
-  font-weight: 600;
+  border-radius: 3px;
+  font-weight: 500;
+}
+html[data-theme] .shared-navigation .model-topbar-actions a[aria-current="page"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--visual-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 html[data-theme] .shared-navigation .model-version-link:not([aria-current]) {
   border-color: transparent;
   background: transparent;
 }
-html[data-theme] .shared-navigation .model-version-link[aria-current] {
-  border-color: var(--visual-accent);
-  background: var(--visual-accent-soft);
-  color: var(--visual-accent);
-}
 html[data-theme] .shared-navigation .course-picker-toggle {
   border-color: var(--visual-line);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--visual-surface);
   color: var(--visual-muted);
 }
 html[data-theme] .shared-navigation .course-picker-toggle strong { color: var(--learning-accent); }
-html[data-theme] .shared-navigation .course-picker-card.current,
-html[data-theme] .shared-navigation .course-picker-card.available:hover {
-  border-color: var(--learning-accent);
-  background: var(--learning-accent-soft);
-}
-html[data-theme] .shared-navigation .course-picker-card.current :is(strong, em) { color: var(--learning-accent); }
 html[data-theme] :is(.experiments-intro, .portfolio-head, .models-hero) h1 {
   max-width: 24em;
   color: var(--learning-ink);
@@ -992,34 +1021,12 @@ html[data-theme] .portfolio-page .portfolio-card-head { flex-wrap: wrap; }
 html[data-theme] .portfolio-page .portfolio-card-head > div { min-width: 0; }
 html[data-theme] .portfolio-page .portfolio-card-head h2 { line-height: 1.5; overflow-wrap: anywhere; }
 
-/* Login is the first view of the same platform, including the dark theme. */
-html[data-theme] .auth-page .auth-layout { max-width: 1140px; gap: 64px; }
-html[data-theme] .auth-page .auth-card { border-color: var(--learning-line); border-radius: 14px; box-shadow: 0 18px 48px #172e4510; }
-html[data-theme] .auth-page .auth-intro h1 { font-size: clamp(32px, 3.6vw, 44px); line-height: 1.4; letter-spacing: -.035em; }
-html[data-theme] .auth-page :is(.eyebrow, .auth-intro h1 span) { color: var(--learning-accent); }
-html[data-theme] .auth-page :is(.auth-intro > p, .card-head p, .note, .card-foot, form label) { color: var(--learning-muted); }
-html[data-theme] .auth-page :is(.note, .card-foot, .card-head p) { font-size: 12px; line-height: 1.75; }
-html[data-theme] .auth-page form label { font-size: 13px; }
-html[data-theme] .auth-page form input { min-height: 44px; border-color: var(--learning-line); background: var(--learning-canvas); color: var(--learning-ink); }
-html[data-theme] .auth-page .auth-tabs { background: var(--learning-soft); }
-html[data-theme] .auth-page .auth-tabs button { min-height: 40px; color: var(--learning-muted); }
-html[data-theme] .auth-page .auth-tabs button.active { background: var(--learning-surface); color: var(--learning-accent); }
-html[data-theme] .auth-page .submit { min-height: 46px; background: var(--learning-accent); color: var(--learning-on-accent); font-size: 14px; }
-html[data-theme] .auth-page .auth-steps span { border-color: var(--learning-line); border-radius: 6px; background: var(--learning-surface); color: var(--learning-muted); }
-html[data-theme] .auth-page .card-foot { border-color: var(--learning-line); }
-html[data-theme] .auth-page .status { font-size: 12px; line-height: 1.7; color: #a54536; }
-html[data-theme="dark"] .auth-page .status { color: #ffb7a8; }
-
-@media (max-width: 860px) {
-  html[data-theme] .auth-page .auth-layout { gap: 24px; padding: 60px 20px 28px; }
-}
 @media (max-width: 640px) {
   .whylab-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { font-size: 16px; }
   html[data-theme] .experiments-page .entry-heading h2 { font-size: 16px; }
   html[data-theme] .experiments-page .evidence-primer > div + div { border-left: 0; border-top: 1px solid var(--learning-line); }
   html[data-theme] .portfolio-page .portfolio-actions { display: grid; grid-template-columns: 1fr 1fr; }
   html[data-theme] .portfolio-page .portfolio-actions button { min-width: 0; padding-inline: 8px; }
-  html[data-theme] .auth-page .auth-card { padding: 24px; }
   html[data-theme] .shared-navigation .model-menu-toggle { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {

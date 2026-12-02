@@ -32,6 +32,7 @@
       return;
     }
     const stage = Math.max(0, Math.min(state.stage, course.final));
+    status.className = stage > 0 ? 'course-status has-progress' : 'course-status';
     card.href = `${course.url}#/${stage === 0 ? 'guide' : stage === course.final ? 'report' : 'inlab'}`;
     if (stage === course.final) {
       status.textContent = '流程已完成 · 待复盘';
@@ -41,7 +42,7 @@
     status.textContent = stage === 0 ? '可开始' : `进行中 · 第 ${stage + 1} / ${course.final} 步`;
     const errors = (state.recent_errors || []).filter(item => item.stage === stage);
     const lastError = errors.at(-1);
-    const current = stage === 0 ? '先阅读实验指导，再写运行前预测。' : `下一步：${course.steps[stage]}。`;
+    const current = stage === 0 ? '' : `下一步：${course.steps[stage]}。`;
     const uncertain = state.prediction === '不确定' && stage > 0 && stage <= Math.ceil(course.final / 2)
       ? '预测时记录了“不确定”；运行后请用证据修正判断。' : '';
     const blocked = lastError ? `当前卡点：${lastError.message} 可在本节请助教针对这条提示追问。` : '';
@@ -66,7 +67,7 @@
     const complete = courses.filter((course, index) => states[index]?.stage === course.final).length;
     const active = courses.filter((course, index) => states[index]?.stage > 0 && states[index]?.stage < course.final);
     const unavailable = courses.length - known.length;
-    summary.textContent = `已读取 ${known.length} / ${courses.length} 节进度：${complete} 节流程完成，${active.length} 节正在进行。${unavailable ? `另有 ${unavailable} 节暂时无法读取。` : ''}流程完成只表示操作与记录已保存，解释仍需自己核对。`;
+    summary.textContent = `已读取 ${known.length} / ${courses.length} 节进度：${complete} 节流程完成，${active.length} 节正在进行。${unavailable ? `另有 ${unavailable} 节暂时无法读取。` : ''}`;
     const candidate = active[0] || courses.find((course, index) => states[index]?.stage === 0)
       || courses.find((course, index) => states[index]?.stage < course.final) || courses[0];
     const candidateState = states[courses.indexOf(candidate)];
@@ -97,6 +98,7 @@
     const next = document.getElementById('bert-preview-next');
     if (!status || !next) return;
     if (state.stage === 0) return;
+    status.className = 'course-status has-progress';
     if (state.stage === 1) {
       status.textContent = '预测已保存 · 等待真实运行';
       next.textContent = state.recent_errors?.at(-1)?.message || '进入本节运行；若环境尚未准备好，预测会保留。';

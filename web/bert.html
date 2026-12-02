@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BERT 预训练表示 · NLP WhyLab</title>
-  <link rel="stylesheet" href="/bert.css?v=5">
-  <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/bert.css?v=6">
+  <link rel="stylesheet" href="/session.css?v=1">
+  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=5"></script>
+  <script src="/model-registry.js?v=6"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
 </head>
 <body class="bert-page model-experiment whylab-page">
@@ -20,7 +20,7 @@
 
   <main class="bert-main">
     <section class="bert-hero">
-      <div><div class="bert-eyebrow">PRETRAINED ENCODER · MASKED LANGUAGE MODEL</div><h1>一个遮盖位置，如何读懂双向上下文？</h1><p>查看中文 BERT 的 WordPiece 切分、词与位置表示、指定层和注意力头的真实注意力，以及遮盖位置的候选词分布。</p></div>
+      <div><h1>BERT 的遮盖词预测</h1><p>查看中文 BERT 的 WordPiece 切分、词与位置表示、指定层和注意力头的真实注意力，以及遮盖位置的候选词分布。</p></div>
       <div class="bert-result"><small>当前遮盖位置</small><strong id="bert-result-token">等待模型</strong><div id="bert-result-note">google-bert/bert-base-chinese</div></div>
     </section>
 
@@ -63,14 +63,14 @@
         <p>三个向量先逐维相加，再经 LayerNorm 后输入 Encoder；推理模式下 Dropout 关闭。下表展示前 16 维。</p>
         <div class="bert-formula"><span>Encoder 输入</span><code>LayerNorm(word + position + token type)</code></div>
         <div class="bert-vector-table-wrap"><table class="bert-vector-table"><thead><tr><th>分量</th><th>前 16 维</th></tr></thead><tbody id="bert-embedding-components"><tr><td colspan="2">等待模型运行</td></tr></tbody></table></div>
-        <div class="bert-dim-legend"><span>每格 = 一个维度</span><span>每行按自身最大绝对值缩放；跨行请比较数值</span></div>
+        <div class="bert-dim-legend"><span>水平线为零，上正下负</span><span>每行单独缩放，跨行可对照下方读数</span></div>
       </article>
 
       <article class="bert-panel bert-prediction-panel">
         <header><div><div class="bert-kicker">MASKED LANGUAGE MODEL</div><h2>[MASK] 的候选词</h2></div><span class="bert-index">02</span></header>
         <p>MLM head 将遮盖位置的最终表示投影回词表；候选是模型分布，不是唯一正确答案。</p>
         <div id="bert-predictions" class="bert-predictions"><div class="bert-empty">运行后显示 top-k 预测。</div></div>
-        <div id="bert-prediction-note" class="bert-prediction-note">比较候选之间的概率差距，并结合输入上下文判断。</div>
+        <div id="bert-prediction-note" class="bert-prediction-note">条形满宽对应 100% 的预测概率。</div>
       </article>
     </section>
 
@@ -79,7 +79,7 @@
         <header><div><div class="bert-kicker">REPRESENTATION THROUGH DEPTH</div><h2>表示如何随层变化</h2></div><span class="bert-index">03</span></header>
         <p>追踪同一个遮盖位置从输入嵌入到第 12 层输出的向量范数与前 16 维。</p>
         <div id="bert-hidden-layers" class="bert-hidden-layers"><div class="bert-empty">等待各层隐藏状态。</div></div>
-        <div class="bert-hidden-dim-head"><strong id="bert-hidden-label">第 12 层表示</strong><small>前 16 维</small></div>
+        <div class="bert-hidden-dim-head"><strong id="bert-hidden-label">第 12 层表示</strong><small>前 16 维 · 水平线为零，上正下负</small></div>
         <div id="bert-hidden-dimensions" class="bert-hidden-dimensions"><div class="bert-empty">选择层查看表示维度</div></div>
       </article>
 
@@ -117,9 +117,9 @@
 
     <footer>模型：google-bert/bert-base-chinese。页面展示预训练模型的词元、表示、注意力和遮盖预测证据；当前不做微调。不同模型的注意力权重、候选概率和分类指标不应直接排名。</footer>
   </main>
-  <script src="/bert.js?v=3"></script>
+  <script src="/bert.js?v=4"></script>
   <script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=17"></script>
+  <script src="/model-navigation.js?v=18"></script>
 </body>
 </html>

@@ -259,18 +259,29 @@
   function chartMarkup(values, kind) {
     const losses = lossValues(values);
     if (!losses.length) return '<div class="w2v-chart-empty">训练后显示损失轨迹</div>';
-    const width = 560, height = 155, left = 34, right = 14, top = 12, bottom = 25;
     const low = Math.min(...losses), high = Math.max(...losses);
-    const span = Math.max(high - low, Math.abs(high) * .08, .0001);
-    const points = losses.map((loss, index) => {
-      const x = left + (losses.length === 1 ? (width - left - right) / 2 : index * (width - left - right) / (losses.length - 1));
-      const y = top + (high - loss) / span * (height - top - bottom);
-      return [x, y];
-    });
-    const polyline = points.map(point => point.map(value => value.toFixed(1)).join(',')).join(' ');
-    const circles = points.length <= 22 ? points.map(([x,y], index) => `<circle class="w2v-chart-point" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"><title>第 ${index+1} 轮 · loss ${fmt(losses[index])}</title></circle>`).join('') : '';
-    const final = losses[losses.length - 1];
-    return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="${kind === 'cbow' ? 'CBOW' : 'Skip-gram'} 损失从 ${fmt(losses[0])} 变化到 ${fmt(final)}"><line class="w2v-chart-grid" x1="${left}" y1="${top}" x2="${width-right}" y2="${top}"/><line class="w2v-chart-grid" x1="${left}" y1="${(height+top-bottom)/2}" x2="${width-right}" y2="${(height+top-bottom)/2}"/><line class="w2v-chart-grid" x1="${left}" y1="${height-bottom}" x2="${width-right}" y2="${height-bottom}"/><polyline class="w2v-chart-line" points="${polyline}"/>${circles}<text class="w2v-chart-label" x="${left}" y="${height-5}">第 1 轮</text><text class="w2v-chart-label" text-anchor="end" x="${width-right}" y="${height-5}">第 ${losses.length} 轮</text><text class="w2v-chart-label" x="2" y="${top+3}">${fmt(high)}</text><text class="w2v-chart-label" x="2" y="${height-bottom}">${fmt(low)}</text></svg>`;
+    const range = high - low;
+    const span = range > 0 ? Math.max(range * 1.12, 0.0004) : Math.max(Math.abs(high) * 0.02, 0.0004);
+    const axisLow = Math.max(0, (low + high - span) / 2);
+    const axisHigh = axisLow + span;
+    const points = losses.map((loss, index) => ({
+      x: losses.length === 1 ? 50 : index * 100 / (losses.length - 1),
+      y: (axisHigh - loss) * 100 / span
+    }));
+    const polyline = points.map(({x, y}) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
+    const dots = points.length <= 22 ? points.map(({x, y}, i) => `
+      <circle class="w2v-chart-point" cx="${x}%" cy="${y}%" r="2.5"><title>第 ${i + 1} 轮 · 损失 ${fmt(losses[i])}</title></circle>`).join('') : '';
+    const model = kind === 'cbow' ? 'CBOW' : 'Skip-gram';
+    return `<div class="w2v-loss-plot" role="img" aria-label="${model} 损失从 ${fmt(losses[0])} 变化到 ${fmt(losses.at(-1))}，共 ${losses.length} 轮">
+      <div class="w2v-chart-ticks" aria-hidden="true">${[axisHigh, (axisHigh + axisLow) / 2, axisLow].map(value => `<span>${fmt(value)}</span>`).join('')}</div>
+      <svg aria-hidden="true" class="w2v-plot-area">
+        ${[0, 50, 100].map(y => `<line x1="0" x2="100%" y1="${y}%" y2="${y}%" class="w2v-chart-grid"/>`).join('')}
+        <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible">
+          <polyline class="w2v-chart-line" vector-effect="non-scaling-stroke" points="${polyline}"/>
+        </svg>${dots}
+      </svg>
+      <div class="w2v-chart-epochs" aria-hidden="true"><span>第 1 轮</span>${losses.length > 1 ? `<span>第 ${losses.length} 轮</span>` : ''}</div>
+    </div>`;
   }
   function renderNeighbors(kind, trace) {
     const data = modelData(trace, kind);

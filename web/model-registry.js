@@ -31,3 +31,14 @@ window.YUZHENG_MODELS = Object.freeze([
   {id:'decoder', name:'Transformer Decoder', kind:'自回归生成', page:'/decoder.html', api:'/api/decoder/trace', ready:true, mark:'D', description:'观察因果掩码、下一词元分布和 Top-k 采样。', action:'查看实验'},
   {id:'pcfg', name:'PCFG · CKY', kind:'概率成分句法', page:'/pcfg.html', api:'/api/pcfg/trace', ready:true, mark:'P', description:'检查 CKY 区间表和候选解析树，比较 PP 的归属。', action:'查看实验'},
 ].map(model => Object.freeze({...model, ...modelPageRoutes[model.id]})));
+
+const modelSubjects = [
+  {id: 'words', title: '分词与词表示', models: ['bpe', 'embedding', 'word2vec']},
+  {id: 'sequence', title: '语言与序列建模', models: ['ngram', 'rnn', 'lstm', 'gru']},
+  {id: 'attention', title: '注意力与预训练', models: ['transformer', 'bert', 'decoder']},
+  {id: 'analysis', title: '标注、分类与句法', models: ['hmm', 'text-classifier', 'grammar', 'pcfg']},
+];
+const groupedModelIds = new Set(modelSubjects.flatMap(subject => subject.models));
+const otherModels = window.YUZHENG_MODELS.filter(model => !groupedModelIds.has(model.id));
+if (otherModels.length) modelSubjects.push({id:'other', title:'其他模型', models:otherModels.map(model => model.id)});
+window.YUZHENG_MODEL_SUBJECTS = Object.freeze(modelSubjects);

@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transformer 数据流 · NLP WhyLab</title>
-  <link rel="stylesheet" href="/graph.css?v=5">
-  <link rel="stylesheet" href="/session.css">
-  <link rel="stylesheet" href="/theme.css?v=3">
-  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/graph.css?v=6">
+  <link rel="stylesheet" href="/session.css?v=1">
+  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/visual-shell.css?v=12">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=5"></script>
+  <script src="/model-registry.js?v=6"></script>
 </head>
 <body class="graph-standalone">
   <header class="topbar model-topbar">
@@ -31,7 +31,7 @@
         <div class="network-toolbar"><div><span class="live-dot"></span> <strong>本次推理的结构网络</strong><small id="network-subtitle">准备中</small></div><div class="network-actions"><span class="key"><i class="swatch source"></i> 被读取字 K/V</span><span class="key"><i class="swatch query"></i> 查询字 Q</span><span class="key"><i class="swatch pad"></i> 补齐位</span></div></div>
         <div class="flow-deck" aria-label="数据流播放控制"><div class="flow-deck-intro"><span id="flow-deck-count">01 / 07</span><div><strong id="flow-deck-title">输入</strong><small id="flow-deck-description">准备本次推理数据</small></div></div><div class="flow-deck-controls"><button id="flow-deck-prev" type="button" aria-label="上一步">←</button><button id="flow-deck-play" type="button" class="flow-deck-play" aria-label="播放数据流">▶ 播放</button><button id="flow-deck-next" type="button" aria-label="下一步">→</button></div><div id="flow-deck-stages" class="flow-deck-stages" aria-label="选择数据流阶段"></div></div>
         <div class="network-scroll"><svg id="network" viewBox="0 0 1540 660" role="img" aria-label="输入字经过 Embedding、QKV、注意力、Encoder、池化和分类"></svg></div>
-        <div class="attention-floating" id="attention-floating" hidden><div class="floating-title"><span>ATTENTION / 局部权重</span><b id="floating-head">头 1</b></div><div id="attention-mini" class="attention-mini"></div><small id="attention-mini-caption">行：查询词元 · 列：被读取词元。点击格子查看计算。</small></div>
+        <div class="attention-floating" id="attention-floating" hidden><div class="floating-title"><span>局部注意力权重</span><b id="floating-head">头 1</b></div><div id="attention-mini" class="attention-mini"></div><small id="attention-mini-caption">行：查询词元 · 列：被读取词元。点击格子查看计算。</small></div>
         <div class="network-caption" id="network-caption">点击流程图中的词元或模块，查看对应证据；播放按钮和筛选条件已收起。</div>
       </section>
       <details class="graph-drawer control-drawer">
@@ -57,9 +57,9 @@
     </details>
     <footer>结构参考 <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a> 的交互讲解方式；本页运行本项目的中文分类 Encoder，使用 padding mask。</footer>
   </main>
-  <script src="/graph.js?v=4"></script>
+  <script src="/graph.js?v=5"></script>
   <script src="/session.js?v=6"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=17"></script>
+  <script src="/model-navigation.js?v=18"></script>
 </body>
 </html>
