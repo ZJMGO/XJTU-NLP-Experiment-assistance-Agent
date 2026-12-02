@@ -1,4 +1,4 @@
-/* Deterministic, small-scale computations for the course review workbench. */
+/* Deterministic, small-scale computations for interactive model experiments. */
 (() => {
   'use strict';
   const {register} = window.WhyLabReview;
@@ -6,7 +6,6 @@
   const sum = values => values.reduce((total, value) => total + value, 0);
   const add = (map, key, count) => map.set(key, (map.get(key) || 0) + count);
   const compareText = (left, right) => left < right ? -1 : left > right ? 1 : 0;
-  const group = '切分与架构';
   const corpus = [['语言学', 6], ['语言', 10], ['语音学', 3], ['语音', 5], ['语义', 2], ['计算语言学', 3], ['计算', 4]];
   const specimens = ['计算语音学', '语言学', '语音学', '计算语言学'];
   const maxRounds = 6;
@@ -202,7 +201,7 @@
         {title:'合并记录', steps:state.rules.length ? state.rules.map(c => c.left + ' + ' + c.right + ' → ' + c.joined) : ['初始词表由字符组成。']}, common]
     };
   }
-  register({id:'tokenizers',group,title:'子词词表与切分',pages:'第 21–23 页',
+  register({id:'tokenizers',
     description:'同一训练语料下，合并高频对、提高似然或删除冗余词元会得到怎样的切分？',
     controls:[
       {key:'algorithm',label:'学习算法',value:'bpe',options:[['bpe','BPE'],['wordpiece','WordPiece'],['unigram','Unigram']]},
@@ -284,7 +283,7 @@
       metrics:[['位置',position], ['目标词概率',round(targetP)], ['交叉熵 −ln p',round(-Math.log(targetP))]],
       panels:[{title:'当前位置的下一词分布',barMax:1, bars:outputTokens.map((word,i) => [word,round(probs[i])]),note:'分布只使用当前及之前的词元；在句尾用 [EOS] 作为真实目标。'},statePanel]};
   }
-  register({id:'recurrent-lm',group,title:'循环语言模型与双向表示',pages:'第 48、73–80 页',
+  register({id:'recurrent-lm',
     description:'追踪前缀如何预测下一词，再比较同一词在完整句子里的双向表示。',
     controls:[
       {key:'variant',label:'网络',value:'rnn',options:[['rnn','RNN 语言模型'],['lstm','LSTM 语言模型'],['peephole','Peephole LSTM'],['bilstm','双向 LSTM'],['elmo','ELMo 式层间混合']]},
@@ -334,7 +333,7 @@
           note:'这里对比代表性掩码与目标；BERT 的真实词元概率可在模型中心的 BERT 实验中查看。'}
       ]};
   }
-  register({id:'pretraining',group,title:'预训练架构与目标',pages:'第 83–89、96–99 页',
+  register({id:'pretraining',
     description:'用同一句话比较掩码预测、因果续写、前缀续写与两种去噪重建。',
     controls:[
       {key:'architecture',label:'模型或注意力模式',value:'bert',options:[['bert','BERT · 遮盖预测'],['gpt','GPT · 因果续写'],['prefix','Prefix · 前缀续写'],['bart','BART · 整句恢复'],['t5','T5 · 片段恢复']]},
@@ -443,7 +442,7 @@
           note:'句首或 O 后不能直接接 I。强度为 0 时仅保留硬约束。'},encoderPanel
       ]};
   }
-  register({id:'contextual-crf',group,title:'BiLSTM-CRF 与 BERT 式编码器-CRF',pages:'第 20–21 页',
+  register({id:'contextual-crf',
     description:'在同一 CRF 头前切换双向递归或自注意力编码器，观察发射、标签转移与整句解码。',
     controls:[{key:'encoder',label:'上下文编码器',value:'bilstm',options:[['bilstm','BiLSTM'],['tiny-bert','BERT 式微型编码器（教学权重）']]},
       {key:'example',label:'输入语境',value:'fruit',options:Object.entries(sentences).map(([id,words])=>[id,words.join(' ')])},

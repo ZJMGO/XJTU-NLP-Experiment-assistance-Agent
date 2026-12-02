@@ -7,7 +7,6 @@
     models.set(topic.id, topic);
   }});
   const byId = id => document.getElementById(id);
-  const topicUrl = id => '/review.html?topic=' + encodeURIComponent(id);
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -192,15 +191,31 @@
     byId('review-panels').replaceChildren(...panels);
     byId('review-summary').textContent = result.summary;
   }
-  function showTopic(topic) {
-    byId('review-index').hidden = true;
+  function addConnections(label, entries) {
+    if (!entries.length) return;
+    const group = el('section');
+    const list = el('ul');
+    for (const {title, href} of entries) {
+      const link = el('a', '', title);
+      link.href = window.WHYLAB_NAVIGATION?.withReturn?.(href) || href;
+      const item = el('li');
+      item.append(link);
+      list.append(item);
+    }
+    group.append(el('h2', '', label), list);
+    byId('model-connections').append(group);
+  }
+
+  function showTopic(topic, lab, subject) {
+    const groupLink = byId('review-crumb-subject');
+    groupLink.textContent = subject.title;
+    groupLink.href = '/models.html#subject-' + subject.id;
+    groupLink.hidden = false;
     byId('review-crumb-separator').hidden = false;
-    byId('review-crumb-index').hidden = false;
     byId('review-topic').hidden = false;
-    byId('topic-source').textContent = topic.group + ' · 复习资料 ' + topic.pages;
-    byId('topic-title').textContent = topic.title;
+    byId('topic-title').textContent = lab.title;
     byId('topic-description').textContent = topic.description;
-    document.title = topic.title + ' · NLP WhyLab';
+    document.title = lab.title + ' · NLP WhyLab';
     const form = byId('review-controls');
     const values = {};
     const sliders = new Map();
@@ -251,40 +266,29 @@
     form.addEventListener('input', update);
     form.addEventListener('submit', event => event.preventDefault());
     byId('review-reset').addEventListener('click', () => {form.reset(); update();});
-    const picker = byId('topic-switch');
-    picker.value = topic.id;
-    picker.addEventListener('change', () => location.assign(topicUrl(picker.value)));
     update();
+
+    const coreModels = window.YUZHENG_MODELS.filter(model => lab.related.includes(model.id));
+    addConnections('模型原理', coreModels.map(model => ({title:model.name, href:model.explanationPage})));
+    const peers = window.YUZHENG_MODEL_LABS.filter(other => other.id !== lab.id && other.subject === lab.subject);
+    const shared = peers.filter(other => other.related.some(id => lab.related.includes(id)));
+    addConnections('相关实验', (shared.length ? shared : peers).slice(0, 3));
   }
+
   document.addEventListener('DOMContentLoaded', () => {
-    const groups = new Map();
-    for (const topic of models.values()) {
-      if (!groups.has(topic.group)) groups.set(topic.group, []);
-      groups.get(topic.group).push(topic);
-    }
-    for (const [group, topics] of groups) {
-      const section = el('section', 'review-group');
-      section.append(el('h2', '', group));
-      const grid = el('div', 'review-grid');
-      const options = el('optgroup');
-      options.label = group;
-      for (const topic of topics) {
-        const link = el('a', 'review-catalog-card');
-        link.href = topicUrl(topic.id);
-        link.append(el('h3', '', topic.title), el('p', '', topic.description), el('small', '', topic.pages));
-        grid.append(link);
-        options.append(new Option(topic.title, topic.id));
-      }
-      section.append(grid);
-      byId('review-groups').append(section);
-      byId('topic-switch').append(options);
-    }
     const id = new URL(location.href).searchParams.get('topic');
-    if (models.has(id)) showTopic(models.get(id));
-    else if (id || models.size === 0) {
-      const message = byId('review-error');
-      message.textContent = models.size ? '未找到这个专题，请从下方目录重新选择。' : '专题未能载入，请刷新页面。';
-      message.hidden = false;
+    const lab = window.YUZHENG_MODEL_LABS?.find(entry => entry.id === id);
+    if (!lab) {
+      location.replace('/models.html');
+      return;
     }
+    const subject = window.YUZHENG_MODEL_SUBJECTS.find(entry => entry.id === lab.subject);
+    if (!subject || !models.has(id)) {
+      const message = byId('review-error');
+      message.textContent = '实验未能载入。请刷新页面，或返回模型目录。';
+      message.hidden = false;
+      return;
+    }
+    showTopic(models.get(id), lab, subject);
   });
 })();

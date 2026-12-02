@@ -873,7 +873,7 @@ main[tabindex="-1"] { scroll-margin-top: var(--visual-header-offset); }
   html[data-theme] header.shared-navigation.is-menu-open > .session-control { justify-self: start; }
   html[data-theme] .shared-navigation .model-header-tools { justify-content: flex-start; }
   html[data-theme] .shared-navigation .model-topbar-actions :is(a, .model-nav-current) { padding: 6px 8px; }
-  html[data-theme] .shared-navigation[data-page-role="catalog"]:not(.is-menu-open) > .model-topbar-actions { display: none; }
+  html[data-theme] .shared-navigation:is([data-page-role="catalog"], [data-page-role="lab"]):not(.is-menu-open) > .model-topbar-actions:has(.model-page-links:empty) { display: none; }
 }
 html[data-theme] :is(.home-page > .page, .rnn-main, .bpe-main, .ngram-main, .w2v-main, .em-main, .bert-main, .models-main,
   .agent-shell, .agent-grid, .agent-chat, .agent-evidence, .rnn-visual, .bpe-visual, .ngram-visual, .w2v-sample-view, .em-visual, .bert-panel) {
@@ -891,33 +891,33 @@ html[data-theme] :is(.rnn-svg-wrap, .network-scroll, .bpe-table-scroll, .ngram-t
 }
 
 @media (min-width: 641px) and (max-width: 1100px) {
-  html[data-theme] header.model-topbar.shared-navigation[data-page-role="catalog"] {
+  html[data-theme] header.model-topbar.shared-navigation:is([data-page-role="catalog"], [data-page-role="lab"]):has(.model-page-links:empty) {
     grid-template-columns: minmax(140px, 1fr) minmax(150px, .95fr) minmax(160px, 1.25fr);
     grid-template-areas: "brand picker session" "nav nav nav";
   }
-  html[data-theme] header.shared-navigation[data-page-role="catalog"] > .model-topbar-actions {
+  html[data-theme] header.shared-navigation:is([data-page-role="catalog"], [data-page-role="lab"]):has(.model-page-links:empty) > .model-topbar-actions {
     grid-template-columns: 1fr auto;
     grid-template-areas: "global tools";
   }
-  html[data-theme] .shared-navigation[data-page-role="catalog"] .model-page-links:empty { display: none; }
+  html[data-theme] .shared-navigation:is([data-page-role="catalog"], [data-page-role="lab"]) .model-page-links:empty { display: none; }
 }
 
 /* On wide catalog pages the picker and three navigation links fit on one line. */
 @media (min-width: 1240px) {
-  html[data-theme] header.model-topbar.shared-navigation[data-page-role="catalog"] {
+  html[data-theme] header.model-topbar.shared-navigation:is([data-page-role="catalog"], [data-page-role="lab"]):has(.model-page-links:empty) {
     grid-template-areas: "brand picker nav session";
     grid-template-columns: minmax(160px, 1fr) minmax(154px, 200px) auto minmax(140px, auto);
     gap: 18px;
     min-height: 64px;
     padding-block: 8px;
   }
-  html[data-theme] header.shared-navigation[data-page-role="catalog"] > .model-topbar-actions {
+  html[data-theme] header.shared-navigation:is([data-page-role="catalog"], [data-page-role="lab"]):has(.model-page-links:empty) > .model-topbar-actions {
     grid-template-columns: auto auto;
     grid-template-areas: "global tools";
     border: 0;
     padding: 0;
   }
-  html[data-theme] .shared-navigation[data-page-role="catalog"] .model-page-links:empty { display: none; }
+  html[data-theme] .shared-navigation:is([data-page-role="catalog"], [data-page-role="lab"]) .model-page-links:empty { display: none; }
 }
 
 /* Platform chrome. Keep these rules outside model canvases: blue marks
@@ -1031,4 +1031,16 @@ html[data-theme] .portfolio-page .portfolio-card-head h2 { line-height: 1.5; ove
 }
 @media (prefers-reduced-motion: reduce) {
   .whylab-page *, .whylab-page *::before, .whylab-page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* The current model's experiments stay beside its explanation and course links. */
+.model-related { position: relative; }
+.model-related summary { cursor: pointer; color: var(--visual-muted); font-weight: 500; font-family: inherit; font-size: 12px; line-height: 1.4; padding: 8px; }
+.model-related[open] summary { color: var(--visual-accent); }
+.model-related-list { position: absolute; z-index: 65; inset: 100% auto auto 0; width: max-content; max-width: min(320px, 90vw); margin: 0; padding: 5px; border: 1px solid var(--visual-line); border-radius: 4px; background: var(--visual-surface); list-style: none; box-shadow: 0 6px 18px rgb(15 30 40 / 12%); }
+.shared-navigation .model-related-list a { display: block; text-align: start; }
+@media (max-width: 640px) {
+  .shared-navigation .model-related { position: static; }
+  .shared-navigation .model-page-links { position: relative; }
+  .model-related-list { inset-inline: 0; width: auto; max-width: none; }
 }

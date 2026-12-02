@@ -34,7 +34,7 @@
     } finally { clearTimeout(timeout); options.signal?.removeEventListener('abort', abort); }
   }
   const ready = timedFetch('/api/auth/me', {timeoutMs: 15000}).then(async response => {
-    if (!response.ok) return null;
+    if (!response.ok) return {status: response.status};
     const result = await response.json();
     userId = result.user?.id ? String(result.user.id) : null;
     return result;

@@ -16,6 +16,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import build_opener, HTTPCookieProcessor, Request, urlopen
 import zipfile
 
@@ -53,20 +54,33 @@ def exercise(checkout, env, invite):
         start()
         first = health()
         verify(first["instance"] == identity and first["status"] == "ok", "Wrong health identity")
+        canonical = "/model-lab.html?topic=ibm"
         with student.open(BASE + "/review.html?topic=ibm", timeout=10) as page:
-            verify(page.geturl() == BASE + "/login.html?review=ibm", "Review login lost the requested topic")
+            login = page.geturl()
+            verify(urlsplit(login).path == "/login.html" and
+                   parse_qs(urlsplit(login).query).get("next") == [canonical],
+                   "Old model link lost its destination at login")
         for client, username in [(student, "demo_student"), (teacher, "demo_teacher")]:
             api(client, "/api/auth/register", {"username": username, "password": secrets.token_urlsafe(18),
                                                "invite_code": invite})
         with student.open(BASE + "/experiments.html", timeout=10) as page:
             verify("课程实验" in page.read().decode(), "Course catalog not available")
-        with student.open(BASE + "/login.html?review=ibm", timeout=10) as review:
-            verify(review.geturl() == BASE + "/review.html?topic=ibm", "Login did not return to the review")
-            html = review.read().decode("utf-8")
-        verify('id="review-controls"' in html, "Course review workbench missing")
+        with student.open(login, timeout=10) as lab:
+            verify(lab.geturl() == BASE + canonical, "Login did not return to the model lab")
+            html = lab.read().decode("utf-8")
+        verify('id="review-controls"' in html, "Model lab controls missing")
         for asset in re.findall(r'(?:src|href)="(/review[\w.-]*\.(?:js|css)\?v=\d+)"', html):
             with student.open(BASE + asset, timeout=10) as response:
-                verify(response.status == 200 and response.read(1), "Missing review asset " + asset)
+                verify(response.status == 200 and response.read(1), "Missing model lab asset " + asset)
+        for route, destination, client in [
+            ("/review.html", "/models.html", student),
+            ("/model-lab.html?topic=missing", "/models.html", student),
+            ("/login.html?review=ibm", canonical, student),
+            ("/admin.html", "/experiments.html", student),
+            ("/login.html", "/admin.html", teacher),
+        ]:
+            with client.open(BASE + route, timeout=10) as page:
+                verify(page.geturl() == BASE + destination, "Unexpected destination for " + route)
         trace = api(student, "/api/trace", {"text": "服务很好"})
         verify(trace["model"]["id"] == "transformer" and len(trace["output"]["probabilities"]) == 3,
                "Bundled Transformer checkpoint did not produce a prediction")

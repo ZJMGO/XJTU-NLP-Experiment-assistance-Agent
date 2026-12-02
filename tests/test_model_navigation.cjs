@@ -155,26 +155,42 @@ const models = [
 ];
 
 const routeRecords = models.map(([id, explanation, guide, course]) => ({id, explanation, guide, course}));
+const {window:registry} = page('/models.html');
+const labs = Array.from(registry.YUZHENG_MODEL_LABS);
+const labPaths = labs.map(lab => lab.href);
+const subjects = Array.from(registry.YUZHENG_MODEL_SUBJECTS);
+const coreIds = new Set(routeRecords.map(model => model.id));
+assert.equal(labs.length, 19);
+assert.equal(new Set(labPaths).size, labs.length);
+for (const lab of labs) {
+  assert.ok(subjects.some(subject => subject.id === lab.subject));
+  assert.ok(lab.related.every(id => coreIds.has(id)));
+}
+function unwrapped(href) {
+  const url = new URL(href, 'http://localhost');
+  url.searchParams.delete('return');
+  return url.pathname + url.search + url.hash;
+}
 const coursePaths = new Set(routeRecords.filter(model => model.course).map(model => new URL(model.course, 'http://localhost').pathname));
 for (const [id, ...urls] of models) {
   let expectedVersions;
   for (const url of urls) {
     const {header, document, location} = page(url);
     assert.deepEqual(links(header, '.model-global-links a'), globalLinks, `${url}: complete global links in stable positions`);
-    const versions = links(header, '.model-page-links a').filter(link => !link.label.includes('返回'));
+    const versions = links(header, 'a[data-model-version-link]');
     if (expectedVersions) assert.deepEqual(versions, expectedVersions, `${id}: explanation, guidance and training retain identical version entries`);
     else expectedVersions = versions;
     assert.equal(header.querySelectorAll('.model-page-links [aria-current="page"]').length, 1, `${url}: current version is unambiguous`);
     assert.equal(header.querySelectorAll('a[href^="#"]').length, 0, `${url}: no duplicate top section anchors`);
     const toggle = document.getElementById('course-picker-toggle'), panel = document.getElementById('course-picker-panel');
     assert.ok(toggle && panel, `${url}: experiment selector restored`);
-    assert.equal(document.querySelectorAll('a.course-picker-card').length, routeRecords.length, `${url}: all models selectable`);
+    assert.equal(document.querySelectorAll('a.course-picker-card').length, routeRecords.length + labs.length, `${url}: all models selectable`);
     assert.equal(panel.hidden, true); toggle.dispatch('click'); assert.equal(panel.hidden, false); document.dispatch('keydown', {key:'Escape'}); assert.equal(panel.hidden, true);
     const selected = document.querySelector('a.course-picker-card[aria-current="page"]');
     assert.ok(selected, `${url}: picker identifies current model`);
     const contextRole = coursePaths.has(location.pathname) ? 'course' : url === urls[1] ? 'guide' : 'explanation';
-    const destinations = links(document, 'a.course-picker-card').map(link => link.href).sort();
-    const expectedDestinations = routeRecords.map(model => contextRole === 'course' ? model.course || model.guide : contextRole === 'guide' ? model.guide : model.explanation).sort();
+    const destinations = links(document, 'a.course-picker-card').map(link => unwrapped(link.href)).sort();
+    const expectedDestinations = routeRecords.map(model => contextRole === 'course' ? model.course || model.guide : contextRole === 'guide' ? model.guide : model.explanation).concat(labPaths).sort();
     assert.deepEqual(destinations, expectedDestinations, `${url}: switching models keeps page role`);
   }
 }
@@ -185,17 +201,32 @@ for (const url of ['/models.html','/experiments.html','/portfolio.html']) {
   assert.ok(document.getElementById('course-picker-toggle'), `${url}: selector also available from catalogs`);
   assert.deepEqual(
     links(document, 'a.course-picker-card').map(link => link.href).sort(),
-    routeRecords.map(model => url === '/experiments.html' ? model.course || model.guide : model.explanation).sort(),
+    routeRecords.map(model => url === '/experiments.html' ? model.course || model.guide : model.explanation).concat(labPaths).sort(),
     `${url}: catalog selection opens the appropriate explanation or experiment`,
   );
 }
 
-const reviewPage = page('/review.html?topic=ibm');
-assert.deepEqual(links(reviewPage.header, '.model-global-links a'), globalLinks);
-assert.equal(reviewPage.header.querySelector('.model-topbar-brand').getAttribute('href'), '/models.html');
-for (const [path, topic] of [['/hmm.html','hmm-posterior'],['/bpe.html','tokenizers'],['/word2vec.html','word2vec-objectives']]) {
-  assert.ok(links(page(path).header,'.model-page-links a').some(link => link.href === '/review.html?topic=' + topic));
+for (const lab of labs) {
+  const {header,document} = page(lab.href);
+  assert.deepEqual(links(header, '.model-global-links a'), globalLinks);
+  assert.equal(header.querySelector('.model-topbar-brand').getAttribute('href'), '/models.html');
+  assert.equal(document.querySelector('a.course-picker-card[aria-current="page"]').getAttribute('href'), lab.href);
+  for (const id of lab.related) {
+    const route = routeRecords.find(model => model.id === id);
+    assert.ok(links(page(route.explanation).header, '.model-related-list a').some(link => link.href === lab.href));
+    const origin = route.guide + '#/guide';
+    const direct = page(origin);
+    const link = links(direct.header, '.model-related-list a').find(item => unwrapped(item.href) === lab.href);
+    assert.equal(new URL(link.href, 'http://localhost').searchParams.get('return'), origin);
+    const target = page(link.href);
+    assert.equal(target.window.WHYLAB_NAVIGATION.returnHref, origin);
+    assert.ok(links(target.header, '.model-page-links a').some(a => a.href === origin && a.label === '返回当前实验'));
+    const next = target.window.WHYLAB_NAVIGATION.withReturn(route.explanation);
+    assert.equal(page(next).window.WHYLAB_NAVIGATION.returnHref, origin);
+  }
 }
+const unrelated = '/model-lab.html?topic=ibm&return=' + encodeURIComponent('/workbench.html?model=lstm');
+assert.equal(page(unrelated).window.WHYLAB_NAVIGATION.returnHref, null);
 
 const pickerPage = page('/bert.html');
 const pickerToggle = pickerPage.document.getElementById('course-picker-toggle');
@@ -228,7 +259,7 @@ assert.equal(page('/pcfg.html?return=' + encodeURIComponent(appliedReturn)).wind
 const transformer = page('/');
 assert.deepEqual(links(page('/index.html').header, '.model-page-links a'), links(transformer.header, '.model-page-links a'), 'index alias keeps Transformer navigation');
 assert.deepEqual(
-  links(transformer.header, '.model-page-links a').map(link => link.label),
+  links(transformer.header, 'a[data-model-version-link]').map(link => link.label),
   ['原理讲解', '实验指导', '课程训练'],
   'Transformer exposes only the current explanation, guidance and course training pages',
 );

@@ -2,7 +2,6 @@
 (() => {
   'use strict';
   const {register} = window.WhyLabReview;
-  const group = '预训练与知识';
   const r = number => Number(number.toFixed(5));
   const dot = (a,b) => a.reduce((total,x,i) => total + x*b[i],0);
   const logistic = x => 1 / (1 + Math.exp(-x));
@@ -144,7 +143,7 @@
     return {summary,metrics,panels};
   }
   function sumVector(values) { return values.reduce((sum,x) => sum+x,0); }
-  register({id:'knowledge-models',group,title:'知识增强预训练',pages:'第 90–91 页',
+  register({id:'knowledge-models',
     description:'同一个“苹果”可以指向公司或水果。切换知识注入方法，检查外部知识在哪个环节改变结果。',
     controls:[
       {key:'mode',label:'模型机制',value:'kbert',options:variants},
@@ -252,7 +251,7 @@
         {title:'教学读出器的输入贡献',columns:['候选','图像匹配分','文字提示分'],rows:names.map((name,i) => [name,scores[i],text[i]])}],
     };
   }
-  register({id:'gpt-training',group,title:'GPT 系列 · 提示、偏好与多模态',pages:'第 85–96 页',
+  register({id:'gpt-training',
     description:'用小型可计算案例查看提示、偏好标注、规模外推和图像证据怎样改变结果。全部参数来自教学设定。',
     controls:[
       {key:'mode',label:'课程机制',value:'few',options:gpModes},

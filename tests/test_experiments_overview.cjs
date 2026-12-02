@@ -7,11 +7,11 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'web', 'experiments.js
 const courseIds = ['ngram', 'bpe', 'word2vec', 'recurrent', 'transformer', 'hmm', 'text-classifier', 'decoder', 'pcfg'];
 
 async function render(states) {
-  const cards = Object.fromEntries(courseIds.map(id => [id, {href: ''}]));
+  const cards = Object.fromEntries([...courseIds, 'bert'].map(id => [id, {href: ''}]));
   const elements = {};
   const document = {
     querySelectorAll: () => [],
-    querySelector: selector => cards[selector.match(/data-course="([^"]+)"/)?.[1]] || null,
+    querySelector: selector => cards[selector.match(/data-(?:preview-)?course="([^"]+)"/)?.[1]] || null,
     getElementById: id => elements[id] ||= {textContent: '', href: '', hidden: true},
   };
   const fetch = async url => ({ok: true, json: async () => states[url.split('/').at(-1)]});
@@ -49,5 +49,8 @@ async function render(states) {
   assert.match(done.elements['learning-route-summary'].textContent, /已读取 9 \/ 9 节进度：9 节流程完成/);
   assert.equal(done.elements['learning-route-link'].href, '/applied-experiment.html?model=pcfg#/report');
   assert.match(done.elements['bert-preview-status'].textContent, /预测已保存/);
+  assert.equal(done.cards.bert.href, '/bert-experiment.html#/inlab');
+  const previewDone = await render({bert:{stage:8}});
+  assert.equal(previewDone.cards.bert.href, '/bert-experiment.html#/report');
   console.log('experiment overview scenarios passed');
 })().catch(error => {console.error(error); process.exitCode = 1});

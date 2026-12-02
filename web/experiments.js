@@ -74,7 +74,7 @@
     if (complete === known.length) {
       next.textContent = unavailable ? '已读取的课程都完成了；其余进度暂不可用，请稍后刷新。' : '可回看各节报告与自己提出的下一次实验方案。';
       const lastKnown = [...courses].reverse().find((course, index) => states[courses.length - 1 - index]?.stage === course.final);
-      link.href = `${lastKnown.url}#/report`;
+      link.href = document.querySelector(`[data-course="${lastKnown.id}"]`).href;
       link.textContent = '回看实验报告 →';
     } else if (active.length > 1) {
       next.textContent = `有 ${active.length} 节正在进行；可从下方选择一节，先完成它当前的取证或解释步骤。`;
@@ -96,7 +96,9 @@
     if (!state || !Number.isInteger(state.stage)) return;
     const status = document.getElementById('bert-preview-status');
     const next = document.getElementById('bert-preview-next');
-    if (!status || !next) return;
+    const card = document.querySelector('[data-preview-course="bert"]');
+    if (!card || !status || !next) return;
+    card.href = '/bert-experiment.html#/' + (state.stage === 0 ? 'guide' : state.stage >= 8 ? 'report' : 'inlab');
     if (state.stage === 0) return;
     status.className = 'course-status has-progress';
     if (state.stage === 1) {

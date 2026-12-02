@@ -24,7 +24,7 @@
     $('admin-alert').innerHTML = message || '';
   }
   function explainError(error) {
-    if (error.status === 401) return '当前会话已失效。<a href="/login.html">重新登录</a>后再打开教师看板。';
+    if (error.status === 401) return '当前会话已失效。<a href="/login.html?next=%2Fadmin.html">重新登录并返回教师看板</a>。';
     if (error.status === 403) return '当前账号没有教师看板权限，请使用课程管理员分配的教师账号。';
     return `读取失败：${esc(error.message || '请稍后重新读取')}。`;
   }

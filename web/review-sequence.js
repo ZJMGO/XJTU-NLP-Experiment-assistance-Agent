@@ -1,8 +1,7 @@
-/* Small, fully enumerated teaching examples for the course review workbench. */
+/* Small, fully enumerated teaching examples for interactive model experiments. */
 (() => {
   'use strict';
   const {register} = window.WhyLabReview;
-  const group = '翻译与序列';
   const sum = numbers => numbers.reduce((total, value) => total + value, 0);
   const product = numbers => numbers.reduce((total, value) => total * value, 1);
   const bestIndex = numbers => numbers.indexOf(Math.max(...numbers));
@@ -25,11 +24,11 @@
     swapped:[[0.1, 0.05, 0.85], [0.1, 0.85, 0.05]],
   };
   register({
-    id:'ibm', group, title:'IBM Model 1 / 2 · 词对齐', pages:'第 123–129 页',
+    id:'ibm',
     description:'在“我 吃”和“I eat”之间选择两条连线，检查这组对齐占整句概率的多少。',
     controls:[
       {key:'mode', label:'对齐先验', value:'positional', options:[
-        ['positional','Model 2 · 教材位置先验'], ['uniform','Model 1 · 均匀先验'], ['swapped','Model 2 · 偏向换序'],
+        ['positional','Model 2 · 偏向同序'], ['uniform','Model 1 · 均匀先验'], ['swapped','Model 2 · 偏向换序'],
       ]},
       {key:'first', label:'“我”对齐到', value:'1', options:alignments},
       {key:'second', label:'“吃”对齐到', value:'2', options:alignments},
@@ -106,7 +105,7 @@
     return {initial, updatedTransition, updatedEmission, likelihood:updated.likelihood};
   }
   register({
-    id:'hmm-posterior', group, title:'HMM · 前向、后向与状态后验', pages:'第 24–32 页',
+    id:'hmm-posterior',
     description:'沿同一张词性格观察所有路径之和、最优路径和各位置后验。可用一次 EM 更新检查参数学习。',
     controls:[
       {key:'view', label:'观察量', value:'posterior', options:[
@@ -187,7 +186,7 @@
     return {paths, normalizer, local, transition, marginals};
   }
   register({
-    id:'crf', group, title:'线性链 CRF · 分词路径', pages:'第 20–21 页',
+    id:'crf',
     description:'用“研究生命”的字符分数和标签转移分数，对比独立分类、MEMM 与线性链 CRF 的路径概率。',
     controls:[
       {key:'mode', label:'归一化方式', value:'crf', options:[
@@ -225,7 +224,7 @@
 
   const cities = ['上海','上饶'];
   register({
-    id:'dialogue', group, title:'订票对话 · FSA、MDP 与 POMDP', pages:'第 132–135 页',
+    id:'dialogue',
     description:'系统听到目的地后，是直接出票，还是再问一句？调整识别可靠度和确认成本，比较三种策略。',
     controls:[
       {key:'mode', label:'对话策略', value:'pomdp', options:[

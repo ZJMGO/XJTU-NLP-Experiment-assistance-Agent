@@ -130,13 +130,6 @@
     } catch (error) { const message=error.name==='AbortError'?'服务检查超时，请确认实验服务已启动。':error.message; status.textContent='需要检查服务'; detail.textContent=message; status.className='error'; state.environment={ok:false,error:message,checked_at:new Date().toISOString()}; }
     finally { clearTimeout(timeout); }
   }
-  function showRedirect() {
-    $('model-kind').textContent = model.kind.toUpperCase();
-    $('model-title').textContent = `${config.label} 已有专用实验指导`;
-    $('model-description').textContent = config.detail;
-    $('workbench-progress').hidden = true;
-    document.querySelector('.workbench-layout').innerHTML = `<section class="work-panel"><div class="panel-kicker">专用实验工作台</div><h2>${esc(config.label)} 的实验流程已在原页面中提供</h2><p class="panel-lead">为了避免出现两份不一致的指导，这里直接回到模型现有实验页面。其余模型可从顶栏选择。</p><a class="work-primary" href="${esc(config.redirect)}">进入 ${esc(config.label)} 实验指导 →</a></section>`;
-  }
   function renderInputs() {
     $('setup-form').innerHTML = config.fields.map(field => {
       if (field.type === 'info') return `<div class="setup-field setup-field-info"><label>${esc(field.label)}</label><small>${esc(field.text)}</small></div>`;
@@ -193,7 +186,7 @@
     gru:{formula:'hₜ = (1 − zₜ) ⊙ h̃ₜ + zₜ ⊙ hₜ₋₁。本实现中 zₜ 越接近 1，保留前一隐藏状态的比例越大。',prompt:'选择具体时间步，引用重置门、更新门或隐藏状态的数值，并结合输入顺序对照。',transfer:['环境很好，但是价格很高。','价格很高，但是环境很好。']}
   };
   function writeDraft() {
-    const draft={inputs:{},fields:{}};
+    const draft={inputs:{},fields:{},preparedSignature:state.preparedSignature};
     for(const field of config.fields || []) if(field.type!=='info') for(const side of field.shared?['shared']:['a','b']) {const id=`${field.id}-${side}`;if($(id))draft.inputs[id]=$(id).value;}
     for(const id of ['prediction','evidence-note','reflection','limitation','transfer-prediction','transfer-reflection','transfer-text-a','transfer-text-b','transfer-text-shared','transfer-target']) if($(id))draft.fields[id]=$(id).value;
     draftStorage.set(draft);
@@ -206,6 +199,7 @@
       state.transferDraft=Object.fromEntries(Object.entries(fields).filter(([id])=>/^transfer-(?:text-(?:a|b|shared)|target)$/.test(id)));
       for(const [id,value] of Object.entries(saved.inputs || {})) if($(id))$(id).value=value;
       if(fields.prediction != null)$('prediction').value=fields.prediction;
+      if (saved.preparedSignature === signature()) state.preparedSignature = saved.preparedSignature;
       // Trace-dependent notes are deliberately not restored: the trace is never persisted.
       for(const id of ['evidence-note','reflection','limitation','transfer-prediction','transfer-reflection']) if($(id))$(id).value='';
     } catch { /* An invalid or unavailable draft must not block experiments. */ }
@@ -494,8 +488,8 @@
   }
   function canEnter(step){
     if(step==='prepare')return true;
-    if(step==='question')return state.preparedSignature===signature();
-    if(step==='run')return state.preparedSignature===signature()&&Boolean($('prediction').value.trim());
+    if(step==='question')return state.environment?.ok && state.preparedSignature===signature();
+    if(step==='run')return state.environment?.ok && state.preparedSignature===signature()&&Boolean($('prediction').value.trim());
     if(step==='evidence')return Boolean(state.traces);
     if(step==='reflect')return Boolean(state.traces&&state.evidenceSaved&&state.evidenceSignature===evidenceKey());
     if(step==='transfer')return Boolean(state.traces&&state.evidenceSaved&&state.evidenceSignature===evidenceKey()&&state.reflectionSignature===evidenceKey()&&$('reflection').value.trim()&&$('limitation').value.trim());
@@ -510,11 +504,26 @@
     }
     setStep(step);
   }
-  function setStep(step){
-    const order=['prepare','question','run','evidence','reflect','transfer','archive'];state.step=step;notice('');$('work-step-help').hidden=true;
+  const steps = ['prepare','question','run','evidence','reflect','transfer','archive'];
+  function restoreStep() {
+    const requested = location.hash.replace(/^#\/?/, '');
+    if (!requested || requested === state.step) return;
+    if (steps.includes(requested) && canEnter(requested)) {
+      setStep(requested);
+      return;
+    }
+    // A full load restores inputs and predictions. A trace only survives a history return.
+    const fallback = [...steps.slice(0, Math.max(0, steps.indexOf(requested)))].reverse().find(canEnter) || 'prepare';
+    history.replaceState(history.state, '', location.pathname + location.search + '#/' + fallback);
+    setStep(fallback);
+    if (steps.includes(requested)) goTo(requested);
+  }
+  function setStep(step, updateURL = true){
+    state.step=step;notice('');$('work-step-help').hidden=true;
+    if (updateURL && location.hash !== '#/' + step) location.hash = '#/' + step;
     document.querySelectorAll('.work-step').forEach(button=>button.classList.toggle('active',button.dataset.panel===step));
     document.querySelectorAll('.work-panel').forEach(panel=>{const active=panel.dataset.panelView===step;panel.hidden=!active;panel.classList.toggle('active',active);});
-    const index=order.indexOf(step);document.querySelectorAll('.progress-step').forEach((item,i)=>{item.classList.toggle('active',i===index);item.classList.toggle('done',i<index);});
+    const index=steps.indexOf(step);document.querySelectorAll('.progress-step').forEach((item,i)=>{item.classList.toggle('active',i===index);item.classList.toggle('done',i<index);});
     if(step==='run'){
       const a=payloadFor('a'),b=payloadFor('b');$('run-input-summary').textContent=a.text?`${a.text}  /  ${b.text}`:'固定教学语料';$('run-settings-summary').textContent=`A：${settingsSummary('a')}；B：${settingsSummary('b')}`;$('run-api-summary').textContent=config.api;$('run-model').textContent='运行 A / B，获取真实 trace ↗';
     }
@@ -582,7 +591,10 @@
   }
   function renderArchive(){const report=buildReport();$('archive-summary').innerHTML=`<div><span>主实验</span><strong>${esc(model.name)}</strong><small>A / B trace 已保存，证据：${esc($('evidence-note').value.trim().slice(0,80)||'已运行')}</small></div><div><span>复验</span><strong>${state.transfer?'已完成':'尚未完成'}</strong><small>${state.transfer?esc($('transfer-reflection').value.trim().slice(0,100)):'先返回复验步骤运行新例子。'}</small></div>`;$('report-preview').textContent=JSON.stringify(report,null,2);}
   function renderPage(){
-    document.title=`${model.name} · 实验工作台 · NLP WhyLab`;$('model-kind').textContent=config.kind;$('model-title').textContent=config.title;$('model-description').textContent=config.question;$('question-title').textContent=config.title;$('question-lead').textContent=config.question;$('fixed-condition').textContent=config.fixed;$('variable-condition').textContent=config.variable;$('evidence-condition').textContent=config.evidence;$('prediction-hint').textContent=config.task;$('knowledge-note').textContent=lessonNotes[modelId]?.formula||'';$('evidence-prompt').textContent=lessonNotes[modelId]?.prompt||'';$('resource-title').textContent=config.kind;$('resource-detail').textContent=resourceNotes[modelId]||'';$('old-page-link').innerHTML=`原理讲解 / 自由探索<a href="${esc(config.oldPage)}">${esc(config.oldLabel)} ↗</a>`;$('completion-old-link').href=config.oldPage;$('completion-old-link').textContent=`${config.oldLabel} ↗`;initPicker();renderInputs();readDraft();checkEnvironment();setStep('prepare');
+    document.title=`${model.name} · 实验工作台 · NLP WhyLab`;$('model-kind').textContent=config.kind;$('model-title').textContent=config.title;$('model-description').textContent=config.question;$('question-title').textContent=config.title;$('question-lead').textContent=config.question;$('fixed-condition').textContent=config.fixed;$('variable-condition').textContent=config.variable;$('evidence-condition').textContent=config.evidence;$('prediction-hint').textContent=config.task;$('knowledge-note').textContent=lessonNotes[modelId]?.formula||'';$('evidence-prompt').textContent=lessonNotes[modelId]?.prompt||'';$('resource-title').textContent=config.kind;$('resource-detail').textContent=resourceNotes[modelId]||'';$('old-page-link').innerHTML=`原理讲解 / 自由探索<a href="${esc(config.oldPage)}">${esc(config.oldLabel)} ↗</a>`;$('completion-old-link').href=config.oldPage;$('completion-old-link').textContent=`${config.oldLabel} ↗`;initPicker();renderInputs();readDraft();
+    setStep('prepare', false);
+    checkEnvironment().then(restoreStep);
+    window.addEventListener('hashchange', restoreStep);
   }
   function bindDraftEvents(){
     $('setup-form').addEventListener('input',()=>{writeDraft();invalidateMain();});$('setup-form').addEventListener('change',()=>{writeDraft();invalidateMain();});
@@ -597,7 +609,12 @@
     const report=buildReport();writeDraft();
     const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=`${modelId}-experiment-report.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('report-status').textContent='实验报告已下载；其中包含主实验和换例复验的真实 trace。';$('completion-card').hidden=false;renderArchive();
   }
-  if(config.redirect){location.replace(config.redirect);return;}
+  if (config.redirect) {
+    params.delete('model');
+    const query = params.toString();
+    location.replace(config.redirect + (query ? '?' + query : '') + location.hash);
+    return;
+  }
   window.NLPLearning.ready.then(() => { renderPage();bindDraftEvents();document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>goTo(button.dataset.panel)));document.querySelectorAll('[data-next]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.next;if(next==='question'){const validation=validate(payloadFor('a'),payloadFor('b'));if(validation){notice(validation);return;}if(!state.environment?.ok){notice('请先确认服务与登录会话可用，再开始本次实验。');return;}state.preparedSignature=signature();writeDraft();}if(next==='reflect'){if(!state.traces){notice('请先运行主实验。');return;}if(!$('evidence-note').value.trim()){notice('请先写下一条可复核的证据。');$('evidence-note').focus();return;}state.evidenceSaved=true;state.evidenceSignature=evidenceKey();}if(next==='transfer'&&!$('reflection').value.trim()){$('reflection').focus();notice('请先写下解释。');return;}if(next==='transfer'&&!$('limitation').value.trim()){$('limitation').focus();notice('请补充这次实验的边界。');return;}if(next==='transfer'){state.reflectionSignature=evidenceKey();}if(next==='archive'&&(!state.transfer||!$('transfer-reflection').value.trim())){notice('请先完成并解释换例复验。');return;}if(next==='archive'){state.transferReflectionSignature=state.transferSignature;}goTo(next);}));document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>setStep(button.dataset.panel || button.dataset.prev)));$('run-model').addEventListener('click',run);$('run-transfer').addEventListener('click',runTransfer);$('save-report').addEventListener('click',saveReport);$('check-environment').addEventListener('click',checkEnvironment);
   $('workbench-agent-form')?.addEventListener('submit',event=>{event.preventDefault();sendWorkbenchAgent($('workbench-agent-question').value);});
   document.querySelectorAll('[data-workbench-agent-prompt]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;$('workbench-agent-question').value=button.dataset.workbenchAgentPrompt || '';$('workbench-agent-question').focus();}));

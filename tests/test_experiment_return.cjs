@@ -1,21 +1,44 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-let click;
-const location = {href:'http://127.0.0.1:8000/experiment.html#/inlab',pathname:'/experiment.html',search:'',hash:'#/inlab',origin:'http://127.0.0.1:8000'};
-const document = {addEventListener(type,listener,capture){assert.equal(type,'click');assert.equal(capture,true);click=listener;}};
-vm.runInNewContext(fs.readFileSync('web/experiment-return.js','utf8'),{document,location,URL,Set});
-const link={href:'http://127.0.0.1:8000/ngram.html?text=%E4%BD%A0%E5%A5%BD#ngram-probability'};
-click({target:{closest:()=>link},defaultPrevented:false,button:0});
-const destination=new URL(link.href,location.href);
-assert.equal(destination.searchParams.get('return'),'/experiment.html#/inlab');
-assert.equal(destination.searchParams.get('text'),'你好');
-assert.equal(destination.hash,'#ngram-probability');
-const external={href:'https://example.com/help'};
-click({target:{closest:()=>external},defaultPrevented:false,button:0});
-assert.equal(external.href,'https://example.com/help');
-location.pathname='/workbench.html';location.search='?model=bert';location.hash='#/evidence';
-const bert={href:'http://127.0.0.1:8000/bert.html'};
-click({target:{closest:()=>bert},defaultPrevented:false,button:0});
-assert.equal(new URL(bert.href,location.href).searchParams.get('return'),'/workbench.html?model=bert#/evidence');
-console.log('Experiment return links preserve model input, chapter and experiment step.');
+const origin = 'http://127.0.0.1:8000';
+const location = new URL('/experiment.html#/inlab', origin);
+const documentEvents = {}, windowEvents = {};
+const link = {
+  target: new URL('/ngram.html?text=声音#ngram-probability', origin).href,
+  changes: 0, hasAttribute: () => false,
+  get href() { return this.target; },
+  set href(value) { this.target = new URL(value, origin).href; this.changes++; }
+};
+const document = {
+  querySelectorAll: () => [link],
+  addEventListener(type, handler) { documentEvents[type] = handler; }
+};
+const window = {
+  WHYLAB_NAVIGATION: {
+    // Destination selection is covered by test_model_navigation.cjs.
+    withReturn(href) {
+      const url = new URL(href);
+      url.searchParams.set('return', location.pathname + location.hash);
+      return url.pathname + url.search + url.hash;
+    }
+  },
+  addEventListener(type, handler) { windowEvents[type] = handler; }
+};
+vm.runInNewContext(fs.readFileSync('web/experiment-return.js','utf8'), {document,window,location,URL});
+const read = () => new URL(link.href);
+assert.equal(read().searchParams.get('return'), '/experiment.html#/inlab');
+assert.equal(read().searchParams.get('text'), '声音');
+assert.equal(read().hash, '#ngram-probability');
+location.hash = '#/report';
+windowEvents.hashchange();
+assert.equal(read().searchParams.get('return'), '/experiment.html#/report');
+link.href = '/bpe.html';
+documentEvents.contextmenu({target:{closest:()=>link}});
+assert.equal(read().pathname, '/bpe.html');
+assert.equal(read().searchParams.get('return'), '/experiment.html#/report');
+const changes = link.changes;
+documentEvents.pointerdown({target:{closest:()=>link}});
+windowEvents.pageshow();
+assert.equal(link.changes, changes, 'an up-to-date URL is left untouched');
+console.log('Experiment links follow the active view for clicks, context menus, copied URLs and history returns.');

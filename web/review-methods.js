@@ -34,7 +34,7 @@
     }
   }
   register({
-    id:'ngram-context', group:'语言建模', title:'N-gram 的条件历史', pages:'第 50–60 页',
+    id:'ngram-context',
     description:'用同一批续词记录比较相邻词、跳词、词类、主题和句法条件怎样改变下一词分布。',
     controls:[
       {key:'method',label:'条件模型',options:methods,value:'adjacent'},
@@ -108,7 +108,7 @@
   }
   const round = value => Number(value.toFixed(6));
   register({
-    id:'translation-channel',group:'翻译与序列',title:'噪声信道与短语翻译',pages:'第 123–129 页',
+    id:'translation-channel',
     description:'翻译“红茶”时，词典更喜欢 red tea 还是 black tea？拆开对照词对、短语和英语词序的打分。',
     controls:[
       {key:'source',label:'源短语',options:[['红茶','红茶'],['绿茶','绿茶']],value:'红茶'},
@@ -135,7 +135,7 @@
             columns:channel === 'word' ? ['英文词','红','绿','茶'] : ['英文短语','红茶','绿茶'],
             rows:channel === 'word' ? Object.entries(lexicon).map(([word,probs]) => [word,probs.红,probs.绿,probs.茶]) :
               phraseTable.map((probs,i) => [examples[i].join(' '),probs.红茶,probs.绿茶]),
-            note:'每行给定一个英语条件，只列与本题有关的汉语项；剩余概率属于其他词或短语。'},
+            note:'每行给定一个英语词或短语。表中列出候选汉译，剩余概率分配给其他词或短语。'},
           {title:'估计英语先验的小语料',columns:['英文词串','频数'],rows:training.map(([words,count]) => [words.join(' '),count]),
             note:'英语模型按句首、两个词和句尾计算二元条件概率，使用加一平滑。'}
         ]

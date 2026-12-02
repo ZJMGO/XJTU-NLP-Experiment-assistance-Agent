@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lab import server as app
@@ -118,13 +118,78 @@ class VisualNavigationRouteTest(unittest.TestCase):
                     self.assertTrue(response.headers.get("Content-Type", "").startswith(content_type))
                     self.assertGreater(len(response.read()), 0)
 
+    def redirect_location(self, path, *, authenticated=False):
+        headers = {"Cookie": f"nlp_session={self.token}"} if authenticated else {}
+        request = Request(self.base + path, headers=headers)
+        with self.assertRaises(HTTPError) as context:
+            self.opener.open(request, timeout=10)
+        with context.exception as response:
+            self.assertEqual(response.code, 302)
+            return response.headers["Location"]
+
+    def test_each_model_lab_has_a_canonical_page_and_its_old_bookmark_still_works(self):
+        # Check that the server and the browser's calculation files accept exactly the same IDs.
+        registered = set()
+        for module in (app.ROOT / "web").glob("review-*.js"):
+            source = module.read_text(encoding="utf-8")
+            registered.update(re.findall(r"\bregister\(\s*\{\s*id:\s*'([\w-]+)'", source))
+        self.assertEqual(registered, app.MODEL_LABS)
+        for topic in registered:
+            canonical = "/model-lab.html?topic=" + topic
+            with self.subTest(topic=topic):
+                self.assertEqual(self.redirect_location("/review.html?topic=" + topic), canonical)
+                login = self.redirect_location(canonical)
+                self.assertEqual(parse_qs(urlsplit(login).query), {"next": [canonical]})
+                self.assertEqual(self.redirect_location(login, authenticated=True), canonical)
+                self.assertEqual(self.redirect_location("/login.html?review=" + topic,
+                                                        authenticated=True), canonical)
+                self.assertIn(b'id="review-controls"', self.request(canonical))
+        for path in ("/review.html", "/review.html?topic=missing", "/model-lab.html", "/model-lab.html?topic="):
+            self.assertEqual(self.redirect_location(path), "/models.html")
+        self.assertEqual(self.redirect_location("/login.html?review=", authenticated=True), "/models.html")
+
+    def test_login_resumes_local_pages_and_rejects_invalid_return_destinations(self):
+        nested = "/hmm.html?" + urlencode({"return": "/applied-experiment.html?model=hmm#/inlab"})
+        for destination in ("/", "/portfolio.html", "/models.html", nested, "/workbench.html?model=lstm"):
+            with self.subTest(destination=destination):
+                login = self.redirect_location(destination)
+                self.assertEqual(urlsplit(login).path, "/login.html")
+                self.assertEqual(parse_qs(urlsplit(login).query), {"next": [destination]})
+                self.assertEqual(self.redirect_location(login, authenticated=True), destination)
+        with_fragment = "/applied-experiment.html?model=pcfg#/report"
+        self.assertEqual(self.redirect_location("/login.html?" + urlencode({"next": with_fragment}),
+                                                authenticated=True), with_fragment)
+        for target in ("https://other.invalid/", "//other.invalid/", "/login.html",
+                       "/api/auth/me", "/source/gru_train.py", "/missing.html", "/models.html\r\n"):
+            with self.subTest(target=target):
+                self.assertEqual(self.redirect_location("/login.html?" + urlencode({"next": target}),
+                                                        authenticated=True), "/experiments.html")
+        self.assertEqual(self.redirect_location("/login.html", authenticated=True), "/experiments.html")
+        self.assertEqual(self.redirect_location("/admin.html", authenticated=True), "/experiments.html")
+
+    def test_legacy_guides_and_invalid_model_requests_have_working_destinations(self):
+        cases = {
+            "/workbench.html?model=ngram": "/experiment.html",
+            "/workbench.html?model=rnn&return=%2Fexperiments.html": "/rnn.html?return=%2Fexperiments.html",
+            "/workbench.html?model=hmm": "/applied-experiment.html?model=hmm",
+            "/workbench.html?model=missing": "/models.html",
+            "/ngram-guide.html": "/experiment.html",
+            "/applied-experiment.html": "/experiments.html",
+            "/applied-experiment.html?model=missing": "/experiments.html",
+        }
+        for old, destination in cases.items():
+            with self.subTest(old=old):
+                self.assertEqual(self.redirect_location(old), destination)
+                self.assertEqual(self.redirect_location(old, authenticated=True), destination)
+                self.assertIn(b"<main", self.request(destination))
+
     def test_shared_model_and_version_navigation_targets_are_served(self):
         targets = {"/", "/index.html", "/workbench.html", "/rnn-explainer.html",
                    "/experiment.html"} | app.MODEL_PAGES
         for filename in ("model-navigation.js", "model-registry.js"):
             source = (app.ROOT / "web" / filename).read_text(encoding="utf-8")
-            targets.update(urlsplit(path).path for path in re.findall(
-                r"(?:href|page)\s*:\s*['\"](/[^'\"]*)", source))
+            targets.update(re.findall(
+                r"(?:href|[\w]*[pP]age)\s*:\s*['\"](/[^'\"]*)['\"](?=\s*[,}])", source))
         for target in sorted(targets):
             with self.subTest(target=target):
                 self.request(target, authenticated=False, status=302)
@@ -149,7 +214,7 @@ class VisualNavigationRouteTest(unittest.TestCase):
         parser.feed(page)
         expected = ["/experiment.html#/guide", "/bpe-experiment.html#/guide",
                     "/word2vec-experiment.html#/guide", "/recurrent-experiment.html#/guide",
-                    "/transformer-experiment.html", "/bert-experiment.html",
+                    "/transformer-experiment.html#/guide", "/bert-experiment.html#/guide",
                     *[f"/applied-experiment.html?model={model}#/guide"
                       for model in ("hmm", "text-classifier", "decoder", "pcfg")]]
         self.assertEqual(parser.experiment_targets, expected)

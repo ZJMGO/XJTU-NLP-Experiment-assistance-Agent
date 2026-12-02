@@ -1,11 +1,19 @@
 (() => {
-  const modelPages = new Set(['/', '/ngram.html', '/bpe.html', '/word2vec.html', '/embedding.html', '/rnn-explainer.html', '/lstm.html', '/gru.html', '/bert.html', '/grammar.html']);
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.button !== 0) return;
-    const destination = new URL(link.href, location.href);
-    if (destination.origin !== location.origin || !modelPages.has(destination.pathname)) return;
-    destination.searchParams.set('return', location.pathname + location.search + location.hash);
-    link.href = destination.pathname + destination.search + destination.hash;
-  }, true);
+  const withReturn = window.WHYLAB_NAVIGATION?.withReturn;
+  if (!withReturn) return;
+  function updateLink(link) {
+    if (!link || link.hasAttribute('download')) return;
+    const destination = withReturn(link.href);
+    if (new URL(destination, location.href).href !== link.href) link.href = destination;
+  }
+
+  const updateLinks = () => document.querySelectorAll('a[href]').forEach(updateLink);
+  updateLinks();
+  window.addEventListener('hashchange', updateLinks);
+  window.addEventListener('pageshow', updateLinks);
+  // Links inserted by a running experiment also need a useful copied or new-tab URL.
+  const updateTarget = event => updateLink(event.target.closest('a[href]'));
+  for (const event of ['focusin', 'pointerdown', 'contextmenu', 'click']) {
+    document.addEventListener(event, updateTarget, true);
+  }
 })();

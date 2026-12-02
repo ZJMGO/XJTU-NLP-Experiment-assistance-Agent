@@ -1,7 +1,6 @@
 (() => {
   'use strict';
   const {register} = window.WhyLabReview;
-  const group = '形态与句法';
   const lexicon = ['cat', 'city', 'fox', 'boy', 'church'];
   const fsa = {edges:new Map()};
   for (const word of lexicon) {
@@ -114,7 +113,7 @@
           example + ' → ' + (analyses.join(' / ') || '词典内无分析')]}
       ]};
   }
-  register({id:'morphology',group,title:'有限状态形态与双向分词',pages:'第 14–20 页',
+  register({id:'morphology',
     description:'跟踪英语词形的双层转换，再观察汉语最长匹配为何随扫描方向改变。',
     controls:[{key:'example',label:'输入词形或汉语短句',value:'cities',options:[
       ...Object.keys(forms).map(word => [word,'英语形态 · ' + word]),...Object.keys(segments).map(word => [word,'汉语切分 · ' + word])]}],
@@ -183,7 +182,7 @@
           rows:nodes.map(node => [tokens.slice(node.start,node.end).join(' ') + ' · ' + node.symbol,round(node.inside),round(node.best),round(node.outside),round(posterior(node))])},
         {title:'最高分树与规则',steps:[bestTree, 'VP → VP PP (0.35)；VP → V NP (0.65)。',
           'NP → NP PP (' + prior + ')；剩余概率按 4:4:2 分给 astronomers、stars、ears。'],
-          note:'使用与教材例句相配的小型二元文法，各非终结符的规则概率和为 1。并列最佳时展示第一棵。'}
+          note:'每个非终结符的规则概率和为 1。若多棵树并列最优，显示搜索中找到的第一棵。'}
       ]};
   }
 
@@ -221,7 +220,7 @@
         {title:'从成分到功能',steps:['主语名词短语 → SUBJ；宾语名词短语 → OBJ。','谓词配价：' + predicate + ' ⟨' + required.join(', ') + '⟩',
           missing.length ? '缺少谓词要求的功能：' + missing.join('、') : '所有必需功能齐备。',
           extra.length ? '多出的论元未由词汇项许可：' + extra.join('、') : '所有已给论元均获许可。'],
-          note:'教材第 103 页列举 LFG。此处演示预设英语词条的论元映射；gives 的给定词条要求双宾语。'}
+          note:'比较 sees、gives 和 sleeps 的词条要求。这里的 gives 需要一个主语和两个宾语。'}
       ]};
   }
 
@@ -236,7 +235,7 @@
         {title:'合一约束',columns:['特征','主语实际值','动词选择要求','合一结果'],rows:Object.keys(noun).map(key => [key,noun[key],constraint[key],conflicts.includes(key)?'冲突':noun[key]])},
         {title:'中心语驱动短语结构',steps:['动词的 SUBJ 表要求一个名词短语。','尝试与“' + subject + '”的特征结构合一。',
           conflicts.length ? 'NUM 冲突；这条主谓组合失败。' : '匹配成功，消去 SUBJ 表中的这个主语。'],
-          note:'教材第 103 页列举 HPSG。示例只检验类别、数和主语配价。'}
+          note:'示例逐项检验句法类别、数和主语配价。'}
       ]};
   }
 
@@ -254,7 +253,7 @@
       panels:[
         {title:'树附加推导',columns:['辅助树锚词','足节点','原子树','替换结果'],rows:trace.length?trace:[['尚未附加','—','(VP (V sings))','(VP (V sings))']]},
         {title:'整树括号表示',steps:[bracket(['S',['NP','Alice'],vp]),
-          '在当前 VP 处插入辅助树 (VP (Adv …) VP*)，原 VP 子树放回其足节点。'],note:'教材第 103 页列举 TAG。此处使用一棵初始树和两棵可附加的词汇化辅助树。'}
+          '在当前 VP 处插入辅助树 (VP (Adv …) VP*)，原 VP 子树放回其足节点。'],note:'尝试在初始树上附加两棵不同的词汇化辅助树，观察 VP 的层次怎样改变。'}
       ]};
   }
 
@@ -292,7 +291,7 @@
       panels:[
         {title:'相邻范畴消去',columns:['左片段','右片段','组合规则','结果范畴'],rows:steps.length?steps:[['Alice · NP','eats · ' + name(TV),'无可用应用','未归约']]},
         {title:'词汇范畴',columns:['词','范畴'],rows:words.map(word=>[word,name(vocabulary[word])]),
-          note:'教材第 103 页列举 CCG。此处只演示函数应用，斜线方向决定参数在左侧还是右侧。'}
+          note:'此处演示向前和向后两种函数应用。斜线方向决定从哪一侧取参数。'}
       ]};
   }
 
@@ -301,7 +300,7 @@
     ['lfg','LFG · 论元与功能结构',lfg],['hpsg','HPSG · 特征合一',hpsg],
     ['tag','TAG · 辅助树附加',adjunction],['ccg','CCG · 范畴应用',ccg]
   ];
-  register({id:'parse-families',group,title:'概率句法与形式文法对照',pages:'第 102–113 页',
+  register({id:'parse-families',
     description:'计算歧义树的概率，再从论元、特征、树附加和范畴应用观察不同的句法分析。',
     controls:[{key:'family',label:'分析方法',value:'pcfg',options:families.map(([id,label])=>[id,label])},
       {key:'version',label:'对照条件',value:'0',options:[['0','基准例'],['1','对照例一'],['2','对照例二']]}],

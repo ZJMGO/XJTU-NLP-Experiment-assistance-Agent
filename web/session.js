@@ -2,11 +2,15 @@
   const findTarget = () => document.querySelector('header.model-topbar, .rnn-topbar, .home-links, .topbar, .model-picker, .guide-top, .models-topbar, .experiments-topbar, .portfolio-top');
   if (!findTarget() && document.readyState !== 'loading') return;
   const account = window.NLPLearning?.ready || fetch('/api/auth/me').then(response => {
-    if (!response.ok) throw Error('登录已失效');
-    return response.json();
+    return response.ok ? response.json() : {status: response.status};
   });
-  account.then(async result => {
-    if (!result?.user) throw Error('登录已失效');
+  account.catch(() => null).then(async result => {
+    if (result?.status === 401) {
+      const destination = location.pathname + location.search + location.hash;
+      location.replace('/login.html?' + new URLSearchParams({next: destination}));
+      return;
+    }
+    if (!result?.user) return;
     if (!findTarget() && document.readyState === 'loading') await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
     // Navigation can replace the legacy children while authentication is pending.
     // Select the current header after identity resolves, rather than a removed nav.
@@ -53,7 +57,7 @@
     });
     control.append(name, quota, logout);
     container.appendChild(control);
-  }).catch(() => location.assign('/login.html'));
+  });
   document.addEventListener('nlp-agent-used', () => {
     fetch('/api/auth/me').then(response=>response.json()).then(result=>{
       const quota = document.getElementById('session-quota');

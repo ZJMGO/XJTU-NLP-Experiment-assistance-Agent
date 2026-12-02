@@ -1,7 +1,6 @@
 /* Small deterministic calculations for the review workbench. */
 (() => {
   const {register} = window.WhyLabReview;
-  const group = '表示与分类';
   const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
   const total = values => values.reduce((a, b) => a + b, 0);
   const fixed = (value, digits = 4) => Number(value.toFixed(digits));
@@ -21,7 +20,7 @@
     [0, 0.4, 0.3, 0], [-0.2, 0.1, 0, 0.1]];
   const lmContexts = [[0, 1], [1, 0], [2, 1], [1, 2]];
   register({
-    id:'nnlm', group, title:'Bengio 前馈神经语言模型', pages:'第 66–72 页',
+    id:'nnlm',
     description:'交换两个历史词，追踪拼接词向量、直接连接与下一词概率。',
     controls:[
       {key:'context', label:'历史词（左 → 右）', options:lmContexts.map(([a, b], i) => [String(i), lmTokens[a] + ' ' + lmTokens[b]]), value:'0'},
@@ -85,7 +84,7 @@
   }
   const tree = huffmanPaths();
   register({
-    id:'word2vec-objectives', group, title:'Word2Vec 输出层与采样', pages:'第 41–46 页',
+    id:'word2vec-objectives', title:'Word2Vec 输出层与采样',
     description:'比较全词表归一化、Huffman 路径和正负词对各自优化的量。',
     controls:[
       {key:'objective', label:'输出目标', options:[['tree','层次 softmax'],['negative','负采样'],['full','全词表 softmax']], value:'tree'},
@@ -113,7 +112,7 @@
             {title:'正负词对的损失', columns:['输出词','标签','内积','P(正例)','损失贡献'], heat:true,
               rows:terms.map(t => [wordLabels[t.index], t.positive ? '正例' : '负例', fixed(scores[t.index]), fixed(t.signal), fixed(t.loss)])},
             {title:'噪声分布 Pₙ ∝ 词频⁰·⁷⁵', barMax:1, bars:wordLabels.map((word, i) => [word, fixed(noiseWeights[i] / noiseTotal)]),
-              note:'固定重放负例便于手算。选择 w₁、输入 [1, 1] 时，w₃ 与 w₅ 是教材第 45 页的两个负样本。'}
+              note:'本次固定重放两个负样本。改变输入向量，可逐项核对负例与正例对损失的贡献。'}
           ]
         };
       }
@@ -199,7 +198,7 @@
   }
   const glovePairs = [[4, 2], [4, 3], [5, 2], [5, 3]];
   register({
-    id:'glove', group, title:'GloVe 与共现矩阵', pages:'第 40–41、47–48 页',
+    id:'glove',
     description:'加入“冰茶”例句，观察共现计数、SVD 投影和 GloVe 的加权拟合。',
     controls:[
       {key:'repeat', label:'追加“我 爱 冰 茶”的句数', type:'range', min:0, max:4, step:1, value:0},
@@ -287,7 +286,7 @@
     return {scores:softmax(output.map(row => dot(row,h))), pooled:h, embeddings};
   }
   register({
-    id:'knn', group, title:'KNN 与文本分类器', pages:'第 48、114–121 页',
+    id:'knn',
     description:'用同一批标注文本，比较邻居投票、词频证据与平均词向量分类。',
     controls:[
       {key:'query', label:'待评分文本', options:queries.map((tokens,i) => [String(i), displayTokens(tokens)]), value:'0'},
@@ -324,7 +323,7 @@
         metrics:[['KNN 标签', result(votes)], ['NB 正面后验', fixed(nb.scores[0])], ['布尔化 NB 正面后验', fixed(bin.scores[0])]],
         panels:[detailPanel, {title:'同一输入的分类结果', columns:['决策依据','正面','负面','预测'],
           rows:methods.map(([method,scores]) => [method, ...scores.map(x => fixed(x)), result(scores)]),
-          note:'四篇人工短文复现第 118 页的词频；相同文本也可用于手算。此表没有留出测试集，展示单例决策。'}]
+          note:'四篇标注短文用于训练。表中数值是各分类器对当前输入的预测。'}]
       };
     }
   });
@@ -355,7 +354,7 @@
     return {weights, bias, score, risk, objective:meanLoss + 0.5 * lambda * dot(weights,weights)};
   }
   register({
-    id:'linear-classifiers', group, title:'最大熵与线性 SVM', pages:'第 20、120 页',
+    id:'linear-classifiers',
     description:'在相同的情感词计数上训练两种线性分类器，观察概率、间隔和决策边界。',
     controls:[
       {key:'method', label:'决策图上的分类器', options:[['maxent','二分类最大熵'],['svm','线性 SVM']], value:'maxent'},

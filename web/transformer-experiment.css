@@ -272,3 +272,6 @@ html[data-theme="dark"] {
   color-scheme: dark;
 }
 body>header{height:auto;min-height:58px;flex-wrap:wrap;gap:10px 18px;padding-top:10px;padding-bottom:10px}body>header a{white-space:nowrap}@media(max-width:760px){body>header{padding-left:16px;padding-right:16px}body>header span{display:none}}
+:is(.transformer-course, .bert-course) :is([id="/guide"], [id="/inlab"], [id="/report"]) {
+  scroll-margin-top: var(--visual-header-offset, 120px);
+}

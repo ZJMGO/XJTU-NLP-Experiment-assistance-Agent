@@ -2,30 +2,30 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>教材模型对照 · NLP WhyLab</title>
+  <title>模型实验 · NLP WhyLab</title>
   <link rel="stylesheet" href="/session.css?v=1">
   <link rel="stylesheet" href="/theme.css?v=4">
-  <link rel="stylesheet" href="/visual-shell.css?v=12">
-  <link rel="stylesheet" href="/review.css?v=2">
+  <link rel="stylesheet" href="/visual-shell.css?v=13">
+  <link rel="stylesheet" href="/review.css?v=3">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=6"></script>
+  <script src="/model-registry.js?v=7"></script>
 </head>
 <body class="models-page whylab-page review-page">
   <header class="models-topbar model-topbar"><a class="models-brand model-topbar-brand" href="/models.html">NLP WhyLab / 模型中心</a>
     <nav class="models-nav model-topbar-actions" aria-label="站点导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型中心</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
   </header>
   <main class="review-main">
-    <nav class="review-crumbs" aria-label="面包屑"><a href="/models.html">模型中心</a><span hidden id="review-crumb-separator" aria-hidden="true">/</span><a hidden id="review-crumb-index" href="/review.html">专题目录</a></nav>
+    <nav class="review-crumbs" aria-label="面包屑">
+      <a href="/models.html">模型目录</a>
+      <span hidden id="review-crumb-separator" aria-hidden="true">/</span>
+      <a hidden id="review-crumb-subject"></a>
+    </nav>
     <p id="review-error" role="alert" hidden></p>
-    <noscript>请启用 JavaScript 以运行模型对照。</noscript>
-    <div id="review-index">
-      <header class="review-intro"><h1>教材模型对照</h1><p>按复习资料页码查找模型。进入专题后，可修改输入并对照每一步的计算结果。</p></header>
-      <div id="review-groups"></div>
-    </div>
+    <noscript>请启用 JavaScript 以运行模型实验。</noscript>
     <article id="review-topic" hidden>
-      <header class="review-intro review-topic-head">
-        <div><p id="topic-source" class="review-source"></p><h1 id="topic-title"></h1><p id="topic-description"></p></div>
-        <label class="review-switch">切换专题<select id="topic-switch"></select></label>
+      <header class="review-intro">
+        <h1 id="topic-title"></h1>
+        <p id="topic-description"></p>
       </header>
       <div class="review-workspace">
         <section class="review-inputs review-card" aria-labelledby="controls-title"><header class="review-conditions-head"><h2 id="controls-title">实验条件</h2><button id="review-reset" class="review-reset" type="button">恢复默认</button></header><form id="review-controls"></form></section>
@@ -35,16 +35,17 @@
           <p id="review-summary" aria-live="polite" aria-atomic="true"></p>
         </div>
       </div>
+      <nav id="model-connections" class="model-connections" aria-label="相关学习内容"></nav>
     </article>
   </main>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=18"></script>
-  <script src="/session.js?v=6"></script>
-  <script src="/review.js?v=2"></script>
-  <script src="/review-sequence.js?v=2"></script>
-  <script src="/review-vectors.js?v=2"></script>
-  <script src="/review-architectures.js?v=2"></script>
-  <script src="/review-methods.js?v=2"></script>
-  <script src="/review-knowledge.js?v=2"></script>
-  <script src="/review-grammar.js?v=2"></script>
+  <script src="/model-navigation.js?v=19"></script>
+  <script src="/session.js?v=7"></script>
+  <script src="/review.js?v=3"></script>
+  <script src="/review-sequence.js?v=3"></script>
+  <script src="/review-vectors.js?v=3"></script>
+  <script src="/review-architectures.js?v=3"></script>
+  <script src="/review-methods.js?v=3"></script>
+  <script src="/review-knowledge.js?v=3"></script>
+  <script src="/review-grammar.js?v=3"></script>
 </body></html>

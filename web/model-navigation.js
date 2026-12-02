@@ -4,63 +4,66 @@
   const brand = window.WHYLAB_BRAND || {name:'NLP WhyLab'};
   const path = location.pathname === '/index.html' ? '/' : location.pathname;
   const params = new URLSearchParams(location.search);
-  const modelByPath = {
-    '/':'transformer',
-    '/rnn.html':'rnn', '/rnn-explainer.html':'rnn', '/lstm.html':'lstm', '/gru.html':'gru',
-    '/ngram.html':'ngram', '/experiment.html':'ngram', '/bpe.html':'bpe',
-    '/embedding.html':'embedding', '/word2vec.html':'word2vec', '/bert.html':'bert', '/grammar.html':'grammar',
-    '/bpe-experiment.html':'bpe', '/word2vec-experiment.html':'word2vec',
-    '/transformer-experiment.html':'transformer', '/bert-experiment.html':'bert',
-  };
-  const coursePaths = new Set(['/bpe-experiment.html','/word2vec-experiment.html','/recurrent-experiment.html','/transformer-experiment.html','/bert-experiment.html']);
-  const guidedPaths = new Set(['/rnn.html','/experiment.html','/workbench.html','/applied-experiment.html',...coursePaths]);
-  const resolveModel = (pathname, searchParams) => {
-    if (pathname === '/workbench.html') {
-      const requested = searchParams.get('model');
-      return registry.some(item => item.id === requested && item.guidePage?.startsWith('/workbench.html?')) || ['rnn','ngram'].includes(requested)
-        ? requested : 'transformer';
-    }
-    if (pathname === '/recurrent-experiment.html') {
-      const requested = searchParams.get('model');
-      return ['rnn','lstm','gru'].includes(requested) ? requested : 'rnn';
-    }
+  const pathOf = href => new URL(href, location.origin).pathname;
+  const coursePaths = new Set(registry.filter(item => item.coursePage).map(item => pathOf(item.coursePage)));
+  const guidedPaths = new Set([...coursePaths, ...registry.map(item => pathOf(item.guidePage))]);
+  function resolveModel(pathname, searchParams) {
+    const requested = searchParams.get('model');
+    if (pathname === '/workbench.html') return requested ? registry.find(item => item.id === requested)?.id : 'transformer';
+    if (pathname === '/recurrent-experiment.html') return ['rnn','lstm','gru'].includes(requested) ? requested : 'rnn';
     if (pathname === '/applied-experiment.html') {
-      const requested = searchParams.get('model');
-      return registry.find(item => item.id === requested && item.guidePage === `/applied-experiment.html?model=${requested}`)?.id;
+      return registry.find(item => item.id === requested && pathOf(item.guidePage) === pathname)?.id;
     }
-    return modelByPath[pathname] || registry.find(item => item.explanationPage === pathname)?.id;
-  };
+    return registry.find(item => [item.explanationPage, item.guidePage, item.coursePage].includes(pathname))?.id;
+  }
   const model = resolveModel(path, params);
-  const catalogLabels = {'/models.html':'模型中心', '/review.html':'教材模型对照', '/experiments.html':'课程实验', '/portfolio.html':'实验档案'};
+  const labs = window.YUZHENG_MODEL_LABS;
+  const lab = path === '/model-lab.html' && labs.find(item => item.id === params.get('topic'));
+  const catalogLabels = {'/models.html':'模型中心', '/experiments.html':'课程实验', '/portfolio.html':'实验档案'};
   const isCatalog = Object.hasOwn(catalogLabels, path);
-  if (!model && !isCatalog) return;
+  if (!model && !isCatalog && !lab) return;
   const header = document.querySelector('header.model-topbar, header.site-header, header.topbar, header.models-topbar, header.experiments-topbar');
   if (!header) return;
   const metadata = registry.find(item => item.id === model);
-  const explanationHref = metadata?.explanationPage || (model === 'rnn' ? '/rnn-explainer.html' : metadata?.page || '/');
-  const guideHref = metadata?.guidePage || (model === 'rnn' ? '/rnn.html' : model === 'ngram' ? '/experiment.html' : `/workbench.html?model=${encodeURIComponent(model)}`);
-  const role = isCatalog ? 'catalog' : coursePaths.has(path) ? 'course' : guidedPaths.has(path) ? 'guide' : 'explanation';
+  const role = lab ? 'lab' : isCatalog ? 'catalog' : coursePaths.has(path) ? 'course' : guidedPaths.has(path) ? 'guide' : 'explanation';
   const versions = model ? [
-    {href:explanationHref,label:'原理讲解'},
-    {href:guideHref,label:'实验指导'},
+    {href:metadata.explanationPage,label:'原理讲解'},
+    {href:metadata.guidePage,label:'实验指导'},
     ...(metadata?.coursePage ? [{href:metadata.coursePage,label:'课程训练'}] : []),
   ] : [];
-  const reviewTopics = {
-    hmm:'hmm-posterior', word2vec:'word2vec-objectives', embedding:'glove', 'text-classifier':'knn',
-    bpe:'tokenizers', rnn:'recurrent-lm', lstm:'recurrent-lm', gru:'recurrent-lm', ngram:'ngram-context',
-    decoder:'pretraining', bert:'pretraining', grammar:'parse-families', pcfg:'parse-families',
-  };
-  if (reviewTopics[model]) versions.push({href:'/review.html?topic=' + reviewTopics[model], label:'教材对照'});
+  const relatedLabs = model ? labs.filter(item => item.related.includes(model)) : [];
+  function acceptsContext(targetModel, targetLab, courseModel, coursePath) {
+    if (targetLab) return targetLab.related.includes(courseModel);
+    return targetModel === courseModel || (coursePath === '/recurrent-experiment.html' && ['rnn','lstm','gru'].includes(targetModel));
+  }
   let returnHref = null;
-  try {
-    const requested = params.get('return');
-    if (requested) {
+  let returnModel = null;
+  const requested = params.get('return');
+  if (requested && (role === 'explanation' || role === 'lab')) {
+    try {
       const destination = new URL(requested, location.origin);
-      const returnModel = resolveModel(destination.pathname, destination.searchParams);
-      const recurrentCourse = destination.pathname === '/recurrent-experiment.html' && ['rnn','lstm','gru'].includes(model);
-      if (destination.origin === location.origin && guidedPaths.has(destination.pathname) && (returnModel === model || recurrentCourse)) returnHref = destination.pathname + destination.search + destination.hash;
-    }
-  } catch (_) {}
+      const originModel = resolveModel(destination.pathname, destination.searchParams);
+      if (destination.origin === location.origin && guidedPaths.has(destination.pathname) && originModel &&
+          acceptsContext(model, lab, originModel, destination.pathname)) {
+        returnModel = originModel;
+        returnHref = destination.pathname + destination.search + destination.hash;
+      }
+    } catch (_) {}
+  }
+  function withReturn(href) {
+    const guided = role === 'guide' || role === 'course';
+    if (!guided && !returnHref) return href;
+    const target = new URL(href, location.origin);
+    if (target.origin !== location.origin) return href;
+    const targetLab = target.pathname === '/model-lab.html' && labs.find(item => item.id === target.searchParams.get('topic'));
+    const targetModel = registry.find(item => item.explanationPage === target.pathname)?.id;
+    if (!targetLab && !targetModel) return href;
+    const from = guided ? path + location.search + location.hash : returnHref;
+    const coursePath = new URL(from, location.origin).pathname;
+    if (!acceptsContext(targetModel, targetLab, guided ? model : returnModel, coursePath)) return href;
+    target.searchParams.set('return', from);
+    return target.pathname + target.search + target.hash;
+  }
   const create = (tag, className, content) => { const node = document.createElement(tag); if (className) node.className = className; if (content !== undefined) node.textContent = content; return node; };
   const makeLink = (item, group) => {
     const link = create('a', group === 'global' ? 'model-global-link' : 'model-version-link', item.label);
@@ -83,18 +86,59 @@
     return destination.pathname === path &&
       (!destination.searchParams.has('model') || destination.searchParams.get('model') === model);
   });
-  const pageLabel = isCatalog ? catalogLabels[path] : current?.label || '实验指导';
-  const brandDestination = isCatalog ? (['/models.html','/review.html'].includes(path) ? '/models.html' : '/experiments.html') : (role === 'explanation' || role === 'legacy' ? '/models.html' : '/experiments.html');
+  const pageLabel = lab ? lab.title : isCatalog ? catalogLabels[path] : current?.label || '实验指导';
+  const brandDestination = lab || role === 'explanation' || path === '/models.html' ? '/models.html' : '/experiments.html';
   const brandLink = create('a','brand model-topbar-brand'); brandLink.href=brandDestination; brandLink.setAttribute('aria-label',`NLP WhyLab · 返回${brandDestination === '/models.html' ? '模型中心' : '课程实验'}`);
   const mark = create('span','brand-mark'); const logo = create('img'); logo.src='/yuzheng-mark-candidate-02.png?v=2'; logo.alt=''; mark.append(logo);
-  const copy = create('span','model-brand-copy',brand.name); copy.append(create('small','',isCatalog ? pageLabel : `${metadata?.name || model} · ${pageLabel}`)); brandLink.append(mark,copy);
-  const picker = create('div','course-picker'); const toggle = create('button','course-picker-toggle'); toggle.type='button'; toggle.id='course-picker-toggle'; toggle.setAttribute('aria-haspopup','dialog'); toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-controls','course-picker-panel'); toggle.append(create('span','','实验选择'),create('strong','',metadata?.name || '全部模型'),create('span','','⌄'));
+  const copy = create('span','model-brand-copy',brand.name); copy.append(create('small','',isCatalog || lab ? pageLabel : `${metadata?.name || model} · ${pageLabel}`)); brandLink.append(mark,copy);
+  const picker = create('div','course-picker'); const toggle = create('button','course-picker-toggle'); toggle.type='button'; toggle.id='course-picker-toggle'; toggle.setAttribute('aria-haspopup','dialog'); toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-controls','course-picker-panel'); toggle.append(create('span','','实验选择'),create('strong','',lab?.title || metadata?.name || '全部模型'),create('span','','⌄'));
   const panel = create('div','course-picker-panel'); panel.id='course-picker-panel'; panel.hidden=true; panel.setAttribute('aria-labelledby','course-picker-title'); const intro=create('div','course-picker-intro'); const title=create('h2','','选择模型与实验'); title.id='course-picker-title'; intro.append(title,create('span')); const groups=create('div','course-picker-groups'); groups.id='course-picker-groups'; panel.append(intro,groups); picker.append(toggle,panel);
   const nav = create('nav','model-topbar-actions model-version-nav'); nav.setAttribute('aria-label','课程与模型页面导航');
   const globals=create('div','model-global-links'); [{href:'/experiments.html',label:'课程实验'},{href:'/models.html',label:'模型中心'},{href:'/portfolio.html',label:'实验档案'}].forEach(item=>globals.append(makeLink(item,'global')));
-  const pages=create('div','model-page-links'); versions.forEach(item=>pages.append(makeLink(item,'version'))); if (returnHref && role === 'explanation') pages.append(makeLink({href:returnHref,label:'返回当前实验'},'return'));
+  const pages = create('div','model-page-links');
+  for (const version of versions) pages.append(makeLink(version,'version'));
+  if (relatedLabs.length) {
+    const related = create('details','model-related');
+    const summary = create('summary','', '相关实验');
+    const list = create('ul','model-related-list');
+    for (const item of relatedLabs) {
+      const li = create('li');
+      const link = create('a','',item.title);
+      link.href = withReturn(item.href);
+      li.append(link);
+      list.append(li);
+    }
+    related.append(summary,list);
+    pages.append(related);
+    related.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && related.open) {
+        event.stopPropagation();
+        related.open = false;
+        summary.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (related.open && !related.contains(event.target)) related.open = false;
+    });
+    related.addEventListener('focusout', event => {
+      if (event.relatedTarget && !related.contains(event.relatedTarget)) related.open = false;
+    });
+  }
+  if (returnHref) {
+    const back = makeLink({href:returnHref, label:'返回当前实验'}, 'return');
+    back.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const navigation = window.navigation;
+      const previous = navigation?.entries()[navigation.currentEntry.index - 1];
+      if (previous?.url === back.href) {
+        event.preventDefault();
+        window.history.back();
+      }
+    });
+    pages.append(back);
+  }
   const headerTools=create('div','model-header-tools'); headerTools.append(...tools); nav.append(globals,pages,headerTools);
-  header.replaceChildren(brandLink,picker,nav,...sessions,...(bridge ? [bridge] : [])); header.classList.add('model-topbar','shared-navigation'); header.dataset.model=model || ''; header.dataset.pageRole=role; window.WHYLAB_NAVIGATION=Object.freeze({model,role,returnHref});
+  header.replaceChildren(brandLink,picker,nav,...sessions,...(bridge ? [bridge] : [])); header.classList.add('model-topbar','shared-navigation'); header.dataset.model=model || ''; header.dataset.pageRole=role; window.WHYLAB_NAVIGATION=Object.freeze({model,lab:lab?.id,role,returnHref,withReturn});
   globals.id='shared-global-navigation'; headerTools.id='shared-navigation-tools';
   const menu=create('button','model-menu-toggle','导航与账号'); menu.type='button';
   menu.setAttribute('aria-controls','shared-global-navigation shared-navigation-tools');
@@ -108,5 +152,5 @@
   let headerHeight=0; const updateHeaderHeight=()=>{const height=Math.ceil(header.getBoundingClientRect().height); if(height>0&&height!==headerHeight){headerHeight=height; document.documentElement.style.setProperty('--visual-header-height',`${height}px`);}}; updateHeaderHeight(); if(typeof ResizeObserver==='function') new ResizeObserver(updateHeaderHeight).observe(header); else new MutationObserver(updateHeaderHeight).observe(header,{childList:true,subtree:true,characterData:true}); window.addEventListener('resize',updateHeaderHeight,{passive:true});
   const loadStyle=(filename,version,dataName)=>{const existing=document.querySelector(`link[href^="/${filename}"]`);if(existing){if(existing.getAttribute('href')!==`/${filename}?v=${version}`)existing.href=`/${filename}?v=${version}`;return;}const style=document.createElement('link');style.rel='stylesheet';style.href=`/${filename}?v=${version}`;style.dataset[dataName]='true';document.head.append(style);};
   const loadScript=(filename,version,dataName)=>{if(document.querySelector(`script[src^="/${filename}"]`))return;const script=document.createElement('script');script.src=`/${filename}?v=${version}`;script.dataset[dataName]='true';document.body.append(script);};
-  loadStyle('course-map.css',5,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',8,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',5,'agentSettings');
+  loadStyle('course-map.css',5,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',9,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',5,'agentSettings');
 })();

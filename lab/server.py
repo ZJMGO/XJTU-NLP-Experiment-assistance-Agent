@@ -9,7 +9,7 @@ import time
 import traceback
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, parse_qsl, quote, urlencode, urlsplit
 
 from .agent import (AgentProviderError, AgentUnavailable, CompatibleChatClient,
                     EvidenceExperimentAgent, ExperimentAgent, RNNExperimentAgent, EVIDENCE_LESSONS)
@@ -72,7 +72,7 @@ EVIDENCE_AGENTS: dict[str, EvidenceExperimentAgent] = {}
 # written to AuthStore, user artifacts, browser storage, or response bodies.
 BYOK_PROVIDERS: dict[str, CompatibleChatClient] = {}
 HTML = (ROOT / "web" / "index.html").read_bytes
-STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
+STATIC = {"/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
           "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg", "/yuzheng-mark-candidate-02.png",
           "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js", "/gru.css", "/gru.js", "/models.css", "/visual-shell.css", "/sequence-upgrade.css",
@@ -98,6 +98,21 @@ STATIC.update({"/bpe-experiment.css", "/bpe-experiment.js",
                "/transformer-experiment.css", "/transformer-experiment.js",
                "/bert-experiment.css", "/bert-experiment.js"})
 MODEL_PAGES = model_pages()
+SITE_PAGES = MODEL_PAGES | {
+    "/", "/index.html", "/models.html", "/model-lab.html", "/experiments.html",
+    "/experiment.html", "/portfolio.html", "/admin.html", "/rnn-explainer.html",
+    "/workbench.html", "/applied-experiment.html", "/bpe-experiment.html",
+    "/word2vec-experiment.html", "/recurrent-experiment.html",
+    "/transformer-experiment.html", "/bert-experiment.html",
+}
+MODEL_LABS = frozenset({
+    "ibm", "hmm-posterior", "crf", "dialogue", "translation-channel", "nnlm",
+    "word2vec-objectives", "glove", "knn", "linear-classifiers", "tokenizers",
+    "recurrent-lm", "pretraining", "contextual-crf", "ngram-context",
+    "knowledge-models", "gpt-training", "morphology", "parse-families",
+})
+PAGE_ALIASES = {"/graph.html": "/", "/lab.html": "/", "/ngram-guide.html": "/experiment.html",
+                "/review.html": "/model-lab.html"}
 APPLIED_TRACE_ROUTES = {MODEL_REGISTRY[model]["api"]: model for model in APPLIED_LESSONS}
 APPLIED_LESSON_ROUTES = {f"/api/lesson/{model}": model for model in APPLIED_LESSONS}
 APPLIED_COACH_ROUTES = {f"{route}/coach": model for route, model in APPLIED_LESSON_ROUTES.items()}
@@ -110,6 +125,35 @@ LSTM_LOCK = threading.RLock()
 GRU_MODEL = None
 GRU_VOCAB = None
 GRU_LOCK = threading.RLock()
+
+
+def page_destination(target: str) -> str | None:
+    """Resolve a local classroom page for both direct visits and login returns."""
+    if (not target.startswith("/") or target.startswith("//") or "\\" in target
+            or any(ord(char) < 32 or ord(char) == 127 for char in target)):
+        return None
+    parts = urlsplit(target)
+    path = PAGE_ALIASES.get(parts.path, parts.path)
+    if path not in SITE_PAGES:
+        return None
+    query = parts.query
+    params = parse_qs(query, keep_blank_values=True)
+    model = params.get("model", [""])[0]
+    if path == "/model-lab.html" and params.get("topic", [""])[0] not in MODEL_LABS:
+        return "/models.html"
+    if path == "/applied-experiment.html" and model not in APPLIED_LESSONS:
+        return "/experiments.html"
+    if path == "/workbench.html" and model:
+        if model in APPLIED_LESSONS:
+            path = "/applied-experiment.html"
+        elif model in {"ngram", "rnn"}:
+            path = "/experiment.html" if model == "ngram" else "/rnn.html"
+            query = urlencode([(key, value) for key, value in parse_qsl(query, keep_blank_values=True)
+                               if key != "model"])
+        elif model not in MODEL_REGISTRY:
+            return "/models.html"
+    # Location headers carry ASCII, including when a copied link contains unescaped Chinese.
+    return quote(parts._replace(path=path, query=query).geturl(), safe="/%?&=+#:;,@!$'()*~[]")
 
 
 def agent_provider(user_id: str) -> tuple[CompatibleChatClient, bool]:
@@ -847,7 +891,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         try:
             self.get_route()
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             return
         except AuthError as error:
             self.respond(error.status, {"error": str(error)})
@@ -865,14 +909,17 @@ class Handler(BaseHTTPRequestHandler):
                                       "port": self.server.server_port, "pid": os.getpid(),
                                       "instance": hashlib.sha256(str(ROOT.resolve()).lower().encode("utf-8")).hexdigest()[:16]})
         if route == "/login.html":
-            if self.current_user():
+            user = self.current_user()
+            if user:
                 query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
-                if "review" in query:
-                    topic = query["review"][0]
-                    return self.redirect("/review.html" + ("?" + urlencode({"topic": topic}) if topic else ""))
-                return self.redirect("/")
+                target = query.get("next", [""])[0]
+                if not target and "review" in query:
+                    target = "/model-lab.html?" + urlencode({"topic": query["review"][0]})
+                destination = page_destination(target)
+                landing = "/admin.html" if AUTH.is_admin_user(user) else "/experiments.html"
+                return self.redirect(destination or landing)
             return self.page((ROOT / "web" / "login.html").read_bytes())
-        if route in STATIC and route not in ("/graph.html", "/lab.html"):
+        if route in STATIC:
             content_type = ("text/css" if route.endswith(".css") else
                             "image/svg+xml" if route.endswith(".svg") else
                             "image/png" if route.endswith(".png") else
@@ -884,13 +931,21 @@ class Handler(BaseHTTPRequestHandler):
                                       "remaining_slots": max(0, AUTH.max_users - registered),
                                       "registered_users": registered})
         user = self.current_user()
+        destination = page_destination(self.path) if route in SITE_PAGES or route in PAGE_ALIASES else None
+        if destination and destination != self.path:
+            return self.redirect(destination)
         if user is None:
             if route.startswith("/api/"):
                 return self.respond(401, {"error": "请先登录。"})
-            if route == "/review.html":
-                topic = parse_qs(urlsplit(self.path).query).get("topic", [""])[0]
-                return self.redirect("/login.html?" + urlencode({"review": topic}))
+            if destination:
+                return self.redirect("/login.html?" + urlencode({"next": destination}))
             return self.redirect("/login.html")
+        if route == "/admin.html" and not AUTH.is_admin_user(user):
+            return self.redirect("/experiments.html")
+        if route in SITE_PAGES:
+            if route in ("/", "/index.html"):
+                return self.page(HTML())
+            return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route.startswith("/api/admin/"):
             if not self.require_admin(user):
                 return
@@ -1038,19 +1093,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(404, {"error": str(error)})
             except ValueError as error:
                 return self.respond(400, {"error": str(error)})
-        if route in ("/", "/index.html"):
-            return self.page(HTML())
-        # The historical Transformer console and diagram are kept on disk for
-        # source compatibility, but are no longer part of the product surface.
-        # Send old bookmarks to the canonical explanation page instead of
-        # rendering a second, visually different application.
-        if route in ("/graph.html", "/lab.html"):
-            return self.redirect("/")
-        if route == "/ngram-guide.html":
-            return self.redirect("/experiment.html")
-        if route in ({"/models.html", "/review.html", "/experiments.html", "/experiment.html", "/portfolio.html", "/admin.html", "/bpe-experiment.html", "/word2vec-experiment.html", "/recurrent-experiment.html", "/transformer-experiment.html", "/bert-experiment.html",
-                      "/rnn-explainer.html", "/workbench.html", "/applied-experiment.html"} | MODEL_PAGES):
-            return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route == "/api/lesson/portfolio":
             with user_lock(user["id"]):
                 return self.respond(200, build_learning_portfolio(USER_ROOT, user["id"]))
