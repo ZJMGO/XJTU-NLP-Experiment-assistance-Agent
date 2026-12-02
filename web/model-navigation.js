@@ -31,7 +31,7 @@
     return modelByPath[pathname] || registry.find(item => item.explanationPage === pathname)?.id;
   };
   const model = resolveModel(path, params);
-  const catalogLabels = {'/models.html':'模型中心', '/experiments.html':'课程实验', '/portfolio.html':'实验档案'};
+  const catalogLabels = {'/models.html':'模型中心', '/review.html':'教材模型对照', '/experiments.html':'课程实验', '/portfolio.html':'实验档案'};
   const isCatalog = Object.hasOwn(catalogLabels, path);
   if (!model && !isCatalog) return;
   const header = document.querySelector('header.model-topbar, header.site-header, header.topbar, header.models-topbar, header.experiments-topbar');
@@ -45,6 +45,12 @@
     {href:guideHref,label:'实验指导'},
     ...(metadata?.coursePage ? [{href:metadata.coursePage,label:'课程训练'}] : []),
   ] : [];
+  const reviewTopics = {
+    hmm:'hmm-posterior', word2vec:'word2vec-objectives', embedding:'glove', 'text-classifier':'knn',
+    bpe:'tokenizers', rnn:'recurrent-lm', lstm:'recurrent-lm', gru:'recurrent-lm', ngram:'ngram-context',
+    decoder:'pretraining', bert:'pretraining', grammar:'parse-families', pcfg:'parse-families',
+  };
+  if (reviewTopics[model]) versions.push({href:'/review.html?topic=' + reviewTopics[model], label:'教材对照'});
   let returnHref = null;
   try {
     const requested = params.get('return');
@@ -78,7 +84,7 @@
       (!destination.searchParams.has('model') || destination.searchParams.get('model') === model);
   });
   const pageLabel = isCatalog ? catalogLabels[path] : current?.label || '实验指导';
-  const brandDestination = isCatalog ? (path === '/models.html' ? '/models.html' : '/experiments.html') : (role === 'explanation' || role === 'legacy' ? '/models.html' : '/experiments.html');
+  const brandDestination = isCatalog ? (['/models.html','/review.html'].includes(path) ? '/models.html' : '/experiments.html') : (role === 'explanation' || role === 'legacy' ? '/models.html' : '/experiments.html');
   const brandLink = create('a','brand model-topbar-brand'); brandLink.href=brandDestination; brandLink.setAttribute('aria-label',`NLP WhyLab · 返回${brandDestination === '/models.html' ? '模型中心' : '课程实验'}`);
   const mark = create('span','brand-mark'); const logo = create('img'); logo.src='/yuzheng-mark-candidate-02.png?v=2'; logo.alt=''; mark.append(logo);
   const copy = create('span','model-brand-copy',brand.name); copy.append(create('small','',isCatalog ? `/ ${pageLabel}` : `/ ${metadata?.name || model} · ${pageLabel}`)); brandLink.append(mark,copy);

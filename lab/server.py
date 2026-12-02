@@ -9,7 +9,7 @@ import time
 import traceback
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from .agent import (AgentProviderError, AgentUnavailable, CompatibleChatClient,
                     EvidenceExperimentAgent, ExperimentAgent, RNNExperimentAgent, EVIDENCE_LESSONS)
@@ -81,6 +81,8 @@ STATIC = {"/graph.html", "/lab.html", "/graph.css", "/graph.js", "/explainer.css
 STATIC.update(model_static_assets())
 STATIC.update({"/brand-config.js", "/model-registry.js", "/model-navigation.js", "/experiment-return.js", "/models.js"})
 STATIC.update({"/assets/nlp-model-map.webp", "/assets/course-experiment-flow.webp"})
+STATIC.update({"/review.css", "/review.js", "/review-sequence.js", "/review-vectors.js",
+               "/review-architectures.js", "/review-methods.js", "/review-knowledge.js", "/review-grammar.js"})
 STATIC.add("/grammar-shared.css")
 STATIC.update({"/ngram-guide.css", "/ngram-guide-workbench.css", "/ngram-guide.js"})
 STATIC.update({"/experiments.css", "/experiments.js", "/portfolio.css", "/portfolio.js", "/experiment-workbench.css", "/experiment-workbench.js",
@@ -864,6 +866,10 @@ class Handler(BaseHTTPRequestHandler):
                                       "instance": hashlib.sha256(str(ROOT.resolve()).lower().encode("utf-8")).hexdigest()[:16]})
         if route == "/login.html":
             if self.current_user():
+                query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                if "review" in query:
+                    topic = query["review"][0]
+                    return self.redirect("/review.html" + ("?" + urlencode({"topic": topic}) if topic else ""))
                 return self.redirect("/")
             return self.page((ROOT / "web" / "login.html").read_bytes())
         if route in STATIC and route not in ("/graph.html", "/lab.html"):
@@ -881,6 +887,9 @@ class Handler(BaseHTTPRequestHandler):
         if user is None:
             if route.startswith("/api/"):
                 return self.respond(401, {"error": "请先登录。"})
+            if route == "/review.html":
+                topic = parse_qs(urlsplit(self.path).query).get("topic", [""])[0]
+                return self.redirect("/login.html?" + urlencode({"review": topic}))
             return self.redirect("/login.html")
         if route.startswith("/api/admin/"):
             if not self.require_admin(user):
@@ -1039,7 +1048,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/")
         if route == "/ngram-guide.html":
             return self.redirect("/experiment.html")
-        if route in ({"/models.html", "/experiments.html", "/experiment.html", "/portfolio.html", "/admin.html", "/bpe-experiment.html", "/word2vec-experiment.html", "/recurrent-experiment.html", "/transformer-experiment.html", "/bert-experiment.html",
+        if route in ({"/models.html", "/review.html", "/experiments.html", "/experiment.html", "/portfolio.html", "/admin.html", "/bpe-experiment.html", "/word2vec-experiment.html", "/recurrent-experiment.html", "/transformer-experiment.html", "/bert-experiment.html",
                       "/rnn-explainer.html", "/workbench.html", "/applied-experiment.html"} | MODEL_PAGES):
             return self.page((ROOT / "web" / route.lstrip("/")).read_bytes())
         if route == "/api/lesson/portfolio":

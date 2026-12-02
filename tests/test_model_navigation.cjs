@@ -190,6 +190,13 @@ for (const url of ['/models.html','/experiments.html','/portfolio.html']) {
   );
 }
 
+const reviewPage = page('/review.html?topic=ibm');
+assert.deepEqual(links(reviewPage.header, '.model-global-links a'), globalLinks);
+assert.equal(reviewPage.header.querySelector('.model-topbar-brand').getAttribute('href'), '/models.html');
+for (const [path, topic] of [['/hmm.html','hmm-posterior'],['/bpe.html','tokenizers'],['/word2vec.html','word2vec-objectives']]) {
+  assert.ok(links(page(path).header,'.model-page-links a').some(link => link.href === '/review.html?topic=' + topic));
+}
+
 const pickerPage = page('/bert.html');
 const pickerToggle = pickerPage.document.getElementById('course-picker-toggle');
 const pickerPanel = pickerPage.document.getElementById('course-picker-panel');

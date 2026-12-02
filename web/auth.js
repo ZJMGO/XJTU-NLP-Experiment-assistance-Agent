@@ -23,7 +23,7 @@
       const response = await fetch(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const result = await response.json();
       if (!response.ok) throw Error(result.error || '操作失败');
-      location.assign('/');
+      location.reload();
     } catch (error) {
       $('auth-status').textContent = error.message;
       button.disabled = false;

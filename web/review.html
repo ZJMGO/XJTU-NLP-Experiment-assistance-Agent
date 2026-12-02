@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教材模型对照 · NLP WhyLab</title>
+  <link rel="stylesheet" href="/models.css?v=5">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/theme.css?v=3">
+  <link rel="stylesheet" href="/visual-shell.css?v=11">
+  <link rel="stylesheet" href="/review.css?v=1">
+  <script src="/theme.js?v=1"></script>
+  <script src="/model-registry.js?v=5"></script>
+</head>
+<body class="models-page whylab-page">
+  <header class="models-topbar model-topbar"><a class="models-brand model-topbar-brand" href="/models.html">NLP WhyLab / 模型中心</a>
+    <nav class="models-nav model-topbar-actions" aria-label="站点导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型中心</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
+  </header>
+  <main class="review-main">
+    <nav class="review-crumbs" aria-label="面包屑"><a href="/models.html">模型中心</a><span aria-hidden="true">/</span><a href="/review.html">教材模型对照</a></nav>
+    <p id="review-error" role="alert" hidden></p>
+    <noscript>请启用 JavaScript 以运行模型对照。</noscript>
+    <div id="review-index">
+      <header class="review-intro"><h1>教材模型对照</h1><p>选择复习资料中的一组模型，调整输入，逐步核对概率、路径和训练目标。</p></header>
+      <div id="review-groups"></div>
+    </div>
+    <article id="review-topic" hidden>
+      <header class="review-intro review-topic-head">
+        <div><p id="topic-source" class="review-source"></p><h1 id="topic-title"></h1><p id="topic-description"></p></div>
+        <label class="review-switch">切换专题<select id="topic-switch"></select></label>
+      </header>
+      <div class="review-workspace">
+        <section class="review-inputs review-card" aria-labelledby="controls-title"><h2 id="controls-title">实验条件</h2><form id="review-controls"></form><button id="review-reset" class="review-reset" type="button">恢复初始条件</button></section>
+        <div class="review-reading">
+          <dl id="review-metrics"></dl>
+          <div id="review-panels"></div>
+          <p id="review-summary" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </div>
+    </article>
+  </main>
+  <script src="/brand-config.js?v=1"></script>
+  <script src="/model-navigation.js?v=17"></script>
+  <script src="/session.js?v=6"></script>
+  <script src="/review.js?v=1"></script>
+  <script src="/review-sequence.js?v=1"></script>
+  <script src="/review-vectors.js?v=1"></script>
+  <script src="/review-architectures.js?v=1"></script>
+  <script src="/review-methods.js?v=1"></script>
+  <script src="/review-knowledge.js?v=1"></script>
+  <script src="/review-grammar.js?v=1"></script>
+</body></html>

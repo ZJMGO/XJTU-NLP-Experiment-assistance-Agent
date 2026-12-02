@@ -9,6 +9,7 @@ import hashlib
 import http.cookiejar
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import socket
@@ -52,11 +53,20 @@ def exercise(checkout, env, invite):
         start()
         first = health()
         verify(first["instance"] == identity and first["status"] == "ok", "Wrong health identity")
+        with student.open(BASE + "/review.html?topic=ibm", timeout=10) as page:
+            verify(page.geturl() == BASE + "/login.html?review=ibm", "Review login lost the requested topic")
         for client, username in [(student, "demo_student"), (teacher, "demo_teacher")]:
             api(client, "/api/auth/register", {"username": username, "password": secrets.token_urlsafe(18),
                                                "invite_code": invite})
         with student.open(BASE + "/experiments.html", timeout=10) as page:
             verify("课程实验" in page.read().decode(), "Course catalog not available")
+        with student.open(BASE + "/login.html?review=ibm", timeout=10) as review:
+            verify(review.geturl() == BASE + "/review.html?topic=ibm", "Login did not return to the review")
+            html = review.read().decode("utf-8")
+        verify('id="review-controls"' in html, "Course review workbench missing")
+        for asset in re.findall(r'(?:src|href)="(/review[\w.-]*\.(?:js|css)\?v=\d+)"', html):
+            with student.open(BASE + asset, timeout=10) as response:
+                verify(response.status == 200 and response.read(1), "Missing review asset " + asset)
         trace = api(student, "/api/trace", {"text": "服务很好"})
         verify(trace["model"]["id"] == "transformer" and len(trace["output"]["probabilities"]) == 3,
                "Bundled Transformer checkpoint did not produce a prediction")
