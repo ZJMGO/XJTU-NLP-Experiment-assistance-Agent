@@ -101,10 +101,12 @@ class CodePracticeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             store = AuthStore(root / "auth.sqlite3", max_users=1, invite_code="course")
-            store.register("alice", "password-123", "course")
+            user = store.register("alice", "password-123", "course")
             _, token = store.login("alice", "password-123")
             provider = FakeProvider()
-            with patch.object(app, "AUTH", store), patch.object(app, "PROVIDER", provider):
+            with (patch.object(app, "AUTH", store),
+                  patch.object(app, "USER_ROOT", root / "users"),
+                  patch.object(app, "PROVIDER", provider)):
                 server = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
                 thread = threading.Thread(target=server.serve_forever, daemon=True)
                 thread.start()
@@ -131,6 +133,7 @@ class CodePracticeTest(unittest.TestCase):
                     with urlopen(trace_request, timeout=10) as response:
                         trace = json.load(response)
                     self.assertGreater(trace["stage"]["changed_positions"], 0)
+                    self.assertTrue((root / "users" / user["id"] / "model.pt").is_file())
                     explained = call("/explain", "padding_mask[:, None, None, :] == 1")
                     self.assertIn("先检查广播维度", explained["ai_feedback"])
                     self.assertEqual(provider.calls[0][1], [])

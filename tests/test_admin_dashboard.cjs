@@ -72,7 +72,87 @@ const detail = {student, learning:{latest_learning:{at:null, label:'尚无课程
   dashboard.get('student-search').value = 'nobody';
   await dashboard.get('student-search').trigger('input');
   assert.match(dashboard.get('student-rows').innerHTML, /没有符合筛选条件/);
+  assert.equal(dashboard.get('student-detail').hidden, true);
+  assert.equal(dashboard.get('detail-content').innerHTML, '');
 
+  const other = {...student, id:'student-two', username:'同学乙'};
+  let roster = [student, other];
+  let resolvePending;
+  let denyRoster = false;
+  const selection = page(async endpoint => {
+    if (endpoint.includes('/students?')) {
+      return denyRoster ? {ok:false, status:403, json:async () => ({})} : ok({students:roster, total:roster.length});
+    }
+    if (endpoint.endsWith('/student-two')) return new Promise(resolve => { resolvePending = resolve; });
+    if (endpoint.endsWith('/student-one')) return ok(detail);
+    return ok({role:'teacher'});
+  });
+  await settle();
+  await selection.buttons()[0].trigger('click');
+  const pending = selection.buttons()[1].trigger('click');
+  assert.equal(selection.get('detail-title').textContent, '同学乙 · 学习详情');
+  assert.equal(selection.get('detail-title').focused, true);
+  resolvePending({ok:false, status:503, json:async () => ({})});
+  await pending;
+  assert.match(selection.get('detail-content').innerHTML, /重新读取该学生/);
+  await selection.get('detail-close').trigger('click');
+  assert.equal(selection.buttons()[1].focused, true);
+
+  const late = selection.buttons()[1].trigger('click');
+  roster = [student];
+  await selection.get('admin-refresh').trigger('click');
+  resolvePending(ok({...detail, student:other}));
+  await late;
+  assert.equal(selection.get('student-detail').hidden, true);
+  assert.equal(selection.get('detail-content').innerHTML, '');
+
+  await selection.buttons()[0].trigger('click');
+  denyRoster = true;
+  await selection.get('admin-refresh').trigger('click');
+  assert.equal(selection.get('student-detail').hidden, true);
+  assert.equal(selection.get('detail-content').innerHTML, '');
+  assert.match(selection.get('admin-alert').innerHTML, /没有教师看板权限/);
+
+  const forbidden = status => ({ok:false, status, json:async () => ({})});
+  for (const status of [401, 403]) {
+    let rosterResponse = Promise.resolve(ok({students:[student, other]}));
+    let finishOldDetail;
+    let denyDetail = false;
+    const guarded = page(async endpoint => {
+      if (endpoint.includes('/students?')) return rosterResponse;
+      if (endpoint.endsWith('/student-two')) return new Promise(resolve => { finishOldDetail = resolve; });
+      if (endpoint.endsWith('/student-one')) return denyDetail ? forbidden(status) : ok(detail);
+      return ok({role:'teacher', recent_activity:[{username:'活动中的学生'}], model_breakdown:[{model:'已用模型', count:1}]});
+    });
+    await settle();
+    const staleDetail = guarded.buttons()[1].trigger('click');
+    await guarded.buttons()[0].trigger('click');
+    finishOldDetail(forbidden(status));
+    await staleDetail;
+    assert.equal(guarded.get('detail-title').textContent, 'student · 学习详情');
+    assert.equal(guarded.buttons().length, 2);
+    assert.match(guarded.get('admin-activity').innerHTML, /活动中的学生/);
+    let finishRefresh;
+    rosterResponse = new Promise(resolve => { finishRefresh = resolve; });
+    const oldRefresh = guarded.get('admin-refresh').trigger('click');
+    denyDetail = true;
+    await guarded.buttons()[0].trigger('click');
+    assert.equal(guarded.get('student-detail').hidden, true);
+    assert.equal(guarded.get('detail-content').innerHTML, '');
+    assert.equal(guarded.buttons().length, 0);
+    assert.doesNotMatch(guarded.get('admin-activity').innerHTML, /活动中的学生/);
+    assert.doesNotMatch(guarded.get('admin-models').innerHTML, /已用模型/);
+    assert.doesNotMatch(guarded.get('admin-metrics').innerHTML, /正式课程已完成/);
+    finishRefresh(ok({students:[student, other]}));
+    await oldRefresh;
+    assert.equal(guarded.buttons().length, 0);
+    assert.match(guarded.get('admin-alert').innerHTML, status === 401 ? /会话已失效/ : /没有教师看板权限/);
+
+    rosterResponse = Promise.resolve(ok({students:[student]}));
+    await guarded.get('admin-refresh').trigger('click');
+    assert.equal(guarded.buttons().length, 1);
+    assert.equal(guarded.get('admin-alert').hidden, true);
+  }
   const denied = page(async () => ({ok:false, status:403, json:async () => ({error:'forbidden'})}));
   await settle(); await settle();
   assert.match(denied.get('admin-alert').innerHTML, /没有教师看板权限/);

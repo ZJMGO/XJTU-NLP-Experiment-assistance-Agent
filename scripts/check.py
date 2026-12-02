@@ -10,6 +10,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -59,9 +60,15 @@ def require_free_test_port() -> None:
 def run_python(pattern: str) -> bool:
     require_free_test_port()
     sys.path.insert(0, str(ROOT))
-    # Patch before discovery: every existing `from http.server import ...`
-    # fixture receives the same class and unittest runs them sequentially.
-    with patch.object(http.server, "ThreadingHTTPServer", SinglePortHTTPServer):
+    from lab import auth
+
+    # This CLI runs in its own process. Redirect account and model storage
+    # before discovery imports lab.server and initializes its account store.
+    with (
+        tempfile.TemporaryDirectory() as temporary,
+        patch.multiple(auth, AUTH_DB=Path(temporary) / "auth.sqlite3", USER_ROOT=Path(temporary) / "users"),
+        patch.object(http.server, "ThreadingHTTPServer", SinglePortHTTPServer),
+    ):
         suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern=pattern)
         if not suite.countTestCases():
             raise RuntimeError(f"No Python tests match {pattern!r}")

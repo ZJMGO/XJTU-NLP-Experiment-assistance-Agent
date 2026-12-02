@@ -31,6 +31,25 @@ class DeliveryRunnerTest(unittest.TestCase):
              self.assertRaisesRegex(RuntimeError, "Cannot verify"):
             check.require_free_test_port()
 
+    def test_python_discovery_uses_disposable_account_and_model_storage(self):
+        stores = []
+
+        def discover(*args, **kwargs):
+            from lab import auth
+
+            stores.append((auth.AUTH_DB, auth.USER_ROOT))
+            return unittest.TestSuite([unittest.FunctionTestCase(lambda: None)])
+
+        with (
+            patch.object(check, "require_free_test_port"),
+            patch.object(unittest.defaultTestLoader, "discover", side_effect=discover),
+        ):
+            self.assertTrue(check.run_python("test_*.py"))
+        database, users = stores[0]
+        self.assertEqual(users.parent, database.parent)
+        self.assertNotIn(check.ROOT, database.parents)
+        self.assertFalse(database.parent.exists())
+
     def test_node_only_does_not_probe_or_start_a_server(self):
         with patch.object(check, "run_python") as python_checks, \
              patch.object(check, "resolve_node", return_value="node"), \

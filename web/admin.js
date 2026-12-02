@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const state = {students: [], selected: null, detail: null, busy: false, detailRequest: 0};
+  const state = {students: null, selected: null, detail: null, dashboardRequest: null, detailRequest: 0};
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const number = value => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
   const rows = value => Array.isArray(value) ? value : [];
@@ -34,6 +34,19 @@
     if (!response.ok) { const error = new Error(data.error || `服务返回 ${response.status}`); error.status = response.status; throw error; }
     return data;
   }
+  const accessDenied = error => error.status === 401 || error.status === 403;
+  async function readPanel(endpoint) {
+    try { return {data:await request(endpoint)}; }
+    catch (error) {
+      if (accessDenied(error)) throw error;
+      return {error};
+    }
+  }
+  function clearOverview() {
+    $('admin-metrics').innerHTML = '<p class="admin-placeholder">概况暂不可读，请重新读取。</p>';
+    $('admin-activity').innerHTML = $('admin-models').innerHTML = '<p class="admin-placeholder">当前统计不可用。</p>';
+    $('overview-scope').textContent = '—';
+  }
   function renderOverview(data) {
     const metrics = [
       ['学生人数', data.students, '已注册学生，不含教师'],
@@ -50,14 +63,29 @@
     const models = rows(data.model_breakdown).slice(0, 9), max = Math.max(...models.map(item => number(item.count)), 1);
     $('admin-models').innerHTML = models.length ? models.map(item => `<div class="model-bar-row"><span>${esc(item.model)}</span><i><b style="width:${number(item.count) / max * 100}%"></b></i><strong>${number(item.count)}</strong></div>`).join('') : '<p class="admin-placeholder">尚无正式课程完成记录。</p>';
   }
+  function clearDetail() {
+    state.selected = null;
+    state.detail = null;
+    state.detailRequest++;
+    $('student-detail').hidden = true;
+    $('detail-title').textContent = '学生详情';
+    $('detail-content').innerHTML = '';
+  }
   function renderStudents() {
+    if (!state.students) {
+      if (state.selected !== null) clearDetail();
+      $('student-count').textContent = '—';
+      $('student-rows').innerHTML = '<tr><td colspan="5" class="admin-placeholder">学生名单暂不可读。</td></tr>';
+      return;
+    }
     const search = $('student-search').value.trim().toLowerCase(), filter = $('student-filter').value;
     const visible = state.students.filter(student => (!search || String(student.username).toLowerCase().includes(search)) &&
       (filter === 'all' || student.activity_status === filter));
+    if (state.selected !== null && !visible.some(student => String(student.id) === state.selected)) clearDetail();
     $('student-count').textContent = `${visible.length} / ${state.students.length} 人`;
     $('student-rows').innerHTML = visible.length ? visible.map(student => {
       const progress = progressValues(student), status = student.activity_status;
-      return `<tr><td><span class="student-name">${esc(student.username)}<small>${student.status === 'disabled' ? '账号已停用' : '课程学生'}</small></span></td><td><div class="student-progress"><div><span>${progress.completed} / ${progress.total || '—'} 项已完成</span><span>${Math.round(progress.ratio)}%</span></div><i><b style="width:${progress.ratio}%"></b></i><small>进行中 ${number(progress.in_progress)} · 未开始 ${number(progress.not_started)}${progress.unavailable ? ` · 异常 ${number(progress.unavailable)}` : ''}</small></div></td><td><span class="student-time">${esc(dateText(student.last_learning_at))}<small>${esc(student.last_learning_label || '尚无课程保存时间')}</small><small>最近登录：${esc(dateText(student.last_login_at))}</small></span></td><td><span class="status-pill ${esc(status || 'inactive')}" title="${esc(student.attention_reason || '')}">${statusLabel(status)}</span>${student.attention_reason ? `<small class="student-attention">${esc(student.attention_reason)}</small>` : ''}</td><td><button class="student-open" type="button" data-student-id="${esc(student.id)}">查看详情 ↗</button></td></tr>`;
+      return `<tr><td><span class="student-name">${esc(student.username)}<small>${student.status === 'disabled' ? '账号已停用' : '课程学生'}</small></span></td><td><div class="student-progress"><div><span>${progress.completed} / ${progress.total || '—'} 项已完成</span><span>${Math.round(progress.ratio)}%</span></div><i><b style="width:${progress.ratio}%"></b></i><small>进行中 ${number(progress.in_progress)} · 未开始 ${number(progress.not_started)}${progress.unavailable ? ` · 异常 ${number(progress.unavailable)}` : ''}</small></div></td><td><span class="student-time">${esc(dateText(student.last_learning_at))}<small>${esc(student.last_learning_label || '尚无课程保存时间')}</small><small>最近登录：${esc(dateText(student.last_login_at))}</small></span></td><td><span class="status-pill ${esc(status || 'inactive')}" title="${esc(student.attention_reason || '')}">${statusLabel(status)}</span>${student.attention_reason ? `<small class="student-attention">${esc(student.attention_reason)}</small>` : ''}</td><td><button class="student-open" type="button" aria-label="查看 ${esc(student.username)} 的学习详情" aria-controls="student-detail" data-student-id="${esc(student.id)}">查看详情 ↗</button></td></tr>`;
     }).join('') : '<tr><td colspan="5" class="admin-placeholder">没有符合筛选条件的学生；可清空账号名或切换为全部。</td></tr>';
     document.querySelectorAll('.student-open').forEach(button => button.addEventListener('click', () => loadDetail(button.dataset.studentId)));
   }
@@ -84,47 +112,62 @@
     $('detail-content').innerHTML = `<div class="admin-detail-grid"><div class="detail-card"><small>正式课程已完成</small><strong>${progress.completed} / ${progress.total || '—'}</strong><p>进行中 ${number(progress.in_progress)} · 未开始 ${number(progress.not_started)} · 异常 ${number(progress.unavailable)}</p></div><div class="detail-card"><small>最近课程记录</small><strong>${esc(dateText(latest.at))}</strong><p>${esc(latest.label || '尚无课程保存时间')}</p></div><div class="detail-card"><small>今日平台导师调用</small><strong>${number(usage.requests_today)} 次</strong><p>近 ${number(usage.days) || 30} 天共 ${number(usage.requests)} 次；不含个人 key 调用。</p></div><div class="detail-card"><small>账号状态</small><strong>${student.status === 'disabled' ? '已停用' : '正常'}</strong><p>注册：${esc(dateText(student.created_at))}<br>最近登录：${esc(dateText(student.last_login_at))}</p></div></div><p class="teacher-detail-note">${esc(learning.note || '服务端尚未提供课程详情，请更新服务后重新读取。')}</p><section class="teacher-course-section" aria-labelledby="detail-courses-title"><div class="teacher-course-heading"><div><h3 id="detail-courses-title">各课记录</h3><small>展开查看程序证据、学生自述与卡点；BERT 预览单列。</small></div><label>筛选课程<select id="detail-lesson-filter"><option value="all">全部课程</option><option value="in_progress">正式课程 · 进行中</option><option value="completed">正式课程 · 已完成</option><option value="not_started">正式课程 · 未开始</option><option value="unavailable">正式课程 · 记录异常</option><option value="preview">BERT 指导预览</option></select></label><span id="detail-lesson-count"></span></div><div id="detail-lessons"></div></section><section class="detail-list teacher-training"><div class="admin-panel-heading"><h3>账号训练版本</h3><small>共 ${number(data.training_run_count)} 条，最多展示 20 条</small></div>${rows(data.unavailable_models).length ? `<p class="teacher-record-warning">${rows(data.unavailable_models).map(esc).join('、')} 训练记录暂不可读，其他记录仍可查看。</p>` : ''}${runs.length ? runs.map(run => `<div class="run-line"><div><strong>${esc(run.model_name)}</strong><small>${esc(run.summary || '训练完成')}</small></div><span>${esc(dateText(run.created_at))}</span></div>`).join('') : '<p class="admin-placeholder">尚无账号训练版本。查看看板不会自动创建或训练模型。</p>'}</section>`;
     $('detail-lesson-filter').addEventListener('change', renderLessons);
     renderLessons();
-    $('student-detail').hidden = false;
-    $('detail-title').tabIndex = -1;
-    $('detail-title').focus({preventScroll:true});
-    $('student-detail').scrollIntoView({behavior:'smooth', block:'start'});
   }
-  async function loadDetail(id) {
-    if (!state.students.some(student => String(student.id) === String(id))) return;
+  async function loadDetail(id, moveFocus = true) {
+    const student = state.students?.find(item => String(item.id) === id);
+    if (!student) return;
     state.selected = id;
+    state.detail = null;
     const requestId = ++state.detailRequest;
-    $('detail-content').innerHTML = '<p class="admin-placeholder">正在读取课程证据与学生记录…</p>';
+    $('detail-title').textContent = `${student.username || '学生'} · 学习详情`;
+    $('detail-content').innerHTML = '<p class="admin-placeholder" role="status">正在读取课程证据与学生记录…</p>';
     $('student-detail').hidden = false;
+    if (moveFocus) {
+      $('detail-title').focus({preventScroll:true});
+      $('student-detail').scrollIntoView({block:'start'});
+    }
     try {
       const data = await request(`/api/admin/students/${encodeURIComponent(id)}`);
       if (requestId === state.detailRequest && state.selected === id) renderDetail(data);
     } catch (error) {
       if (requestId !== state.detailRequest) return;
+      if (accessDenied(error)) { clearDashboardAccess(error); return; }
       $('detail-content').innerHTML = `<p class="admin-alert" role="alert">${explainError(error)}</p><button type="button" class="admin-back" id="detail-retry">重新读取该学生</button>`;
       $('detail-retry').addEventListener('click', () => loadDetail(id));
     }
   }
+  function clearDashboardAccess(error) {
+    state.dashboardRequest = null;
+    state.students = null;
+    $('student-search').value = '';
+    clearOverview();
+    renderStudents();
+    setAlert(explainError(error));
+    $('admin-access').textContent = error.status === 401 ? '需要重新登录' : '教师权限不足';
+    $('admin-access').className = 'admin-access denied';
+    $('admin-data-status').textContent = '无法读取教师数据';
+    $('admin-updated').textContent = '—';
+    $('admin-refresh').disabled = false;
+  }
   async function loadDashboard() {
-    if (state.busy) return;
-    state.busy = true; $('admin-refresh').disabled = true; setAlert('');
+    if (state.dashboardRequest) return;
+    const refresh = Symbol();
+    state.dashboardRequest = refresh;
+    $('admin-refresh').disabled = true; setAlert('');
     $('admin-access').textContent = '正在读取教师数据…'; $('admin-access').className = 'admin-access';
     $('admin-data-status').textContent = '正在读取看板数据…';
     try {
-      const results = await Promise.allSettled([request('/api/admin/overview'), request('/api/admin/students?size=500')]);
-      const overview = results[0].status === 'fulfilled' ? results[0].value : null;
-      const students = results[1].status === 'fulfilled' ? results[1].value : null;
+      const [overviewResult, studentsResult] = await Promise.all([readPanel('/api/admin/overview'), readPanel('/api/admin/students?size=500')]);
+      if (state.dashboardRequest !== refresh) return;
+      const overview = overviewResult.data, students = studentsResult.data;
+      const failures = [overviewResult.error, studentsResult.error].filter(Boolean);
       if (overview) renderOverview(overview);
-      else {
-        $('admin-metrics').innerHTML = '<p class="admin-placeholder">概况暂不可读，请重新读取。</p>';
-        $('admin-activity').innerHTML = $('admin-models').innerHTML = '<p class="admin-placeholder">当前统计不可用。</p>';
-        $('overview-scope').textContent = '—';
-      }
-      state.students = rows(students?.students);
+      else clearOverview();
+      state.students = students ? rows(students.students) : null;
       renderStudents();
-      const failures = results.filter(result => result.status === 'rejected');
       if (failures.length) {
-        setAlert(failures.map(result => explainError(result.reason)).join('<br>'));
-        $('admin-access').textContent = failures.some(result => result.reason.status === 403) ? '教师权限不足' : '看板部分不可用';
+        setAlert(failures.map(explainError).join('<br>'));
+        $('admin-access').textContent = '看板部分不可用';
         $('admin-access').className = 'admin-access denied';
         $('admin-data-status').textContent = '部分数据未能读取';
       } else {
@@ -133,17 +176,25 @@
         $('admin-data-status').textContent = '课程记录已更新';
         $('admin-updated').textContent = `更新于 ${dateText(overview.generated_at || Date.now())}（北京时间）${students.total > state.students.length ? ' · 当前展示前 500 名学生' : ''}`;
       }
-      if (state.selected && students) await loadDetail(state.selected);
-    } catch (error) { setAlert(explainError(error)); }
-    finally { state.busy = false; $('admin-refresh').disabled = false; }
+      if (state.selected && students) await loadDetail(state.selected, false);
+    } catch (error) {
+      if (state.dashboardRequest !== refresh) return;
+      if (accessDenied(error)) clearDashboardAccess(error);
+      else setAlert(explainError(error));
+    } finally {
+      if (state.dashboardRequest === refresh) {
+        state.dashboardRequest = null;
+        $('admin-refresh').disabled = false;
+      }
+    }
   }
   $('admin-refresh').addEventListener('click', loadDashboard);
   $('student-search').addEventListener('input', renderStudents);
   $('student-filter').addEventListener('change', renderStudents);
   $('detail-close').addEventListener('click', () => {
-    state.selected = null; state.detailRequest++;
-    $('student-detail').hidden = true;
-    document.querySelector('.admin-students-section')?.scrollIntoView({behavior:'smooth', block:'start'});
+    const opener = Array.from(document.querySelectorAll('.student-open')).find(button => button.dataset.studentId === state.selected);
+    clearDetail();
+    (opener || $('student-search')).focus();
   });
   loadDashboard();
 })();

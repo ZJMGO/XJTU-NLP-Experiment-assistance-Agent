@@ -45,6 +45,8 @@ py -3.12 -m venv .venv
 if (-not (Test-Path config.local.ps1)) { Copy-Item config.example.ps1 config.local.ps1 }
 ```
 
+**已有工作区换盘时**，先停止旧目录的服务，保留 `config.local.ps1`、`artifacts/auth.sqlite3` 及其同名日志文件、整个 `artifacts/users/`。如果也复制了 `.venv`，先将它移出仓库备份，再在新目录执行上面的建环境命令。Windows 虚拟环境中的 `pip.exe` 等入口记录了创建时的绝对路径。
+
 需要 BERT 遮盖预测时，再安装同一环境快照中的可选依赖：
 
 ```powershell
