@@ -858,7 +858,7 @@ main[tabindex="-1"] { scroll-margin-top: var(--visual-header-offset); }
   html[data-theme] .shared-navigation .model-page-links { padding: 0; border: 0; }
   html[data-theme] header.model-topbar.shared-navigation.is-menu-open > .model-topbar-actions {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "versions" "global" "tools";
+    grid-template-areas: "global" "versions" "tools";
   }
   html[data-theme] header.model-topbar.shared-navigation > .model-topbar-actions > :is(.model-page-links, .model-global-links, .model-header-tools) {
     display: flex;

@@ -79,7 +79,8 @@ def _lesson(root: Path, user_id: str, record: dict) -> dict:
         text.extend(_rows(explanation, (("unseen", "未见组合解释"), ("seen", "已见组合解释"),
                                         ("observation", "观察结果"), ("mechanism", "机制解释"),
                                         ("reason", "规则命中解释"), ("sample_change", "样本变化"),
-                                        ("training_unit", "训练样本单位"), ("limit", "结论边界"))))
+                                        ("training_unit", "训练样本单位"), ("attention", "注意力变化解释"),
+                                        ("prediction", "分类变化解释"), ("limit", "结论边界"))))
     text.extend(_rows(student, (("reflection", "实验记录与反思"), ("limitations", "结论边界"))))
     verified = []
     for item in record.get("verified", [])[:6]:
@@ -126,13 +127,10 @@ def build_teacher_learning(root: Path, user_id: str, portfolio: dict) -> dict:
         raise ValueError("无效用户标识")
     lessons = [_lesson(root, user_id, record) for record in portfolio.get("lessons", [])
                if isinstance(record, dict) and record.get("id") in COURSE_FILES]
-    formal = [item for item in lessons if item["kind"] == "formal"]
-    counts = {status: sum(item["status"] == status for item in formal)
-              for status in ("completed", "in_progress", "not_started", "unavailable")}
     latest = max((item["saved_time"] for item in lessons if item["saved_time"]["at"]),
                  key=lambda item: item["at"], default={"at": None, "basis": "not_recorded",
                                                      "label": "尚无课程保存时间"})
-    return {"progress": {**counts, "total": len(FORMAL_IDS),
+    return {"progress": {**portfolio["formal_progress"],
                          "preview_completed": sum(item["flow_complete"] for item in lessons if item["kind"] == "preview")},
             "lessons": lessons, "latest_learning": latest,
             "current_error_courses": sum(bool(item["current_step_error"]) for item in lessons if item["available"]),

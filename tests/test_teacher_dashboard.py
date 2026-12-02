@@ -49,6 +49,8 @@ class TeacherLearningTest(unittest.TestCase):
             unseen = next(i for i, row in enumerate(run["steps"]) if row["count"] == 0 and row["context_count"] > 0)
             seen = next(i for i, row in enumerate(run["steps"]) if row["count"] > 0)
             advance_lesson(self.root, self.user, {"action": "compare", "baseline_index": unseen})
+            baseline = next(row for row in self.learning()["lessons"] if row["id"] == "ngram")
+            self.assertTrue(baseline["evidence_submitted"])
             advance_lesson(self.root, self.user, {"action": "evidence", "unseen_index": unseen,
                 "seen_index": seen, "probability": 1 / (run["steps"][unseen]["context_count"] + run["vocabulary_size"])})
             advance_lesson(self.root, self.user, {"action": "explain", "unseen": "未见组合得到非零概率。",
@@ -87,6 +89,10 @@ class TeacherLearningTest(unittest.TestCase):
             "reflection": "旧版 BERT 文字报告，没有单独保存运行证据。"}), encoding="utf-8")
         os.utime(folder / "bpe_lesson.json", (1600000000, 1600000000))
         result = self.learning()
+        portfolio = build_learning_portfolio(self.root, self.user)
+        self.assertEqual(portfolio["formal_progress"],
+                         {key: value for key, value in result["progress"].items() if key != "preview_completed"})
+        self.assertEqual(portfolio["completed_flows"], 2)  # Legacy aggregate includes the preview.
         self.assertEqual(result["progress"]["completed"], 1)
         self.assertEqual(result["progress"]["preview_completed"], 1)
         self.assertEqual(result["progress"]["unavailable"], 1)
@@ -102,6 +108,33 @@ class TeacherLearningTest(unittest.TestCase):
         self.assertNotIn("never-expose-this", serialized)
         self.assertIn("已隐藏凭据", serialized)
         self.assertLess(len(bpe["student_text"][0]["text"]), 620)
+
+    def test_transformer_explanations_are_visible_and_redacted_separately_from_run_evidence(self):
+        folder = self.root / self.user
+        folder.mkdir()
+        (folder / "transformer_lesson.json").write_text(json.dumps({
+            "stage": 9, "reflection": "旧版报告", "explanation": {
+                "attention": "PAD 列被遮挡后权重为零。", "prediction": "分类未变。api_key=private_example",
+                "limit": "只观察了一组输入。", "extra": "未列入摘要的字段",
+            }}), encoding="utf-8")
+        lesson = next(row for row in self.learning()["lessons"] if row["id"] == "transformer")
+        explanation = {item["label"]: item["text"] for item in lesson["student_text"]}
+        self.assertEqual(explanation["注意力变化解释"], "PAD 列被遮挡后权重为零。")
+        self.assertEqual(explanation["分类变化解释"], "分类未变。api_key=[已隐藏凭据]")
+        self.assertNotIn("未列入摘要的字段", explanation.values())
+        self.assertEqual(lesson["verified"], [])
+
+    def test_word2vec_baseline_check_is_visible_before_window_comparison(self):
+        folder = self.root / self.user
+        folder.mkdir()
+        (folder / "word2vec_lesson.json").write_text(json.dumps({
+            "stage": 3, "preview": {"center": "词"}, "prediction": "预计样本数会增加",
+            "baseline": {"window": 1, "training_sample_count": {"cbow": 6, "skipgram": 8}},
+            "baseline_evidence": {"center": "词", "center_id": 2, "context": ["上", "下"]},
+        }), encoding="utf-8")
+        lesson = next(row for row in self.learning()["lessons"] if row["id"] == "word2vec")
+        self.assertEqual(lesson["stage"], 3)
+        self.assertTrue(lesson["evidence_submitted"])
 
     def test_projection_hides_pem_bearer_tokens_and_caps_training_rows(self):
         text = display_text("实验草稿\n-----BEGIN RSA PRIVATE KEY-----\nPRIVATE-MATERIAL\n-----END RSA PRIVATE KEY-----\nBearer abcdefghijklmnopqrstuvwxyz\n" + "记录" * 1000)

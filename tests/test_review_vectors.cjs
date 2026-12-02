@@ -70,6 +70,14 @@ assert.equal(run('knn', {k:'3'}).panels[0].rows.filter(row => row[3] === '计票
 assert.ok(positive.panels[1].rows[3][1] > 0.5);
 assert.ok(negativeText.panels[1].rows[3][1] < 0.5);
 assert.ok(run('knn', {detail:'fast'}).panels[0].title.includes('词向量'));
+for (const query of ['3','4']) for (const k of ['1','3']) {
+  const result = run('knn', {query,k});
+  const rows = result.panels[0].rows;
+  assert.equal(rows[Number(k)-1][2], rows[Number(k)][2]);
+  assert.notEqual(rows[Number(k)-1][1], rows[Number(k)][1]);
+  assert.match(result.summary, /最后一票按训练文档顺序计入正面/);
+}
+assert.doesNotMatch(positive.summary, /最后一票/);
 const maxent = run('linear-classifiers'), svm = run('linear-classifiers', {method:'svm'});
 const margin = svm.panels[2].rows[0][2];
 near(svm.panels[2].rows[0][3], Math.max(0, 1 - margin));
@@ -81,4 +89,11 @@ assert.equal(metric(run('linear-classifiers', {positive:'1', negative:'1'}), '�
 assert.ok(metric(run('linear-classifiers', {penalty:'1'}), '当前分数 f(x)') < metric(maxent, '当前分数 f(x)'));
 assert.ok(metric(run('linear-classifiers', {contradiction:'on'}), '当前分数 f(x)') < metric(maxent, '当前分数 f(x)'));
 assert.notDeepEqual(maxent.panels[0].rows, svm.panels[0].rows);
+for (const method of ['maxent','svm']) for (const positive of ['0','2','3']) for (const negative of ['0','1','3']) {
+  const model = run('linear-classifiers', {method, positive, negative});
+  const grid = model.panels[0], [row, col] = grid.focusCell;
+  assert.equal(grid.rows[row][0], '坏 × ' + negative);
+  assert.equal(grid.columns[col], '好 × ' + positive);
+  assert.equal(grid.rows[row][col], metric(model, '当前分数 f(x)'));
+}
 console.log('NNLM paths, Huffman and negative-sampling losses, GloVe/SVD, KNN/NB/fastText and MaxEnt/SVM comparisons passed.');

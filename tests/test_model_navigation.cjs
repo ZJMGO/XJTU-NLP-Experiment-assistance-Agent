@@ -130,7 +130,7 @@ function page(url, {signedIn = false} = {}) {
   const context = {window, location, document, URL, URLSearchParams, ResizeObserver:class {observe(){}}, MutationObserver:class {observe(){}}, requestAnimationFrame: callback => callback()};
   vm.createContext(context);
   for (const script of ['model-registry.js','brand-config.js','model-navigation.js','course-map.js']) vm.runInContext(fs.readFileSync('web/' + script, 'utf8'), context, {filename:script});
-  return {document, location, header:document.querySelector('header'), window};
+  return {document, location, header:document.querySelector('header'), window, context};
 }
 
 const links = (root, selector) => root.querySelectorAll(selector).map(link => ({label:link.textContent.trim(), href:link.getAttribute('href')}));
@@ -233,7 +233,7 @@ const pickerToggle = pickerPage.document.getElementById('course-picker-toggle');
 const pickerPanel = pickerPage.document.getElementById('course-picker-panel');
 pickerToggle.dispatch('click');
 const currentCard = pickerPanel.querySelector('a.course-picker-card[aria-current="page"]');
-currentCard.focus();
+assert.equal(pickerPage.document.activeElement, currentCard, 'opening the picker starts at the current model');
 let prevented = false;
 currentCard.dispatch('click', {preventDefault(){prevented = true;}});
 assert.equal(prevented, true, 'selecting the current model keeps the page in place');
@@ -242,6 +242,24 @@ assert.equal(pickerPage.document.activeElement, pickerToggle, 'closing the curre
 pickerToggle.dispatch('click');
 pickerPanel.querySelector('.course-picker-close').dispatch('click');
 assert.equal(pickerPage.document.activeElement, pickerToggle, 'close button returns focus to the toggle');
+const menu = pickerPage.header.querySelector('.model-menu-toggle');
+const picker = pickerToggle.closest('.course-picker');
+assert.ok(pickerPage.header.children.indexOf(menu) < pickerPage.header.children.indexOf(picker), 'expanded controls follow the mobile menu in tab order');
+menu.dispatch('click');
+pickerToggle.dispatch('click');
+pickerPage.header.dispatch('keydown', {key:'Escape'});
+pickerPage.document.dispatch('keydown', {key:'Escape'});
+assert.equal(pickerPanel.hidden, true);
+assert.equal(menu.getAttribute('aria-expanded'), 'true', 'Escape closes only the inner picker');
+assert.equal(pickerPage.document.activeElement, pickerToggle);
+pickerPage.header.dispatch('keydown', {key:'Escape'});
+assert.equal(pickerPage.document.activeElement, menu);
+assert.equal(menu.getAttribute('aria-expanded'), 'false');
+pickerToggle.dispatch('click');
+picker.dispatch('focusout', {relatedTarget:currentCard});
+assert.equal(pickerPanel.hidden, false);
+picker.dispatch('focusout', {relatedTarget:menu});
+assert.equal(pickerPanel.hidden, true, 'tabbing outside dismisses the non-modal picker');
 
 const returned = page('/bert.html?return=' + encodeURIComponent('/workbench.html?model=bert#/evidence'));
 assert.deepEqual(links(returned.header, '.model-global-links a'), globalLinks, 'return context must not remove navigation');
@@ -270,3 +288,52 @@ assert.equal(signedIn.header.querySelector('.session-control').parentElement, si
 const bridge = signedIn.document.getElementById('workbench-model');
 assert.ok(bridge && bridge.closest('.workbench-model-picker').hidden, 'native workbench model state remains available without duplicate selection UI');
 console.log('Shared navigation preserves model selection, page parity, return context and historical Transformer links.');
+
+async function checkLogout(withLearningState, finalStatus) {
+  const {context, header, window} = page('/bert.html');
+  const draft = 'nlp-learning:' + encodeURIComponent('学生/01') + ':draft:bert';
+  const other = 'nlp-learning:other:draft:bert';
+  const drafts = new Map([[draft, '我的草稿'], [other, '其他账号的草稿']]);
+  let requests = 0, finishRequest, destination;
+  const fetch = async (url, options) => {
+    if (url === '/api/auth/me') return {ok:true, json:async () => ({user:{id:'学生/01', username:'学生'}})};
+    assert.equal(url, '/api/auth/logout');
+    assert.equal(options.method, 'POST');
+    requests++;
+    return new Promise((resolve, reject) => { finishRequest = status => status
+      ? resolve({ok:status === 200, status}) : reject(new Error('offline')); });
+  };
+  Object.assign(context, {fetch, AbortController, AbortSignal, setTimeout, clearTimeout, localStorage:{
+    get length() { return drafts.size; },
+    key:index => Array.from(drafts.keys())[index],
+    removeItem:key => drafts.delete(key),
+  }});
+  context.location.replace = href => {destination = href;};
+  window.fetch = fetch;
+  if (withLearningState) vm.runInContext(fs.readFileSync('web/learning-state.js', 'utf8'), context);
+  vm.runInContext(fs.readFileSync('web/session.js', 'utf8'), context);
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  await settle();
+  const logout = header.querySelector('.session-control button');
+  const feedback = header.querySelector('.session-control [role="status"]');
+  for (const [index, status] of [503, 0, finalStatus].entries()) {
+    logout.dispatch('click');
+    logout.dispatch('click');
+    assert.equal(requests, index + 1, 'repeated clicks share the pending request');
+    assert.equal(drafts.has(draft), true, 'retain the draft pending confirmation');
+    finishRequest(status);
+    await settle();
+    if (index < 2) {
+      assert.equal(destination, undefined);
+      assert.equal(drafts.has(draft), true);
+      assert.match(feedback.textContent, /草稿已保留/);
+      assert.notEqual(logout.getAttribute('aria-disabled'), 'true', 'logout can be retried');
+    }
+  }
+  assert.equal(destination, '/login.html');
+  assert.equal(drafts.has(draft), false);
+  assert.equal(drafts.has(other), true);
+}
+Promise.all([checkLogout(true, 200), checkLogout(false, 401)]).then(() => {
+  console.log('Logout retains account drafts through server and network failures, including retries.');
+}).catch(error => {console.error(error); process.exitCode = 1;});

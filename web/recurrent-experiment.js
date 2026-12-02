@@ -1,5 +1,6 @@
 (() => {
-  const fetch = (...args) => window.NLPLearning.fetch(...args);
+  const lessonUrl = '/api/lesson/recurrent';
+  const learning = window.NLPLearning;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const cards = ['guide','preview','inlab','acceptance','report'];
@@ -76,17 +77,143 @@
     const checks=[['运行前保存预测',1],['引用 RNN 逐位置状态',3],['引用 LSTM 细胞状态和 GRU 门值',5],['说明递推与跨模型边界',6],['换位置先预测再运行',8],['核对迁移首变位置和末状态',9],['写个人实验记录',10]];
     $('rec-course-review').innerHTML=`<div class="bpe-course-checklist">${checks.map(([name,step])=>`<div class="${s>=step?'done':''}"><b>${s>=step?'✓':'○'}</b>${name}</div>`).join('')}</div>${[r,l,g].filter(Boolean).map(run=>traceCard(run,'改首字')).join('')}${t?Object.values(t).map(run=>traceCard(run,'改第 4 个字')).join(''):''}<p class="bpe-course-muted">距离来自两个状态向量的欧氏距离；不同模型的权重和状态空间各异，跨模型数值不可用于排名。</p>`;
     $('rec-course-report').innerHTML=s<10?`<div class="experiment-callout">当前进行到第 ${s+1} 步。已运行的证据可到“验收与反思”回看；完成记录后生成报告。</div>`:`<div class="bpe-course-report"><b>研究问题：</b>改动前文，后续隐藏状态怎样变化？\n<b>原预测：</b>${esc(state.prediction)}\n<b>主对照：</b>这家店很好 / 那家店很好；只改位置 0。\n<b>RNN 距离：</b>${r.hidden_deltas.join('、')}；末位置 ${state.rnn_evidence.last_delta}。\n<b>LSTM 细胞状态距离：</b>${l.cell_deltas.join('、')}；改动位置 ${state.gate_evidence.lstm_cell_delta}。\n<b>GRU 更新门距离：</b>${g.update_gate_deltas.join('、')}；改动位置 ${state.gate_evidence.gru_update_delta}。\n<b>我的解释：</b>${esc(state.explanation.observation)} ${esc(state.explanation.mechanism)}\n<b>结论边界：</b>${esc(state.explanation.limit)}\n<b>迁移预测：</b>${esc(state.transfer_prediction)}\n<b>迁移对照：</b>这家店很好 / 这家店挺好；只改位置 3。\n<b>迁移 RNN 距离：</b>${t.rnn.hidden_deltas.join('、')}；末位置 ${state.transfer_evidence.rnn_last_delta}。\n<b>我的记录：</b>${esc(state.reflection)}${planSummary()}</div><button class="experiment-secondary" id="rec-course-download">下载完整记录 JSON</button>`;
-    $('rec-course-error').hidden=true;$('rec-course-hint-text').textContent='';
+    $('rec-course-error').hidden = true;
+    renderHints();
+    updateControls();
   }
-  async function send(payload){if(busy)return;busy=true;window.NLPLearning.busy($('rec-course-content'),true);const error=$('rec-course-error');error.hidden=true;try{const response=await fetch('/api/lesson/recurrent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw Error(result.error||'保存失败');state=result;render();window.NLPLearning.focusHeading($('rec-course-content'))}catch(exc){error.textContent=exc.message;error.hidden=false;error.scrollIntoView({block:'nearest'});try{const saved=await fetch('/api/lesson/recurrent');if(saved.ok){state=await saved.json();const context=$('rec-coach-context'),last=(state.recent_errors||[]).filter(item=>item.stage===state.stage).at(-1);if(context&&last)context.textContent=`最近的程序提示：${last.message}`}}catch{}}finally{busy=false;window.NLPLearning.busy($('rec-course-content'),false)}}
-  async function coach(){const question=$('rec-coach-question').value.trim(),draft=state.stage===5?{observation:$('rec-observation').value,mechanism:$('rec-mechanism').value,limit:$('rec-limit').value}:state.stage===9?{next_question:$('rec-next-question').value,next_change:$('rec-next-change').value,next_controls:$('rec-next-controls').value,next_measure:$('rec-next-measure').value}:{};const reply=$('rec-coach-reply');reply.hidden=false;if(!question&&!Object.values(draft).some(value=>value.trim())){reply.textContent='请写下具体疑问，或先填写一段解释草稿。';return}reply.textContent='正在查看本次实验记录…';try{const response=await fetch('/api/lesson/recurrent/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,...draft})});const data=await response.json();if(!response.ok)throw Error(data.error||'暂时无法取得反馈');reply.textContent=data.feedback+(data.status?'\n'+data.status:'');const saved=await fetch('/api/lesson/recurrent');if(saved.ok)state=await saved.json()}catch(error){reply.textContent=error.message}}
-  $('rec-course-content').addEventListener('click',event=>{const button=event.target.closest('[data-uncertain-target],[data-coach]');if(!button)return;if(button.dataset.uncertainTarget){const field=$(button.dataset.uncertainTarget);if(field){field.value='不确定';field.dispatchEvent(new Event('input',{bubbles:true}));field.focus()}}else coach()});
+  function renderHints() {
+    const available = hints[state?.stage] || [];
+    const count = state?.hints?.[state.stage] || 0;
+    $('rec-course-hint-text').innerHTML = available.slice(0, count)
+      .map((hint, i) => `${i + 1}. ${esc(hint)}`).join('<br>');
+  }
+
+  function updateControls() {
+    const remainingHints = (hints[state?.stage]?.length || 0) - (state?.hints?.[state.stage] || 0);
+    $('rec-course-hint').disabled = busy || remainingHints <= 0;
+    $('rec-course-reset').disabled = busy || !state;
+  }
+
+  function setBusy(value) {
+    busy = value;
+    learning.busy($('rec-course-content'), value);
+    updateControls();
+  }
+
+  function showSaved(saved, reset = false) {
+    const changedStage = saved.stage !== state.stage;
+    state = saved;
+    if (changedStage || reset) {
+      render();
+      learning.focusHeading($('rec-course-content'));
+      return;
+    }
+    // Keep the current inputs when a hint or a rejected answer updates only the record.
+    renderHints();
+    const last = (state.recent_errors || []).filter(item => item.stage === state.stage).at(-1);
+    const context = $('rec-coach-context');
+    if (context && last) context.textContent = `最近的程序提示：${last.message}`;
+  }
+
+  async function send(payload) {
+    if (busy || !state) return;
+    const previous = state;
+    const error = $('rec-course-error');
+    error.hidden = true;
+    setBusy(true);
+    try {
+      const saved = await learning.requestJSON(lessonUrl, payload);
+      showSaved(saved, payload.action === 'reset');
+    } catch (exc) {
+      error.textContent = exc.message;
+      error.hidden = false;
+      try {
+        const saved = await learning.requestJSON(lessonUrl);
+        const hintSaved = payload.action === 'hint' &&
+          (saved.hints?.[saved.stage] || 0) > (previous.hints?.[previous.stage] || 0);
+        if (saved.stage !== previous.stage || hintSaved) error.hidden = true;
+        showSaved(saved);
+      } catch {
+        learning.requestError(error, exc, () => location.reload());
+      }
+      if (!error.hidden) error.scrollIntoView({block: 'nearest'});
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function coach() {
+    if (busy || !state) return;
+    const question = $('rec-coach-question').value.trim();
+    let draft = {};
+    if (state.stage === 5) {
+      draft = {observation: $('rec-observation').value, mechanism: $('rec-mechanism').value, limit: $('rec-limit').value};
+    } else if (state.stage === 9) {
+      draft = {next_question: $('rec-next-question').value, next_change: $('rec-next-change').value,
+        next_controls: $('rec-next-controls').value, next_measure: $('rec-next-measure').value};
+    }
+    const reply = $('rec-coach-reply');
+    reply.hidden = false;
+    if (!question && !Object.values(draft).some(value => value.trim())) {
+      reply.textContent = '请写下具体疑问，或先填写一段解释草稿。';
+      return;
+    }
+    setBusy(true);
+    reply.textContent = '正在查看本次实验记录…';
+    try {
+      const result = await learning.requestJSON(`${lessonUrl}/coach`, {question, ...draft});
+      reply.textContent = [result.feedback, result.status].filter(Boolean).join('\n');
+    } catch (error) {
+      reply.textContent = error.message;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   document.querySelectorAll('[data-card]').forEach(button=>button.addEventListener('click',()=>{location.hash=`#/${button.dataset.card}`}));
   document.querySelectorAll('[data-open-card]').forEach(button=>button.addEventListener('click',()=>{location.hash=`#/${button.dataset.openCard}`}));
-  $('rec-course-content').addEventListener('click',event=>{const button=event.target.closest('[data-action],[data-open-card]');if(!button)return;if(button.dataset.openCard){location.hash=`#/${button.dataset.openCard}`;return}const action=button.dataset.action;let payload={action};if(action==='predict')payload.prediction=$('rec-prediction').value;if(action==='rnn_evidence')payload={action,first_index:Number($('rec-first-index').value),last_delta:Number($('rec-rnn-last').value)};if(action==='gate_evidence')payload={action,cell_delta:Number($('rec-cell-delta').value),update_delta:Number($('rec-update-delta').value)};if(action==='explain')payload={action,observation:$('rec-observation').value,mechanism:$('rec-mechanism').value,limit:$('rec-limit').value};if(action==='transfer_predict')payload.prediction=$('rec-transfer-prediction').value;if(action==='transfer_evidence')payload={action,first_index:Number($('rec-transfer-first').value),rnn_last_delta:Number($('rec-transfer-rnn-last').value)};if(action==='finish')payload={action,reflection:$('rec-reflection').value,next_question:$('rec-next-question').value,next_change:$('rec-next-change').value,next_controls:$('rec-next-controls').value,next_measure:$('rec-next-measure').value};send(payload)});
-  $('rec-course-reset').addEventListener('click',()=>{if(confirm('重新开始会清除本节已保存的预测和证据。确定继续吗？'))send({action:'reset'})});
-  $('rec-course-hint').addEventListener('click',async()=>{if(!state||state.stage>=10)return;try{const response=await fetch('/api/lesson/recurrent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'hint'})});if(!response.ok)return;state=await response.json();const level=Math.min(3,state.hints?.[String(state.stage)]||1)-1;$('rec-course-hint-text').textContent=hints[state.stage][level]}catch{}});
+  $('rec-course-content').addEventListener('click', event => {
+    const button = event.target.closest('[data-action],[data-open-card],[data-uncertain-target],[data-coach]');
+    if (!button || busy || !state) return;
+    if (button.dataset.openCard) { location.hash = `#/${button.dataset.openCard}`; return; }
+    if (button.dataset.coach) { coach(); return; }
+    if (button.dataset.uncertainTarget) {
+      const field = $(button.dataset.uncertainTarget);
+      field.value = '不确定';
+      field.dispatchEvent(new Event('input', {bubbles: true}));
+      field.focus();
+      return;
+    }
+    const action = button.dataset.action;
+    let payload = {action};
+    if (action === 'predict') payload.prediction = $('rec-prediction').value;
+    if (action === 'rnn_evidence') payload = {action, first_index: $('rec-first-index').valueAsNumber,
+      last_delta: $('rec-rnn-last').valueAsNumber};
+    if (action === 'gate_evidence') payload = {action, cell_delta: $('rec-cell-delta').valueAsNumber,
+      update_delta: $('rec-update-delta').valueAsNumber};
+    if (action === 'explain') payload = {action, observation: $('rec-observation').value,
+      mechanism: $('rec-mechanism').value, limit: $('rec-limit').value};
+    if (action === 'transfer_predict') payload.prediction = $('rec-transfer-prediction').value;
+    if (action === 'transfer_evidence') payload = {action, first_index: $('rec-transfer-first').valueAsNumber,
+      rnn_last_delta: $('rec-transfer-rnn-last').valueAsNumber};
+    if (action === 'finish') payload = {action, reflection: $('rec-reflection').value,
+      next_question: $('rec-next-question').value, next_change: $('rec-next-change').value,
+      next_controls: $('rec-next-controls').value, next_measure: $('rec-next-measure').value};
+    send(payload);
+  });
+  $('rec-course-reset').addEventListener('click', () => {
+    if (!busy && state && confirm('重新开始会清除本节已保存的预测和证据。确定继续吗？')) send({action: 'reset'});
+  });
+  $('rec-course-hint').addEventListener('click', () => {
+    if (!$('rec-course-hint').disabled) send({action: 'hint'});
+  });
   $('rec-prep-button').addEventListener('click',()=>{const questions=[...$('rec-prep-check').querySelectorAll('fieldset')],selected=questions.map(q=>q.querySelector('input:checked')),feedback=$('rec-prep-feedback');if(selected.some(x=>!x)){feedback.textContent='请先回答三个问题，再看反馈。';return}const wrong=questions.flatMap((q,i)=>{const correct=selected[i].value===q.dataset.correct;q.classList.toggle('needs-review',!correct);return correct?[]:[i+1]});const notes=['对照必须使用同一模型的同一份权重。','改动位置前，输入前缀和递推状态相同。','跨模型距离大小不能直接判定优劣。'];feedback.textContent=wrong.length?`第 ${wrong.join('、')} 题需要回看：${wrong.map(i=>notes[i-1]).join(' ')}`:'准备好了。先写预测，再运行主对照。'});
   $('rec-course-report').addEventListener('click',event=>{if(event.target.id!=='rec-course-download')return;const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='recurrent-course-experiment.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-  window.addEventListener('hashchange',showCard);showCard();fetch('/api/lesson/recurrent').then(response=>response.json().then(data=>{if(!response.ok)throw Error(data.error||'读取进度失败');return data})).then(data=>{state=data;render()}).catch(error=>window.NLPLearning.loadError($('rec-course-content'),error,()=>location.reload()));
+  window.addEventListener('hashchange', showCard);
+  showCard();
+  updateControls();
+  learning.requestJSON(lessonUrl).then(saved => {
+    state = saved;
+    render();
+  }).catch(error => learning.loadError($('rec-course-content'), error, () => location.reload()));
 })();

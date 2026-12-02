@@ -22,8 +22,13 @@
     const card = element('article', 'portfolio-card');
     const head = element('div', 'portfolio-card-head');
     const title = element('div');
-    title.append(element('h2', '', item.title), element('p', '', item.available === false ? '本节记录暂不可用，其他课程仍可查看。' : `当前步骤：${item.stage_name || '未开始'} · ${Math.min(item.stage, item.final_stage)} / ${item.final_stage}`));
-    head.append(title, element('span', `portfolio-badge${item.flow_complete ? ' done' : ''}`, item.available === false ? '需要恢复记录' : item.flow_complete ? '流程已完成 · 待复盘' : '进行中 / 可开始'));
+    const caption = item.kind === 'preview' ? `${item.title}（预览）` : item.title;
+    title.append(element('h2', '', caption));
+    if (item.available && !item.flow_complete) {
+      title.append(element('p', '', `第 ${item.stage + 1} / ${item.final_stage} 步 · ${item.stage_name}`));
+    }
+    const status = !item.available ? '记录暂不可用' : item.flow_complete ? '已完成' : item.stage > 0 ? '进行中' : '未开始';
+    head.append(title, element('span', `portfolio-badge${item.flow_complete ? ' done' : ''}`, status));
     card.append(head);
     if (item.available === false) {
       card.append(element('p', 'portfolio-error', item.error || '请联系课程管理员恢复记录；刷新不会覆盖已有文件。'));
@@ -66,24 +71,49 @@
     }
     if (list.children.length) student.append(list);
     else student.append(element('p', 'portfolio-empty', '还没有保存预测或解释。请回到本节先完成运行前预测。'));
-    grid.append(verified, student);
-    card.append(grid);
+    if (item.stage > 0 || item.verified.length || list.children.length) {
+      grid.append(verified, student);
+      card.append(grid);
+    }
     const foot = element('div', 'portfolio-card-foot');
-    const link = element('a', '', item.flow_complete ? '回看本节报告 →' : '继续本节实验 →');
+    const link = element('a', '', item.flow_complete ? '回看本节报告 →' : item.stage ? '继续本节实验 →' : '开始本节实验 →');
     link.href = `${links[item.id]}#/${item.flow_complete ? 'report' : item.stage ? 'inlab' : 'guide'}`;
     foot.append(link); card.append(foot);
     return card;
   }
-  fetch('/api/lesson/portfolio').then(async response => {
-    const data = await response.json();
-    if (!response.ok) throw Error(data.error || '暂时无法读取实验档案');
-    return data;
-  }).then(data => {
-    portfolio = data;
-    $('portfolio-status').textContent = `本账号已完成 ${data.completed_flows} / ${data.lessons.length} 节实验流程。${data.unavailable_lessons?.length ? `其中 ${data.unavailable_lessons.length} 节记录暂不可用，完成统计可能不完整。` : ''}${data.note}`;
-    const root = $('portfolio-lessons');
-    data.lessons.forEach(item => root.append(addLesson(item)));
-  }).catch(error => {$('portfolio-status').textContent = error.message});
+  async function loadPortfolio() {
+    const status = $('portfolio-status');
+    const retry = $('portfolio-retry');
+    retry.hidden = true;
+    status.textContent = '正在读取本账号的实验档案…';
+    try {
+      const response = await fetch('/api/lesson/portfolio');
+      if (!response.ok) {
+        const problem = await response.json().catch(() => ({}));
+        throw Error(problem.error || '实验档案暂时无法读取。');
+      }
+      const data = await response.json();
+      const progress = data.formal_progress;
+      const summary = [`正式实验已完成 ${progress.completed} / ${progress.total} 项。`];
+      if (progress.unavailable) summary.push(`其中 ${progress.unavailable} 项记录暂不可读。`);
+      const preview = data.lessons.find(item => item.kind === 'preview');
+      if (preview) {
+        const detail = !preview.available ? '记录暂不可读' : preview.flow_complete ? '已完成'
+          : preview.stage === 1 ? '已保存运行前预测' : preview.stage > 0 ? '进行中' : '未开始';
+        summary.push(`${preview.title} 预览：${detail}。`);
+      }
+      $('portfolio-lessons').replaceChildren(...data.lessons.map(addLesson));
+      portfolio = data;
+      status.textContent = summary.join(' ');
+      $('portfolio-print').disabled = false;
+      $('portfolio-download').disabled = false;
+    } catch (error) {
+      status.textContent = error instanceof TypeError ? '连接失败，请检查网络后重试。' : error.message;
+      retry.hidden = false;
+    }
+  }
+  $('portfolio-retry').addEventListener('click', loadPortfolio);
+  loadPortfolio();
   $('portfolio-print').addEventListener('click', () => window.print());
   $('portfolio-download').addEventListener('click', () => {
     if (!portfolio) return;

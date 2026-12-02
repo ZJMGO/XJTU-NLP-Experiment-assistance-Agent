@@ -300,14 +300,19 @@
       const neighbors = classTraining.map((doc, i) => ({
         ...doc, i, similarity:dot(vector, vectorize(doc.tokens, idf))
       })).sort((a,b) => b.similarity - a.similarity || a.i - b.i);
-      const votes = [0,0];
-      neighbors.slice(0, Number(k)).forEach(doc => votes[doc.label]++);
+      const votes = [0,0], count = Number(k);
+      neighbors.slice(0, count).forEach(doc => votes[doc.label]++);
+      const last = neighbors[count - 1], next = neighbors[count];
+      const tiedAtCutoff = next && last.similarity === next.similarity && last.label !== next.label;
+      const cutoffNote = tiedAtCutoff
+        ? `第 ${count} 名与下一篇文档的相似度同为 ${fixed(last.similarity)}，标签相反。最后一票按训练文档顺序计入${classNames[last.label]}。`
+        : '';
       const nb = multinomial(tokens, false), bin = multinomial(tokens, true), fast = meanClassifier(tokens);
       const result = scores => Math.abs(scores[0] - scores[1]) < 1e-10 ? '平局' : classNames[scores[0] > scores[1] ? 0 : 1];
       const methods = [['KNN 票数',votes],['多项式 NB 后验',nb.scores],['布尔化 NB 后验',bin.scores],['fastText 输出',fast.scores]];
       const detailPanel = detail === 'knn' ?
         {title:'近邻与投票', columns:['按相似度排序','标签','余弦相似度','入选'], heat:true,
-          rows:neighbors.map((doc,i) => [displayTokens(doc.tokens), classNames[doc.label], fixed(doc.similarity), i < Number(k) ? '计票' : '—']),
+          rows:neighbors.map((doc,i) => [displayTokens(doc.tokens), classNames[doc.label], fixed(doc.similarity), i < count ? '计票' : '—']),
           note:'从四篇训练文档估计 IDF = ln(N/df)。以 TF-IDF 归一化向量取余弦，相似度相同按原语料顺序排列。'} :
         detail === 'fast' ?
         {title:'学习到的二维词向量', columns:['词项','分量 1','分量 2','输入词频'], heat:true,
@@ -319,7 +324,7 @@
             return [word, model.counts[i], ...model.conditional.map(row => fixed(row[i]))];
           }), note:'两类先验各 1/2，按加一平滑估计类内词概率。布尔化模式同时截断每篇训练文档和待评分文本的词频。'};
       return {
-        summary:`“${displayTokens(tokens)}”的 KNN 投票为正面 ${votes[0]} 票、负面 ${votes[1]} 票。可切换证据，对照各分类器如何处理重复词。`,
+        summary:`“${displayTokens(tokens)}”的 KNN 投票为正面 ${votes[0]} 票、负面 ${votes[1]} 票。${cutoffNote}`,
         metrics:[['KNN 标签', result(votes)], ['NB 正面后验', fixed(nb.scores[0])], ['布尔化 NB 正面后验', fixed(bin.scores[0])]],
         panels:[detailPanel, {title:'同一输入的分类结果', columns:['决策依据','正面','负面','预测'],
           rows:methods.map(([method,scores]) => [method, ...scores.map(x => fixed(x)), result(scores)]),
@@ -377,8 +382,8 @@
         metrics:[['当前预测', label(score)], ['当前分数 f(x)', fixed(score)], ['训练目标值', fixed(selected.objective)]],
         panels:[
           {title:'决策图 · 有符号分数', columns:['“坏”次数 / “好”次数', ...coords.map(i => '好 × ' + i)],
-            rows:coords.map(n => ['坏 × ' + n, ...coords.map(p => fixed(selected.score([p,n])))]), heat:true,
-            note:`正值判正面，负值判负面；边界 f(x) = 0。当前查看第 ${x[1] + 1} 行、第 ${x[0] + 1} 个数值列。`},
+            rows:coords.map(n => ['坏 × ' + n, ...coords.map(p => fixed(selected.score([p,n])))]), heat:true, focusCell:[x[1],x[0]+1],
+            note:`正值判正面，负值判负面，边界为 f(x) = 0。方框标出当前输入（好 × ${x[0]}，坏 × ${x[1]}）。`},
           {title:'相同输入上的两个判决', columns:['分类器','“好”的权重','“坏”的权重','偏置','f(x)','预测'],
             rows:[['MaxEnt', maxent], ['SVM', svm]].map(([name, m]) => [name, ...m.weights.map(v => fixed(v)), fixed(m.bias), fixed(m.score(x)), label(m.score(x))]),
             note:'二分类最大熵通过 sigmoid 将线性分数转为概率；SVM 使用该分数决定类别，默认不产生概率。'},

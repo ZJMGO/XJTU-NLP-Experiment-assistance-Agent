@@ -119,7 +119,12 @@ class BertLessonTest(unittest.TestCase):
                 saved = load_bert_lesson(self.root / "users", user["id"])
                 self.assertEqual(saved["stage"], 1)
                 self.assertIn("BERT 依赖", saved["recent_errors"][-1]["message"])
-                self.assertEqual(len(build_learning_portfolio(self.root / "users", user["id"])["lessons"]), 9)
+                portfolio = build_learning_portfolio(self.root / "users", user["id"])
+                self.assertEqual(portfolio["formal_progress"]["total"], 9)
+                preview = next(item for item in portfolio["lessons"] if item["kind"] == "preview")
+                self.assertEqual(preview["student"]["prediction"], "不确定")
+                self.assertIn("BERT 依赖", preview["current_step_error"])
+                self.assertEqual(preview["verified"], [])
             finally:
                 server.shutdown(); server.server_close(); thread.join(timeout=3)
 

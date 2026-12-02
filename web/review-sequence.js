@@ -5,7 +5,8 @@
   const sum = numbers => numbers.reduce((total, value) => total + value, 0);
   const product = numbers => numbers.reduce((total, value) => total * value, 1);
   const bestIndex = numbers => numbers.indexOf(Math.max(...numbers));
-  const rounded = number => Number(number.toFixed(6));
+  // Forward and backward recursions may reach the same half-unit from opposite sides.
+  const rounded = number => Math.round((number + Number.EPSILON) * 1e6) / 1e6;
   const normalize = numbers => {
     const total = sum(numbers);
     return numbers.map(value => value / total);
@@ -146,8 +147,13 @@
         panels.push({title:'更新后的初始概率', barMax:1, bars:tags.map((tag, i) => [tag,rounded(fit.initial[i])])});
       } else {
         const [title, note, rows] = views[values.view];
-        panels.push({...matrix(title, note, pos, stateCols, rows),
-          path:{positions:pos, states:tags, selected:pass.path}});
+        const panel = matrix(title, note, pos, stateCols, rows);
+        if (values.view === 'posterior') {
+          panel.path = {positions:pos, states:tags, selected:marginals, kind:'marginals'};
+        } else if (values.view === 'viterbi') {
+          panel.path = {positions:pos, states:tags, selected:pass.path};
+        }
+        panels.push(panel);
         if (values.view === 'viterbi') {
           panels.push({title:'最佳前驱指针', columns:stateCols, rows:pos.map((token, t) =>
             [token, ...(t === 0 ? ['开始','开始'] : pass.backpointers[t-1].map(k => tags[k]))])});
@@ -193,7 +199,7 @@
         ['crf','线性链 CRF · 整句'], ['memm','MEMM · 给定前一标签'], ['independent','独立 softmax · 单位置'],
       ]},
       {key:'begin', label:'“生”作词首的局部分数', type:'range', min:-2, max:2, step:0.1, value:0.5},
-      {key:'transition', label:'转移特征权重（MEMM / CRF）', type:'range', min:0, max:3, step:0.25, value:1},
+      {key:'transition', label:'转移特征权重', type:'range', min:0, max:3, step:0.25, value:1, when:{mode:['memm','crf']}},
     ],
     compute(values) {
       const model = sequenceLabeling(values.mode, Number(values.begin), Number(values.transition));
@@ -215,8 +221,8 @@
           {title:'全部八种切分', note:'每个横条对应一条完整标签路径。', barMax:1, bars:model.paths.map(p => [segments(p.path), rounded(p.probability)])},
           {title:'字符局部分数', note:'教学特征给出各位置的两项线性打分。首字固定为 B，从第二个位置开始打分。', columns:['位置','B','I'],
             rows:chars.slice(1).map((word,t) => [word,...model.local[t+1]])},
-          {title:'相邻标签转移分数', note:values.mode === 'independent' ? '独立分类忽略下表；切换至 MEMM 或 CRF 可观察这些转移。' : '行是前一标签，列是当前标签。正值提高对应路径的原始得分。',
-            columns:['前一标签', ...boundary], rows:boundary.map((tag,i) => [tag,...model.transition[i]])},
+          ...(values.mode === 'independent' ? [] : [{title:'相邻标签转移分数', note:'行是前一标签，列是当前标签。正值提高对应路径的原始得分。',
+            columns:['前一标签', ...boundary], rows:boundary.map((tag,i) => [tag,...model.transition[i]])}]),
         ],
       };
     },
@@ -233,7 +239,7 @@
       {key:'scenario', label:'真实需求 / 识别结果', value:'01', options:[
         ['00','上海 / 上海'], ['01','上海 / 上饶'], ['10','上饶 / 上海'], ['11','上饶 / 上饶'],
       ]},
-      {key:'accuracy', label:'识别正确的概率', type:'range', min:0.5, max:0.95, step:0.05, value:0.8},
+      {key:'accuracy', label:'识别正确的概率', type:'range', min:0.5, max:0.95, step:0.05, value:0.8, when:{mode:['pomdp','fsa']}},
       {key:'cost', label:'多问一轮的成本', type:'range', min:0, max:5, step:0.25, value:2},
     ],
     compute(values) {
@@ -258,14 +264,17 @@
         steps.push(`系统选择${actions[chosen]}，回合结束。`);
       }
       const realized = chosen === 2 ? 10-cost : chosen === actual ? 10 : -8;
-      const basis = observable ? '可观测目的地' : '听到目的地后的信念';
+      const basis = observable ? '可观测目的地' : values.mode === 'fsa' ? '识别结果对应的目的地概率' : '听到目的地后的信念';
+      const actionRule = values.mode === 'fsa'
+        ? 'FSA 按固定流程询问确认。表中列出三个动作的回报供比较。'
+        : '系统选择期望回报最高的动作，出票与询问并列时直接出票。';
       return {
         summary:`${information[values.mode]} 本次策略选择“${actions[chosen]}”。`,
         metrics:[['当前动作',actions[chosen]], ['该动作的期望回报',rounded(actionValues[chosen])], ['此情境实际回报',rounded(realized)]],
         panels:[
           {title:basis, note:observable ? '真实目的地完全可观测，其状态概率为 1。' : `识别结果为“${cities[heard]}”。按先验乘观测似然，再归一化。`,
             barMax:1, bars:cities.map((city,i) => [city,rounded(belief[i])])},
-          {title:'一次确认后可结束的动作价值', note:'出票正确 +10，错误 −8。询问会准确获得目的地，再出票，因此其回报为 10 减去确认成本。并列最大时优先直接出票。',
+          {title:'一次确认后可结束的动作价值', note:'出票正确 +10，错误 −8。询问后按真实目的地出票，回报为 10 减去确认成本。' + actionRule,
             columns:['动作','真实上海','真实上饶','期望回报'], rows:[
               [actions[0],10,-8,rounded(actionValues[0])], [actions[1],-8,10,rounded(actionValues[1])], [actions[2],10-cost,10-cost,rounded(actionValues[2])],
             ]},

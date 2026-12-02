@@ -4,4 +4,6 @@
 .session-control .session-dashboard-link { text-underline-offset: 3px; }
 .model-topbar .session-control button { min-height: 32px; border: 0; border-inline-start: 1px solid var(--learning-line); border-radius: 0; padding: 3px 5px 3px 10px; background: transparent; box-shadow: none; color: var(--learning-muted); font: inherit; cursor: pointer; }
 .model-topbar .session-control button:hover { color: var(--learning-accent); text-decoration: underline; }
-.session-control button:disabled { opacity: .55; }
+.session-control button[aria-disabled="true"] { opacity: .65; cursor: wait; }
+.session-control .session-logout-status:empty { position: absolute; }
+.session-control .session-logout-status:not(:empty) { flex-basis: 100%; }

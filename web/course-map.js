@@ -90,9 +90,10 @@
       panel.style.setProperty('--course-panel-top', `${Math.max(12, Math.round(bottom + 10))}px`);
     }
 
-    const focusFirstCard = () => {
-      const first = panel.querySelector('a.course-picker-card, button.course-picker-card:not(:disabled)');
-      if (first) first.focus();
+    const focusSelection = () => {
+      if (panel.hidden) return;
+      const selected = panel.querySelector('[aria-current="page"]') || panel.querySelector('a.course-picker-card');
+      (selected || dismiss).focus();
     };
 
     toggle.addEventListener('click', () => {
@@ -104,11 +105,15 @@
           link.href = navigation.withReturn(link.dataset.targetHref);
         }
         positionPanel();
-        requestAnimationFrame(focusFirstCard);
+        focusSelection();
       }
     });
     window.addEventListener('resize', () => { if (!panel.hidden) positionPanel(); });
     window.addEventListener('scroll', () => { if (!panel.hidden) positionPanel(); }, {passive:true});
+    const picker = toggle.closest('.course-picker');
+    picker.addEventListener('focusout', event => {
+      if (!panel.hidden && event.relatedTarget && !picker.contains(event.relatedTarget)) close();
+    });
     document.addEventListener('click', event => {
       if (!panel.hidden && !event.target.closest('.course-picker')) close();
     });

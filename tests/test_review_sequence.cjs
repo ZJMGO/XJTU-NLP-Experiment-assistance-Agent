@@ -39,12 +39,22 @@ close(metrics(hmm)['最优路径联合概率'], 0.036288);
 close(hmm.panels[0].rows[1][2], 0.895431);
 const repeated = run('hmm-posterior', {sentence:'repeated'});
 assert.match(repeated.summary, /V → N → N；整句 Viterbi 回溯得到 V → N → V/);
-for (const sentence of ['book','repeated','reversed']) for (const emission of ['0.05','0.60','0.65']) {
+assert.deepEqual(repeated.panels[0].path.selected, [1,0,0]);
+assert.deepEqual(run('hmm-posterior', {sentence:'repeated', view:'viterbi'}).panels[0].path.selected, [1,0,1]);
+for (const sentence of ['book','repeated','reversed']) for (let step = 1; step <= 13; step++) {
+  const emission = String(step / 20);
   const post = run('hmm-posterior', {sentence, emission});
-  close(metrics(post)['前向 P(观测)'], metrics(post)['后向 P(观测)']);
-  post.panels[0].rows.forEach(([, n, v]) => close(n+v, 1));
+  assert.equal(metrics(post)['前向 P(观测)'], metrics(post)['后向 P(观测)']);
+  const posterior = post.panels[0];
+  assert.equal(posterior.path.kind, 'marginals');
+  posterior.rows.forEach(([, n, v], i) => {
+    close(n+v, 1);
+    close([n,v][posterior.path.selected[i]], Math.max(n,v));
+  });
   for (const view of ['forward','backward','viterbi']) {
-    const grid = run('hmm-posterior', {sentence, emission, view}).panels[0].rows;
+    const panel = run('hmm-posterior', {sentence, emission, view}).panels[0];
+    assert.equal(Boolean(panel.path), view === 'viterbi');
+    const grid = panel.rows;
     assert.ok(grid.flatMap(row => row.slice(1)).every(n => Number.isFinite(n) && n >= 0 && n <= 1));
   }
   const fit = run('hmm-posterior', {sentence, emission, view:'em'});
@@ -70,6 +80,8 @@ for (const mode of ['independent','memm','crf']) {
 assert.notDeepEqual(run('crf').panels[1].bars, run('crf', {mode:'memm'}).panels[1].bars);
 assert.deepEqual(run('crf', {mode:'independent',transition:'0'}).panels[1].bars,
   run('crf', {mode:'independent',transition:'3'}).panels[1].bars);
+assert.deepEqual(lessons.get('crf').controls.find(c => c.key === 'transition').when.mode, ['memm','crf']);
+assert.ok(!run('crf', {mode:'independent'}).panels.some(p => p.title.includes('相邻标签转移')));
 
 const booking = (edits) => metrics(run('dialogue', edits));
 assert.equal(booking({})['当前动作'], '询问确认');
@@ -78,6 +90,13 @@ assert.equal(booking({mode:'mdp', scenario:'01'})['当前动作'], '出票至上
 assert.equal(booking({mode:'pomdp', scenario:'01', accuracy:'0.95'})['当前动作'], '出票至上饶');
 assert.equal(booking({mode:'pomdp', scenario:'01', accuracy:'0.95'})['此情境实际回报'], -8);
 assert.equal(booking({mode:'pomdp', scenario:'11', accuracy:'0.95'})['此情境实际回报'], 10);
+const tie = {scenario:'01', accuracy:'0.75', cost:'4.5'};
+assert.equal(booking({...tie, mode:'pomdp'})['当前动作'], '出票至上饶');
+assert.equal(booking({...tie, mode:'fsa'})['当前动作'], '询问确认');
+assert.equal(booking({...tie, mode:'pomdp'})['该动作的期望回报'], booking({...tie, mode:'fsa'})['该动作的期望回报']);
+assert.match(run('dialogue', {...tie, mode:'fsa'}).panels[1].note, /按固定流程询问确认/);
+assert.match(run('dialogue', {...tie, mode:'pomdp'}).panels[1].note, /并列时直接出票/);
+assert.deepEqual(lessons.get('dialogue').controls.find(c => c.key === 'accuracy').when.mode, ['pomdp','fsa']);
 assert.ok(booking({mode:'pomdp', scenario:'00',accuracy:'0.8',cost:'5'})['该动作的期望回报'] >
           booking({mode:'fsa', scenario:'00',accuracy:'0.8',cost:'5'})['该动作的期望回报']);
 console.log('IBM alignment, HMM forward/backward/EM, CRF normalization and dialogue policies passed.');

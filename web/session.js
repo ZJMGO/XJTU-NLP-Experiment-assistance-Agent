@@ -43,8 +43,23 @@
     const logout = document.createElement('button');
     logout.type = 'button';
     logout.textContent = '退出';
+    const logoutStatus = document.createElement('small');
+    logoutStatus.className = 'session-logout-status';
+    logoutStatus.setAttribute('role', 'status');
     logout.addEventListener('click', async () => {
-      logout.disabled = true;
+      if (logout.getAttribute('aria-disabled') === 'true') return;
+      logout.setAttribute('aria-disabled', 'true');
+      logout.textContent = '正在退出…';
+      logoutStatus.textContent = '';
+      try {
+        const response = await fetch('/api/auth/logout', {method:'POST', signal:AbortSignal.timeout(15000)});
+        if (!response.ok && response.status !== 401) throw new Error();
+      } catch {
+        logout.removeAttribute('aria-disabled');
+        logout.textContent = '重试退出';
+        logoutStatus.textContent = '未能确认退出，草稿已保留。';
+        return;
+      }
       if (window.NLPLearning) window.NLPLearning.clearLocalAccount();
       else try {
         const prefix = `nlp-learning:${encodeURIComponent(result.user.id)}:`;
@@ -53,9 +68,9 @@
           if (key && (key.startsWith(prefix) || key.startsWith('yuzheng-guided-report:') || key === 'yuzheng-embedding-reflections')) localStorage.removeItem(key);
         }
       } catch { /* Storage may be disabled. */ }
-      try { await fetch('/api/auth/logout', {method:'POST'}); } finally { location.assign('/login.html') }
+      location.replace('/login.html');
     });
-    control.append(name, quota, logout);
+    control.append(name, quota, logout, logoutStatus);
     container.appendChild(control);
   });
   document.addEventListener('nlp-agent-used', () => {

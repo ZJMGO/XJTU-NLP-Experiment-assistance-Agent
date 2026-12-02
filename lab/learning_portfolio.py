@@ -309,7 +309,8 @@ def _record(course_id: str, title: str, final_stage: int, state: dict,
             "recent_errors": state.get("recent_errors", [])[-3:],
             "coach_history": state.get("coach_history", [])[-2:],
             "evidence_submitted": any(bool(state.get(key)) for key in
-                ("evidence", "main_evidence", "rnn_evidence", "comparison_evidence",
+                ("evidence", "baseline_observation", "transfer_observation", "baseline_evidence",
+                 "main_evidence", "rnn_evidence", "gate_evidence", "comparison_evidence",
                  "transfer_evidence", "boundary_evidence")),
         }
     return record
@@ -330,22 +331,25 @@ PORTFOLIO_ERRORS = (OSError, ValueError, TypeError, KeyError, IndexError, Import
 
 def build_learning_portfolio(root: Path, user_id: str, *, teacher_context: bool = False) -> dict:
     lessons = []
-    courses = list(COURSES)
-    # A damaged preview record must not suppress every formal course record.
-    try:
-        bert = load_bert_lesson(root, user_id)
-    except PORTFOLIO_ERRORS:
-        lessons.append(_unavailable("bert", "BERT MLM", 8))
-    else:
-        if bert["stage"] >= 2 or teacher_context:
-            courses.append(("bert", "BERT MLM", 8, lambda *_: bert))
-    courses.extend(APPLIED_COURSES)
-    for course_id, title, final_stage, loader in courses:
+    for course_id, title, final_stage, loader in (*COURSES, *APPLIED_COURSES, ("bert", "BERT MLM", 8, load_bert_lesson)):
         try:
-            lessons.append(_record(course_id, title, final_stage, loader(root, user_id), teacher_context))
+            state = loader(root, user_id)
+            record = _record(course_id, title, final_stage, state, teacher_context)
         except PORTFOLIO_ERRORS:
-            lessons.append(_unavailable(course_id, title, final_stage))
+            record = _unavailable(course_id, title, final_stage)
+        if (course_id == "bert" and not teacher_context and record["available"] and record["stage"] == 0
+                and not record["current_step_error"] and not record.get("storage_warning")):
+            continue
+        record["kind"] = "preview" if course_id == "bert" else "formal"
+        lessons.append(record)
+    formal = [item for item in lessons if item["kind"] == "formal"]
     return {"lessons": lessons,
+            "formal_progress": {"total": len(formal),
+                                "completed": sum(item["flow_complete"] for item in formal),
+                                "in_progress": sum(item["available"] and 0 < item["stage"] < item["final_stage"]
+                                                   for item in formal),
+                                "not_started": sum(item["available"] and item["stage"] == 0 for item in formal),
+                                "unavailable": sum(not item["available"] for item in formal)},
             "completed_flows": sum(item["flow_complete"] for item in lessons),
             "available_lessons": sum(item["available"] for item in lessons),
             "unavailable_lessons": [item["id"] for item in lessons if not item["available"]],

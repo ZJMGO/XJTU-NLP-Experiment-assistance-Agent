@@ -65,13 +65,15 @@
   }
   function pathPlot(path) {
     const {positions, states, selected, starts, transitions} = path;
+    const marginal = path.kind === 'marginals';
+    const label = marginal ? '逐位置后验最高的状态' : '整句最优路径';
     const width = Math.max(272, positions.length * 70), height = 37 + states.length * 34;
     const names = positions.map((word,i) => word + ' ' + states[selected[i]]);
-    const {svg, add} = plot(width,height,'最佳路径：' + names.join('，'));
+    const {svg, add} = plot(width,height,label + '：' + names.join('，'));
     const x = t => (t + 0.5) * width / positions.length;
     const y = k => 46 + k * 34;
     const allowedState = (t,k) => t > 0 || !starts || starts.includes(k);
-    for (let t = 1; t < positions.length; t++) {
+    for (let t = 1; !marginal && t < positions.length; t++) {
       for (let i = 0; i < states.length; i++) {
         for (let j = 0; j < states.length; j++) {
           if (allowedState(t-1,i) && (!transitions || transitions[i][j])) {
@@ -89,7 +91,7 @@
         add('text',{x:x(t),y:y(k)+4},name);
       });
     });
-    return diagram(svg, '整句最优路径　' + selected.map(k => states[k]).join(' → '));
+    return diagram(svg, label + '　' + selected.map(k => states[k]).join(marginal ? ' / ' : ' → '));
   }
   function makeTable(panel, fields, selectCell) {
     const wrapper = el('div', 'review-table-wrap');
@@ -115,6 +117,7 @@
       row.forEach((value, i) => {
         const cell = el(i ? 'td' : 'th', '', value);
         if (!i) cell.scope = 'row';
+        if (panel.focusCell?.[0] === r && panel.focusCell[1] === i) cell.setAttribute('aria-current', 'true');
         const number = heatNumber(value);
         if (i && Number.isFinite(number)) cell.classList.add('numeric');
         if (i && peak && Number.isFinite(number)) {
