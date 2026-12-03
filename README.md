@@ -14,7 +14,7 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 
 评阅时可先从课程实验页进入 **N-gram / Add-One**，提交预测并运行原句和换句对照，核对零概率位置后查看报告。随后进入 **Transformer Padding Mask**，观察有无 mask 时 PAD 键列的注意力变化，再运行无 PAD 负对照。这两节的实验计算和报告归档均可在本机完成。开放式导师对话需要另行配置模型服务。
 
-制作结题介绍 PPT 时，先在解压后的仓库里打开 [截图与插图选片页](presentations/提交介绍素材/index.html)。点击缩略图可取得原尺寸 PNG，每幅图附有对应的实验入口和讲述要点。
+[课程答辩 PowerPoint（含逐页讲稿）](presentations/NLP_WhyLab_课程大作业答辩.pptx) · [投影版 PDF](presentations/NLP_WhyLab_课程大作业答辩.pdf)。展示约 7 分钟，涵盖学生实验、模型对照和教师看板。[截图与插图选片页](presentations/提交介绍素材/index.html) 提供原尺寸页面截图和实验入口。
 
 ## 项目入口
 
@@ -90,7 +90,7 @@ data/            教学语料
 artifacts/       初始模型权重及本地运行数据
 scripts/         数据准备和验证工具
 docs/            课程设计、开发路线图与视觉规范
-presentations/   开题汇报材料与构建脚本
+presentations/   课程答辩、展示素材与开题汇报材料
 ```
 
 ## 进一步阅读
