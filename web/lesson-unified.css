@@ -572,54 +572,6 @@ html[data-theme="dark"] .bert-lesson .bert-observation-prompt {
   color: var(--detail-muted);
 }
 
-html[data-theme] body.model-experiment .session-control {
-  border: 1px solid #dfe6f0;
-  border-radius: 6px;
-  background: #f2f5fa;
-  color: #61738c;
-}
-
-html[data-theme] body.model-experiment .session-control a {
-  color: #287e75;
-  text-decoration: none;
-}
-
-html[data-theme] body.model-experiment .session-control button {
-  border: 1px solid #dfe6f0 !important;
-  border-radius: 5px !important;
-  background: #fff !important;
-  color: #61738c !important;
-}
-
-html[data-theme] body.model-experiment .session-control small {
-  color: #61738c;
-}
-
-html[data-theme] body.model-experiment .session-control small.byok {
-  color: #287e75;
-}
-
-html[data-theme="dark"] body.model-experiment .session-control {
-  border-color: #30415f;
-  background: #202d46;
-  color: #b2c1d6;
-}
-
-html[data-theme="dark"] body.model-experiment .session-control a,
-html[data-theme="dark"] body.model-experiment .session-control small.byok {
-  color: #6bc6b6;
-}
-
-html[data-theme="dark"] body.model-experiment .session-control button {
-  border-color: #30415f !important;
-  background: #202d46 !important;
-  color: #e7edf8 !important;
-}
-
-html[data-theme="dark"] body.model-experiment .session-control small {
-  color: #b2c1d6;
-}
-
 @media (max-width: 900px) {
   :is(.bpe-lesson, .w2v-lesson, .rnn-course, .sequence-lesson, .bert-lesson,
       .em-lesson, .grammar-lesson, .ngram-lesson, .applied-lesson-shell)

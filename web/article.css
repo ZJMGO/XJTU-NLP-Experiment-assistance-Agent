@@ -3,3 +3,65 @@ html{scroll-behavior:auto}body.home-page{background:#fff}.home-topbar{position:s
 .training-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:19px;border:1px solid #e0e7f0;background:#fafbfe;border-radius:12px;margin:21px 0 8px}.training-controls label{display:grid;gap:7px;font-size:11px;color:#65768c;font-weight:700}.training-controls select{min-width:110px;border:1px solid #d8e1ec;background:#fff;color:#384b63;border-radius:8px;padding:9px;font-family:inherit;font-size:12px}.training-controls button,.code-controls button{background:#775dd2;border:1px solid #775dd2;color:#fff;padding:10px 15px;border-radius:8px;font-size:12px;font-weight:700}.training-controls button:disabled{opacity:.55}.experiment-status{font-size:12px;color:#667992;margin:10px 0 15px;line-height:1.6}.experiment-status.error{border:0;background:none;color:#bd5454;padding:0}.training-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:13px 0}.training-summary div{border:1px solid #e4eaf2;border-radius:10px;padding:12px;background:#fff}.training-summary small{display:block;font-size:10px;color:#8a9aab}.training-summary strong{display:block;margin-top:5px;font-size:17px;color:#3f5271}.training-table{width:100%;border-collapse:collapse;font-size:11px;margin:16px 0}.training-table th,.training-table td{padding:9px;border-bottom:1px solid #e5ebf2;text-align:left;color:#5c6e84}.training-table th{font-weight:700;color:#4b5f7a}.secondary-link{display:inline-block;margin-top:10px;color:#6b57b6;text-decoration:none;font-size:12px;font-weight:700}.code-controls{margin:20px 0}.code-controls label{display:block;font-size:11px;color:#697d96;font-weight:700;margin-bottom:8px}.code-controls>div{display:flex;gap:9px}.code-controls input{flex:1;min-width:0;padding:11px;border:1px solid #d7e0eb;border-radius:8px;color:#2d415a;font:13px Consolas,monospace}.lesson-footer{font-size:11px;color:#94a2b4;line-height:1.7;padding-bottom:30px}.lesson-footer a{color:#7662bb}
 @media(max-width:1150px){.lesson-layout{grid-template-columns:180px minmax(0,1fr);gap:35px}.home-links a:nth-child(2){display:none}}
 @media(max-width:820px){.home-topbar{height:auto;min-height:72px;flex-wrap:wrap;padding:11px 14px;gap:8px}.home-links{width:100%;justify-content:flex-start}.home-page .input-bar{grid-template-columns:1fr}.lesson-shell{padding:48px 17px}.lesson-heading{margin-bottom:32px}.lesson-heading h2{font-size:29px}.lesson-layout{display:block}.lesson-toc{position:static;display:flex;overflow:auto;gap:4px;border-bottom:1px solid #e8edf3;margin-bottom:35px;padding:0 0 12px}.lesson-toc strong{display:none}.lesson-toc a{white-space:nowrap;border-left:0;border-bottom:2px solid transparent}.lesson-section{margin-bottom:50px;padding-bottom:50px}.lesson-section h2{font-size:26px}}
+
+/* The Transformer lesson follows the diagram as a sibling of the workbench. */
+html[data-theme] .home-page #lesson {
+  background: var(--learning-surface);
+  color: var(--learning-ink);
+  border-color: var(--learning-line);
+}
+html[data-theme] .home-page #lesson :is(.lesson-heading p, .lesson-toc a, .concept-flow > span,
+  .live-strip > span, .lesson-facts small, .observe-card p, .code-sync-rows button span,
+  .training-summary small, .experiment-status, .practice-context small, .practice-actions > span,
+  .practice-trace-actions > p, .code-map-caption, .run-replay > p, .run-replay-actions > span) {
+  color: var(--learning-muted);
+}
+html[data-theme] .home-page #lesson :is(.lesson-toc strong, .section-number, .observe-card > b,
+  .live-strip > span:last-child, .code-sync-head a, .code-sync-rows button b, .lesson-footer a) {
+  color: var(--learning-accent);
+}
+html[data-theme] .home-page #lesson :is(.training-controls label, .training-summary strong,
+  .code-sync-rows button code, .training-table th, .training-table td, .practice-task > p,
+  .practice-answer-label, .compare-plan label, .run-compare-controls label, .code-map-caption code) {
+  color: var(--learning-ink);
+}
+html[data-theme] .home-page #lesson :is(.live-strip, .observe-card, .lesson-facts > div,
+  .training-controls, .training-summary > div, .code-sync-rows button, .practice-task, .compare-plan) {
+  border-color: var(--learning-line);
+  background: var(--learning-soft);
+}
+html[data-theme] .home-page #lesson :is(.observe-card button, .code-map-tabs button, .concept-flow button, .practice-modules button) {
+  background: var(--learning-surface);
+  border-color: var(--learning-line);
+  color: var(--learning-accent);
+}
+html[data-theme] .home-page #lesson :is(.lesson-toc a.active, .lesson-toc a:hover, .code-map-tabs button.active,
+  .code-sync-rows button.active, .practice-modules button.active, .concept-flow button:hover, .observe-card button:hover:not(:disabled)) {
+  border-color: var(--learning-accent);
+  background: var(--learning-accent-soft);
+  color: var(--learning-accent);
+  box-shadow: none;
+}
+html[data-theme] .home-page #lesson .formula-card:not(.dark) {
+  background: var(--learning-soft);
+  color: var(--learning-ink);
+}
+html[data-theme] .home-page #lesson .formula-card:not(.dark) > :is(span, small) {
+  color: var(--learning-muted);
+  opacity: 1;
+}
+html[data-theme] .home-page #lesson .lesson-section :focus-visible {
+  outline: 2px solid var(--learning-accent);
+  outline-offset: 2px;
+}
+html[data-theme] .home-page #lesson :is(select, input, textarea) {
+  color: var(--learning-ink);
+  border-color: var(--learning-line);
+  background: var(--learning-surface);
+}
+html[data-theme] .home-page #lesson :is(.training-controls, .code-controls, .practice-actions,
+  .practice-analysis, .practice-trace-actions, .run-compare-controls, .run-replay-actions, .compare-exercise) button {
+  color: var(--learning-on-accent);
+  border-color: var(--learning-accent);
+  background: var(--learning-accent);
+}
