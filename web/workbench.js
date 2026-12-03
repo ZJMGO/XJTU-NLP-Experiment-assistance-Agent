@@ -380,7 +380,7 @@
   function signature(payloadA=payloadFor('a'), payloadB=payloadFor('b')) { return JSON.stringify({a:payloadA,b:payloadB}); }
   function evidenceKey(){return state.traceSignature ? `${state.traceSignature}|position:${Number(state.position||0)}` : null;}
   function setBusy(lock) {
-    document.querySelectorAll('.work-panel input,.work-panel select,.work-panel textarea,.work-panel button,.work-step').forEach(element=>{element.disabled=lock;});
+    document.querySelectorAll('.work-panel input,.work-panel select,.work-panel textarea,.work-panel button,.work-step,#work-step-toggle').forEach(element=>{element.disabled=lock;});
   }
   async function postTrace(payload, signal) {
     const response=await fetch(config.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal});
@@ -496,11 +496,19 @@
     if(step==='archive')return Boolean(state.traces&&state.evidenceSaved&&state.evidenceSignature===evidenceKey()&&state.reflectionSignature===evidenceKey()&&$('reflection').value.trim()&&$('limitation').value.trim()&&state.transfer&&state.transferSignature&&state.transferReflectionSignature===state.transferSignature&&$('transfer-reflection').value.trim());
     return false;
   }
-  function goTo(step){
+  function goTo(step, fromPath = false){
     if(!canEnter(step)){
       const messages={question:'请先确认环境与 A / B 条件，再进入预测。',run:state.preparedSignature!==signature()?'实验条件尚未确认，请返回环境与条件步骤。':'请先写下运行前预测。',evidence:'请先完成 A / B 真实运行。',reflect:'请先保存一条可复核的证据。',transfer:'请先完成证据、解释和边界记录。',archive:!state.traces?'先到第 3 步完成 A / B 运行。':!state.evidenceSaved||state.evidenceSignature!==evidenceKey()?'先到第 4 步引用一条真实证据。':state.reflectionSignature!==evidenceKey()||!$('reflection').value.trim()||!$('limitation').value.trim()?'先到第 5 步写下解释和结论边界。':!state.transfer?'先到第 6 步换例复验。':'请在第 6 步填写复验解释，点击“复验已解释，整理报告”。'};
-      const message=messages[step]||'请先完成前一步。';notice(message);
-      const help=$('work-step-help');help.textContent=message;help.hidden=false;return;
+      const message = messages[step] || '请先完成前一步。';
+      if (fromPath) {
+        notice('');
+        const help = $('work-step-help');
+        help.hidden = false;
+        help.textContent = message;
+      } else {
+        notice(message);
+      }
+      return;
     }
     setStep(step);
   }
@@ -521,14 +529,21 @@
   function setStep(step, updateURL = true){
     state.step=step;notice('');$('work-step-help').hidden=true;
     if (updateURL && location.hash !== '#/' + step) location.hash = '#/' + step;
+    const toggle = $('work-step-toggle');
+    if (toggle.offsetWidth && $('work-step-list').contains(document.activeElement)) toggle.focus({preventScroll: true});
+    toggle.setAttribute('aria-expanded', 'false');
+    $('work-step-count').textContent = `第 ${steps.indexOf(step) + 1} / ${steps.length} 步`;
     document.querySelectorAll('.work-step').forEach(button => {
       const current = button.dataset.panel === step;
       button.classList.toggle('active', current);
-      if (current) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
+      if (current) {
+        button.setAttribute('aria-current', 'step');
+        $('work-step-name').textContent = button.querySelector('strong').textContent;
+      } else {
+        button.removeAttribute('aria-current');
+      }
     });
     document.querySelectorAll('.work-panel').forEach(panel=>{const active=panel.dataset.panelView===step;panel.hidden=!active;panel.classList.toggle('active',active);});
-    const index=steps.indexOf(step);document.querySelectorAll('.progress-step').forEach((item,i)=>{item.classList.toggle('active',i===index);item.classList.toggle('done',i<index);});
     if(step==='run'){
       const a=payloadFor('a'),b=payloadFor('b');$('run-input-summary').textContent=a.text?`${a.text}  /  ${b.text}`:'固定教学语料';$('run-settings-summary').textContent=`A：${settingsSummary('a')}；B：${settingsSummary('b')}`;$('run-api-summary').textContent=config.api;$('run-model').textContent='运行 A / B，获取真实 trace ↗';
     }
@@ -536,7 +551,7 @@
     if(step==='reflect'&&state.traces){$('knowledge-note').textContent=lessonNotes[modelId]?.formula||'';}
     if(step==='transfer'&&state.traces){$('transfer-lead').textContent=`${lessonNotes[modelId]?.formula||''} 保留主实验条件，只换一个例子进行复验。`;renderTransferForm();}
     if(step==='archive'&&state.transfer)renderArchive();
-    window.scrollTo({top:0,behavior:'smooth'});
+    if (updateURL) window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   }
   function actualEvidencePosition(trace){
     if(modelId==='transformer'){
@@ -601,6 +616,24 @@
     checkEnvironment().then(restoreStep);
     window.addEventListener('hashchange', restoreStep);
   }
+  function bindStepNavigation() {
+    const toggle = $('work-step-toggle');
+    const list = $('work-step-list');
+    toggle.addEventListener('click', () => {
+      toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') === 'false'));
+      $('work-step-help').hidden = true;
+    });
+    for (const button of list.querySelectorAll('.work-step')) {
+      button.addEventListener('click', () => goTo(button.dataset.panel, true));
+    }
+    toggle.closest('aside').addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toggle.offsetWidth && toggle.getAttribute('aria-expanded') === 'true') {
+        toggle.setAttribute('aria-expanded', 'false');
+        $('work-step-help').hidden = true;
+        toggle.focus();
+      }
+    });
+  }
   function bindDraftEvents(){
     $('setup-form').addEventListener('input',()=>{writeDraft();invalidateMain();});$('setup-form').addEventListener('change',()=>{writeDraft();invalidateMain();});
     $('prediction').addEventListener('input',()=>{writeDraft();if(state.traces)invalidateMain();});$('evidence-note').addEventListener('input',()=>{writeDraft();state.evidenceSaved=false;state.evidenceSignature=null;invalidateTransfer();});
@@ -620,7 +653,7 @@
     location.replace(config.redirect + (query ? '?' + query : '') + location.hash);
     return;
   }
-  window.NLPLearning.ready.then(() => { renderPage();bindDraftEvents();document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>goTo(button.dataset.panel)));document.querySelectorAll('[data-next]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.next;if(next==='question'){const validation=validate(payloadFor('a'),payloadFor('b'));if(validation){notice(validation);return;}if(!state.environment?.ok){notice('请先确认服务与登录会话可用，再开始本次实验。');return;}state.preparedSignature=signature();writeDraft();}if(next==='reflect'){if(!state.traces){notice('请先运行主实验。');return;}if(!$('evidence-note').value.trim()){notice('请先写下一条可复核的证据。');$('evidence-note').focus();return;}state.evidenceSaved=true;state.evidenceSignature=evidenceKey();}if(next==='transfer'&&!$('reflection').value.trim()){$('reflection').focus();notice('请先写下解释。');return;}if(next==='transfer'&&!$('limitation').value.trim()){$('limitation').focus();notice('请补充这次实验的边界。');return;}if(next==='transfer'){state.reflectionSignature=evidenceKey();}if(next==='archive'&&(!state.transfer||!$('transfer-reflection').value.trim())){notice('请先完成并解释换例复验。');return;}if(next==='archive'){state.transferReflectionSignature=state.transferSignature;}goTo(next);}));document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>setStep(button.dataset.panel || button.dataset.prev)));$('run-model').addEventListener('click',run);$('run-transfer').addEventListener('click',runTransfer);$('save-report').addEventListener('click',saveReport);$('check-environment').addEventListener('click',checkEnvironment);
+  window.NLPLearning.ready.then(() => { renderPage();bindDraftEvents();bindStepNavigation();document.querySelectorAll('[data-next]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.next;if(next==='question'){const validation=validate(payloadFor('a'),payloadFor('b'));if(validation){notice(validation);return;}if(!state.environment?.ok){notice('请先确认服务与登录会话可用，再开始本次实验。');return;}state.preparedSignature=signature();writeDraft();}if(next==='reflect'){if(!state.traces){notice('请先运行主实验。');return;}if(!$('evidence-note').value.trim()){notice('请先写下一条可复核的证据。');$('evidence-note').focus();return;}state.evidenceSaved=true;state.evidenceSignature=evidenceKey();}if(next==='transfer'&&!$('reflection').value.trim()){$('reflection').focus();notice('请先写下解释。');return;}if(next==='transfer'&&!$('limitation').value.trim()){$('limitation').focus();notice('请补充这次实验的边界。');return;}if(next==='transfer'){state.reflectionSignature=evidenceKey();}if(next==='archive'&&(!state.transfer||!$('transfer-reflection').value.trim())){notice('请先完成并解释换例复验。');return;}if(next==='archive'){state.transferReflectionSignature=state.transferSignature;}goTo(next);}));document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>setStep(button.dataset.panel || button.dataset.prev)));$('run-model').addEventListener('click',run);$('run-transfer').addEventListener('click',runTransfer);$('save-report').addEventListener('click',saveReport);$('check-environment').addEventListener('click',checkEnvironment);
   $('workbench-agent-form')?.addEventListener('submit',event=>{event.preventDefault();sendWorkbenchAgent($('workbench-agent-question').value);});
   document.querySelectorAll('[data-workbench-agent-prompt]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;$('workbench-agent-question').value=button.dataset.workbenchAgentPrompt || '';$('workbench-agent-question').focus();}));
   loadWorkbenchAgentStatus();syncWorkbenchAgentControls(); });

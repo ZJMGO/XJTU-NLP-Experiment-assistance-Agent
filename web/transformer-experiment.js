@@ -1,5 +1,6 @@
 (() => {
   const names=['运行前预测','运行同句对照','引用注意力与预测证据','补全核心 Mask 条件','解释现象与边界','换句前预测','运行第二句对照','核对迁移证据','实验记录与下一次计划','已完成'];
+  const updatePath = window.NLPLearning.coursePath(document.querySelector('.lesson-path'), names.slice(0, -1));
   const why=[
     '先把预期写下来，运行后才有机会发现自己对 mask 的误解。可以写“不确定”，但要说准备观察什么。',
     '本步骤用同一份模型权重、同一句中文，只切换 PAD 键列是否遮挡。查询位置和注意力头均固定为 0。',
@@ -80,7 +81,7 @@
     default:return `<section class="task report"><h3>学生自己的记录</h3><p><b>原句预测：</b>${safe(state.prediction)}</p><p><b>注意力变化解释：</b>${safe(state.explanation?.attention)}</p><p><b>分类变化解释：</b>${safe(state.explanation?.prediction)}</p><p><b>结论边界：</b>${safe(state.explanation?.limit)}</p><p><b>迁移预测：</b>${safe(state.transfer_prediction)}</p>${state.boundary_prediction?`<p><b>负对照预测：</b>${safe(state.boundary_prediction)}</p>`:''}<p><b>实验结论：</b>${safe(state.reflection)}</p><h3>下一次实验计划</h3><p><b>问题：</b>${safe(state.next_test?.question)}</p><p><b>唯一改动：</b>${safe(state.next_test?.change)}</p><p><b>固定条件：</b>${safe(state.next_test?.controls)}</p><p><b>评价量：</b>${safe(state.next_test?.measure)}</p><p class="note">${state.boundary?'上方三组':'上方两组'}数字由程序生成；本区文字由学生写下。${state.boundary?'':'这是旧版实验记录，重新开始本节可补做无 PAD 负对照。'}完成流程不代表解释已通过科学性评审。</p></section>`;
   }}
   function render(){if(!state)return;const s=state.stage;
-    $('path').innerHTML=names.map((n,i)=>`<li ${i===s?'aria-current="step"':''} class="${i<s?'done':i===s?'active':''}">${i===9?'完成':String(i+1).padStart(2,'0')} · ${n}</li>`).join('');
+    updatePath(s);
     $('step-count').textContent=s===9?'实验报告':`第 ${s+1} / 9 步`;$('step-title').textContent=names[s];$('step-why').textContent=why[s];
     $('controls').innerHTML=formFor(s);window.NLPLearning.bindDrafts('transformer',document.querySelector('.workspace'),s,$('controls').querySelector('form')?.dataset.action||'report');
     $('evidence').innerHTML=(s>=2?runView(state.main,'原句证据'):'')+(s>=7?runView(state.transfer,'第二句证据'):'')+(s>=8?runView(state.boundary,'无 PAD 负对照'):'');

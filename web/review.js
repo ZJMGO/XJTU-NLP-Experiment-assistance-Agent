@@ -187,7 +187,8 @@
   function renderResult(result, fields, selectCell) {
     const metrics = result.metrics.map(([name, value]) => {
       const metric = el('div');
-      metric.append(el('dt', '', name), el('dd', '', value));
+      const numeric = Number.isFinite(heatNumber(value));
+      metric.append(el('dt', '', name), el('dd', numeric ? 'numeric' : '', value));
       return metric;
     });
     byId('review-metrics').replaceChildren(...metrics);

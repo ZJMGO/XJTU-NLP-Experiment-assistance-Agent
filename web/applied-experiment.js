@@ -8,6 +8,8 @@
   const guide = !explicitModel;
   const api = '/api/lesson/' + encodeURIComponent(model);
   let state;
+  let guidePath;
+  let updatePath;
   let busy = false;
   let activeRun;
   const exploration = {text: '', settings: null, trace: null, focusIndex: 0, history: [], busy: false, requestId: 0};
@@ -994,17 +996,24 @@
     current.classList.add('applied-guide-step');
     const heading = current.querySelector('h2');
     heading.tabIndex = -1;
-    const progress = el('ol', null, 'applied-route-list');
-    for (const [index, name] of stages.entries()) {
-      const item = el('li');
-      if (index === stage) item.classList.add('is-current');
-      if (index < stage || stage === 8) item.classList.add('is-done');
-      const routeStep = el('div', name, 'applied-route-step');
-      routeStep.dataset.step = String(index + 1).padStart(2, '0');
-      if (index === stage) item.setAttribute('aria-current', 'step');
-      item.append(routeStep);
-      progress.append(item);
+    if (!guidePath) {
+      guidePath = el('details', null, 'lesson-path');
+      const summary = el('summary', '实验路径');
+      summary.append(el('span', null, 'lesson-path-current'));
+      guidePath.append(summary, el('ol', null, 'applied-route-list'));
+      const resource = el('div', null, 'applied-guide-resource');
+      resource.append(el('strong', '开始前先明确实验条件'));
+      const guidance = {
+        hmm: '两组运行使用同一组固定概率；基线采用逐步贪心，对照采用 Viterbi。比较整句路径和累计分数。',
+        'text-classifier': '训练集与留出集保持固定。按本页设置完成基线和对照，报告混淆矩阵与 Macro-F1，不只记录准确率。',
+        decoder: '这是未训练的教学模型。固定输入和随机种子，一次只调整温度或 Top-k，并把机制观察与语言质量判断分开。',
+        pcfg: '固定句子与其他规则，只改变 NP 附着规则概率。比较候选区间、两棵句法树和对应整树概率。',
+      };
+      resource.append(el('p', guidance[model]));
+      guidePath.append(resource);
+      updatePath = window.NLPLearning.coursePath(guidePath, stages);
     }
+    updatePath(stage);
     const stepHead = el('div', null, 'applied-step-head');
     stepHead.append(el('span', `阶段 ${Math.min(stage + 1, 8)} / 8 · ${stage === 8 ? '已完成' : '当前任务'}`));
     current.prepend(stepHead);
@@ -1078,23 +1087,21 @@
     const explanation = metadata.explanationPage + '?return=' + encodeURIComponent(back);
     const top = hero(lesson.question, lesson.variable, link('打开原理讲解', explanation));
     top.classList.add('applied-explainer-hero', 'applied-guide-hero');
-    top.append(cards([
-      ['固定输入', lesson.text],
-      ['基线', formatSettings(lesson.baseline)],
-      ['对照', formatSettings(lesson.comparison)],
-    ]));
+    const conditions = el('dl', null, 'applied-conditions');
+    const fixed = el('div');
+    fixed.append(el('dt', '固定输入'), el('dd', lesson.text));
+    const common = Object.entries(lesson.baseline).filter(([key, value]) => lesson.comparison[key] === value);
+    if (common.length) fixed.append(el('dd', formatSettings(Object.fromEntries(common)), 'fixed-settings'));
+    conditions.append(fixed);
+    for (const [label, settings] of [['基线', lesson.baseline], ['对照', lesson.comparison]]) {
+      const changed = Object.entries(settings).filter(([key]) => lesson.baseline[key] !== lesson.comparison[key]);
+      const group = el('div');
+      group.append(el('dt', label), el('dd', formatSettings(Object.fromEntries(changed))));
+      conditions.append(group);
+    }
+    top.append(conditions);
     const route = el('aside', null, 'applied-guide-sidebar');
-    route.append(el('h2', '实验路径'), progress);
-    const resource = el('div', null, 'applied-guide-resource');
-    resource.append(el('strong', '开始前先明确实验条件'));
-    const guidance = {
-      hmm: '两组运行使用同一组固定概率；基线采用逐步贪心，对照采用 Viterbi。比较整句路径和累计分数。',
-      'text-classifier': '训练集与留出集保持固定。按本页设置完成基线和对照，报告混淆矩阵与 Macro-F1，不只记录准确率。',
-      decoder: '这是未训练的教学模型。固定输入和随机种子，一次只调整温度或 Top-k，并把机制观察与语言质量判断分开。',
-      pcfg: '固定句子与其他规则，只改变 NP 附着规则概率。比较候选区间、两棵句法树和对应整树概率。',
-    };
-    resource.append(el('p', guidance[model]));
-    route.append(resource);
+    route.append(guidePath);
     const workspace = el('div', null, 'applied-guide-workspace');
     const coach = renderCoach();
     coach.classList.add('applied-guide-coach');

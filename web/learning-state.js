@@ -128,6 +128,27 @@
     });
     if (status && value) status.textContent = '正在提交并核对本次实验，请稍候…';
   }
+  function coursePath(details, steps) {
+    const compact = window.matchMedia('(max-width: 900px)');
+    const fit = () => { details.open = !compact.matches; };
+    fit();
+    compact.addEventListener('change', fit);
+    const list = details.querySelector('ol');
+    const caption = details.querySelector('.lesson-path-current');
+    return stage => {
+      caption.textContent = stage === steps.length ? '已完成' : `第 ${stage + 1} 步 · ${steps[stage]}`;
+      list.replaceChildren(...steps.map((title, index) => {
+        const row = document.createElement('li');
+        row.textContent = `${String(index + 1).padStart(2, '0')} · ${title}`;
+        if (index < stage) row.className = 'done';
+        if (index === stage) {
+          row.className = 'active';
+          row.setAttribute('aria-current', 'step');
+        }
+        return row;
+      }));
+    };
+  }
   function focusHeading(root) { const heading = root?.querySelector('h2, h3'); if (heading) { heading.tabIndex = -1; heading.focus({preventScroll: true}); } }
   function loadError(root, error, retry) {
     if (!root) return;
@@ -146,5 +167,5 @@
     const accountPrefix = keyFor('');
     removeWhere(key => legacy(key) || Boolean(accountPrefix && key.startsWith(accountPrefix)));
   }
-  window.NLPLearning = {ready, storage, bindDrafts, clearCourse, clearLocalAccount, fetch: timedFetch, requestJSON, showWarning, busy, focusHeading, loadError, requestError};
+  window.NLPLearning = {ready, storage, bindDrafts, clearCourse, clearLocalAccount, fetch: timedFetch, requestJSON, showWarning, busy, coursePath, focusHeading, loadError, requestError};
 })();

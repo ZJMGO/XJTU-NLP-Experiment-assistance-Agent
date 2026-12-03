@@ -2,6 +2,7 @@
   const fetch = (...args) => window.NLPLearning.fetch(...args);
   const $ = id => document.getElementById(id);
   const names = ['运行前预测','运行基线','运行对照','引用两处证据','解释与局限','迁移预测','迁移运行','写实验记录','实验完成'];
+  const updatePath = window.NLPLearning.coursePath(document.querySelector('.lesson-path'), names.slice(0, -1));
   const goals = ['写下一条可检验的预期，并说明准备看什么数据。','运行无平滑模型，找出零频位置。','保持文本与阶数不变，只打开 Add-One。','定位一个未见组合和一个已见组合，用计数核算概率。','区分观察、解释和这次结果的适用范围。','为第二条文本重新写预测。','用相同对照检验预测是否成立。','整理自己的证据、解释与下一步问题。','回看并导出本次实验记录。'];
   const stageSupport = [
     ['防止看过结果后倒推理由，留下可以被证据推翻的原判断。','写出无平滑和 Add-One 两种条件下的预期；不确定也可以。','先说准备看组合计数、位置概率或困惑度中的哪一项。','有一条预测和一项拟查证据，就保存并继续。'],
@@ -148,7 +149,7 @@
     $('guide-stage-goal').textContent = `本步目标：${goals[stage]}`;
     const [why, doNext, lookAt, done] = stageSupport[stage];
     $('guide-stage-support').innerHTML = `<b>这一步怎么做</b><dl><div><dt>为什么</dt><dd>${why}</dd></div><div><dt>现在做</dt><dd>${doNext}</dd></div><div><dt>看哪里</dt><dd>${lookAt}</dd></div><div><dt>何时继续</dt><dd>${done}</dd></div></dl><a href="#/preview">回实验预习 ↗</a><a href="/ngram.html#${conceptAnchors[stage]}">查看对应模型知识点 ↗</a>`;
-    $('guide-steps').innerHTML = names.slice(0, 8).map((name, i) => `<li ${i === stage ? 'aria-current="step"' : ''} class="${i < stage ? 'done' : i === stage ? 'active' : ''}">${name}</li>`).join('');
+    updatePath(stage);
     renderRail();
     $('guide-error').hidden = true;
     let html = '';

@@ -85,10 +85,22 @@
       panel.style.setProperty('--course-panel-top', `${Math.max(12, Math.round(bottom + 10))}px`);
     }
 
+    function revealFocusedCard() {
+      const focused = document.activeElement;
+      if (panel.hidden || !target.contains(focused)) return;
+      const card = focused.getBoundingClientRect();
+      const list = target.getBoundingClientRect();
+      if (card.top < list.top || card.bottom > list.bottom) {
+        target.scrollTop += (card.top + card.bottom - list.top - list.bottom) / 2;
+      }
+    }
+    if (typeof ResizeObserver === 'function') new ResizeObserver(revealFocusedCard).observe(target);
+
     const focusSelection = () => {
       if (panel.hidden) return;
       const selected = panel.querySelector('[aria-current="page"]') || panel.querySelector('a.course-picker-card');
-      (selected || dismiss).focus();
+      (selected || dismiss).focus({preventScroll: true});
+      revealFocusedCard();
     };
 
     toggle.addEventListener('click', () => {

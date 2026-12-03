@@ -5,7 +5,7 @@
 .course-picker-panel {
   position: fixed; z-index: 100; top: var(--course-panel-top, 78px); left: 50%; transform: translateX(-50%);
   width: min(740px, calc(100vw - 32px)); max-height: calc(100dvh - var(--course-panel-top, 78px) - 16px);
-  padding: 18px 22px; overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; padding: 18px 22px; overflow: clip;
   border: 1px solid var(--learning-line); border-radius: 5px; background: var(--learning-surface);
   color: var(--learning-ink); box-shadow: 0 10px 34px rgb(15 30 40 / 18%);
 }
@@ -13,11 +13,11 @@
 .course-picker-panel, .course-picker-panel * { min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
 .course-picker-close { position: absolute; top: 9px; right: 12px; width: 36px; height: 36px; border: none; border-radius: 3px; background: transparent; color: var(--learning-muted); cursor: pointer; font: 22px/1 sans-serif; }
 .course-picker-close:hover { background: var(--learning-soft); color: var(--learning-ink); }
-.course-picker-intro { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 0 34px 12px 0; border-bottom: 1px solid var(--learning-ink); }
+.course-picker-intro { flex: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 0 34px 12px 0; border-bottom: 1px solid var(--learning-ink); }
 .course-picker-intro h2 { margin: 0; color: var(--learning-ink); font-size: 18px; }
 .course-picker-intro > span { color: var(--learning-muted); font-size: 12px; }
 .course-picker-intro :empty { display: none; }
-.course-picker-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px 26px; padding-block: 15px 4px; }
+.course-picker-groups { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px 26px; padding-block: 15px 4px; }
 .course-picker-group-heading h3 { margin: 0; padding: 0 0 6px; color: var(--learning-muted); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--learning-line); }
 .course-picker-cards { display: grid; }
 .course-picker-card {

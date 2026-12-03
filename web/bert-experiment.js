@@ -1,5 +1,6 @@
 (() => {
   const names=['运行前预测','运行右侧上下文对照','核对同一候选的概率','解释机制与边界','新句对照前预测','运行新句对照','核对迁移证据','实验报告与下一次计划','已完成'];
+  const updatePath = window.NLPLearning.coursePath(document.querySelector('.lesson-path'), names.slice(0, -1));
   const why=[
     '先猜测只改右侧上下文时，同一个候选在 [MASK] 处的概率会怎样；可以记录“不确定”。',
     '同一预训练模型运行两条等长文本，保留左侧、[MASK] 索引及观察设置。实际 WordPiece 切分由程序验证。',
@@ -42,7 +43,7 @@
   }}
   function hintText(stage,count){return count?`线索 ${count}/3：${hints[stage][Math.min(count,3)-1]}`:''}
   function render(){if(!state)return;const s=state.stage;
-    $('path').innerHTML=names.map((name,i)=>`<li ${i===s?'aria-current="step"':''} class="${i<s?'done':i===s?'active':''}">${i===8?'完成':String(i+1).padStart(2,'0')} · ${name}</li>`).join('');
+    updatePath(s);
     $('step-count').textContent=s===8?'实验报告':`第 ${s+1} / 8 步`;$('step-title').textContent=names[s];$('step-why').textContent=why[s];$('controls').innerHTML=formFor(s);window.NLPLearning.bindDrafts('bert',document.querySelector('.workspace'),s,$('controls').querySelector('form')?.dataset.action||'report');
     $('evidence').innerHTML=(s>=2?runView(state.main,'第一组证据'):'')+(s>=6?runView(state.transfer,'第二组证据'):'');
     $('hint').hidden=s===8;$('hint-text').textContent=hintText(s,state.hints?.[s]||0);$('status').textContent='';

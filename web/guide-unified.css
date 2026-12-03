@@ -123,7 +123,7 @@ html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-l
 }
 
 html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-lab-page, .ngram-guided-page)
-  :is(.work-step, .workbench-old-link, .applied-route-step, .rnn-lab-progress,
+  :is(.work-step, .workbench-old-link, .rnn-lab-progress,
       .experiment-nav button, .experiment-progress-pill) {
   border-radius: 7px;
 }
@@ -131,7 +131,7 @@ html[data-theme] body.model-experiment:is(.workbench-page, .applied-page, .rnn-l
 html[data-theme] body.model-experiment.workbench-page .work-step.active,
 html[data-theme] body.model-experiment.rnn-lab-page .rnn-lab-progress li.active,
 html[data-theme] body.model-experiment.ngram-guided-page .experiment-nav button.active,
-html[data-theme] body.model-experiment.applied-page .applied-route-list li.is-current .applied-route-step {
+html[data-theme] body.model-experiment.applied-page .applied-route-list li.active {
   border-color: var(--guide-accent);
   background: var(--guide-accent-soft);
   color: var(--guide-accent);
@@ -231,7 +231,7 @@ html[data-theme="dark"] body.model-experiment.applied-page .applied-guide-hero {
 html[data-theme="dark"] body.model-experiment.workbench-page .work-step.active,
 html[data-theme="dark"] body.model-experiment.rnn-lab-page .rnn-lab-progress li.active,
 html[data-theme="dark"] body.model-experiment.ngram-guided-page .experiment-nav button.active,
-html[data-theme="dark"] body.model-experiment.applied-page .applied-route-list li.is-current .applied-route-step {
+html[data-theme="dark"] body.model-experiment.applied-page .applied-route-list li.active {
   border-color: #3c8f84;
   background: #1d3b3a;
   color: #a7dfd3;
@@ -1456,3 +1456,42 @@ html[data-theme="dark"] body.bpe-course .bpe-course-table tr.skip td:last-child 
   html[data-theme] body.whylab-page .experiment-flow-node small { margin-bottom: 4px; }
   html[data-theme] body.whylab-page .experiment-flow-node::after { display: none; }
 }
+
+.lesson-path > summary {
+  color: var(--learning-ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.lesson-path > summary::marker { color: var(--learning-accent); }
+.lesson-path[open] > summary { margin-bottom: 16px; }
+.lesson-path-current { display: none; }
+@media (max-width: 900px) {
+  html[data-theme] body.whylab-page main.model-surface aside:has(> .lesson-path) {
+    padding: 10px 14px;
+  }
+  .lesson-path > summary { padding-block: 6px; font-size: 16px; }
+  .lesson-path-current {
+    display: inline;
+    margin-inline-start: .75em;
+    color: var(--learning-accent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
+.applied-guide-sidebar .lesson-path li {
+  padding: 8px 10px;
+  border-inline-start: 2px solid var(--learning-line);
+  color: var(--learning-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.applied-guide-sidebar .lesson-path li.active {
+  border-color: var(--learning-accent);
+  background: var(--learning-accent-soft);
+  color: var(--learning-accent);
+  font-weight: 700;
+}
+.applied-guide-sidebar .lesson-path li.done { color: var(--learning-result); }
