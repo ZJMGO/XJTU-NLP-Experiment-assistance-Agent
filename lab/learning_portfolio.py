@@ -75,6 +75,27 @@ def _verified_ngram(state: dict) -> list[dict]:
     return rows
 
 
+def _ngram_checks(state: dict) -> dict:
+    """Project only the choices and probability saved after student checks."""
+    def index(record: object, field: str) -> int | None:
+        value = record.get(field) if isinstance(record, dict) else None
+        return value if type(value) is int and value >= 0 else None
+
+    evidence = state.get("evidence")
+    probability = evidence.get("student_probability") if isinstance(evidence, dict) else None
+    return {
+        "baseline_index": index(state.get("baseline_observation"), "index"),
+        "unseen_index": index(evidence, "unseen_index"),
+        "seen_index": index(evidence, "seen_index"),
+        "probability": probability if type(probability) in (int, float) and 0 <= probability <= 1 else None,
+        "transfer_index": index(state.get("transfer_observation"), "index"),
+        "needs_retry": state["stage"] == 3 and any(
+            event.get("stage") == 3 and event.get("action") == "evidence"
+            for event in state.get("recent_errors", [])
+        ),
+    }
+
+
 def _verified_bpe(state: dict) -> list[dict]:
     rows = []
     if state.get("baseline") and state.get("comparison"):
@@ -313,6 +334,8 @@ def _record(course_id: str, title: str, final_stage: int, state: dict,
                  "main_evidence", "rnn_evidence", "gate_evidence", "comparison_evidence",
                  "transfer_evidence", "boundary_evidence")),
         }
+        if course_id == "ngram":
+            record["teacher_context"]["ngram_checks"] = _ngram_checks(state)
     return record
 
 

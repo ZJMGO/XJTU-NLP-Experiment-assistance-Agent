@@ -51,8 +51,20 @@ class TeacherLearningTest(unittest.TestCase):
             advance_lesson(self.root, self.user, {"action": "compare", "baseline_index": unseen})
             baseline = next(row for row in self.learning()["lessons"] if row["id"] == "ngram")
             self.assertTrue(baseline["evidence_submitted"])
+            self.assertEqual(baseline["ngram_checks"], {
+                "baseline_index": unseen, "unseen_index": None, "seen_index": None,
+                "probability": None, "transfer_index": None, "needs_retry": False,
+            })
+            attempt = {"action": "evidence", "unseen_index": unseen, "seen_index": seen, "probability": 0.2}
+            with self.assertRaisesRegex(ValueError, "概率与本次计数不符") as failure:
+                advance_lesson(self.root, self.user, attempt)
+            record_lesson_error(self.root, self.user, "evidence", str(failure.exception), attempt)
+            rejected = next(row for row in self.learning()["lessons"] if row["id"] == "ngram")
+            self.assertEqual(rejected["ngram_checks"], {**baseline["ngram_checks"], "needs_retry": True})
+            self.assertEqual(rejected["verified"], baseline["verified"])
+            probability = round(1 / (run["steps"][unseen]["context_count"] + run["vocabulary_size"]), 6)
             advance_lesson(self.root, self.user, {"action": "evidence", "unseen_index": unseen,
-                "seen_index": seen, "probability": 1 / (run["steps"][unseen]["context_count"] + run["vocabulary_size"])})
+                "seen_index": seen, "probability": probability})
             advance_lesson(self.root, self.user, {"action": "explain", "unseen": "未见组合得到非零概率。",
                 "seen": "已见组合概率也会因分母改变。", "limit": "只有一条句子不能说明泛化效果。"})
             record_lesson_error(self.root, self.user, "transfer_predict", "迁移文本包含当前词表之外的词元。")
@@ -64,10 +76,13 @@ class TeacherLearningTest(unittest.TestCase):
         self.assertEqual(result["progress"]["in_progress"], 1)
         self.assertEqual(ngram["stage"], 5)
         self.assertTrue(ngram["evidence_submitted"])
+        self.assertEqual(ngram["ngram_checks"], {**baseline["ngram_checks"],
+            "unseen_index": unseen, "seen_index": seen, "probability": probability})
         self.assertEqual(len(ngram["verified"]), 4)
         self.assertIn("程序", result["note"])
         self.assertEqual(ngram["student_text"][0]["text"], "我预计未见组合概率会变大。")
-        self.assertTrue(ngram["recent_errors"][0]["current"])
+        self.assertFalse(ngram["recent_errors"][0]["current"])
+        self.assertTrue(ngram["recent_errors"][-1]["current"])
         self.assertIn("未知字", ngram["coach_history"][0]["student_text"])
         self.assertEqual(ngram["saved_time"], {"at": 1700000000, "basis": "saved_record", "label": "课程记录保存时间"})
         self.assertEqual(result["current_error_courses"], 1)
@@ -108,6 +123,18 @@ class TeacherLearningTest(unittest.TestCase):
         self.assertNotIn("never-expose-this", serialized)
         self.assertIn("已隐藏凭据", serialized)
         self.assertLess(len(bpe["student_text"][0]["text"]), 620)
+
+    def test_legacy_ngram_archive_does_not_imply_probability_check(self):
+        folder = self.root / self.user
+        folder.mkdir()
+        (folder / "ngram_lesson.json").write_text(json.dumps({
+            "stage": 8, "reflection": "旧版文字报告", "baseline_observation": {"index": 0},
+        }), encoding="utf-8")
+        lesson = next(row for row in self.learning()["lessons"] if row["id"] == "ngram")
+        self.assertTrue(lesson["flow_complete"])
+        self.assertEqual(lesson["ngram_checks"]["baseline_index"], 0)
+        self.assertIsNone(lesson["ngram_checks"]["probability"])
+        self.assertFalse(lesson["ngram_checks"]["needs_retry"])
 
     def test_transformer_explanations_are_visible_and_redacted_separately_from_run_evidence(self):
         folder = self.root / self.user

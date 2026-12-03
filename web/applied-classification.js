@@ -1,16 +1,15 @@
 (() => {
   'use strict';
 
-  const tagNames = {NOUN: '名词', VERB: '动词', PRON: '代词', ADJ: '形容词'};
-  const tagLabel = tag => tag ? (tagNames[tag] || tag) : '句首';
   const percent = value => (value * 100).toFixed(2) + '%';
 
-  function hmmPath(trace, index, ui) {
+  function hmmPath(trace, index, ui, tagLabel) {
     const wrapper = ui.el('div', '', 'applied-paths');
-    for (const [label, tags] of [['局部贪心', trace.greedy_tags], ['Viterbi 回溯', trace.viterbi_tags]]) {
+    for (const [strategy, label] of [['greedy', '局部贪心'], ['viterbi', 'Viterbi 回溯']]) {
+      const tags = trace[strategy + '_tags'];
       const row = ui.el('div', '', 'applied-path-row');
       const tokenRow = ui.el('div', '', 'applied-path-tokens');
-      row.append(ui.el('strong', label));
+      row.append(ui.el('strong', strategy === trace.strategy ? label + '（本次运行）' : label));
       trace.tokens.forEach((token, position) => {
         const differs = trace.greedy_tags[position] !== trace.viterbi_tags[position];
         const chip = ui.el('button', '', 'applied-token');
@@ -29,7 +28,7 @@
     return wrapper;
   }
 
-  function hmmParameters(trace, step, ui) {
+  function hmmParameters(trace, step, ui, tagLabel) {
     const details = ui.el('details');
     details.append(
       ui.el('summary', '查看所用概率表'),
@@ -48,6 +47,7 @@
   }
 
   function renderHMM(trace, index, ui) {
+    const tagLabel = tag => tag ? (ui.lesson.tag_labels?.[tag] || tag) : '句首';
     const step = trace.steps[index];
     const isFirst = index === 0;
     const rows = step.candidates.map(candidate => [
@@ -63,7 +63,7 @@
         ['全句路径', trace.path_difference ? '两种方法的标签不同' : '两种方法的标签相同'],
         ['Viterbi 全句对数概率', ui.number(trace.viterbi_log_probability)],
       ]),
-      hmmPath(trace, index, ui),
+      hmmPath(trace, index, ui, tagLabel),
       ui.el('p', '选中词元“' + step.token + '”时，逐个查看候选词性、最优前驱与累计得分。'),
       ui.table(['当前标签', '发射概率', '最优前驱', '最佳前缀对数概率', '贪心本步对数分数'],
         rows, '第 ' + (index + 1) + ' 个词元'),
@@ -90,7 +90,7 @@
           tag === step.selected_final_tag ? '选中' : '—',
         ]), '全句结束后选取回溯起点'));
     }
-    output.push(hmmParameters(trace, step, ui));
+    output.push(hmmParameters(trace, step, ui, tagLabel));
     return output;
   }
 

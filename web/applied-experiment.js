@@ -23,8 +23,8 @@
     return node;
   }
 
-  function link(label, href) {
-    const node = el('a', label, 'applied-link');
+  function link(label, href, className = 'applied-link') {
+    const node = el('a', label, className);
     node.href = href;
     return node;
   }
@@ -242,7 +242,7 @@
       selection.value = position;
       before.disabled = position === 0;
       after.disabled = position >= labels.length - 1;
-      view.replaceChildren(...chart.render(trace, index, {el, table, number, cards, select}));
+      view.replaceChildren(...chart.render(trace, index, {el, table, number, cards, select, lesson: state.lesson}));
       [...view.querySelectorAll('.applied-table-wrap')].forEach((wrapper, scrollIndex) => {
         const saved = tableScroll[scrollIndex];
         if (saved) {
@@ -860,6 +860,8 @@
 
   function renderRuns() {
     const runsPanel = section('查看两次运行的证据');
+    runsPanel.id = '/inlab/runs';
+    runsPanel.tabIndex = -1;
     const buttons = el('div', null, 'applied-actions');
     const tracePane = el('div', null, 'applied-outcome');
     const status = el('p', '', 'applied-muted');
@@ -920,6 +922,7 @@
       control.setAttribute('aria-pressed', 'false');
       buttons.append(control);
     }
+    if (state.stage === 3) buttons.append(link('返回填写证据', '#/inlab/evidence', 'applied-button'));
     runsPanel.append(buttons, copyRun, status, tracePane);
     const index = Math.max(0, sources.findIndex(([key]) => key === activeRun));
     update(sources[index][0], buttons.children[index]);
@@ -963,10 +966,14 @@
 
   function renderReport() {
     const report = section('实验报告');
+    function evidenceValue(value) {
+      if (model === 'text-classifier') return number(value);
+      return state.lesson.tag_labels?.[value] ?? value ?? '—';
+    }
     const items = [
       ['运行前预测', state.prediction || '—'],
-      ['基线证据', model === 'text-classifier' ? number(state.evidence?.baseline_value) : state.evidence?.baseline_value || '—'],
-      ['对照证据', model === 'text-classifier' ? number(state.evidence?.comparison_value) : state.evidence?.comparison_value || '—'],
+      ['基线证据', evidenceValue(state.evidence?.baseline_value)],
+      ['对照证据', evidenceValue(state.evidence?.comparison_value)],
       ['我的解释', state.explanation || '—'], ['复验预测', state.transfer_prediction || '—'],
       ['复验记录', state.report || '—'], ['结论的适用范围', state.limitations || '—'],
     ];
@@ -1021,7 +1028,7 @@
       '先读实验条件，再写下可通过对照验证的预测。',
       '运行固定设置的基线，留意本次要核对的证据。',
       '保留同一输入，仅切换指定变量，再运行一次。',
-      '在下方分别选择两次运行，填写界面中的实测结果。',
+      '分别查看基线与对照的轨迹，再回到这里填写两次运行的实测结果。',
       '把观察到的结果和原因分开写。',
       '先预测换用下列输入后会发生什么。',
       '用原来的两档设置运行另一个输入，检验第一次得到的解释。',
@@ -1030,10 +1037,12 @@
     if (stage < 8) {
       current.append(el('p', copy[stage]));
       if (stage === 3) {
+        current.id = '/inlab/evidence';
+        current.tabIndex = -1;
         const evidencePrompt = el('div', null, 'applied-guide-evidence-link');
         evidencePrompt.append(
           el('p', lesson.evidence_label, 'applied-kicker'),
-          link('打开运行证据并选择两次运行', location.pathname + location.search + '#/inlab')
+          link('查看基线与对照轨迹', '#/inlab/runs')
         );
         current.append(evidencePrompt);
       }
@@ -1105,7 +1114,7 @@
     const workspace = el('div', null, 'applied-guide-workspace');
     const coach = renderCoach();
     coach.classList.add('applied-guide-coach');
-    const requestedView = location.hash.replace(/^#\//, '') || 'guide';
+    const requestedView = location.hash.split('/')[1] || 'guide';
     const view = ['guide', 'inlab', 'report'].includes(requestedView) ? requestedView : 'guide';
     if (view === 'report' && stage === 8) {
       workspace.append(renderReport());
@@ -1123,7 +1132,20 @@
     app.replaceChildren(top, renderViewTabs(view), layout);
     window.NLPLearning.bindDrafts(model, current, stage);
     if (focus) heading.focus({preventScroll: true});
-    else if (focusViewTab) app.querySelector('.applied-view-tab.is-active')?.focus({preventScroll: true});
+    else if (!focusEvidenceTarget() && focusViewTab) {
+      app.querySelector('.applied-view-tab.is-active')?.focus({preventScroll: true});
+    }
+  }
+
+  function focusEvidenceTarget() {
+    const fragment = location.hash.slice(1);
+    if (fragment !== '/inlab/runs' && fragment !== '/inlab/evidence') return false;
+    const target = document.getElementById(fragment);
+    if (!target || !document.getElementById('/inlab/runs')) return false;
+    const control = target.querySelector('button[aria-pressed="true"], input:not(:disabled)');
+    (control || target).focus({preventScroll: true});
+    target.scrollIntoView({block: 'start'});
+    return true;
   }
 
   if (!metadata || !chart) {
@@ -1145,6 +1167,7 @@
   loadPage();
   window.addEventListener('hashchange', () => {
     if (guide && state) {
+      if (focusEvidenceTarget()) return;
       const focusViewTab = document.activeElement?.classList.contains('applied-view-tab');
       renderGuide(false, focusViewTab);
     }

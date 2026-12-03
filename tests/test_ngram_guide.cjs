@@ -24,29 +24,48 @@ function checkArchivedReport() {
   events['ngram-lesson-state']({detail:state});
   for (const value of Object.values(state.next_test)) assert.ok(report.innerHTML.includes(value));
 }
-async function check(action, values, expectedRequests) {
-  const fields = new Map();
-  const requests = [];
+async function check(action, values, expectedRequests, rejected = false) {
+  const fields = new Map(), requests = [];
+  let focused, preceding, following;
   const element = id => {
-    if (id.startsWith('#')) return null;
-    if (!fields.has(id)) fields.set(id, {value: values[id] ?? '', hidden:true, focus(){}, scrollIntoView(){}});
+    if (!fields.has(id)) fields.set(id, {
+      value: values[id] ?? '', hidden: true,
+      after(notice) { following = [id, notice]; },
+      before(notice) { preceding = [id, notice]; },
+      focus() { focused = id; }, scrollIntoView() {},
+    });
     return fields.get(id);
   };
+  const submitButton = element('submit');
   const ctx = {busy:false, state:{stage:3}, hintLevel:0, agentSessionId:null, agentIdentity:null,
-    $:element, document:{querySelector(){return null;},querySelectorAll(){return [];}},
+    $:element, document:{querySelector(){return submitButton;},querySelectorAll(){return [];}},
     dataFor(){return {};},render(){},publish(){},matchMedia(){return {matches:true};},
-    fetch:async (url, options) => {requests.push(JSON.parse(options.body));return {ok:true,json:async()=>({stage:4})};}};
+    fetch:async (url, options) => {
+      if (!options) return {ok:true, json:async()=>({stage:3})};
+      requests.push(JSON.parse(options.body));
+      return rejected ? {ok:false, json:async()=>({error:'概率与本次计数不符'})} : {ok:true, json:async()=>({stage:4})};
+    }};
   vm.createContext(ctx);
   vm.runInContext(submit + ';this.submit = submit;', ctx);
   await ctx.submit(action);
   assert.equal(requests.length, expectedRequests, action);
-  if (!expectedRequests) assert.equal(element('guide-error').hidden, false);
+  const notice = element('guide-error');
+  if (!expectedRequests) {
+    assert.equal(notice.hidden, false);
+    assert.deepEqual(following, [focused, notice], 'missing-field prompt follows the focused input');
+  }
+  if (rejected) {
+    assert.deepEqual(preceding, ['submit', notice], 'server rejection appears next to retry');
+    assert.equal(focused, 'guide-error');
+    for (const [field, value] of Object.entries(values)) assert.equal(element(field).value, value);
+  }
 }
 (async () => {
   checkArchivedReport();
   await check('compare', {'guide-baseline-unseen':'0'}, 1);
   await check('compare', {}, 0);
   await check('evidence', {'guide-unseen':'0','guide-seen':'1','guide-probability':'0.005'}, 1);
+  await check('evidence', {'guide-unseen':'4','guide-seen':'0','guide-probability':'0.2'}, 1, true);
   await check('evidence', {'guide-unseen':'0','guide-seen':'1'}, 0);
   await check('evidence', {'guide-probability':'0.005'}, 0);
   await check('finish', {'guide-transfer-index':'0'}, 1);

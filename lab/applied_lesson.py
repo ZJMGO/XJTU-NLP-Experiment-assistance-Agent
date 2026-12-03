@@ -32,6 +32,7 @@ LESSONS = {
         "variable": "固定句子、概率表和平滑设置，对照逐步贪心与 Viterbi 两种解码策略。",
         "hint": "先找第二个词。分别读两种策略的标签，再沿 Viterbi 回溯指针检查它的前驱。",
         "evidence_label": "第 2 个词的词性标签",
+        "tag_labels": {"NOUN": "名词", "VERB": "动词", "PRON": "代词", "ADJ": "形容词"},
         "unit": "标签",
     },
     "text-classifier": {
@@ -158,9 +159,11 @@ def _run(model: str, text: str, settings: dict) -> tuple[dict, dict]:
     return summary, trace
 
 
-def _check_value(value: object, expected: str | int | float, label: str) -> None:
+def _check_value(value: object, expected: str | int | float, label: str,
+                 display_labels: dict | None = None) -> None:
     if isinstance(expected, str):
-        correct = isinstance(value, str) and value.strip().casefold() == expected.casefold()
+        display_value = display_labels.get(expected, expected) if display_labels else expected
+        correct = isinstance(value, str) and value.strip().casefold() in (expected.casefold(), display_value.casefold())
     elif type(value) in (int, float, str):
         try:
             number = float(value)
@@ -207,8 +210,8 @@ def advance_lesson(root: Path, user_id: str, model: str, payload: dict) -> dict:
         state["comparison"], traces["trace"] = _run(model, lesson["text"], lesson["comparison"])
     elif action == "evidence" and stage == 3:
         first, second = state["baseline"]["value"], state["comparison"]["value"]
-        _check_value(payload.get("baseline_value"), first, "基线证据")
-        _check_value(payload.get("comparison_value"), second, "对照证据")
+        _check_value(payload.get("baseline_value"), first, "基线证据", lesson.get("tag_labels"))
+        _check_value(payload.get("comparison_value"), second, "对照证据", lesson.get("tag_labels"))
         state["evidence"] = {"baseline_value": first, "comparison_value": second}
     elif action == "explain" and stage == 4:
         state["explanation"] = _text(payload.get("explanation"), "证据解释", 10)

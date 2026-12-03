@@ -151,7 +151,6 @@
     $('guide-stage-support').innerHTML = `<b>这一步怎么做</b><dl><div><dt>为什么</dt><dd>${why}</dd></div><div><dt>现在做</dt><dd>${doNext}</dd></div><div><dt>看哪里</dt><dd>${lookAt}</dd></div><div><dt>何时继续</dt><dd>${done}</dd></div></dl><a href="#/preview">回实验预习 ↗</a><a href="/ngram.html#${conceptAnchors[stage]}">查看对应模型知识点 ↗</a>`;
     updatePath(stage);
     renderRail();
-    $('guide-error').hidden = true;
     let html = '';
     if (stage === 0) html = `<h2>先预测，不急着看答案</h2><p>固定例句：<b>${example}</b>。假设其中有一个“前一个字 → 当前字”的组合，在训练语料里从未出现。关闭 Add-One 时，这个位置和整句会怎样？打开后呢？</p><label for="guide-prediction">我的预测和准备查的证据</label><textarea id="guide-prediction" maxlength="400" placeholder="例如：我猜……；我想查看组合计数、上下文计数和困惑度。"></textarea><button class="primary" data-action="predict">保存预测，进入实验</button><button class="secondary" type="button" data-uncertain-target="guide-prediction">我还不确定</button><p class="guide-footer">不确定也可以先记录；进入实验后按提示选一项计数观察。预测不会因为猜错而扣分。</p>`;
     if (stage === 1) html = `<h2>运行未平滑基线</h2><p>预测已保存。现在运行固定例句，采用 Bigram 并关闭 Add-One。先观察哪些位置的组合计数为 0。</p><div class="guide-note">固定输入：${example}<br>固定阶数：Bigram<br>当前条件：无平滑</div><button class="primary" data-action="baseline">运行基线</button>`;
@@ -161,7 +160,7 @@
     }
     if (stage === 3) {
       const a = state.baseline.trace, b = state.comparison.trace;
-      html = `<h2>用两个位置核对变化</h2><p>你刚从基线找到了索引 ${state.baseline_observation?.index ?? '—'} 的组合零频。现在点选词元，比较该位置的前后概率，再另找一个已见组合。选择不同的未见组合作证据也可以。</p><div class="guide-result">${summary(a,'无平滑')}${summary(b,'Add-One')}</div><div id="guide-token-strip" class="guide-token-strip" aria-label="逐位置检查本次文本">${a.steps.map((s,i)=>`<button type="button" data-inspect-index="${i}">${esc(s.token)}<small>${i}</small></button>`).join('')}</div><div id="guide-inspector" class="guide-inspector" hidden></div><div class="guide-evidence"><article><label for="guide-unseen">我找到的未见组合</label><select id="guide-unseen">${options(a.steps)}</select></article><article><label for="guide-seen">我找到的已见组合</label><select id="guide-seen">${options(a.steps)}</select></article></div><p>公式：<code>(count + 1) / (context count + |V|)</code>；本次词表大小 |V| = <b>${a.vocabulary_size}</b>。</p><label for="guide-probability">我算出的未见组合平滑概率（至少保留 6 位小数）</label><input id="guide-probability" type="number" min="0" max="1" step="any" placeholder="例如 0.000233"><a class="guide-link" href="${inspectLink(0)}">进入完整 N-gram 逐位置轨迹 ↗</a><br><button class="primary" data-action="evidence">核对我引用的证据</button>`;
+      html = `<h2>用两个位置核对变化</h2><p>你刚从基线找到了索引 ${state.baseline_observation?.index ?? '—'} 的组合零频。现在点选词元，比较该位置的前后概率，再另找一个已见组合。选择不同的未见组合作证据也可以。</p><div class="guide-result">${summary(a,'无平滑')}${summary(b,'Add-One')}</div><div id="guide-token-strip" class="guide-token-strip" aria-label="逐位置检查本次文本">${a.steps.map((s,i)=>`<button type="button" data-inspect-index="${i}">${esc(s.token)}<small>${i}</small></button>`).join('')}</div><div id="guide-inspector" class="guide-inspector" hidden></div><div class="guide-evidence"><article><label for="guide-unseen">我找到的未见组合</label><select id="guide-unseen">${options(a.steps)}</select></article><article><label for="guide-seen">我找到的已见组合</label><select id="guide-seen">${options(a.steps)}</select></article></div><p>公式：<code>(count + 1) / (context count + |V|)</code>；本次词表大小 |V| = <b>${a.vocabulary_size}</b>。</p><label for="guide-probability">我算出的未见组合平滑概率（至少保留 6 位小数）</label><input id="guide-probability" type="number" min="0" max="1" step="any" placeholder="例如 0.000233"><button class="primary" data-action="evidence">核对我引用的证据</button><a class="guide-link" href="${inspectLink(0)}">进入完整 N-gram 逐位置轨迹 ↗</a>`;
       html = html.replace('<label for="guide-probability">', '<div id="guide-probability-context" class="guide-note">先选未见组合，页面会列出要代入的计数；你再自行计算概率。</div><label for="guide-probability">');
     }
     if (stage === 4) {
@@ -183,6 +182,7 @@
     if (stage === 8) {
       html = `<h2>本节已归档</h2><div class="guide-record">${window.NLPNgramReport(state)}</div><button class="secondary" id="guide-download" type="button">下载实验记录 JSON</button><a class="guide-link" href="/ngram.html">继续自由探索 N-gram ↗</a>`;
     }
+    html += '<div id="guide-error" class="guide-error" role="alert" tabindex="-1" hidden></div>';
     if (stage < 8) {
       const errors = (state.recent_errors || []).filter(item => item.stage === stage);
       const previous = (state.coach_history || []).filter(item => item.stage === stage).at(-1);
@@ -206,7 +206,12 @@
         publish();
         const next = Math.min(list.length, Number(updated.hints?.[String(stage)] || 0));
         while (hintLevel < next) {addHint(stage, hintLevel); hintLevel++;}
-      } catch (error) {$('guide-error').textContent = error.message; $('guide-error').hidden = false;}
+      } catch (error) {
+        const notice = $('guide-error');
+        button.after(notice);
+        notice.textContent = error.message;
+        notice.hidden = false;
+      }
       finally {busy = false; button.disabled = hintLevel >= list.length;}
     });
     node.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => submit(button.dataset.action)));
@@ -346,11 +351,17 @@
     } finally {button.disabled = false; busy = false;}
   }
   async function submit(action) {
-    if (busy) return;
+    if (busy || !state) return;
+    const activeButton = document.querySelector(`#guide-content [data-action="${action}"]`);
     const showError = (message, field) => {
-      $('guide-error').textContent = message; $('guide-error').hidden = false;
-      (field || $('guide-error')).scrollIntoView({behavior:'smooth',block:'center'});
-      field?.focus();
+      const notice = $('guide-error');
+      if (field) field.after(notice);
+      else if (activeButton) activeButton.before(notice);
+      notice.textContent = message;
+      notice.hidden = false;
+      const target = field || notice;
+      target.focus({preventScroll: true});
+      target.scrollIntoView({behavior: 'instant', block: 'center'});
     };
     if (action === 'compare' && !$('guide-baseline-unseen').value) {
       showError('请先查看基线计数，选出一处组合计数为 0、上下文计数大于 0 的位置。', $('guide-baseline-unseen')); return;
@@ -366,7 +377,6 @@
     }
     const body = {action, ...dataFor(action)};
     busy = true; $('guide-error').hidden = true;
-    const activeButton = document.querySelector(`#guide-content [data-action="${action}"]`);
     const previousLabel = activeButton?.textContent;
     if (activeButton) activeButton.textContent = '正在保存并进入下一步…';
     document.querySelectorAll('#guide-content button, #guide-reset').forEach(b => b.disabled = true);

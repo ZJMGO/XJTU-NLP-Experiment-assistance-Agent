@@ -110,6 +110,7 @@ def _lesson(root: Path, user_id: str, record: dict) -> dict:
             "status": status, "available": available, "flow_complete": completed,
             "saved_time": _saved_time(root, user_id, record, context),
             "verified": verified, "evidence_submitted": context.get("evidence_submitted") is True,
+            **({"ngram_checks": context["ngram_checks"]} if course == "ngram" and "ngram_checks" in context else {}),
             "student_text": text[:10],
             "next_test": _rows(student.get("next_test"), (("question", "研究问题"),
                 ("change", "唯一改动"), ("controls", "固定条件"), ("measure", "观察或评价量")), 300),

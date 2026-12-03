@@ -138,11 +138,20 @@
   function hasLessonIssue(lesson) {
     return Boolean(lesson.current_step_error || lesson.status === 'unavailable' || lesson.storage_warning);
   }
+  function ngramCheckRows(checks) {
+    const items = [];
+    if (checks.baseline_index != null) items.push({label:'第 3 步 · 基线零频位置', value:`索引 ${checks.baseline_index}`});
+    if (checks.unseen_index != null) items.push({label:'第 4 步 · 未见组合', value:`索引 ${checks.unseen_index}`});
+    if (checks.seen_index != null) items.push({label:'第 4 步 · 已见组合', value:`索引 ${checks.seen_index}`});
+    if (checks.probability != null) items.push({label:'第 4 步 · 学生填写的 Add-One 概率', value:checks.probability});
+    if (checks.transfer_index != null) items.push({label:'第 8 步 · 换句复验位置', value:`索引 ${checks.transfer_index}`});
+    return items;
+  }
   function matchesLesson(lesson, filter) {
     switch (filter) {
       case 'all': return true;
       case 'review': return hasLessonIssue(lesson);
-      case 'verified': return lesson.evidence_submitted === true;
+      case 'verified': return lesson.ngram_checks ? ngramCheckRows(lesson.ngram_checks).length > 0 : lesson.evidence_submitted === true;
       case 'written': return rows(lesson.student_text).length > 0;
       case 'plan': return rows(lesson.next_test).length > 0;
       case 'preview': return lesson.kind === 'preview';
@@ -158,8 +167,17 @@
     const coaching = rows(lesson.coach_history);
     const notes = [lesson.error, lesson.storage_warning].filter(Boolean);
     const summary = [];
-    if (currentHint) summary.push('当前步骤有提示');
-    if (lesson.evidence_submitted) summary.push('已交数值核验');
+    const checks = lesson.ngram_checks;
+    const checkRows = checks ? ngramCheckRows(checks) : [];
+    if (currentHint && !checks?.needs_retry) summary.push('当前步骤有提示');
+    if (checks) {
+      if (checks.baseline_index != null) summary.push('基线零频位置已核对');
+      if (checks.probability != null) summary.push('第 4 步概率已核对');
+      else if (lesson.stage === 3) summary.push(checks.needs_retry ? '第 4 步取证待更正' : '第 4 步组合与概率待核对');
+      else if (lesson.stage > 3) summary.push('未保存第 4 步概率核对值');
+    } else if (lesson.evidence_submitted) {
+      summary.push('有学生核对记录');
+    }
     if (rows(lesson.student_text).length) summary.push('有学生自述');
     if (rows(lesson.next_test).length) summary.push('有复验计划');
     return `<details class="teacher-lesson ${esc(lesson.status)}" data-lesson-id="${esc(lesson.id)}" ${open ? 'open' : ''}>
@@ -174,7 +192,9 @@
         ${currentHint ? `<p class="teacher-record-warning"><b>当前步骤提示</b>${esc(currentHint)}</p>` : ''}
         ${lesson.available ? `
           <div class="teacher-evidence-grid">
-            <section><h4>程序证据<small>${lesson.evidence_submitted ? '已提交数值核验' : '尚无学生取证提交'}</small></h4>
+            <section>
+              ${checks ? `<h4>学生核对记录</h4>${checkRows.length ? description(checkRows, 'value') : '<p class="admin-placeholder">尚无已保存的核对项目。</p>'}` : ''}
+              <h4>${checks ? '程序读数<small>来自已保存的运行轨迹</small>' : '程序证据'}</h4>
               ${rows(lesson.verified).length ? description(lesson.verified, 'value') : '<p class="admin-placeholder">尚无已保存的程序读数。</p>'}</section>
             <section><h4>学生自述<small>预测、解释与反思</small></h4>
               ${rows(lesson.student_text).length ? description(lesson.student_text) : '<p class="admin-placeholder">尚无已提交的学生自述。</p>'}</section>
@@ -204,7 +224,7 @@
     $('detail-title').textContent = `${student.username || '学生'} · 学习详情`;
     const runs = rows(data.recent_runs), lessons = rows(learning.lessons);
     const options = [
-      ['all', '全部课程'], ['review', '有步骤提示或记录异常'], ['verified', '已提交数值核验'], ['written', '有学生自述'],
+      ['all', '全部课程'], ['review', '有步骤提示或记录异常'], ['verified', '有学生核对记录'], ['written', '有学生自述'],
       ['plan', '有复验计划'], ['in_progress', '正式课程 · 进行中'], ['completed', '正式课程 · 已完成'],
       ['not_started', '正式课程 · 未开始'], ['unavailable', '正式课程 · 不可读'], ['preview', 'BERT 指导预览'],
     ];

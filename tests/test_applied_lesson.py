@@ -59,6 +59,26 @@ class AppliedLessonTest(unittest.TestCase):
                 state2 = advance_lesson(root, "student", model, {"action": "compare"})
                 self.assertEqual((state1["baseline"]["value"], state2["comparison"]["value"]), values)
 
+    def test_hmm_accepts_visible_labels_and_keeps_canonical_evidence(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+
+            def advance(action, **fields):
+                return advance_lesson(root, "student", "hmm", {"action": action, **fields})
+
+            advance("predict", prediction="不确定")
+            advance("baseline")
+            state = advance("compare")
+            labels = state["lesson"]["tag_labels"]
+            baseline = labels[state["baseline"]["value"]]
+            comparison = labels[state["comparison"]["value"]]
+            with self.assertRaisesRegex(ValueError, "对照证据与本次运行不符"):
+                advance("evidence", baseline_value=baseline, comparison_value=baseline)
+            self.assertEqual(load_lesson(root, "student", "hmm")["stage"], 3)
+            verified = advance("evidence", baseline_value=baseline, comparison_value=comparison)
+            self.assertEqual(verified["stage"], 4)
+            self.assertEqual(verified["evidence"], {"baseline_value": "NOUN", "comparison_value": "VERB"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,6 +36,7 @@ const student = {id:'student-one', username:'student', status:'active', activity
 const detail = {student, learning:{latest_learning:{at:null, label:'尚无课程保存时间'},
   lessons:[{id:'ngram', title:'N-gram', kind:'formal', stage:4, final_stage:8, stage_name:'解释', status:'in_progress', available:true,
     verified:[{label:'真实运行', value:'0 → 1'}], evidence_submitted:true,
+    ngram_checks:{baseline_index:0, unseen_index:2, seen_index:1, probability:0.000233},
     student_text:[{label:'预测', text:'<img src=x onerror=alert(1)>'}], next_test:[],
     next_step:{title:'解释', instruction:'请引用自己的计数。'}, recent_errors:[], coach_history:[]},
     {id:'bpe', title:'BPE', kind:'formal', stage:0, final_stage:8, status:'unavailable', available:false, error:'原记录已保留。'},
@@ -54,7 +55,9 @@ const detail = {student, learning:{latest_learning:{at:null, label:'尚无课程
   await dashboard.buttons()[0].trigger('click');
   assert.match(dashboard.get('detail-lessons').innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(dashboard.get('detail-lessons').innerHTML, /<img src=x/);
-  assert.match(dashboard.get('detail-lessons').innerHTML, /已提交数值核验/);
+  assert.match(dashboard.get('detail-lessons').innerHTML, /第 4 步概率已核对/);
+  assert.match(dashboard.get('detail-lessons').innerHTML, /学生填写的 Add-One 概率<\/dt><dd>0.000233/);
+  assert.match(dashboard.get('detail-lessons').innerHTML, /程序读数<small>来自已保存的运行轨迹/);
   assert.match(dashboard.get('detail-content').innerHTML, /尚无账号训练版本/);
   dashboard.get('detail-lesson-filter').value = 'unavailable';
   await dashboard.get('detail-lesson-filter').trigger('change');
@@ -77,7 +80,8 @@ const detail = {student, learning:{latest_learning:{at:null, label:'尚无课程
 
   const active = {...student, id:'active', activity_status:'active'};
   const inactive = {...student, id:'inactive', activity_status:'inactive', progress:{total:9}};
-  const lessonWithHint = {...detail.learning.lessons[0], current_step_error:'请核对第 <2> 行。'};
+  const lessonWithHint = {...detail.learning.lessons[0], stage:3, stage_name:'取证',
+    ngram_checks:{baseline_index:0, needs_retry:true}, current_step_error:'请核对第 <2> 行。'};
   const nextLearning = {...detail.learning, lessons:[lessonWithHint, ...detail.learning.lessons.slice(1)]};
   const followup = page(async endpoint => endpoint.includes('/students?')
     ? ok({students:[active, student, inactive], total:3})
@@ -94,6 +98,9 @@ const detail = {student, learning:{latest_learning:{at:null, label:'尚无课程
   const filter = followup.get('detail-lesson-filter');
   assert.equal(filter.value, 'review');
   assert.match(followup.get('detail-lessons').innerHTML, /请核对第 &lt;2&gt; 行/);
+  assert.match(followup.get('detail-lessons').innerHTML, /基线零频位置已核对 · 第 4 步取证待更正/);
+  assert.match(followup.get('detail-lessons').innerHTML, /第 3 步 · 基线零频位置<\/dt><dd>索引 0/);
+  assert.doesNotMatch(followup.get('detail-lessons').innerHTML, /第 4 步概率已核对|学生填写的 Add-One 概率/);
   assert.doesNotMatch(followup.get('detail-lessons').innerHTML, /data-lesson-id="bert"/);
   for (const key of ['verified','written']) {
     filter.value = key;
