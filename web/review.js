@@ -176,8 +176,16 @@
       return metric;
     });
     byId('review-metrics').replaceChildren(...metrics);
-    const panels = result.panels.map(panel => {
-      const section = el('section', 'review-card review-panel');
+    const links = [];
+    const panels = result.panels.map((panel, index) => {
+      const section = el('section', 'review-panel');
+      section.id = 'review-panel-' + (index + 1);
+      section.tabIndex = -1;
+      const link = el('a', '', panel.title);
+      link.href = '#' + section.id;
+      const item = el('li');
+      item.append(link);
+      links.push(item);
       section.append(el('h2', '', panel.title));
       if (panel.note) section.append(el('p', 'review-note', panel.note));
       if (panel.cellControls) section.append(alignmentPlot(panel, fields));
@@ -191,6 +199,7 @@
       }
       return section;
     });
+    byId('review-sections-list').replaceChildren(...links);
     byId('review-panels').replaceChildren(...panels);
     byId('review-summary').textContent = result.summary;
   }
@@ -210,11 +219,9 @@
   }
 
   function showTopic(topic, lab, subject) {
-    const groupLink = byId('review-crumb-subject');
+    const groupLink = byId('review-subject-link');
     groupLink.textContent = subject.title;
     groupLink.href = '/models.html#subject-' + subject.id;
-    groupLink.hidden = false;
-    byId('review-crumb-separator').hidden = false;
     byId('review-topic').hidden = false;
     byId('topic-title').textContent = lab.title;
     byId('topic-description').textContent = topic.description;

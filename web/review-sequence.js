@@ -85,7 +85,7 @@
     const gamma = alpha.map((row, t) => row.map((prob, k) => prob * beta[t][k] / likelihood));
     const path = [bestIndex(delta.at(-1))];
     for (let t = backpointers.length-1; t >= 0; t--) path.unshift(backpointers[t][path[0]]);
-    return {alpha, beta, delta, gamma, path, backpointers, likelihood};
+    return {alpha, beta, delta, gamma, path, likelihood};
   }
   function emStep(tokens, transition, emission, pass) {
     const counts = transition.map(row => row.map(() => 0));
@@ -107,10 +107,10 @@
   }
   register({
     id:'hmm-posterior',
-    description:'沿同一张词性格观察所有路径之和、最优路径和各位置后验。可用一次 EM 更新检查参数学习。',
+    description:'沿词性格分别汇总前缀与后缀的概率，求每个位置的状态后验，再用一次 EM 更新模型参数。',
     controls:[
       {key:'view', label:'观察量', value:'posterior', options:[
-        ['posterior','状态后验 γ'], ['forward','前向 α'], ['backward','后向 β'], ['viterbi','Viterbi δ 与回溯'], ['em','一次 Baum–Welch 更新'],
+        ['posterior','状态后验 γ'], ['forward','前向 α'], ['backward','后向 β'], ['em','一次 Baum–Welch 更新'],
       ]},
       {key:'sentence', label:'观测序列', value:'book', options:[
         ['book','学生 / 爱 / 学习'], ['repeated','爱 / 学习 / 学习'], ['reversed','学习 / 爱 / 学生'],
@@ -134,7 +134,6 @@
         posterior:['给定整句的状态后验 γ', 'γ = α × β / P(观测)。每一行的后验之和为 1。', pass.gamma],
         forward:['前向概率 α', '从上往下读。每个位置汇总不同前驱的概率，再乘当前位置的发射概率。', pass.alpha],
         backward:['后向概率 β', '从下往上读。末行从 1 开始，每一步使用下一位置的发射概率。', pass.beta],
-        viterbi:['最佳前缀的联合概率 δ', '每个格子只保留最大到达概率，从末行最大值沿指针回溯。', pass.delta],
       };
       let summary = `逐位置选后验最大值得到 ${pathName(marginals)}；整句 Viterbi 回溯得到 ${pathName(pass.path)}。`;
       const panels = [];
@@ -150,14 +149,8 @@
         const panel = matrix(title, note, pos, stateCols, rows);
         if (values.view === 'posterior') {
           panel.path = {positions:pos, states:tags, selected:marginals, kind:'marginals'};
-        } else if (values.view === 'viterbi') {
-          panel.path = {positions:pos, states:tags, selected:pass.path};
         }
         panels.push(panel);
-        if (values.view === 'viterbi') {
-          panels.push({title:'最佳前驱指针', columns:stateCols, rows:pos.map((token, t) =>
-            [token, ...(t === 0 ? ['开始','开始'] : pass.backpointers[t-1].map(k => tags[k]))])});
-        }
       }
       panels.push(matrix('初始转移与发射参数', '首位 P(N) = 0.8，P(V) = 0.2。每行前两列为转移概率，后三列为各词的发射概率。', tags,
         ['状态', '到 N','到 V', ...words], transition.map((row,k) => [...row, ...emission[k]])));

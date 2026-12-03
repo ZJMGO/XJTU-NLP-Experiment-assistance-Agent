@@ -10,10 +10,6 @@
   const specimens = ['计算语音学', '语言学', '语音学', '计算语言学'];
   const maxRounds = 6;
 
-  function symbols(word, wordpiece) {
-    return Array.from(word, (char, i) => wordpiece && i ? '##' + char : char);
-  }
-
   function merge(tokens, left, right, joined) {
     const result = [];
     for (let i = 0; i < tokens.length; i++) {
@@ -36,8 +32,8 @@
     return sum([...counts.values()].map(count => count * Math.log(count / total)));
   }
 
-  function mergeTraining(wordpiece) {
-    let lines = corpus.map(([word, count]) => [symbols(word, wordpiece), count]);
+  function trainWordPiece() {
+    let lines = corpus.map(([word, count]) => [Array.from(word, (char, i) => i ? '##' + char : char), count]);
     const vocabulary = new Set(lines.flatMap(([tokens]) => tokens));
     const states = [];
     const rules = [];
@@ -56,11 +52,10 @@
         const gain = tokenLikelihood(next) - baseline;
         return {key, left, right, joined, frequency, gain, next};
       });
-      const score = item => wordpiece ? item.gain : item.frequency;
-      candidates.sort((a, b) => score(b) - score(a) || compareText(a.key, b.key));
+      candidates.sort((a, b) => b.gain - a.gain || compareText(a.key, b.key));
       states.push({vocabulary:new Set(vocabulary), rules:[...rules], candidates});
       const best = candidates[0];
-      if (!best || (wordpiece && best.gain <= 0)) break;
+      if (!best || best.gain <= 0) break;
       rules.push(best);
       vocabulary.add(best.joined);
       lines = best.next;
@@ -169,7 +164,7 @@
 
   const training = new Map();
   function tokenization({algorithm, rounds, sample}) {
-    if (!training.has(algorithm)) training.set(algorithm, algorithm === 'unigram' ? unigramTraining() : mergeTraining(algorithm === 'wordpiece'));
+    if (!training.has(algorithm)) training.set(algorithm, algorithm === 'unigram' ? unigramTraining() : trainWordPiece());
     const history = training.get(algorithm);
     const n = Math.min(Number(rounds), history.length - 1);
     const state = history[n];
@@ -189,22 +184,21 @@
             note:'从长度不超过 3 的子串开始，用 8 轮 EM 与 0.05 伪计数估计子词概率。'}, common]
       };
     }
-    const wp = algorithm === 'wordpiece';
-    const pieces = wp ? longestWordPiece(sample, state.vocabulary) : state.rules.reduce((tokens, r) => merge(tokens, r.left, r.right, r.joined), symbols(sample, false));
+    const pieces = longestWordPiece(sample, state.vocabulary);
     return {
-      summary:sample + ' → ' + pieces.join(' / ') + '。' + (wp ? '编码使用词表从左至右最长匹配，## 标出词中位置。' : '编码按训练时记录的合并顺序执行。'),
+      summary:sample + ' → ' + pieces.join(' / ') + '。从左至右取词表中的最长匹配，## 标出词中位置。',
       metrics:[['已合并', n], ['词表大小', state.vocabulary.size], ['输出词元', pieces.length]],
       panels:[
-        {title:wp ? '候选合并的似然增益' : '候选合并的出现次数',columns:['相邻对','出现次数','对数似然增益'],heat:true,
+        {title:'候选合并的似然增益',columns:['相邻对','出现次数','对数似然增益'],heat:true,
           rows:state.candidates.map(c => [c.left + ' + ' + c.right, c.frequency, round(c.gain)]),
-          note:wp ? '逐对试合并，用重估的一元符号频率计算语料对数似然增益。首项优先，同分按符号排序。' : '只统计词内相邻对，按训练词频加权。同分按符号排序。'},
+          note:'逐对试合并，用重估的一元符号频率计算语料对数似然增益。首项优先，同分按符号排序。'},
         {title:'合并记录', steps:state.rules.length ? state.rules.map(c => c.left + ' + ' + c.right + ' → ' + c.joined) : ['初始词表由字符组成。']}, common]
     };
   }
   register({id:'tokenizers',
-    description:'同一训练语料下，合并高频对、提高似然或删除冗余词元会得到怎样的切分？',
+    description:'用同一份语料更新词表，比较 WordPiece 的最长匹配与 Unigram 的最高概率切分。',
     controls:[
-      {key:'algorithm',label:'学习算法',value:'bpe',options:[['bpe','BPE'],['wordpiece','WordPiece'],['unigram','Unigram']]},
+      {key:'algorithm',label:'学习算法',value:'wordpiece',options:[['wordpiece','WordPiece'],['unigram','Unigram']]},
       {key:'rounds',label:'词表更新轮数',type:'range',min:0,max:maxRounds,step:1,value:2},
       {key:'sample',label:'待切分词',value:specimens[0],options:specimens.map(word => [word,word])}
     ], compute:tokenization});

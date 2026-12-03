@@ -54,6 +54,13 @@ for (let i = 0; i < matrix.length; i++) for (let j = 0; j < matrix.length; j++) 
   assert.equal(matrix[i][j], matrix[j][i]);
 }
 assert.equal(run('glove', {repeat:'3'}).panels[0].rows[4][4], 4);
+for (const pair of ['0','1','2','3']) {
+  const [counts, fits, projection] = run('glove', {pair}).panels;
+  const [row, column] = counts.focusCell;
+  const term = counts.rows[row][0];
+  assert.equal(fits.rows[fits.focusRow][0], term + ' / ' + counts.columns[column]);
+  assert.equal(projection.rows[projection.focusRow][0], term);
+}
 const projection = learned.panels[2].rows;
 const hh = projection.reduce((sum,row) => sum + row[1] ** 2, 0);
 const ii = projection.reduce((sum,row) => sum + row[2] ** 2, 0);

@@ -10,18 +10,19 @@
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <link rel="stylesheet" href="/agent.css?v=3">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=7"></script>
+  <script src="/model-registry.js?v=8"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
+  <link rel="stylesheet" href="/model-surface.css?v=1">
 </head>
 <body class="bpe-page model-experiment whylab-page">
   <header class="bpe-topbar model-topbar">
     <a class="bpe-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="bpe-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ BPE 子词合并</small></span></a>
     <div class="bpe-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
-  <main class="bpe-main">
-    <section class="bpe-hero"><div><h1>BPE 子词合并</h1><p>先在固定 CCSD 语料上学习有序合并规则，再回放到输入文本。观察哪些规则命中输入、哪些被跳过，以及每次合并的准确位置。</p></div><div class="bpe-result"><small>最终词元数</small><strong id="bpe-final-count">运行中…</strong><div id="bpe-result-note"></div></div></section>
-    <div class="bpe-scope-note"><b>本实验的边界</b><span>这里从字符和标点开始学习，是用于看清规则的简化 BPE。高频规则可能合并标点；词元变短只说明切分改变，不能证明语义表示更好。</span></div>
+  <main class="bpe-main model-surface">
+    <section class="bpe-hero model-intro"><div><h1>BPE 子词合并</h1><p>先在固定 CCSD 语料上学习有序合并规则，再回放到输入文本。观察哪些规则命中输入、哪些被跳过，以及每次合并的准确位置。</p></div><div class="bpe-result"><small>最终词元数</small><strong id="bpe-final-count">运行中…</strong><div id="bpe-result-note"></div></div></section>
     <section class="bpe-input"><label for="bpe-text">输入一段文本</label><textarea id="bpe-text" maxlength="240" rows="2" placeholder="输入中文或英文片段">我买的，但是很好。</textarea><div class="bpe-input-actions"><label>训练规则上限<select id="bpe-merges"><option value="4">4 条</option><option value="6" selected>6 条</option><option value="8">8 条</option><option value="10">10 条</option></select></label><button id="bpe-run" type="button">运行 BPE</button><button id="bpe-example" type="button" class="bpe-secondary">载入命中示例</button></div></section>
+    <div class="bpe-scope-note"><b>本实验的边界</b><span>这里从字符和标点开始学习，是用于看清规则的简化 BPE。高频规则可能合并标点；词元变短只说明切分改变，不能证明语义表示更好。</span></div>
     <div id="bpe-error" class="bpe-error" role="alert" hidden></div>
     <section class="bpe-summary" aria-label="本次运行摘要"><article><small>初始词元</small><strong id="bpe-initial-count">—</strong><span id="bpe-initial-note">等待输入</span></article><article><small>输入命中规则</small><strong id="bpe-merge-count">—</strong><span id="bpe-merge-note">仅统计作用于当前输入的规则</span></article><article><small>训练词表规模</small><strong id="bpe-vocab-size">—</strong><span id="bpe-vocab-note">累计基础符号与已学子词</span></article><article><small>长度保留比例</small><strong id="bpe-compression">—</strong><span>最终长度 / 初始长度</span></article></section>
     <section class="bpe-workspace" id="bpe-workspace">
@@ -42,6 +43,6 @@
   <script src="/bpe.js?v=4"></script>
   <script src="/session.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=21"></script>
+  <script src="/model-navigation.js?v=22"></script>
 </body>
 </html>

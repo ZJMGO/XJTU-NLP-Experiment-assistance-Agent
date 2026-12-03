@@ -13,7 +13,8 @@
   <link rel="stylesheet" href="/theme.css?v=4">
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=7"></script>
+  <script src="/model-registry.js?v=8"></script>
+  <link rel="stylesheet" href="/model-surface.css?v=1">
 </head>
 <body class="home-page whylab-page" data-default-text="外观好看但电池不耐用" id="top">
   <header class="topbar home-topbar model-topbar">
@@ -21,8 +22,8 @@
     <nav class="home-links" aria-label="页面导航"><a href="/experiments.html">课程实验</a><a href="/models.html">模型实验中心</a><a href="/portfolio.html">实验档案</a><a href="#agent">WhyLab 实验导师</a><a href="#lesson">课程讲解</a><a href="#experiment">训练实验</a></nav>
     <div class="model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></div>
   </header>
-  <main class="page">
-    <section class="hero">
+  <main class="page model-surface">
+    <section class="hero model-intro">
       <div><h1>Transformer 编码器的分类过程</h1><p>输入一句中文评论，沿结构图查看词向量、注意力和分类概率。切换注意力头或关闭填充遮罩，可以直接对照同一句话的结果。</p></div>
       <div class="hero-result"><small>本次输入</small><div id="source-text">正在读取实验数据…</div><strong id="result-chip">等待模型</strong></div>
     </section>
@@ -178,6 +179,6 @@
   <script src="/encoding-mission.js"></script>
   <script src="/session.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=21"></script>
+  <script src="/model-navigation.js?v=22"></script>
 </body>
 </html>

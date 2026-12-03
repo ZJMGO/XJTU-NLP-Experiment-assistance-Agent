@@ -11,14 +11,8 @@
     const navigation = window.WHYLAB_NAVIGATION;
     const currentModel = navigation.model;
     const currentLab = window.YUZHENG_MODEL_LABS.find(lab => lab.id === navigation.lab);
-    const course = navigation.role === 'course' || location.pathname === '/experiments.html';
     const currentName = currentLab?.title || registered[currentModel]?.name;
     toggle.setAttribute('aria-label', '选择模型与实验，' + (currentName || '全部模型'));
-    const pageForModel = model => {
-      if (course) return model.coursePage || model.guidePage;
-      if (navigation.role === 'guide') return model.guidePage;
-      return model.explanationPage;
-    };
     panel.setAttribute('role', 'dialog');
     const dismiss = document.createElement('button');
     dismiss.type = 'button';
@@ -44,8 +38,8 @@
       section.append(heading);
       const cards = create('div','course-picker-cards');
       const entries = subject.models.map(id => registered[id]).filter(Boolean).map(model => ({
-        title:model.name, description:model.description, href:pageForModel(model), ready:model.ready,
-        current:model.id === currentModel,
+        title:model.name, description:model.description, href:model.explanationPage, ready:model.ready,
+        current:model.id === currentModel && navigation.role === 'explanation',
       }));
       for (const lab of window.YUZHENG_MODEL_LABS.filter(item => item.subject === subject.id)) {
         entries.push({title:lab.title, description:lab.description, href:lab.href, ready:true, current:lab.id === currentLab?.id});

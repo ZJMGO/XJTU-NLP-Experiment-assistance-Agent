@@ -40,7 +40,8 @@ close(hmm.panels[0].rows[1][2], 0.895431);
 const repeated = run('hmm-posterior', {sentence:'repeated'});
 assert.match(repeated.summary, /V → N → N；整句 Viterbi 回溯得到 V → N → V/);
 assert.deepEqual(repeated.panels[0].path.selected, [1,0,0]);
-assert.deepEqual(run('hmm-posterior', {sentence:'repeated', view:'viterbi'}).panels[0].path.selected, [1,0,1]);
+const hmmViews = lessons.get('hmm-posterior').controls.find(c => c.key === 'view').options;
+assert.deepEqual(hmmViews.map(([value]) => value), ['posterior','forward','backward','em']);
 for (const sentence of ['book','repeated','reversed']) for (let step = 1; step <= 13; step++) {
   const emission = String(step / 20);
   const post = run('hmm-posterior', {sentence, emission});
@@ -51,9 +52,9 @@ for (const sentence of ['book','repeated','reversed']) for (let step = 1; step <
     close(n+v, 1);
     close([n,v][posterior.path.selected[i]], Math.max(n,v));
   });
-  for (const view of ['forward','backward','viterbi']) {
+  for (const view of ['forward','backward']) {
     const panel = run('hmm-posterior', {sentence, emission, view}).panels[0];
-    assert.equal(Boolean(panel.path), view === 'viterbi');
+    assert.equal(panel.path, undefined);
     const grid = panel.rows;
     assert.ok(grid.flatMap(row => row.slice(1)).every(n => Number.isFinite(n) && n >= 0 && n <= 1));
   }

@@ -217,15 +217,15 @@
         summary:`${sentences.length} 个短句中，“${gloveTerms[i]} / ${gloveTerms[j]}”的加权共现为 ${fixed(count)}。训练 ${epochs} 轮后，该词对的拟合值为 ${fixed(prediction)}，目标 log X 为 ${fixed(expected)}。`,
         metrics:[['初始加权损失', fixed(trained.initialLoss)], ['当前加权损失', fixed(trained.finalLoss)], ['选中词对的权重', fixed(Math.min(1, (count / 4) ** 0.75))]],
         panels:[
-          {title:'全语料词对共现 X', columns:['中心词 / 上下文', ...gloveTerms], heat:true,
+          {title:'全语料词对共现 X', columns:['中心词 / 上下文', ...gloveTerms], heat:true, focusCell:[i, j + 1],
             rows:matrix.map((row,k) => [gloveTerms[k], ...row]), note:'逐句左右滑窗。相距 1 个位置计 1，相距 2 个位置计 0.5；跨句不计。'},
-          {title:'GloVe 对数共现拟合', columns:['词对','log X','向量内积＋双偏置','加权平方误差'], heat:true,
+          {title:'GloVe 对数共现拟合', columns:['词对','log X','向量内积＋双偏置','加权平方误差'], heat:true, focusRow:Number(pair),
             rows:glovePairs.map(([a,b]) => {
               const value = matrix[a][b];
               const error = trained.estimate(a,b) - Math.log(value);
               return [gloveTerms[a] + ' / ' + gloveTerms[b], fixed(Math.log(value)), fixed(trained.estimate(a,b)), fixed(Math.min(1,(value/4)**0.75)*error**2)];
             }), note:'两套二维向量从相同初值重训。只优化非零词对，权重为 min(1, (X/4)⁰·⁷⁵)。'},
-          {title:'两列共现的秩一 SVD', columns:['中心词','与热共现','与冰共现','第一轴投影'], heat:true,
+          {title:'两列共现的秩一 SVD', columns:['中心词','与热共现','与冰共现','第一轴投影'], heat:true, focusRow:i,
             rows:matrix.map((row, k) => [gloveTerms[k], row[2], row[3], fixed(svd.scores[k])]),
             note:`取原矩阵的“热、冰”两列。第一右奇异向量为 [${fixed(svd.x)}, ${fixed(svd.y)}]，最大奇异值为 ${fixed(svd.singular)}。投影只随共现计数改变。`},
           {title:'本次训练语料', steps:[...new Set(sentences)].map(sentence => `${sentence}　× ${sentences.filter(s => s === sentence).length}`)}

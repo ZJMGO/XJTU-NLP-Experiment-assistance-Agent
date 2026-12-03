@@ -10,16 +10,17 @@
   <link rel="stylesheet" href="/theme.css?v=4">
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=7"></script>
+  <script src="/model-registry.js?v=8"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
+  <link rel="stylesheet" href="/model-surface.css?v=1">
 </head>
 <body class="word2vec-page model-experiment whylab-page">
   <header class="w2v-topbar model-topbar">
     <a class="w2v-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="w2v-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ Word2Vec 词向量</small></span></a>
     <div class="w2v-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
-  <main class="w2v-main">
-    <section class="w2v-hero"><div><h1>Word2Vec 的两种训练目标</h1><p>固定词级语料与窗口，比较 CBOW 用上下文预测中心词，Skip-gram 用中心词预测周围词。训练轨迹和近邻词都来自当前运行。</p></div><div class="w2v-result"><small>共享训练词表</small><strong id="w2v-vocab-size">等待训练</strong><div id="w2v-corpus-note">同一语料 · 同一窗口</div></div></section>
+  <main class="w2v-main model-surface">
+    <section class="w2v-hero model-intro"><div><h1>Word2Vec 的两种训练目标</h1><p>固定词级语料与窗口，比较 CBOW 用上下文预测中心词，Skip-gram 用中心词预测周围词。训练轨迹和近邻词都来自当前运行。</p></div><div class="w2v-result"><small>共享训练词表</small><strong id="w2v-vocab-size">等待训练</strong><div id="w2v-corpus-note">同一语料 · 同一窗口</div></div></section>
 
     <section class="w2v-input" aria-label="Word2Vec 训练设置"><div class="w2v-corpus-preview"><label for="w2v-text">CCSD 均衡抽样语料 · jieba 词级切分</label><textarea id="w2v-text" rows="2" readonly aria-label="CCSD 训练语料预览">等待载入语料…</textarea></div><div class="w2v-input-actions"><label>上下文窗口<select id="w2v-window"><option value="1">±1</option><option value="2" selected>±2</option><option value="3">±3</option><option value="4">±4</option></select></label><label>训练轮数<select id="w2v-epochs"><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option></select></label><label>学习率<select id="w2v-rate"><option value="0.05">0.05</option><option value="0.1" selected>0.10</option><option value="0.2">0.20</option></select></label><button id="w2v-run" type="button">训练并对照</button></div></section>
     <div id="w2v-error" class="w2v-error" role="alert" hidden></div>
@@ -59,6 +60,6 @@
   <script src="/word2vec.js?v=4"></script>
   <script src="/session.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=21"></script>
+  <script src="/model-navigation.js?v=22"></script>
 </body>
 </html>

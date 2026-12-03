@@ -12,9 +12,9 @@ function compute(id, overrides = {}) {
 const metric = (result, label) => Object.fromEntries(result.metrics)[label];
 const close = (actual, expected, tolerance = 0.00002) => assert.ok(Math.abs(actual - expected) <= tolerance, String(actual) + ' vs ' + expected);
 
-const bpe = compute('tokenizers', {algorithm:'bpe', rounds:'0'});
-assert.deepEqual(bpe.panels[0].rows[0].slice(0,2), ['语 + 言', 19]);
-assert.match(compute('tokenizers',{algorithm:'bpe',rounds:'1',sample:'语言学'}).summary,/语言 \/ 学/);
+const tokenizerMethods = models.get('tokenizers').controls.find(control => control.key === 'algorithm');
+assert.deepEqual(tokenizerMethods.options.map(([value]) => value), ['wordpiece', 'unigram']);
+assert.equal(tokenizerMethods.value, 'wordpiece');
 const wp = compute('tokenizers', {algorithm:'wordpiece', rounds:'0'});
 assert.equal(wp.panels[0].rows[0][0], '计 + ##算');
 assert.ok(wp.panels[0].rows.every((row,i,arr) => i === 0 || row[2] <= arr[i-1][2]));

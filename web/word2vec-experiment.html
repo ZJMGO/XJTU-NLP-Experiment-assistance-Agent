@@ -14,14 +14,15 @@
 <script src="/theme.js?v=1"></script>
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <link rel="stylesheet" href="/guide-unified.css?v=15">
+  <link rel="stylesheet" href="/model-surface.css?v=1">
 </head>
 <body class="bpe-course w2v-course whylab-page">
   <header class="experiment-topbar topbar model-topbar">
     <a class="model-topbar-brand" href="/experiments.html" aria-label="返回课程实验"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>NLP WhyLab <small>/ Word2Vec 课程训练</small></span></a>
     <nav class="model-topbar-actions" aria-label="模型页面导航"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
   </header>
-  <main class="experiment-shell">
-    <div class="experiment-heading"><h1>窗口变大，训练样本怎样变化？</h1><p>固定中文语料、词表、训练轮数和学习率，只将上下文窗口从 ±1 调为 ±2，再用 ±3 复验。沿同一个中心词核对 CBOW 与 Skip-gram 的输入、目标和样本数。</p><div id="w2v-course-progress" class="experiment-progress-pill">正在读取个人进度…</div></div>
+  <main class="experiment-shell model-surface">
+    <div class="experiment-heading model-intro"><h1>窗口变大，训练样本怎样变化？</h1><p>固定中文语料、词表、训练轮数和学习率，只将上下文窗口从 ±1 调为 ±2，再用 ±3 复验。沿同一个中心词核对 CBOW 与 Skip-gram 的输入、目标和样本数。</p><div id="w2v-course-progress" class="experiment-progress-pill">正在读取个人进度…</div></div>
     <div class="experiment-workbody">
       <nav class="experiment-nav" aria-label="本节实验栏目"><button type="button" data-card="guide"><span>01 · 实验指导</span><small>问题与控制变量</small></button><button type="button" data-card="preview"><span>02 · 实验准备</span><small>分词与训练目标</small></button><button type="button" data-card="inlab"><span>03 · 动手实践</span><small>预测、运行、取证</small></button><button type="button" data-card="acceptance"><span>04 · 验收与反思</span><small>核对证据边界</small></button><button type="button" data-card="report"><span>05 · 实验报告</span><small>导出个人记录</small></button></nav>
       <div class="experiment-panels">
@@ -34,9 +35,9 @@
     </div>
   </main>
   <script src="/word2vec-experiment.js?v=8"></script>
-  <script src="/model-registry.js?v=7"></script>
+  <script src="/model-registry.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=21"></script>
+  <script src="/model-navigation.js?v=22"></script>
   <script src="/session.js?v=8"></script>
   <script src="/experiment-return.js?v=3"></script>
 </body>

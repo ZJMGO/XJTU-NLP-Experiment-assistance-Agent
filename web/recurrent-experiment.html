@@ -7,13 +7,14 @@
 <script src="/theme.js?v=1"></script>
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <link rel="stylesheet" href="/guide-unified.css?v=15">
+  <link rel="stylesheet" href="/model-surface.css?v=1">
 </head>
 <body class="bpe-course recurrent-course whylab-page">
   <header class="experiment-topbar topbar model-topbar">
     <a class="model-topbar-brand" href="/experiments.html" aria-label="返回课程实验"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>NLP WhyLab <small>/ 循环状态 课程训练</small></span></a>
     <nav class="model-topbar-actions" aria-label="模型页面导航"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button></nav>
   </header>
-  <main class="experiment-shell"><div class="experiment-heading"><h1>改动前文，后面的状态会怎样？</h1><p>每个模型各自固定一份课程权重。先把“这家店很好”的首字改成“那”，追踪后续隐藏状态；再把第 4 个字改成“挺”，检查变化从哪里开始。RNN、LSTM 和 GRU 分别在自身权重内对照。</p><div id="rec-course-progress" class="experiment-progress-pill">正在读取个人进度…</div></div>
+  <main class="experiment-shell model-surface"><div class="experiment-heading model-intro"><h1>改动前文，后面的状态会怎样？</h1><p>每个模型各自固定一份课程权重。先把“这家店很好”的首字改成“那”，追踪后续隐藏状态；再把第 4 个字改成“挺”，检查变化从哪里开始。RNN、LSTM 和 GRU 分别在自身权重内对照。</p><div id="rec-course-progress" class="experiment-progress-pill">正在读取个人进度…</div></div>
     <div class="experiment-workbody"><nav class="experiment-nav" aria-label="本节实验栏目"><button type="button" data-card="guide"><span>01 · 实验指导</span><small>问题与变量</small></button><button type="button" data-card="preview"><span>02 · 实验准备</span><small>状态与门值</small></button><button type="button" data-card="inlab"><span>03 · 动手实践</span><small>预测、追踪、复验</small></button><button type="button" data-card="acceptance"><span>04 · 验收与反思</span><small>证据与边界</small></button><button type="button" data-card="report"><span>05 · 实验报告</span><small>导出记录</small></button></nav>
       <div class="experiment-panels">
         <section class="experiment-panel" data-panel="guide"><div class="panel-kicker">01 / 实验指导</div><h2>只换一个字，哪些位置会被影响？</h2><p class="panel-lead">循环模型按位置递推状态。把句子 A 与 B 送进<strong>同一模型的同一份权重</strong>，逐位置计算两个隐藏向量的欧氏距离，可以定位差异从何处出现、是否继续影响后续位置。</p><div class="experiment-facts"><div><small>主对照</small><b>这家店很好 / 那家店很好</b></div><div><small>唯一变量</small><b>位置 0 的字：这 → 那</b></div><div><small>固定条件</small><b>同模型、同 checkpoint、等长文本、同后缀</b></div></div><h3>实验路线</h3><ol class="experiment-route"><li><b>先预测</b><span>写下你预计哪个位置最先变化、后缀会怎样。</span></li><li><b>逐模型取证</b><span>先看 RNN 隐藏状态，再看 LSTM 细胞状态和 GRU 更新门。</span></li><li><b>换位置复验</b><span>固定首句，把“很”改成“挺”，看前三个位置是否保持一致。</span></li><li><b>限定结论</b><span>只解释各模型自身这一次前向对照，不把三份独立权重的距离当成优劣。</span></li></ol><div class="experiment-callout">本节的范数是两个状态向量之间的距离，不是模型参数权重，也不是“记住多少语义”的分数。不同模型的状态空间不同，距离大小不能直接横向比较。</div><button type="button" class="experiment-primary" data-open-card="preview">先做实验准备 →</button></section>
@@ -24,9 +25,9 @@
       </div>
     </div>
   </main><script src="/recurrent-experiment.js?v=9"></script>
-  <script src="/model-registry.js?v=7"></script>
+  <script src="/model-registry.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=21"></script>
+  <script src="/model-navigation.js?v=22"></script>
   <script src="/session.js?v=8"></script>
   <script src="/experiment-return.js?v=3"></script>
 </body>

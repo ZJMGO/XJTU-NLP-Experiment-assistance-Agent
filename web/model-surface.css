@@ -1,0 +1,135 @@
+/* Shared frame for every destination in the experiment picker. Diagrams keep
+   their own scales, legends and interaction states. */
+html[data-theme] body.whylab-page:has(main.model-surface) {
+  --model-width: 1440px;
+  --model-gutter: clamp(16px, 2.1vw, 32px);
+  background: var(--learning-canvas);
+  color: var(--learning-ink);
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+/* Lab and course pages load different base style sheets. Normalize the actual
+   navigation controls so their padding is included in the two shared rows. */
+.shared-navigation, .shared-navigation *, .shared-navigation *::before,
+.shared-navigation *::after { box-sizing: border-box; }
+html[data-theme] body.whylab-page:has(.model-location) main.model-surface,
+html[data-theme] body.whylab-page nav.model-location {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--model-width);
+  margin: 0 auto;
+  padding-inline: var(--model-gutter);
+}
+html[data-theme] body.whylab-page nav.model-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 18px;
+  color: var(--learning-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+#controls-title, #review-metrics { scroll-margin-top: var(--visual-header-offset); }
+.model-location a { color: var(--learning-muted); text-decoration: none; }
+.model-location a:hover { color: var(--learning-accent); text-decoration: underline; }
+html[data-theme] body.whylab-page:has(.model-location) main.model-surface {
+  min-width: 0;
+  padding-block: 16px 48px;
+}
+html[data-theme] body.whylab-page main.model-surface .model-intro {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 0 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--learning-line);
+  border-radius: 0;
+  text-align: start;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-theme] body.whylab-page main.model-surface .model-intro:has(> div > h1, > .applied-link) {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+html[data-theme] body.whylab-page main.model-surface .model-intro:has(> h1) { display: block; }
+html[data-theme] body.whylab-page main.model-surface .model-intro h1 {
+  max-width: 34em;
+  margin: 0;
+  color: var(--learning-ink);
+  font: 700 clamp(26px, 2.4vw, 34px)/1.3 Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+  letter-spacing: -.025em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+html[data-theme] body.whylab-page main.model-surface .model-intro h1 + p {
+  max-width: 58em;
+  margin: 8px 0 0;
+  color: var(--learning-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+html[data-theme] body.whylab-page main.model-surface .model-intro > :is(.hero-result, .bpe-result, .em-result, .w2v-result, .bert-result, .rnn-result, .ngram-result, .rnn-lab-question) {
+  box-sizing: border-box;
+  flex: 0 0 clamp(190px, 20%, 250px);
+  min-width: 0;
+  margin: 0;
+  padding: 3px 0 3px 16px;
+  border: 0;
+  border-inline-start: 2px solid var(--learning-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--learning-ink);
+  box-shadow: none;
+}
+html[data-theme] body.whylab-page main.model-surface .model-intro .applied-link { flex-shrink: 0; }
+html[data-theme] body.whylab-page main.model-surface :is(.input-bar, .bpe-input, .em-input, .w2v-input, .bert-input, .ngram-input, .rnn-input, .applied-input-bar, .review-inputs, .grammar-controls) {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--learning-line);
+  border-radius: var(--visual-radius);
+  padding: 16px 20px;
+  background: var(--learning-surface);
+  color: var(--learning-ink);
+  box-shadow: none;
+}
+html[data-theme] body.whylab-page main.model-surface :is(.input-bar, .bpe-input, .em-input, .w2v-input, .bert-input, .ngram-input, .rnn-input, .applied-input-bar, .review-inputs, .grammar-controls)
+  :is(textarea, select, input:not([type=checkbox], [type=radio], [type=range])) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--learning-line);
+  border-radius: 4px;
+  background: var(--learning-surface);
+  color: var(--learning-ink);
+}
+html[data-theme] body.whylab-page main.model-surface :focus-visible,
+.model-location a:focus-visible { outline: 2px solid var(--learning-accent); outline-offset: 2px; }
+
+html[data-theme] .home-page .input-actions #run-graph {
+  border: 1px solid var(--learning-accent);
+  border-radius: var(--visual-radius);
+  background: var(--learning-accent);
+  color: var(--learning-on-accent);
+}
+@media (max-width: 700px) {
+  html[data-theme] body.whylab-page nav.model-location { padding-top: 12px; }
+  html[data-theme] body.whylab-page:has(.model-location) main.model-surface { padding-block: 12px 36px; }
+  html[data-theme] body.whylab-page main.model-surface .model-intro:has(> div > h1, > .applied-link) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    justify-items: start;
+  }
+  html[data-theme] body.whylab-page main.model-surface .model-intro > :is(.hero-result, .bpe-result, .em-result, .w2v-result, .bert-result, .rnn-result, .ngram-result, .rnn-lab-question) {
+    width: 100%;
+    padding: 3px 0 3px 10px;
+  }
+  html[data-theme] body.whylab-page main.model-surface :is(.input-bar, .bpe-input, .em-input, .w2v-input, .bert-input, .ngram-input, .rnn-input, .applied-input-bar, .review-inputs, .grammar-controls) {
+    padding: 12px 14px;
+  }
+}

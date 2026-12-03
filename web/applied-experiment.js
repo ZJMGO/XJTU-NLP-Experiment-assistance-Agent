@@ -492,8 +492,10 @@
   }
 
   function hero(title, text, action) {
-    const node = el('section', null, 'applied-hero');
-    node.append(el('p', metadata.name, 'applied-kicker'), el('h1', title), el('p', text), action);
+    const node = el('section', null, 'applied-hero model-intro');
+    const description = el('div');
+    description.append(el('h1', title), el('p', text));
+    node.append(description, action);
     return node;
   }
 
@@ -513,8 +515,7 @@
     const inputBar = el('form', null, 'applied-input-bar');
     inputBar.setAttribute('aria-label', '调整模型输入与设置');
     const inputHeading = el('div', null, 'applied-input-heading');
-    inputHeading.append(el('span', 'RUN AN EXPERIMENT', 'applied-kicker'),
-      el('h2', '输入与运行设置'), el('p', prompt, 'applied-muted'));
+    inputHeading.append(el('h2', '输入与运行设置'), el('p', prompt, 'applied-muted'));
     const inputs = el('div', null, 'applied-fields applied-input-fields');
     const text = el('input');
     text.value = state.lesson.text;
@@ -542,7 +543,7 @@
     inputBar.append(inputHeading, inputs, row, error);
 
     const sidebar = el('aside', null, 'applied-workbench-sidebar');
-    sidebar.append(el('span', 'LIVE WORKBENCH', 'applied-workbench-kicker'));
+    sidebar.append(el('span', '观察控制台', 'applied-workbench-kicker'));
     const counter = el('div', '00', 'applied-workbench-counter');
     const stepTotal = el('span', ' / ' + String(workbenchStages[model].length).padStart(2, '0'));
     counter.append(stepTotal);

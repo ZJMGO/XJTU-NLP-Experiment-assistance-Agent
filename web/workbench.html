@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/guide-unified.css?v=15">
   <script src="/learning-state.js?v=3"></script>
 <script src="/theme.js?v=1"></script>
+  <link rel="stylesheet" href="/model-surface.css?v=1">
 </head>
 <body class="model-experiment workbench-page whylab-page">
   <header class="workbench-topbar topbar model-topbar">
@@ -25,8 +26,8 @@
       <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon">☾</span><span class="theme-toggle-label">黑夜模式</span></button>
     </nav>
   </header>
-  <main class="workbench-shell">
-    <section class="workbench-heading">
+  <main class="workbench-shell model-surface">
+    <section class="workbench-heading model-intro">
       <div class="workbench-eyebrow"><span id="model-kind"></span></div>
       <div class="workbench-heading-grid"><div><h1 id="model-title">正在读取实验</h1><p id="model-description">先把要验证的问题写清楚，再运行一次模型并保存证据。</p></div><div class="workbench-status"><span class="status-dot"></span><span id="run-status">等待实验输入</span></div></div>
       <div id="workbench-progress" class="workbench-progress" aria-label="实验进度"><span class="progress-step active" data-step="prepare"><b>01</b><small>环境准备</small></span><i></i><span class="progress-step" data-step="question"><b>02</b><small>提出预测</small></span><i></i><span class="progress-step" data-step="run"><b>03</b><small>对照运行</small></span><i></i><span class="progress-step" data-step="evidence"><b>04</b><small>观察取证</small></span><i></i><span class="progress-step" data-step="reflect"><b>05</b><small>解释边界</small></span><i></i><span class="progress-step" data-step="transfer"><b>06</b><small>换例复验</small></span><i></i><span class="progress-step" data-step="archive"><b>07</b><small>实验归档</small></span></div>
@@ -96,9 +97,9 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1</pre><p>服务已启动时�
       </section>
     </div>
   </main>
-  <script src="/model-registry.js?v=7"></script>
+  <script src="/model-registry.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=21"></script>
+  <script src="/model-navigation.js?v=22"></script>
   <script src="/workbench.js?v=8"></script>
   <script src="/session.js?v=8"></script>
   <script src="/experiment-return.js?v=3"></script>

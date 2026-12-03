@@ -97,6 +97,13 @@
   const globals=create('div','model-global-links'); [{href:'/experiments.html',label:'课程实验'},{href:'/models.html',label:'模型中心'},{href:'/portfolio.html',label:'实验档案'}].forEach(item=>globals.append(makeLink(item,'global')));
   const pages = create('div','model-page-links');
   for (const version of versions) pages.append(makeLink(version,'version'));
+  if (lab) {
+    for (const [label, id] of [['实验条件', 'controls-title'], ['计算结果', 'review-metrics']]) {
+      const anchor = create('a', 'model-version-link', label);
+      anchor.href = '#' + id;
+      pages.append(anchor);
+    }
+  }
   if (relatedLabs.length) {
     const related = create('details','model-related');
     const summary = create('summary','', '相关实验');
@@ -153,9 +160,25 @@
   });
   const main=document.querySelector('main');
   if(main){if(!main.id)main.id='main-content'; main.setAttribute('tabindex','-1'); const skip=create('a','skip-to-content','跳到主要内容'); skip.href=`#${main.id}`; skip.addEventListener('click',event=>{event.preventDefault();main.focus({preventScroll:true});main.scrollIntoView({block:'start'});}); header.parentNode.insertBefore(skip,header);}
+  if (main && (metadata || lab)) {
+    const subject = window.YUZHENG_MODEL_SUBJECTS.find(item =>
+      lab ? item.id === lab.subject : item.models.includes(model));
+    if (subject) {
+      const trail = create('nav', 'model-location');
+      trail.setAttribute('aria-label', '实验位置');
+      const catalog = create('a', '', '模型中心');
+      catalog.href = '/models.html';
+      const separator = create('span', '', '/');
+      separator.setAttribute('aria-hidden', 'true');
+      const topic = create('a', '', subject.title);
+      topic.href = '/models.html#subject-' + subject.id;
+      trail.append(catalog, separator, topic);
+      main.parentNode.insertBefore(trail, main);
+    }
+  }
   if (path === '/workbench.html') document.body.dataset.workbenchModel=model;
   let headerHeight=0; const updateHeaderHeight=()=>{const height=Math.ceil(header.getBoundingClientRect().height); if(height>0&&height!==headerHeight){headerHeight=height; document.documentElement.style.setProperty('--visual-header-height',`${height}px`);}}; updateHeaderHeight(); if(typeof ResizeObserver==='function') new ResizeObserver(updateHeaderHeight).observe(header); else new MutationObserver(updateHeaderHeight).observe(header,{childList:true,subtree:true,characterData:true}); window.addEventListener('resize',updateHeaderHeight,{passive:true});
   const loadStyle=(filename,version,dataName)=>{const existing=document.querySelector(`link[href^="/${filename}"]`);if(existing){if(existing.getAttribute('href')!==`/${filename}?v=${version}`)existing.href=`/${filename}?v=${version}`;return;}const style=document.createElement('link');style.rel='stylesheet';style.href=`/${filename}?v=${version}`;style.dataset[dataName]='true';document.head.append(style);};
   const loadScript=(filename,version,dataName)=>{if(document.querySelector(`script[src^="/${filename}"]`))return;const script=document.createElement('script');script.src=`/${filename}?v=${version}`;script.dataset[dataName]='true';document.body.append(script);};
-  loadStyle('course-map.css',5,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',10,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',5,'agentSettings');
+  loadStyle('course-map.css',5,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',11,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',5,'agentSettings');
 })();

@@ -13,16 +13,17 @@
   <link rel="stylesheet" href="/rnn-workbench.css?v=4">
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=7"></script>
+  <script src="/model-registry.js?v=8"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
+  <link rel="stylesheet" href="/model-surface.css?v=1">
 </head>
 <body class="rnn-page lstm-page model-experiment whylab-page" data-sequence-model="lstm">
   <header class="rnn-topbar model-topbar">
     <a class="rnn-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="rnn-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ LSTM 门控记忆</small></span></a>
     <div class="rnn-nav model-topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></div>
   </header>
-  <main class="rnn-main">
-    <section class="rnn-hero"><div><h1>LSTM 的门与细胞状态</h1><p>逐词元观察遗忘门、输入门和输出门怎样共同更新细胞状态。</p></div><div class="rnn-result"><small>本次判断</small><strong id="lstm-result">模型运行中…</strong><div id="lstm-source"></div></div></section>
+  <main class="rnn-main model-surface">
+    <section class="rnn-hero model-intro"><div><h1>LSTM 的门与细胞状态</h1><p>逐词元观察遗忘门、输入门和输出门怎样共同更新细胞状态。</p></div><div class="rnn-result"><small>本次判断</small><strong id="lstm-result">模型运行中…</strong><div id="lstm-source"></div></div></section>
     <section class="rnn-input"><label for="lstm-text">输入文本</label><textarea id="lstm-text" maxlength="240" rows="2" placeholder="输入一段包含汉字的评论">虽然外观很好看，但是电池不耐用。</textarea><button id="lstm-run" type="button">运行 LSTM</button><button id="lstm-example" type="button" class="rnn-secondary">加载长记忆句</button></section>
     <details class="rnn-more rnn-summary-more"><summary><span>本次运行摘要</span><small>词元、维度与细胞记忆范数</small></summary><section class="rnn-signal-strip" aria-label="本次运行摘要"><article><small>有效词元</small><strong id="lstm-valid-tokens">—</strong><span id="lstm-token-note">等待输入</span></article><article><small>隐藏维度</small><strong id="lstm-hidden-dim">—</strong><span>每个位置的状态长度</span></article><article><small>细胞记忆范数</small><strong id="lstm-state-norm">—</strong><span id="lstm-state-note">选择一个位置查看</span></article><article><small>词表外词元</small><strong id="lstm-unknown-tokens">—</strong><span>映射到 &lt;UNK&gt;</span></article></section></details>
     <div id="lstm-error" class="rnn-error" role="alert" hidden></div>
@@ -52,6 +53,6 @@
   <script src="/sequence-workbench.js?v=1"></script>
   <script src="/session.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=21"></script>
+  <script src="/model-navigation.js?v=22"></script>
 </body>
 </html>

@@ -11,16 +11,17 @@
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <script src="/learning-state.js?v=3"></script>
 <script src="/theme.js?v=1"></script>
-  <script src="/model-registry.js?v=7"></script>
+  <script src="/model-registry.js?v=8"></script>
   <link rel="stylesheet" href="/lesson-unified.css?v=8">
+  <link rel="stylesheet" href="/model-surface.css?v=1">
 </head>
 <body class="embedding-page model-experiment whylab-page">
   <header class="em-topbar model-topbar">
     <a class="em-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心"><span class="em-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span><span>NLP WhyLab <small>/ Embedding 输入表示</small></span></a>
     <nav class="em-nav model-topbar-actions" aria-label="页面导航"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">黑夜模式</span></button><a href="/models.html">模型实验中心</a></nav>
   </header>
-  <main class="em-main">
-    <section class="em-hero"><div><h1>词元 ID、词向量与位置向量</h1><p>使用当前账号 Transformer checkpoint 的真实词表与权重，逐项查看词元 ID、Embedding 行和位置向量如何组成模型输入。</p></div><div class="em-result"><small>Embedding 维度</small><strong id="em-dimension">载入中…</strong><div id="em-result-note">当前账号模型参数</div></div></section>
+  <main class="em-main model-surface">
+    <section class="em-hero model-intro"><div><h1>词元 ID、词向量与位置向量</h1><p>使用当前账号 Transformer checkpoint 的真实词表与权重，逐项查看词元 ID、Embedding 行和位置向量如何组成模型输入。</p></div><div class="em-result"><small>Embedding 维度</small><strong id="em-dimension">载入中…</strong><div id="em-result-note">当前账号模型参数</div></div></section>
     <section class="em-input" aria-label="运行新的文本"><div class="em-input-copy"><label for="em-text">输入一段中文</label><small>按 Transformer 的同一规则切分，未登录词映射为 &lt;UNK&gt;</small></div><textarea id="em-text" maxlength="240" rows="2">这家店的服务很贴心，菜也很好吃。</textarea><div class="em-input-actions"><label for="em-position-mode">位置编码<select id="em-position-mode"><option value="sequence" selected>按序列位置</option><option value="fixed">固定位置对照</option></select></label><label id="em-fixed-position-wrap" for="em-fixed-position" hidden>固定位置<input id="em-fixed-position" type="number" min="0" max="47" value="0"></label><button id="em-run" type="button">读取真实权重</button><button id="em-example" type="button" class="em-secondary">载入示例</button></div></section>
     <div id="em-error" class="em-error" role="alert" hidden></div>
     <section class="em-summary" aria-label="本次运行摘要"><article><small>输入词元</small><strong id="em-token-count">—</strong><span id="em-token-note">等待读取</span></article><article><small>词表大小</small><strong id="em-vocab-size">—</strong><span>当前账号模型</span></article><article><small>词向量维度</small><strong id="em-vector-dim">—</strong><span>每行对应一个词表 ID</span></article><article><small>当前选中</small><strong id="em-selected-id">—</strong><span id="em-selected-token">选择一个词元</span></article></section>
@@ -55,6 +56,6 @@
   <script src="/embedding.js?v=4"></script>
   <script src="/session.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=21"></script>
+  <script src="/model-navigation.js?v=22"></script>
 </body>
 </html>
