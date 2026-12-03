@@ -4,27 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>教师看板 · NLP WhyLab</title>
-  <link rel="stylesheet" href="/models.css?v=6">
-  <link rel="stylesheet" href="/visual-shell.css?v=16">
+  <link rel="stylesheet" href="/models.css?v=7">
+  <link rel="stylesheet" href="/visual-shell.css?v=17">
   <link rel="stylesheet" href="/session.css?v=2">
   <link rel="stylesheet" href="/theme.css?v=5">
-  <link rel="stylesheet" href="/admin.css?v=5">
+  <link rel="stylesheet" href="/admin.css?v=6">
   <link rel="stylesheet" href="/agent-settings.css?v=4">
   <script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=8"></script>
-  <link rel="stylesheet" href="/page-mentor.css?v=1">
-  <script defer src="/mentor-context.js?v=1"></script>
-  <script defer src="/page-mentor.js?v=1"></script>
+  <link rel="stylesheet" href="/page-mentor.css?v=2">
+  <script defer src="/mentor-context.js?v=2"></script>
+  <script defer src="/page-mentor.js?v=2"></script>
 </head>
 <body class="whylab-page catalog-page admin-page">
   <header class="models-topbar model-topbar">
-    <a class="models-brand model-topbar-brand" href="/models.html" aria-label="返回模型实验中心">
+    <a class="models-brand model-topbar-brand" href="/models.html" aria-label="返回模型目录">
       <span class="models-brand-mark"><img src="/yuzheng-mark-candidate-02.png?v=2" alt=""></span>
       <span>NLP WhyLab <small>/ 教师看板</small></span>
     </a>
     <nav class="models-nav model-topbar-actions" aria-label="看板导航">
       <a href="/experiments.html">课程实验</a>
-      <a href="/models.html">模型中心</a>
+      <a href="/models.html">模型目录</a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">
         <span class="theme-toggle-icon" aria-hidden="true">☾</span>
         <span class="theme-toggle-label">黑夜模式</span>
@@ -37,7 +37,7 @@
       <div>
 
         <h1>课程学习看板</h1>
-        <p>只读查看班级实验进度、最近活动和需要关注的学习卡点。学生的实验解释仍属于学生本人，教师看板只呈现服务端保存的记录。</p>
+        <p>查看班级实验进度，按学生查阅最近保存的预测、实验读数与复验计划。</p>
       </div>
       <div class="admin-access" id="admin-access" role="status" aria-live="polite">正在确认教师权限…</div>
     </section>
@@ -64,26 +64,16 @@
       <div class="admin-metrics" id="admin-metrics">
         <div class="admin-placeholder">等待权限确认后读取概况。</div>
       </div>
-      <div class="admin-overview-grid">
-        <section class="admin-panel admin-activity-panel" aria-labelledby="activity-title">
-          <div class="admin-panel-heading"><h3 id="activity-title">账号活动</h3><small>登录与平台导师调用</small></div>
-          <div id="admin-activity" class="admin-activity"><div class="admin-placeholder">暂无活动。</div></div>
-        </section>
-        <section class="admin-panel admin-model-panel" aria-labelledby="model-title">
-          <div class="admin-panel-heading"><h3 id="model-title">课程流程完成分布</h3><small>已完成流程数</small></div>
-          <div id="admin-models" class="admin-model-bars"><div class="admin-placeholder">暂无模型统计。</div></div>
-        </section>
-      </div>
     </section>
 
     <section class="admin-students-section" aria-labelledby="students-title">
       <div class="admin-section-heading">
-        <h2 id="students-title">学生列表</h2>
-        <span id="student-count">—</span>
+        <h2 id="students-title" tabindex="-1">学生列表</h2>
+        <span id="student-count" role="status">—</span>
       </div>
       <div class="admin-student-tools">
         <label for="student-search">查找学生<input id="student-search" type="search" placeholder="输入账号名" autocomplete="off"></label>
-        <label for="student-filter">状态<select id="student-filter"><option value="all">全部</option><option value="active">近期活跃</option><option value="attention">需要关注</option><option value="inactive">近期无活动</option></select></label>
+        <label for="student-filter">学习状态<select id="student-filter"><option value="all">全部学生</option><option value="followup">需跟进的学生</option><option value="attention">步骤有提示或记录异常</option><option value="inactive">近期无活动</option><option value="active">近期活跃</option></select></label>
       </div>
       <div class="admin-table-wrap">
         <table class="admin-student-table">
@@ -101,12 +91,26 @@
       <div id="detail-content"><div class="admin-placeholder">选择一名学生查看详情。</div></div>
     </section>
 
+    <section class="admin-class-activity" aria-labelledby="class-activity-title">
+      <div class="admin-section-heading"><h2 id="class-activity-title">班级活动</h2></div>
+      <div class="admin-overview-grid">
+        <section class="admin-panel admin-activity-panel" aria-labelledby="activity-title">
+          <div class="admin-panel-heading"><h3 id="activity-title">最近账号活动</h3><small>登录与平台导师调用</small></div>
+          <div id="admin-activity" class="admin-activity"><div class="admin-placeholder">暂无活动。</div></div>
+        </section>
+        <section class="admin-panel admin-model-panel" aria-labelledby="model-title">
+          <div class="admin-panel-heading"><h3 id="model-title">各课完成人数</h3><small>按本次统计人数计</small></div>
+          <div id="admin-models" class="admin-model-bars"><div class="admin-placeholder">暂无模型统计。</div></div>
+        </section>
+      </div>
+    </section>
+
     <footer class="admin-footer">NLP WhyLab / 教师只读视图 · 数据按服务端权限返回</footer>
   </main>
 
   <script src="/session.js?v=9"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=24"></script>
-  <script src="/admin.js?v=6"></script>
+  <script src="/model-navigation.js?v=25"></script>
+  <script src="/admin.js?v=7"></script>
 </body>
 </html>

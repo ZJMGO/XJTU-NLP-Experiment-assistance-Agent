@@ -40,7 +40,7 @@ html[data-theme="dark"] .task-main .task-button.danger { color: #ffaba4; }
 .task-empty, .task-message { margin: 0; color: var(--learning-muted); font-size: 14px; line-height: 1.7; }
 .task-message:not(:empty) { margin-block: 18px; }
 .task-message:empty { display: none; }
-.task-error { margin-block: 16px; padding: 10px 14px; border-inline-start: 3px solid var(--learning-accent); background: var(--learning-soft); color: var(--learning-ink); font-size: 14px; line-height: 1.7; }
+.task-error { margin-block: 16px; padding: 10px 14px; border-inline-start: 3px solid var(--learning-attention); background: var(--learning-soft); color: var(--learning-attention); font-size: 14px; line-height: 1.7; }
 .task-error a { margin-inline-start: 6px; }
 .task-reading, .task-form { max-width: 760px; margin-top: 26px; }
 .task-body { margin-bottom: 30px; white-space: pre-wrap; line-height: 1.85; font-size: 16px; }

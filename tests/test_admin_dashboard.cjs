@@ -75,6 +75,38 @@ const detail = {student, learning:{latest_learning:{at:null, label:'尚无课程
   assert.equal(dashboard.get('student-detail').hidden, true);
   assert.equal(dashboard.get('detail-content').innerHTML, '');
 
+  const active = {...student, id:'active', activity_status:'active'};
+  const inactive = {...student, id:'inactive', activity_status:'inactive', progress:{total:9}};
+  const lessonWithHint = {...detail.learning.lessons[0], current_step_error:'请核对第 <2> 行。'};
+  const nextLearning = {...detail.learning, lessons:[lessonWithHint, ...detail.learning.lessons.slice(1)]};
+  const followup = page(async endpoint => endpoint.includes('/students?')
+    ? ok({students:[active, student, inactive], total:3})
+    : endpoint.endsWith('/student-one') ? ok({...detail, learning:nextLearning})
+    : ok({students:3, attention:2, sampled_students:3, model_breakdown:[{model:'N-gram', count:1}]}));
+  await settle();
+  assert.match(followup.get('admin-models').innerHTML, /width:33\.33/);
+  followup.get('student-search').value = 'prior filter';
+  await followup.get('followup-list').trigger('click');
+  assert.equal(followup.get('student-filter').value, 'followup');
+  assert.equal(followup.get('student-search').value, '');
+  assert.deepEqual(followup.buttons().map(button => button.dataset.studentId), ['student-one','inactive']);
+  await followup.buttons()[0].trigger('click');
+  const filter = followup.get('detail-lesson-filter');
+  assert.equal(filter.value, 'review');
+  assert.match(followup.get('detail-lessons').innerHTML, /请核对第 &lt;2&gt; 行/);
+  assert.doesNotMatch(followup.get('detail-lessons').innerHTML, /data-lesson-id="bert"/);
+  for (const key of ['verified','written']) {
+    filter.value = key;
+    await filter.trigger('change');
+    assert.match(followup.get('detail-lessons').innerHTML, /data-lesson-id="ngram"/);
+    assert.doesNotMatch(followup.get('detail-lessons').innerHTML, /data-lesson-id="bpe"/);
+  }
+  filter.value = 'plan';
+  await filter.trigger('change');
+  assert.match(followup.get('detail-lessons').innerHTML, /当前筛选下没有课程记录/);
+  await followup.get('admin-refresh').trigger('click');
+  assert.equal(followup.get('detail-lesson-filter').value, 'plan');
+
   const other = {...student, id:'student-two', username:'同学乙'};
   let roster = [student, other];
   let resolvePending;

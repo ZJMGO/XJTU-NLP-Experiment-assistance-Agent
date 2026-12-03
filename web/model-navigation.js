@@ -19,7 +19,7 @@
   const model = resolveModel(path, params);
   const labs = window.YUZHENG_MODEL_LABS;
   const lab = path === '/model-lab.html' && labs.find(item => item.id === params.get('topic'));
-  const catalogLabels = {'/admin.html':'教师看板', '/models.html':'模型中心', '/experiments.html':'课程实验', '/portfolio.html':'实验档案', '/experiment-pages.html':'实验任务页'};
+  const catalogLabels = {'/admin.html':'教师看板', '/models.html':'模型目录', '/experiments.html':'课程实验', '/portfolio.html':'实验档案', '/experiment-pages.html':'实验任务页'};
   const isCatalog = Object.hasOwn(catalogLabels, path);
   if (!model && !isCatalog && !lab) return;
   const header = document.querySelector('header.model-topbar, header.site-header, header.topbar, header.models-topbar, header.experiments-topbar');
@@ -88,7 +88,7 @@
   });
   const pageLabel = lab ? lab.title : isCatalog ? catalogLabels[path] : current?.label || '实验指导';
   const brandDestination = lab || role === 'explanation' || path === '/models.html' ? '/models.html' : '/experiments.html';
-  const brandLink = create('a','brand model-topbar-brand'); brandLink.href=brandDestination; brandLink.setAttribute('aria-label',`NLP WhyLab · 返回${brandDestination === '/models.html' ? '模型中心' : '课程实验'}`);
+  const brandLink = create('a','brand model-topbar-brand'); brandLink.href=brandDestination; brandLink.setAttribute('aria-label',`NLP WhyLab · 返回${brandDestination === '/models.html' ? '模型目录' : '课程实验'}`);
   const mark = create('span','brand-mark'); const logo = create('img'); logo.src='/yuzheng-mark-candidate-02.png?v=2'; logo.alt=''; mark.append(logo);
   const copy = create('span','model-brand-copy',brand.name); copy.append(create('small','',isCatalog || lab ? pageLabel : `${metadata?.name || model} · ${pageLabel}`)); brandLink.append(mark,copy);
   const picker = create('div','course-picker'); const toggle = create('button','course-picker-toggle'); toggle.type='button'; toggle.id='course-picker-toggle'; toggle.setAttribute('aria-haspopup','dialog'); toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-controls','course-picker-panel'); toggle.append(create('span','','实验选择'),create('strong','',lab?.title || metadata?.name || '全部模型'),create('span','','⌄'));
@@ -101,7 +101,7 @@
   mentor.setAttribute('aria-haspopup', 'dialog');
   picker.append(mentor);
   const nav = create('nav','model-topbar-actions model-version-nav'); nav.setAttribute('aria-label','课程与模型页面导航');
-  const globals=create('div','model-global-links'); [{href:'/experiments.html',label:'课程实验'},{href:'/models.html',label:'模型中心'},{href:'/portfolio.html',label:'实验档案'}].forEach(item=>globals.append(makeLink(item,'global')));
+  const globals=create('div','model-global-links'); [{href:'/experiments.html',label:'课程实验'},{href:'/models.html',label:'模型目录'},{href:'/portfolio.html',label:'实验档案'}].forEach(item=>globals.append(makeLink(item,'global')));
   const pages = create('div','model-page-links');
   for (const version of versions) pages.append(makeLink(version,'version'));
   if (lab) {
@@ -173,7 +173,7 @@
     if (subject) {
       const trail = create('nav', 'model-location');
       trail.setAttribute('aria-label', '实验位置');
-      const catalog = create('a', '', '模型中心');
+      const catalog = create('a', '', '模型目录');
       catalog.href = '/models.html';
       const separator = create('span', '', '/');
       separator.setAttribute('aria-hidden', 'true');

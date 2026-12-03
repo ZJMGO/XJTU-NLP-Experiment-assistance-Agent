@@ -324,7 +324,7 @@
         maskPanel('自注意力可见性',sequence,sequence,visible,'纵轴为查询词，横轴为被读取的词。带标记的行是当前观察位置，1 表示允许访问，0 表示屏蔽。',index),
         {title:'模型输入与训练目标',steps:['输入词元：' + quote(sequence), '监督目标：' + quote(target),
           bert ? '损失只取被遮盖位置。' : prefix ? '前缀提供条件；只在续写词及结束符位置计算预测损失。' : '语言模型把标签左移一位，用每个位置预测下一个词。'],
-          note:'这里对比代表性掩码与目标；BERT 的真实词元概率可在模型中心的 BERT 实验中查看。'}
+          note:'这里对比代表性掩码与目标；BERT 的真实词元概率可在模型目录的 BERT 实验中查看。'}
       ]};
   }
   register({id:'pretraining',

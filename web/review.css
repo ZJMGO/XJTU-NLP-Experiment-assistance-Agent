@@ -46,7 +46,7 @@ body.review-page { margin: 0; min-height: 100vh; }
 #review-metrics > div { min-width: 0; padding: 7px 16px; border-inline-start: 1px solid var(--visual-line); }
 #review-metrics > div:first-child { border-inline-start: 0; }
 #review-metrics dt { color: var(--visual-muted); font-size: .8rem; line-height: 1.5; }
-#review-metrics dd { margin: 2px 0 0; color: var(--visual-ink); font-size: clamp(1rem, 1.55vw, 1.3rem); font-weight: 670; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+#review-metrics dd { margin: 3px 0 0; color: var(--learning-result); font-size: var(--learning-reading-size); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .review-workspace {
   display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 16px;
 }
@@ -63,7 +63,7 @@ body.review-page { margin: 0; min-height: 100vh; }
 .review-reading, #review-panels { min-width: 0; }
 .review-reading { border: 1px solid var(--visual-line); border-radius: var(--visual-radius); background: var(--visual-surface); }
 .review-panel { padding: clamp(17px, 2vw, 26px) clamp(15px, 2.2vw, 28px); scroll-margin-top: var(--visual-header-offset); }
-.review-panel h2 { margin: 0 0 12px; font-size: 1.12rem; line-height: 1.45; }
+.review-panel h2 { margin: 0 0 12px; font-size: var(--learning-section-size); line-height: 1.45; }
 .review-panel + .review-panel { border-top: 1px solid var(--visual-line); }
 .review-note { max-width: 80ch; margin: -5px 0 15px; color: var(--visual-muted); font-size: .86rem; line-height: 1.65; }
 .review-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
@@ -133,6 +133,8 @@ body.review-page { margin: 0; min-height: 100vh; }
 .review-steps { padding-left: 1.65rem; margin: 0; line-height: 1.8; font-size: .91rem; }
 .review-steps li::marker { color: var(--visual-muted); font-variant-numeric: tabular-nums; }
 #review-summary, #review-error { margin: 0; padding: 14px clamp(15px, 2.2vw, 28px); border-top: 1px solid var(--visual-line); background: var(--visual-soft); color: var(--visual-ink); font-size: .9rem; line-height: 1.65; }
+#review-summary { border-inline-start: 3px solid var(--learning-result); font-size: 1rem; line-height: 1.75; }
+#review-error { color: var(--learning-attention); border-inline-start: 3px solid currentColor; }
 .model-connections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px 48px; padding: 22px 0 0; margin-top: 28px; border-top: 1px solid var(--visual-line); }
 .model-connections h2 { margin: 0 0 6px; font-size: .91rem; color: var(--visual-muted); }
 .model-connections ul { list-style: none; padding: 0; margin: 0; }

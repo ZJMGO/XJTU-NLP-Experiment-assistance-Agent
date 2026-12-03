@@ -1,6 +1,39 @@
 .course-progress { padding-left: 15px; border-left: 3px solid var(--learning-accent); }
 .course-progress p, .course-help p { margin: 8px 0; font-size: 13px; line-height: 1.7; color: var(--learning-muted); }
-.course-progress #learning-route-next { color: var(--learning-ink); }
+.course-progress #learning-route-next { color: var(--learning-muted); font-size: 14px; }
+.course-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--learning-line);
+}
+.course-counts div { display: flex; flex-direction: column-reverse; align-items: start; }
+.course-counts dt { color: var(--learning-muted); font-size: 12px; line-height: 1.5; }
+.course-counts dd {
+  margin: 0;
+  color: var(--learning-ink);
+  font-size: var(--learning-reading-size, clamp(23px, 2.2vw, 32px));
+  line-height: 1.22;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#course-complete { color: var(--learning-result); }
+#course-active { color: var(--learning-accent); }
+.course-progress #course-counts-note { color: var(--learning-attention); }
+.course-progress .course-progress-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.course-progress h3 { margin: 0; color: var(--learning-ink); font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.course-progress h3:empty { display: none; }
 .course-progress p:empty, .course-next:empty { display: none; }
 .course-progress .resume-link {
   display: table;
@@ -40,15 +73,21 @@ html[data-theme] .course-index .experiment-entry:first-child { padding-top: 0; }
   font-variant-numeric: tabular-nums;
 }
 .course-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 9px; color: var(--learning-muted); font-size: 12px; line-height: 1.6; }
+.course-meta span:first-child { color: var(--learning-accent); font-weight: 650; }
 .course-meta span + span { border-left: 1px solid var(--learning-line); padding-left: 9px; }
 .course-copy { min-width: 0; }
-.course-copy h2 { margin: 4px 0; font-size: 18px; line-height: 1.5; }
-.course-copy p { margin: 0; font-size: 13px; line-height: 1.65; }
-html[data-theme] .course-index .experiment-entry .course-next { margin-top: 6px; color: var(--learning-accent); }
+.course-copy h2 { margin: 4px 0; font-size: clamp(17px, 1.65vw, 21px); line-height: 1.45; }
+.course-copy p { margin: 0; font-size: 14px; line-height: 1.7; }
+html[data-theme] .experiments-page .course-copy .course-observation { margin-top: 5px; color: var(--learning-ink); font-size: 13px; }
+.course-observation span { margin-right: 8px; color: var(--learning-muted); font-size: 12px; }
+html[data-theme] .course-index .experiment-entry .course-next { margin-top: 6px; color: var(--learning-accent); white-space: pre-line; }
+html[data-theme] .course-index .experiment-entry .course-next.needs-attention, .course-status.needs-attention { color: var(--learning-attention); }
+.course-status.is-complete { color: var(--learning-result); font-weight: 650; }
 .course-status { min-width: 0; color: var(--learning-muted); font-size: 12px; line-height: 1.5; }
 .course-status.has-progress { color: var(--learning-accent); font-weight: 650; }
 .experiment-entry:is(:hover, :focus-visible) h2 { color: var(--learning-accent); }
 @media (max-width: 800px) {
+  .course-counts { max-width: 300px; }
   .course-progress > .resume-link { display: inline-block; margin-right: 12px; }
   .course-help { margin-top: 12px; padding-top: 3px; }
   html[data-theme] .course-index .experiment-entry:first-child { padding-top: 12px; }
@@ -56,7 +95,7 @@ html[data-theme] .course-index .experiment-entry .course-next { margin-top: 6px;
 @media (max-width: 600px) {
   .course-index .experiment-entry { grid-template-columns: 2.2ch minmax(0, 1fr) auto; gap: 4px 9px; padding: 15px 0; }
   .course-number { font-size: 12px; }
-  .course-copy h2 { font-size: 16px; }
+  .course-copy h2 { font-size: 17px; }
   .course-status { grid-column: 2; grid-row: 2; }
   .course-index .catalog-arrow { grid-column: 3; grid-row: 1; }
 }
@@ -73,7 +112,7 @@ html[data-theme] .course-index .experiment-entry .course-next { margin-top: 6px;
 .course-task-pages li a { color: var(--learning-ink); font-size: 14px; text-underline-offset: 3px; }
 .course-task-pages li span { margin-right: 6px; color: var(--learning-muted); font-size: 12px; }
 @media (max-width: 600px) {
-  .task-page-actions { margin-top: 12px; }
+  .task-page-actions { margin-top: 12px; row-gap: 4px; }
 }
 
 .experiments-page [hidden] { display: none !important; }

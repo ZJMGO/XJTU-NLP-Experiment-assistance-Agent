@@ -21,12 +21,27 @@
     ...appliedCourses,
   ];
 
+  function nextAction(course, state) {
+    if (course.id === 'transformer' && state.stage === 8) {
+      if (!state.boundary_prediction) return '先预测输入中没有 PAD 时的结果';
+      if (!state.boundary) return '运行没有 PAD 的负对照';
+      if (!state.boundary_evidence) return '核对无 PAD 时的注意力与类别概率';
+    }
+    return course.steps[state.stage];
+  }
+
+  function latest(items) {
+    return items.reduce((current, item) =>
+      (item.state.updated_at || 0) > (current.state.updated_at || 0) ? item : current);
+  }
+
   function updateCard(course, state) {
     const card = document.querySelector(`[data-course="${course.id}"]`);
     const status = document.getElementById(`${course.id}-course-status`);
     const next = document.getElementById(`${course.id}-course-next`);
     if (!card || !status || !next) return;
     if (!state || !Number.isInteger(state.stage)) {
+      status.className = 'course-status needs-attention';
       status.textContent = '进度暂不可用';
       next.textContent = '进入本节后可查看已保存的实验记录。';
       return;
@@ -35,18 +50,22 @@
     status.className = stage > 0 ? 'course-status has-progress' : 'course-status';
     card.href = `${course.url}#/${stage === 0 ? 'guide' : stage === course.final ? 'report' : 'inlab'}`;
     if (stage === course.final) {
-      status.textContent = '流程已完成 · 待复盘';
-      next.textContent = state.next_test ? `下一次想检验：${state.next_test.question}` : '回看实验报告，检查预测、证据与结论边界。';
+      status.className = 'course-status is-complete';
+      status.textContent = '已完成 · 查看报告';
+      const followup = state.next_test?.question ? `下次检验：${state.next_test.question}` : '';
+      next.textContent = [state.storage_warning, followup].filter(Boolean).join('\n');
+      if (state.storage_warning) next.className = 'course-next needs-attention';
       return;
     }
     status.textContent = stage === 0 ? '可开始' : `进行中 · 第 ${stage + 1} / ${course.final} 步`;
     const errors = (state.recent_errors || []).filter(item => item.stage === stage);
     const lastError = errors.at(-1);
-    const current = stage === 0 ? '' : `下一步：${course.steps[stage]}。`;
+    const current = stage === 0 ? '' : `下一步：${nextAction(course, state)}。`;
     const uncertain = state.prediction === '不确定' && stage > 0 && stage <= Math.ceil(course.final / 2)
-      ? '预测时记录了“不确定”；运行后请用证据修正判断。' : '';
-    const blocked = lastError ? `当前卡点：${lastError.message} 可在本节请助教针对这条提示追问。` : '';
-    next.textContent = [state.storage_warning || '', current, uncertain, blocked].filter(Boolean).join(' ');
+      ? '预测时选了“不确定”，可用本次读数修正判断。' : '';
+    const blocked = lastError ? `上次核对：${lastError.message}` : '';
+    next.textContent = [current, uncertain, blocked, state.storage_warning].filter(Boolean).join('\n');
+    if (lastError || state.storage_warning) next.className = 'course-next needs-attention';
   }
 
   // Task pages link to the existing labs and have no separate completion count.
@@ -91,6 +110,8 @@
       updateCard(course, state);
       if (!hidden.has(course.id)) visible.push({course, state});
     });
+    document.getElementById('course-total').textContent = String(visible.length);
+    document.getElementById('course-preview-note').hidden = hidden.has('bert');
     const summary = document.getElementById('learning-route-summary');
     const next = document.getElementById('learning-route-next');
     const link = document.getElementById('learning-route-link');
@@ -108,26 +129,27 @@
     const complete = known.filter(({course, state}) => state.stage === course.final);
     const active = known.filter(({course, state}) => state.stage > 0 && state.stage < course.final);
     const unavailable = visible.length - known.length;
-    summary.textContent = `已读取 ${known.length} / ${visible.length} 节进度：${complete.length} 节流程完成，${active.length} 节正在进行。${unavailable ? `另有 ${unavailable} 节暂时无法读取。` : ''}`;
-    if (complete.length === known.length) {
-      next.textContent = unavailable ? '已读取的课程都完成了，其余进度暂不可用，请稍后刷新。' : '可回看各节报告与自己提出的下一次实验方案。';
-      const last = complete.at(-1).course;
-      link.href = document.querySelector(`[data-course="${last.id}"]`).href;
-      link.textContent = '回看实验报告 →';
-    } else {
-      const {course, state} = active[0] || known.find(item => item.state.stage === 0) || known[0];
-      const card = document.querySelector(`[data-course="${course.id}"]`);
-      const title = card.querySelector?.('h2')?.textContent || course.title;
-      link.href = card.href;
-      if (active.length > 1) {
-        next.textContent = `有 ${active.length} 节正在进行，可从目录选择一节继续。`;
-        link.textContent = `继续 ${title} →`;
-      } else {
-        const action = state.stage > 0 ? course.steps[state.stage] : '先读清研究问题与唯一变量，再记录运行前预测';
-        next.textContent = `${title}　${action || '进入本节查看当前任务'}。`;
-        link.textContent = state.stage > 0 ? '继续当前任务 →' : '开始第一步 →';
-      }
-    }
+    summary.textContent = `已读取 ${known.length} / ${visible.length} 节进度：${complete.length} 节流程完成，${active.length} 节正在进行，${known.length - complete.length - active.length} 节未开始。${unavailable ? `另有 ${unavailable} 节暂时无法读取。` : ''}`;
+    summary.className = 'course-progress-description';
+    document.getElementById('course-complete').textContent = String(complete.length);
+    document.getElementById('course-active').textContent = String(active.length);
+    document.getElementById('course-new').textContent = String(known.length - complete.length - active.length);
+    document.getElementById('course-counts').hidden = false;
+    document.getElementById('course-counts-note').textContent = unavailable ? `另有 ${unavailable} 节进度暂时无法读取。` : '';
+    const finished = complete.length === known.length;
+    // For untimed archive records keep the original course ordering as fallback.
+    let selection;
+    if (finished) selection = latest([...complete].reverse());
+    else if (active.length) selection = latest(active);
+    else selection = known.find(item => item.state.stage === 0);
+    if (!selection) return;
+    const {course, state} = selection;
+    const card = document.querySelector(`[data-course="${course.id}"]`);
+    const title = card.querySelector?.('h2')?.textContent || course.title;
+    document.getElementById('learning-route-course').textContent = title;
+    next.textContent = finished ? '回看预测、对照结果和复验计划。' : nextAction(course, state) + '。';
+    link.textContent = finished ? '回看实验报告 →' : state.stage > 0 ? '继续当前任务 →' : '开始第一步 →';
+    link.href = card.href;
     link.hidden = false;
   });
 
@@ -142,13 +164,15 @@
     if (!card || !status || !next) return;
     card.href = '/bert-experiment.html#/' + (state.stage === 0 ? 'guide' : state.stage >= 8 ? 'report' : 'inlab');
     if (state.stage === 0) return;
-    status.className = 'course-status has-progress';
+    status.className = state.stage >= 8 ? 'course-status is-complete' : 'course-status has-progress';
     if (state.stage === 1) {
-      status.textContent = '预测已保存 · 等待真实运行';
-      next.textContent = state.recent_errors?.at(-1)?.message || '进入本节运行；若环境尚未准备好，预测会保留。';
+      status.textContent = '预测已保存 · 待运行';
+      const error = state.recent_errors?.at(-1)?.message;
+      next.textContent = error || '进入本节即可运行右侧上下文对照。';
+      if (error) next.className = 'course-next needs-attention';
       return;
     }
-    status.textContent = state.stage >= 8 ? '流程已完成 · 待复盘' : `已开始 · 第 ${state.stage + 1} / 8 步`;
+    status.textContent = state.stage >= 8 ? '已完成 · 查看报告' : `已开始 · 第 ${state.stage + 1} / 8 步`;
     next.textContent = state.stage >= 8 ? '回看两组候选概率及自己的解释。' : `继续：${state.stage_name}。`;
   }).catch(() => {});
 })();

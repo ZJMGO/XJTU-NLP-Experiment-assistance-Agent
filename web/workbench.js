@@ -97,7 +97,7 @@
   const config = guided[modelId];
   if (!model || !config) {
     $('model-title').textContent = '未找到此模型的实验指导';
-    $('model-description').textContent = '请从模型中心选择一个已开放的实验。';
+    $('model-description').textContent = '请从模型目录选择一个已开放的实验。';
     return;
   }
 
@@ -521,7 +521,12 @@
   function setStep(step, updateURL = true){
     state.step=step;notice('');$('work-step-help').hidden=true;
     if (updateURL && location.hash !== '#/' + step) location.hash = '#/' + step;
-    document.querySelectorAll('.work-step').forEach(button=>button.classList.toggle('active',button.dataset.panel===step));
+    document.querySelectorAll('.work-step').forEach(button => {
+      const current = button.dataset.panel === step;
+      button.classList.toggle('active', current);
+      if (current) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
     document.querySelectorAll('.work-panel').forEach(panel=>{const active=panel.dataset.panelView===step;panel.hidden=!active;panel.classList.toggle('active',active);});
     const index=steps.indexOf(step);document.querySelectorAll('.progress-step').forEach((item,i)=>{item.classList.toggle('active',i===index);item.classList.toggle('done',i<index);});
     if(step==='run'){

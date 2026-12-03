@@ -64,6 +64,7 @@
     question.readOnly = pending;
     for (const prompt of prompts) prompt.disabled = pending;
     settings.hidden = !document.querySelector('.agent-settings-trigger');
+    status.className = !pending && unavailable() ? 'page-mentor-status needs-attention' : 'page-mentor-status';
     if (pending) status.textContent = '导师正在回复…';
     else if (!provider) status.textContent = '';
     else if (!provider.configured) status.textContent = '未接入模型，可在 AI 设置中连接';

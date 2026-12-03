@@ -136,7 +136,7 @@ function page(url, {signedIn = false} = {}) {
 
 const links = (root, selector) => root.querySelectorAll(selector).map(link => ({label:link.textContent.trim(), href:link.getAttribute('href')}));
 const globalLinks = [
-  {label:'课程实验',href:'/experiments.html'}, {label:'模型中心',href:'/models.html'}, {label:'实验档案',href:'/portfolio.html'},
+  {label:'课程实验',href:'/experiments.html'}, {label:'模型目录',href:'/models.html'}, {label:'实验档案',href:'/portfolio.html'},
 ];
 const models = [
   ['transformer','/','/workbench.html?model=transformer','/transformer-experiment.html'],

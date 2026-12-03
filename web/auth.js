@@ -9,6 +9,7 @@
     $('register-tab').classList.toggle('active', register);
     $('login-tab').setAttribute('aria-pressed', String(!register));
     $('register-tab').setAttribute('aria-pressed', String(register));
+    $('auth-status').classList.remove('has-error');
     $('auth-status').textContent = '';
   }
   $('login-tab').addEventListener('click', () => switchTab('login'));
@@ -19,6 +20,7 @@
   async function submit(path, form) {
     const button = form.querySelector('.submit');
     button.disabled = true;
+    $('auth-status').classList.remove('has-error');
     $('auth-status').textContent = '正在处理…';
     try {
       const payload = Object.fromEntries(new FormData(form));
@@ -27,6 +29,7 @@
       if (!response.ok) throw Error(result.error || '操作失败');
       location.reload();
     } catch (error) {
+      $('auth-status').classList.add('has-error');
       $('auth-status').textContent = error.message;
       button.disabled = false;
     }
