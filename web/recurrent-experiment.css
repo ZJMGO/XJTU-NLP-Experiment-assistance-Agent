@@ -19,7 +19,7 @@
 .rec-trace-card[data-model="gru"] .rec-trace-track i{background:#e2aa6a}
 .rec-trace-extra{margin-top:12px;padding:11px;border-radius:8px;background:#f4f8fb;color:#537087;font-size:12px;line-height:1.8}
 .rec-trace-extra b{color:#365c73}
-.rec-trace-foot{margin-top:11px!important;color:#8292a0!important}
+.rec-trace-foot{margin-top:11px!important;color:var(--guide-muted,#53616a)!important}
 html[data-theme="dark"] .recurrent-course .experiment-heading{background:linear-gradient(115deg,#3b2a27,#182338 76%);border-color:#66463d}
 html[data-theme="dark"] .recurrent-course .bpe-course-task input{background:#101a2d;border-color:#40516d;color:#e4edf7}
 html[data-theme="dark"] .rec-pair,html[data-theme="dark"] .rec-trace-card{background:#202d46;border-color:#40516d}

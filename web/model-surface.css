@@ -133,3 +133,71 @@ html[data-theme] .home-page .input-actions #run-graph {
     padding: 12px 14px;
   }
 }
+
+/* Captions and journal instructions sit on the model surface in both themes. */
+html[data-theme] main.model-surface .agent-shell :is(.agent-footnote, .agent-evidence-head small,
+  .agent-message.assistant small, .agent-lesson-goal, .agent-journal p, #agent-journal-status, .agent-evidence-body) {
+  color: var(--learning-muted);
+}
+html[data-theme] main.model-surface .agent-shell :is(.agent-form label, .agent-journal label, .agent-evidence-heading) {
+  color: var(--learning-ink);
+}
+html[data-theme] .home-page main.model-surface :is(#input-hint, #network-subtitle, .network-caption,
+  .network-actions .key, .detail-card .panel-label, .detail-card p, .fact small, .matrix-note) {
+  color: var(--learning-muted);
+}
+html[data-theme] .home-page main.model-surface :is(#play, .mode-switch button.active, .step-list button.active b) {
+  background: #a8caeb;
+  border-color: #a8caeb;
+  color: #14293b;
+}
+html[data-theme] .home-page .model-surface .step-list button.active {
+  background: #283f59;
+  border-color: #a8caeb;
+  color: #f1f6fc;
+}
+html[data-theme] .home-page main.model-surface .control-group > label { color: #b8c7d9; }
+html[data-theme] .home-page main.model-surface .hero-result #result-chip {
+  background: var(--learning-accent-soft);
+  color: var(--learning-accent);
+}
+html[data-theme] .home-page main.model-surface #use-example {
+  color: var(--learning-accent);
+  background: var(--learning-soft);
+}
+html[data-theme] main.model-surface .agent-shell :is(.agent-form button, .agent-journal button),
+html[data-theme] .bert-main .bert-agent-form button {
+  border-color: var(--learning-accent);
+  background: var(--learning-accent);
+  color: var(--learning-on-accent);
+}
+html[data-theme] main.model-surface .agent-shell :is(.agent-starters button, .agent-lessons button),
+html[data-theme] .bert-main .bert-agent-starters button {
+  border-color: var(--learning-line);
+  background: var(--learning-soft);
+  color: var(--learning-ink);
+}
+html[data-theme] main.model-surface .agent-shell :is(.agent-lessons button.active, .agent-starters button:hover),
+html[data-theme] .bert-main .bert-agent-starters button:hover {
+  border-color: var(--learning-accent);
+  background: var(--learning-accent-soft);
+  color: var(--learning-accent);
+}
+
+html[data-theme] .home-page .network-scroll :is(.lane-subtitle, .node-count, .class-percent) {
+  fill: var(--learning-muted);
+  font-size: 14px;
+}
+.diagram-scroll-note { display: none; }
+@media (max-width: 700px) {
+  html[data-theme] main.model-surface .diagram-scroll-note {
+    display: block;
+    margin: 0;
+    padding: 5px 12px;
+    border-block-end: 1px solid var(--learning-line);
+    background: var(--learning-soft);
+    color: var(--learning-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}

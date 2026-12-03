@@ -438,7 +438,7 @@
   }
   register({id:'contextual-crf',
     description:'在同一 CRF 头前切换双向递归或自注意力编码器，观察发射、标签转移与整句解码。',
-    controls:[{key:'encoder',label:'上下文编码器',value:'bilstm',options:[['bilstm','BiLSTM'],['tiny-bert','BERT 式微型编码器（教学权重）']]},
+    controls:[{key:'encoder',label:'上下文编码器',value:'bilstm',options:[['bilstm','BiLSTM'],['tiny-bert','微型 BERT 式（教学权重）']]},
       {key:'example',label:'输入语境',value:'fruit',options:Object.entries(sentences).map(([id,words])=>[id,words.join(' ')])},
       {key:'strength',label:'转移偏好强度',type:'range',min:0,max:3,step:0.25,value:1}],compute:contextualTagging});
 })();

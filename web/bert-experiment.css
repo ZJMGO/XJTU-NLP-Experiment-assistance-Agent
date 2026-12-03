@@ -1,14 +1,14 @@
-.hero{background:linear-gradient(125deg,#eaf7ff,#fff 58%,#f6eeff);border-color:#d7dff5}.eyebrow{color:#755bd3}.hero-tags span{border-color:#e0dcf4}.step-head{color:#7258cd}.secondary{background:#f0ebff;color:#5c48ab}li.active{border-color:#8b69e9;background:#f6f1ff}.resource{background:#f3f0fc}.metric b{font-size:18px;word-break:break-word}.wordpiece{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 16px}.wordpiece span{padding:5px 8px;border:1px solid #d9dff2;border-radius:8px;background:#f6f7ff;font-family:monospace}.wordpiece span.mask{background:#e3dcff;border-color:#a28cf3;font-weight:800}.candidate{padding:14px 17px;background:#f5f1ff;border-radius:12px;border:1px solid #ded4fb;margin:13px 0}.candidate strong{color:#513bb4}.research-note{line-height:1.7;color:#506783}
+.hero{background:linear-gradient(125deg,#eaf7ff,#fff 58%,#f6eeff);border-color:#d7dff5}.eyebrow{color:#755bd3}.hero-tags span{border-color:#e0dcf4}.step-head{color:#7258cd}.secondary{background:#f0ebff;color:#5c48ab}:where(main) li.active{border-color:#8b69e9;background:#f6f1ff}.resource{background:#f3f0fc}.metric b{font-size:18px;word-break:break-word}.wordpiece{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 16px}.wordpiece span{padding:5px 8px;border:1px solid #d9dff2;border-radius:8px;background:#f6f7ff;font-family:monospace}.wordpiece span.mask{background:#e3dcff;border-color:#a28cf3;font-weight:800}.candidate{padding:14px 17px;background:#f5f1ff;border-radius:12px;border:1px solid #ded4fb;margin:13px 0}.candidate strong{color:#513bb4}.research-note{line-height:1.7;color:#506783}
 
 /* Align shared course chrome while retaining the BERT mask and candidate colours. */
 body.bert-course .hero{background:linear-gradient(125deg,#e8f9f5,#fff 60%,#f2efff);border-color:#d4e7e7}
 body.bert-course .eyebrow,body.bert-course .step-head{color:#0d8b82}
 body.bert-course .secondary{background:#e8f4f3;color:#116c68}
-body.bert-course li.active{border-color:#53baaa;background:#edf9f6;color:#253d62}
+body.bert-course :where(main) li.active{border-color:#53baaa;background:#edf9f6;color:#253d62}
 body.bert-course .resource{background:#f0f8f6;color:#536981}
-body.bert-course a{color:#126e78}
+body.bert-course :where(main) a{color:#126e78}
 html[data-theme="dark"] body.bert-course .eyebrow,html[data-theme="dark"] body.bert-course .step-head{color:#7de0d4}
-html[data-theme="dark"] body.bert-course button.secondary{background:#263957;color:#d9e6f7;border-color:#435777}
-html[data-theme="dark"] body.bert-course li.active{color:#d5f1eb;border-color:#58b8a7;background:#203a3d}
+html[data-theme="dark"] body.bert-course :where(main) button.secondary{background:#263957;color:#d9e6f7;border-color:#435777}
+html[data-theme="dark"] body.bert-course :where(main) li.active{color:#d5f1eb;border-color:#58b8a7;background:#203a3d}
 html[data-theme="dark"] body.bert-course .resource{background:#1d3438;color:#d3e7e3}
-html[data-theme="dark"] body.bert-course a{color:#a7e1dc}
+html[data-theme="dark"] body.bert-course :where(main) a{color:#a7e1dc}

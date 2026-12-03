@@ -7,9 +7,9 @@
   const course = ['rnn', 'lstm', 'gru'].includes(model) ? 'recurrent' : model;
   const definition = window.YUZHENG_MODELS?.find(item => item.id === model);
   const hasCourse = definition && (definition.coursePage || definition.guidePage.includes('experiment.html'));
-  const navigation = document.querySelector('.model-page-links');
+  const pageId = current.searchParams.get('page');
+  const navigation = document.querySelector(pageId ? '.model-page-links' : '.model-header-tools');
   if (navigation && hasCourse) {
-    const pageId = current.searchParams.get('page');
     const link = document.createElement('a');
     link.className = 'model-version-link';
     if (pageId) {

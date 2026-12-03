@@ -79,7 +79,7 @@ html[data-theme] .grammar-input-label input, html[data-theme] .grammar-input-lab
 html[data-theme] .grammar-input-label input:focus, html[data-theme] .grammar-input-label select:focus, html[data-theme] .grammar-journal textarea:focus, html[data-theme] .grammar-agent-form textarea:focus { outline-color: var(--visual-accent); }
 html[data-theme] .grammar-segment { border-color: var(--visual-line); border-radius: 8px; background: var(--visual-canvas); }
 html[data-theme] .grammar-segment button { color: var(--visual-muted); font-size: 12px; }
-html[data-theme] .grammar-segment button.active, html[data-theme] .grammar-primary, html[data-theme] .grammar-agent .agent-form button, html[data-theme] .grammar-agent .agent-journal button { border-color: #7559c5; border-radius: 8px; background: #7559c5; color: #fff; }
+html[data-theme] .grammar-segment button.active, html[data-theme] .grammar-primary, html[data-theme] .grammar-agent .agent-form button, html[data-theme] .grammar-agent .agent-journal button { border-color: var(--learning-accent); border-radius: var(--visual-radius); background: var(--learning-accent); color: var(--learning-on-accent); }
 html[data-theme] .grammar-primary { min-height: 38px; font-size: 12px; }
 html[data-theme] .grammar-control-note, html[data-theme] .grammar-lesson-heading p, html[data-theme] .grammar-lesson-section > p, html[data-theme] .grammar-footer { color: var(--visual-muted); }
 html[data-theme] .grammar-panel-heading h2, html[data-theme] .grammar-lesson-heading h2, html[data-theme] .grammar-lesson-section h3, html[data-theme] .grammar-agent .agent-heading h2 { color: var(--visual-ink); }
@@ -121,7 +121,7 @@ html[data-theme] .grammar-experiment-actions button, html[data-theme] .grammar-r
 html[data-theme] .grammar-experiment-actions button:hover, html[data-theme] .grammar-result-strip > button:hover, html[data-theme] .grammar-comparison-heading button:hover { border-color: var(--visual-accent); background: var(--visual-accent-soft); color: var(--visual-accent); }
 html[data-theme] .grammar-error { border-radius: 0 8px 8px 0; }
 html[data-theme] .grammar-scope-note { color: var(--visual-muted) !important; }
-/* Replay panels use the same neutral surfaces and purple selection state as
+/* Replay panels use the same neutral surfaces and selection state as
    the other model explainers, including in dark mode. */
 html[data-theme] .grammar-text-button,
 html[data-theme] .grammar-lesson-heading > a { color: var(--visual-accent); font-size: 12px; }
@@ -138,8 +138,8 @@ html[data-theme] .grammar-step strong,
 html[data-theme] .grammar-production-list code,
 html[data-theme] .grammar-current-step strong,
 html[data-theme] .grammar-comparison-row strong { color: var(--visual-ink); }
-html[data-theme] .grammar-result-strip.prediction-correct > div:first-child strong { color: #287b59; }
-html[data-theme] .grammar-result-strip.prediction-wrong > div:first-child strong { color: #a45a38; }
+html[data-theme] .grammar-result-strip.prediction-correct > div:first-child strong { color: #216746; }
+html[data-theme] .grammar-result-strip.prediction-wrong > div:first-child strong { color: #964628; }
 html[data-theme] .grammar-derivation { border-color: var(--visual-line); }
 html[data-theme] .grammar-panel-heading > span { border-color: var(--visual-line); border-radius: 6px; background: var(--visual-soft); color: var(--visual-muted); font-size: 11px; }
 html[data-theme] .grammar-panel-heading h2 { font-size: 18px; }
@@ -178,7 +178,7 @@ html[data-theme] .grammar-evidence-scope { border-color: var(--visual-line); col
 html[data-theme] .grammar-saved { color: #287b59; font-size: 12px; }
 html[data-theme] .grammar-primary:not(:disabled):hover,
 html[data-theme] .grammar-agent .agent-form button:not(:disabled):hover,
-html[data-theme] .grammar-agent .agent-journal button:not(:disabled):hover { background: #6547b3; }
+html[data-theme] .grammar-agent .agent-journal button:not(:disabled):hover { background: var(--learning-accent); filter: brightness(.94); }
 html[data-theme="dark"] .grammar-result-strip.prediction-correct > div:first-child strong,
 html[data-theme="dark"] .grammar-saved { color: #a9dfbd; }
 html[data-theme="dark"] .grammar-result-strip.prediction-wrong > div:first-child strong { color: #edbd96; }

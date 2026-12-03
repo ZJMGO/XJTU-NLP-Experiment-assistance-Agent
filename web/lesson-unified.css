@@ -892,3 +892,123 @@ html[data-theme="dark"] .grammar-lesson .grammar-contrast > div:nth-child(3) {
     font-size: 19px;
   }
 }
+
+/* Numbers, axes and captions use the reading palette; fills still encode model state. */
+html[data-theme] .model-surface :is(.bpe-visual, .ngram-visual, .em-visual, .w2v-sample-view,
+  .bert-panel, .rnn-visual, .w2v-model-panel) :is(small, th),
+html[data-theme] .model-surface :is(.bpe-legend, .ngram-legend, .em-legend, .w2v-legend, .rnn-legend) span,
+html[data-theme] .model-surface :is(.bpe-flow-card, .ngram-flow-context, .ngram-flow-target,
+  .em-vector-card, .sequence-stages article, .sequence-command > div) > span,
+html[data-theme] .model-surface :is(.em-input-copy small, .w2v-sample-foot, .w2v-neighbors p,
+  .w2v-neighbor-score, .w2v-model-panel > p, .bpe-rule-skip, .bpe-rule-badge.skip,
+  .ngram-candidate small, .bpe-pair-row em, .em-note > span, .bert-token small, .w2v-objective-formulas small, .bert-empty, .bert-agent-status.offline, .bert-attention-controls > span,
+  .bert-dim-legend span, .rnn-more summary small, .sequence-probe-actions span,
+  .sequence-training-status, .sequence-formula-row p, .sequence-chart-wrap > small) {
+  color: var(--learning-muted);
+}
+html[data-theme] .model-surface :is(.rnn-visual-head, .bpe-visual-head, .ngram-visual-head,
+  .em-visual-head, .w2v-sample-head, .bert-hidden-dim-head) small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+html[data-theme] .model-surface :is(.bpe-flow-arrow, .ngram-flow-arrow, .em-flow-op, .w2v-example-arrow,
+  .bpe-concept-flow > b, .em-boundary-flow > b, .em-concept-flow > b, .ngram-concept-flow > b,
+  .w2v-concept-flow > b, .bert-concept-flow > b, .bert-bidirectional > b, .bert-flow > b,
+  .bert-flow-step > span, .bert-layer-stack span:not(.selected), .sequence-lesson-eyebrow, .sequence-lesson-nav b,
+  .sequence-model-mark, .sequence-stages small, .bert-rank, .bert-index, .w2v-model-index) {
+  color: var(--learning-accent);
+}
+html[data-theme] .model-surface :is(.bpe-formula, .ngram-formula, .em-formula, .bert-formula,
+  .em-live-strip, .w2v-live-strip, .w2v-embedding-note) > :is(span, small),
+html[data-theme] .model-surface :is(.bpe-evidence, .ngram-evidence, .em-evidence) :is(b, p),
+html[data-theme] .model-surface :is(.bpe-flow-token, .bpe-flow-pair strong, .bert-bidirectional > span) {
+  color: var(--learning-ink);
+}
+html[data-theme] .model-surface :is(.bpe-input, .em-input, .ngram-input, .w2v-input, .bert-input,
+  .rnn-input, .applied-input-fields, .applied-agent-form, .bpe-experiment-controls, .em-experiment-controls,
+  .ngram-experiment-controls, .w2v-experiment-controls, .bert-experiment-controls, .bert-agent-form,
+  .bert-token-footer, .em-dimension-head, .w2v-neighbor-head, .sequence-lesson-section) label,
+html[data-theme] .model-surface .bert-input-text > span {
+  color: var(--learning-ink);
+}
+html[data-theme] .model-surface :is(.w2v-summary, .bert-summary) span {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-theme] :is(.lstm-page, .gru-page) .model-surface .rnn-svg-wrap,
+html[data-theme] :is(.lstm-page, .gru-page) .model-surface .rnn-svg-wrap svg {
+  min-height: 0;
+}
+html[data-theme] :is(.lstm-page, .gru-page) .model-surface .rnn-svg-wrap svg {
+  min-width: 1000px;
+}
+html[data-theme] .model-surface .rnn-sequence { background: var(--learning-surface); }
+html[data-theme] .rnn-main .rnn-method-more > summary { color: #c4d1e1; }
+html[data-theme] .rnn-main .rnn-visual :is(.rnn-plot-label, .rnn-plot-caption, .rnn-node-sub) {
+  fill: var(--learning-muted);
+  font-size: 12px;
+}
+html[data-theme] .rnn-main .rnn-visual :is(.rnn-edge-label, .rnn-logits, .rnn-heat-axis text,
+  .rnn-heat-legend text, .rnn-heat-dim, .rnn-heat-note, .rnn-prob-label, .rnn-prob-value, .rnn-token-node-sub) {
+  fill: var(--learning-muted);
+  font-size: 10px;
+}
+html[data-theme] .applied-page .applied-heat-cell:not(.is-masked) {
+  background: color-mix(in srgb, var(--learning-accent) calc(var(--attention-weight, 0) * 35%), var(--learning-soft));
+  color: var(--learning-ink);
+}
+html[data-theme] .rnn-page .sequence-training-plot {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+  color: var(--learning-accent);
+}
+html[data-theme] .rnn-page .sequence-training-plot .sequence-y-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 116px;
+  margin-top: 4px;
+  color: var(--learning-muted);
+  font: 12px/16px ui-monospace, Consolas, monospace;
+}
+html[data-theme] .rnn-page :is(#rnn-training-content, .sequence-lesson) .sequence-training-plot svg {
+  display: block;
+  width: 100%;
+  height: 142px;
+  margin: 0;
+}
+html[data-theme] .rnn-page .sequence-training-plot text {
+  fill: var(--learning-muted);
+  font: 12px ui-monospace, Consolas, monospace;
+}
+html[data-theme] .rnn-page .sequence-training-plot line { stroke: var(--learning-line); }
+html[data-theme] .rnn-page .sequence-training-plot circle { fill: currentColor; }
+html[data-theme] .rnn-page .sequence-training-plot polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+html[data-theme="light"] .model-surface :is(.rnn-result strong, .ngram-result strong, .ngram-summary strong,
+  .ngram-evidence-grid strong) { color: #206c60; }
+html[data-theme] .model-surface :is(.bpe-experiment-controls, .ngram-experiment-controls) button {
+  background: var(--learning-accent);
+  color: var(--learning-on-accent);
+}
+html[data-theme] .model-surface .ngram-agent .agent-checklist b { color: var(--learning-ink); }
+@media (max-width: 600px) {
+  .applied-visual-panel .applied-visual-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .applied-visual-panel .applied-visual-toolbar-actions { align-items: center; justify-content: start; }
+  .applied-visual-panel .applied-visual-toolbar-actions button { white-space: nowrap; font-size: 13px; }
+  .applied-visual-panel .applied-copy-status { width: auto; text-align: start; }
+  .applied-visual-panel .applied-copy-status:empty { display: none; }
+  .applied-visual-panel .applied-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .applied-visual-panel .applied-cards > div { min-width: 0; overflow-wrap: anywhere; }
+}

@@ -214,7 +214,7 @@ for (const [id, ...urls] of models) {
   }
 }
 
-for (const url of ['/models.html','/experiments.html','/portfolio.html','/experiment-pages.html']) {
+for (const url of ['/models.html','/experiments.html','/portfolio.html','/experiment-pages.html', '/admin.html']) {
   const {header, document} = page(url);
   checkMentorEntry(document);
   assert.deepEqual(links(header, '.model-global-links a'), globalLinks);
@@ -287,6 +287,11 @@ assert.equal(menu.getAttribute('aria-expanded'), 'false');
 pickerToggle.dispatch('click');
 picker.dispatch('focusout', {relatedTarget:currentCard});
 assert.equal(pickerPanel.hidden, false);
+picker.dispatch('focusout', {relatedTarget:pickerToggle});
+assert.equal(pickerPanel.hidden, false, 'moving to the toggle keeps the picker open');
+picker.dispatch('focusout', {relatedTarget:pickerPage.header.querySelector('[data-open-page-mentor]')});
+assert.equal(pickerPanel.hidden, true, 'tabbing to the adjacent tutor dismisses the panel');
+pickerToggle.dispatch('click');
 picker.dispatch('focusout', {relatedTarget:menu});
 assert.equal(pickerPanel.hidden, true, 'tabbing outside dismisses the non-modal picker');
 

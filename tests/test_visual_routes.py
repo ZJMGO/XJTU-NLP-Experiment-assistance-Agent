@@ -215,10 +215,7 @@ class VisualNavigationRouteTest(unittest.TestCase):
                 for asset in ("page-mentor.css", "mentor-context.js", "page-mentor.js"):
                     self.assertEqual(template.count("/" + asset + "?v="), 1)
                 self.assertLess(template.index("/mentor-context.js"), template.index("/page-mentor.js"))
-                if page == "/admin.html":
-                    self.assertEqual(template.count("data-open-page-mentor"), 1)
-                else:
-                    self.assertIn("/model-navigation.js", template)
+                self.assertIn("/model-navigation.js", template)
 
     def test_course_catalog_links_every_guided_experiment(self):
         page = self.request("/experiments.html").decode("utf-8")

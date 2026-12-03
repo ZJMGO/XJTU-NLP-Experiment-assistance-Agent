@@ -7,15 +7,15 @@
   <link rel="stylesheet" href="/rnn.css?v=4">
   <link rel="stylesheet" href="/lstm.css">
   <link rel="stylesheet" href="/session.css?v=2">
-  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/theme.css?v=5">
   <link rel="stylesheet" href="/sequence-upgrade.css?v=4">
   <link rel="stylesheet" href="/sequence-lesson.css?v=4">
   <link rel="stylesheet" href="/rnn-workbench.css?v=4">
-  <link rel="stylesheet" href="/visual-shell.css?v=15">
+  <link rel="stylesheet" href="/visual-shell.css?v=16">
   <script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=8"></script>
-  <link rel="stylesheet" href="/lesson-unified.css?v=8">
-  <link rel="stylesheet" href="/model-surface.css?v=1">
+  <link rel="stylesheet" href="/lesson-unified.css?v=9">
+  <link rel="stylesheet" href="/model-surface.css?v=2">
   <link rel="stylesheet" href="/page-mentor.css?v=1">
   <script defer src="/mentor-context.js?v=1"></script>
   <script defer src="/page-mentor.js?v=1"></script>
@@ -32,7 +32,7 @@
     <div id="lstm-error" class="rnn-error" role="alert" hidden></div>
     <section id="sequence-model-visual" class="rnn-workspace">
       <aside class="rnn-controls"><div class="rnn-kicker">观察控制台</div><div class="rnn-step"><strong id="lstm-step-number">01</strong><span id="lstm-step-total">/ 00</span></div><h2 id="lstm-step-title">等待模型</h2><p id="lstm-step-copy">运行一段文本，查看每一步的门控计算。</p><div class="rnn-transport"><button id="lstm-prev" type="button" aria-label="上一个词元">←</button><button id="lstm-play" type="button" aria-label="播放逐词元演示">▶ 播放</button><button id="lstm-next" type="button" aria-label="下一个词元">→</button></div><label for="lstm-token">当前词元</label><input id="lstm-token" type="range" min="0" max="0" value="0"><div class="rnn-token-name" id="lstm-token-name">—</div><details class="rnn-more rnn-method-more"><summary>公式与读图提示</summary><div class="rnn-method-copy"><div class="rnn-definition lstm-definition"><b>三扇门 + 一条记忆</b><code>cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ c̃ₜ</code><span>遗忘门保留旧记忆，输入门写入新信息，输出门决定当前暴露多少隐藏状态。</span></div><div class="rnn-definition rnn-definition-muted"><b>读图提示</b><span>紫色、橙色、蓝绿色分别表示遗忘、输入和输出门；门值越接近 1，允许通过的信息越多。</span></div></div></details></aside>
-      <section class="rnn-visual"><div class="rnn-visual-head"><div><strong>本次前向推理</strong><small id="lstm-caption">等待输入</small></div><div class="rnn-legend"><span><i class="lstm-swatch forget"></i>遗忘门 fₜ</span><span><i class="lstm-swatch input"></i>输入门 iₜ</span><span><i class="lstm-swatch output"></i>输出门 oₜ</span></div></div><div class="rnn-svg-wrap"><svg id="lstm-diagram" viewBox="0 0 1120 430" role="img" aria-label="LSTM 门控状态更新图"></svg></div><div id="lstm-sequence" class="rnn-sequence" aria-label="选择一个词元查看门控状态"></div><details class="rnn-more rnn-trace-more"><summary>查看四步流程解释</summary><div class="rnn-trace-rail"><article><b>01</b><strong>读入词元</strong><span>Embedding 形成 xₜ</span></article><article><b>02</b><strong>保留记忆</strong><span>遗忘门筛选 cₜ₋₁</span></article><article><b>03</b><strong>写入细胞</strong><span>输入门融合候选状态</span></article><article><b>04</b><strong>暴露状态</strong><span>输出门产生 hₜ</span></article></div></details></section>
+      <section class="rnn-visual"><div class="rnn-visual-head"><div><strong>本次前向推理</strong><small id="lstm-caption">等待输入</small></div><div class="rnn-legend"><span><i class="lstm-swatch forget"></i>遗忘门 fₜ</span><span><i class="lstm-swatch input"></i>输入门 iₜ</span><span><i class="lstm-swatch output"></i>输出门 oₜ</span></div></div><p class="diagram-scroll-note">左右滑动可查看完整计算路径</p><div class="rnn-svg-wrap" tabindex="0" role="region" aria-label="模型结构图，可左右滚动查看完整路径"><svg id="lstm-diagram" viewBox="0 0 1120 430" role="img" aria-label="LSTM 门控状态更新图"></svg></div><div id="lstm-sequence" class="rnn-sequence" aria-label="选择一个词元查看门控状态"></div><details class="rnn-more rnn-trace-more"><summary>查看四步流程解释</summary><div class="rnn-trace-rail"><article><b>01</b><strong>读入词元</strong><span>Embedding 形成 xₜ</span></article><article><b>02</b><strong>保留记忆</strong><span>遗忘门筛选 cₜ₋₁</span></article><article><b>03</b><strong>写入细胞</strong><span>输入门融合候选状态</span></article><article><b>04</b><strong>暴露状态</strong><span>输出门产生 hₜ</span></article></div></details></section>
     </section>
     <details class="rnn-more rnn-evidence-more"><summary><span>查看当前词元数据</span><small>门值、细胞状态与分类概率</small></summary><section class="rnn-evidence"><article><div class="rnn-kicker">当前门控步骤</div><h2 id="lstm-evidence-title">等待输入</h2><p id="lstm-evidence-copy">选择词元后查看三扇门和细胞状态的数值证据。</p><div id="lstm-gates" class="lstm-gates"></div><div id="lstm-vectors" class="rnn-vectors"></div></article><article><div class="rnn-kicker">句子分类</div><h2>最后状态进入分类层</h2><p>模型读取最后一个有效词元的隐藏状态，输出三个类别概率。</p><div id="lstm-probabilities" class="rnn-probabilities"></div><div id="lstm-model-facts" class="rnn-model-facts"></div></article></section></details>
     <footer>本页运行本地 PyTorch 单层 LSTM。门控值展示模型的内部状态，不等于词元对分类结果的因果贡献。</footer>
@@ -52,10 +52,11 @@
     <section id="sequence-lesson" class="sequence-lesson" aria-label="LSTM 课程讲解与实验"></section>
   </main>
   <script src="/lstm.js?v=4"></script>
-  <script src="/sequence-lesson.js?v=1"></script>
+  <script src="/sequence-training-chart.js?v=1"></script>
+  <script src="/sequence-lesson.js?v=2"></script>
   <script src="/sequence-workbench.js?v=1"></script>
-  <script src="/session.js?v=8"></script>
+  <script src="/session.js?v=9"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=23"></script>
+  <script src="/model-navigation.js?v=24"></script>
 </body>
 </html>

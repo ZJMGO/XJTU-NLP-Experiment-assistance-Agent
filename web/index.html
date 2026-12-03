@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="/practice.css?v=2">
   <link rel="stylesheet" href="/agent.css?v=3">
   <link rel="stylesheet" href="/session.css?v=2">
-  <link rel="stylesheet" href="/theme.css?v=4">
-  <link rel="stylesheet" href="/visual-shell.css?v=15">
+  <link rel="stylesheet" href="/theme.css?v=5">
+  <link rel="stylesheet" href="/visual-shell.css?v=16">
   <script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=8"></script>
-  <link rel="stylesheet" href="/model-surface.css?v=1">
+  <link rel="stylesheet" href="/model-surface.css?v=2">
   <link rel="stylesheet" href="/page-mentor.css?v=1">
   <script defer src="/mentor-context.js?v=1"></script>
   <script defer src="/page-mentor.js?v=1"></script>
@@ -48,7 +48,7 @@
       </aside>
       <section class="network-panel" aria-label="Transformer 网状数据流">
         <div class="network-toolbar"><div><span class="live-dot"></span> <strong>本次推理的结构网络</strong><small id="network-subtitle">准备中</small></div><div class="network-actions"><span class="key"><i class="swatch source"></i> 被读取字 K/V</span><span class="key"><i class="swatch query"></i> 查询字 Q</span><span class="key"><i class="swatch pad"></i> 补齐位</span></div></div>
-        <div class="network-scroll"><svg id="network" viewBox="0 0 1540 660" role="img" aria-label="输入字经过 Embedding、QKV、注意力、Encoder、池化和分类"></svg></div>
+        <p class="diagram-scroll-note">左右滑动可查看完整计算路径</p><div class="network-scroll" tabindex="0" role="region" aria-label="模型结构图，可左右滚动查看完整路径"><svg id="network" viewBox="0 0 1540 660" role="img" aria-label="输入字经过 Embedding、QKV、注意力、Encoder、池化和分类"></svg></div>
         <div class="attention-floating" id="attention-floating" hidden><div class="floating-title"><span>局部注意力权重</span><b id="floating-head">头 1</b></div><div id="attention-mini" class="attention-mini"></div><small id="attention-mini-caption">行：查询词元 · 列：被读取词元。点击格子查看计算。</small></div>
         <div class="network-caption" id="network-caption">点击左侧输入字更换标记；点击注意力输出字查看对应查询。</div>
       </section>
@@ -180,8 +180,8 @@
   <script src="/training-code.js?v=6"></script>
   <script src="/agent.js"></script>
   <script src="/encoding-mission.js"></script>
-  <script src="/session.js?v=8"></script>
+  <script src="/session.js?v=9"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=23"></script>
+  <script src="/model-navigation.js?v=24"></script>
 </body>
 </html>

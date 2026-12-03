@@ -217,10 +217,8 @@
     const values=rows.map(row=>row[key]).filter(finite).map(Number);
     if(!values.length) return `<article class="rnn-chart"><h4>${title}</h4><p>当前版本未记录此项。</p></article>`;
     const ceiling=asPercent ? 1 : Math.max(...values)*1.1 || 1;
-    const x=i=>48+(rows.length===1?236:i*472/(rows.length-1));
-    const y=value=>145-112*Number(value)/ceiling;
-    const format=asPercent?pct:num;
-    return `<article class="rnn-chart"><h4>${title}</h4><svg viewBox="0 0 560 185" role="img" aria-label="${title}逐轮变化；横轴轮次，纵轴 0 至 ${format(ceiling)}"><line x1="48" y1="145" x2="528" y2="145"/><line x1="48" y1="28" x2="48" y2="145"/><text x="4" y="35">${format(ceiling)}</text><text x="24" y="148">0</text><polyline points="${rows.map((row,i)=>`${x(i)},${y(row[key])}`).join(' ')}"/>${rows.map((row,i)=>`<circle cx="${x(i)}" cy="${y(row[key])}" r="4"><title>第 ${row.epoch} 轮：${format(row[key])}</title></circle><text x="${x(i)}" y="165" text-anchor="middle">${row.epoch}</text>`).join('')}</svg><small>横轴：轮次；${asPercent?'纵轴：0–100%':'纵轴：训练损失，独立缩放'}</small></article>`;
+    const plot = window.sequenceTrainingChart(rows, key, title, 0, ceiling, asPercent ? pct : num);
+    return `<article class="rnn-chart"><h4>${title}</h4>${plot}<small>横轴：轮次；${asPercent?'纵轴：0–100%':'纵轴：训练损失，独立缩放'}</small></article>`;
   }
   function renderTraining(meta) {
     state.meta=meta;

@@ -113,9 +113,11 @@ html[data-theme="dark"] .back-link {
   color: #d0dcef;
   background: #202d46;
 }
-html[data-theme="dark"] textarea,
-html[data-theme="dark"] input,
-html[data-theme="dark"] select,
+html[data-theme="dark"] :where(textarea, input, select) {
+  background: var(--learning-surface, #20272c);
+  border-color: var(--learning-line, #414d54);
+  color: var(--learning-ink, #edf0ed);
+}
 html[data-theme="dark"] .agent-form textarea,
 html[data-theme="dark"] .agent-journal textarea {
   background: #101a2d;
@@ -216,7 +218,7 @@ html[data-theme="dark"] .learned-weights h4,
 html[data-theme="dark"] .weight-row { color: #dce7f7; }
 html[data-theme="dark"] .weight-row span { color: #aab9d1; }
 html[data-theme="dark"] #network [fill="#e9edf3"] { fill: #273750; }
-html[data-theme="dark"] form label { color: #c3d0e5; }
+html[data-theme="dark"] :where(form label) { color: var(--learning-muted, #b3bfc4); }
 
 /* Restore readable contrast for the legacy console's light overrides. */
 html[data-theme="dark"] body:has(.site-header) .explainer {
@@ -283,20 +285,21 @@ html[data-theme="light"] .site-header + .wrap .card {
 html[data-theme="light"] .site-header { box-shadow: 0 7px 28px #2e44600a; }
 html[data-theme="light"] .site-header p,
 html[data-theme="light"] .muted,
-html[data-theme="light"] label,
-html[data-theme="light"] footer { color: #6d7c93; }
+html[data-theme="light"] :where(label, footer) { color: var(--learning-muted, #53616a); }
 html[data-theme="light"] .card h2 { color: #273952; }
 html[data-theme="light"] .card h3 { color: #53688a; }
 html[data-theme="light"] .choice button,
 html[data-theme="light"] .node,
 html[data-theme="light"] .token,
-html[data-theme="light"] .metric,
-html[data-theme="light"] textarea,
-html[data-theme="light"] input,
-html[data-theme="light"] select {
+html[data-theme="light"] .metric {
   background: #f8faff;
   border-color: #d6e0eb;
   color: #2a3951;
+}
+html[data-theme="light"] :where(textarea, input, select) {
+  background: var(--learning-surface, #fff);
+  border-color: var(--learning-line, #d4d8d6);
+  color: var(--learning-ink, #202b32);
 }
 html[data-theme="light"] .choice button.active,
 html[data-theme="light"] .node.active { background: #e9e3ff; color: #684fbb; border-color: #c5b5f4; }

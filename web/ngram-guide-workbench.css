@@ -12,7 +12,7 @@
 .guide-card-head{margin-bottom:12px}
 .guide-progress{height:6px;border-radius:9px;background:#e6eff0;overflow:hidden}
 .guide-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#26877e,#65bbb0);transition:width .25s ease}
-.guide-stage-goal{margin:10px 0 22px!important;font-size:12px!important;color:#73869a!important}
+.guide-stage-goal{margin:10px 0 22px!important;font-size:12px!important;color:var(--guide-muted,#53616a)!important}
 .guide-rail{display:grid;gap:12px;position:sticky;top:18px}
 .guide-rail-card{padding:16px;border:1px solid #dce7ee;border-radius:13px;background:#fff}
 .guide-rail-card small{display:block;color:#318b83;font-size:11px;font-weight:800;letter-spacing:.08em}
@@ -48,7 +48,7 @@ html[data-theme="dark"] .guide-rail-card h2,html[data-theme="dark"] .guide-rail-
 html[data-theme="dark"] .guide-rail-card .metric,html[data-theme="dark"] .guide-inspector,html[data-theme="dark"] .guide-hint-card,html[data-theme="dark"] .guide-token-strip button{background:#202d46;border-color:#40516d;color:#c3d7e4}
 html[data-theme="dark"] .guide-rail-card .journal-item,html[data-theme="dark"] .guide-token-strip{border-color:#30415f}
 html[data-theme="dark"] .guide-progress{background:#2a3a50}
-html[data-theme="dark"] .guide-stage-goal{color:#a8bbce!important}
+html[data-theme="dark"] .guide-stage-goal{color:var(--guide-muted,#b3bfc4)!important}
 @media(max-width:1160px){.guide-layout{grid-template-columns:190px minmax(0,1fr)}.guide-rail{grid-column:2;position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.guide-layout{grid-template-columns:1fr}.guide-side,.guide-rail{grid-column:1;position:static}.guide-rail{grid-template-columns:1fr 1fr}.guide-card{min-height:0}.guide-hero h1{font-size:25px}}
 @media(max-width:520px){.guide-rail{grid-template-columns:1fr}.guide-wrap{padding-left:12px;padding-right:12px}.guide-hero{padding:17px}.guide-card{padding:18px}.guide-side{padding:15px}}

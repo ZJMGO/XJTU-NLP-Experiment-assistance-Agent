@@ -34,14 +34,28 @@
     };
     return {svg, add};
   }
+  function scrollHint(message) {
+    const hint = el('p', 'review-scroll-hint', message);
+    hint.hidden = true;
+    return hint;
+  }
+  function updateScrollableViews() {
+    for (const hint of document.querySelectorAll('#review-panels .review-scroll-hint')) {
+      const viewport = hint.nextElementSibling;
+      const scrollable = viewport.scrollWidth > viewport.clientWidth + 1;
+      hint.hidden = !scrollable;
+      viewport.classList.toggle('can-scroll', scrollable);
+      if (scrollable) viewport.tabIndex = 0;
+      else viewport.removeAttribute('tabindex');
+    }
+  }
   function diagram(svg, caption) {
     const figure = el('figure', 'review-diagram');
     const scroll = el('div', 'review-diagram-scroll');
-    scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region');
     scroll.setAttribute('aria-label', svg.getAttribute('aria-label'));
     scroll.append(svg);
-    figure.append(scroll, el('figcaption', '', caption));
+    figure.append(scrollHint('横向滚动查看完整图示'), scroll, el('figcaption', '', caption));
     return figure;
   }
   function alignmentPlot(panel, fields) {
@@ -134,18 +148,19 @@
           button.dataset.reviewOption = option;
           button.setAttribute('aria-label', row[0] + ' 对齐到 ' + panel.columns[i] + '，得分 ' + value);
           button.setAttribute('aria-pressed', String(fields.namedItem(binding.key).value === option));
-          button.addEventListener('click', () => selectCell(binding.key, option));
+          button.addEventListener('click', () => selectCell(binding.key, option, wrapper.scrollLeft));
           cell.classList.add('review-choice');
           cell.replaceChildren(button);
         }
         line.append(cell);
       });
     }
-    wrapper.tabIndex = 0;
     wrapper.setAttribute('role', 'region');
     wrapper.setAttribute('aria-label', panel.title + '，数据表');
     wrapper.append(table);
-    return wrapper;
+    const block = document.createDocumentFragment();
+    block.append(scrollHint('横向滚动查看更多列'), wrapper);
+    return block;
   }
   function makeBars(panel) {
     const {bars} = panel;
@@ -202,6 +217,7 @@
     byId('review-sections-list').replaceChildren(...links);
     byId('review-panels').replaceChildren(...panels);
     byId('review-summary').textContent = result.summary;
+    updateScrollableViews();
   }
   function addConnections(label, entries) {
     if (!entries.length) return;
@@ -218,6 +234,23 @@
     byId('model-connections').append(group);
   }
 
+  function fitControlColumns(form) {
+    const column = parseFloat(getComputedStyle(form).gridTemplateColumns);
+    if (!column) return;
+    const measure = document.createElement('canvas').getContext('2d');
+    if (!measure) return;
+    for (const select of form.querySelectorAll('select')) {
+      const style = getComputedStyle(select);
+      measure.font = style.font;
+      const inset = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+        + parseFloat(style.fontSize) + 2;
+      const wide = column < form.clientWidth && Array.from(select.options).some(
+        option => measure.measureText(option.text).width + inset > column
+      );
+      select.parentElement.classList.toggle('review-field-wide', wide);
+    }
+  }
+
   function showTopic(topic, lab, subject) {
     const groupLink = byId('review-subject-link');
     groupLink.textContent = subject.title;
@@ -229,13 +262,16 @@
     const form = byId('review-controls');
     const values = {};
     const sliders = new Map();
-    function selectCell(key, option) {
+    function selectCell(key, option, scrollLeft) {
       form.elements.namedItem(key).value = option;
       update();
       const button = Array.from(byId('review-panels').querySelectorAll('.review-cell')).find(
         cell => cell.dataset.reviewKey === key && cell.dataset.reviewOption === option
       );
-      button?.focus({preventScroll:true});
+      if (button) {
+        button.closest('.review-table-wrap').scrollLeft = scrollLeft;
+        button.focus({preventScroll:true});
+      }
     }
     function update() {
       for (const field of form.elements) {
@@ -277,6 +313,15 @@
     form.addEventListener('submit', event => event.preventDefault());
     byId('review-reset').addEventListener('click', () => {form.reset(); update();});
     update();
+    const fitLayout = () => {
+      fitControlColumns(form);
+      updateScrollableViews();
+    };
+    if (typeof ResizeObserver === 'function') new ResizeObserver(fitLayout).observe(form);
+    else {
+      fitLayout();
+      window.addEventListener('resize', fitLayout);
+    }
 
     const coreModels = window.YUZHENG_MODELS.filter(model => lab.related.includes(model.id));
     addConnections('模型原理', coreModels.map(model => ({title:model.name, href:model.explanationPage})));

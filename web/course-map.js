@@ -13,6 +13,7 @@
     const currentLab = window.YUZHENG_MODEL_LABS.find(lab => lab.id === navigation.lab);
     const currentName = currentLab?.title || registered[currentModel]?.name;
     toggle.setAttribute('aria-label', '选择模型与实验，' + (currentName || '全部模型'));
+    toggle.title = toggle.getAttribute('aria-label');
     panel.setAttribute('role', 'dialog');
     const dismiss = document.createElement('button');
     dismiss.type = 'button';
@@ -107,7 +108,8 @@
     const picker = toggle.closest('.course-picker');
     picker.querySelector('[data-open-page-mentor]')?.addEventListener('click', () => close());
     picker.addEventListener('focusout', event => {
-      if (!panel.hidden && event.relatedTarget && !picker.contains(event.relatedTarget)) close();
+      const next = event.relatedTarget;
+      if (!panel.hidden && next && next !== toggle && !panel.contains(next)) close();
     });
     document.addEventListener('click', event => {
       if (!panel.hidden && !event.target.closest('.course-picker')) close();

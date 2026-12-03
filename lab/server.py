@@ -77,7 +77,7 @@ STATIC = {"/graph.css", "/graph.js", "/explainer.css", "/explainer.js",
           "/main.css", "/article.css", "/article.js", "/course-map.css", "/course-map.js", "/practice.css", "/practice.js", "/training-code.css", "/training-code.js", "/agent.css", "/agent.js", "/encoding-mission.js", "/auth.css", "/auth.js",
           "/session.css", "/session.js", "/theme.css", "/theme.js", "/yuzheng-mark.svg", "/yuzheng-mark-candidate-02.png",
           "/rnn.css", "/rnn.js", "/lstm.css", "/lstm.js", "/gru.css", "/gru.js", "/models.css", "/visual-shell.css", "/model-surface.css", "/sequence-upgrade.css",
-          "/sequence-lesson.css", "/sequence-lesson.js", "/sequence-workbench.js",
+          "/sequence-lesson.css", "/sequence-training-chart.js", "/sequence-lesson.js", "/sequence-workbench.js",
           "/rnn-workbench.css", "/rnn-workbench.js", "/rnn-lab.css", "/rnn-lab.js"}
 STATIC.update(model_static_assets())
 STATIC.update({"/brand-config.js", "/model-registry.js", "/model-navigation.js", "/experiment-return.js", "/models.js"})

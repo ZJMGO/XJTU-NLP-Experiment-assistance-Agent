@@ -45,7 +45,7 @@ html[data-theme="dark"] .applied-error { color: #ffc4d2; }
 .applied-button.is-primary {
   background: var(--visual-accent);
   border-color: var(--visual-accent);
-  color: var(--visual-canvas);
+  color: var(--learning-on-accent);
 }
 .applied-button:hover:not(:disabled), .applied-link:hover, .applied-chart-cell:hover {
   border-color: var(--visual-accent);

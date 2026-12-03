@@ -127,16 +127,15 @@
       const config = data.checkpoint || {};
       const recipe = data.recipe || {};
       if (!rows.length) throw new Error('当前 checkpoint 中没有逐轮训练记录。');
-      const chart = (key, label, color, format) => {
+      const chart = (key, label, format) => {
         const values = rows.map(row => Number(row[key]));
         const min = Math.min(...values), max = Math.max(...values);
-        const span = Math.max(max - min, Math.abs(max) * 0.08, 0.01);
-        const x = index => 44 + index * (512 / Math.max(rows.length - 1, 1));
-        const y = value => 117 - ((value - min) / span) * 80;
-        return `<article class="sequence-chart-wrap"><strong>${label}</strong><svg viewBox="0 0 600 150" role="img" aria-label="${label}逐轮变化，纵轴 ${format(max)} 至 ${format(min)}"><line x1="42" y1="117" x2="564" y2="117"/><line x1="42" y1="30" x2="42" y2="117"/><polyline style="stroke:${color}" points="${rows.map((row,index)=>`${x(index)},${y(Number(row[key]))}`).join(' ')}"/>${rows.map((row,index)=>`<circle style="fill:${color}" cx="${x(index)}" cy="${y(Number(row[key]))}" r="3.5"><title>第 ${row.epoch} 轮：${format(Number(row[key]))}</title></circle><text x="${x(index)}" y="137" text-anchor="middle">${row.epoch}</text>`).join('')}<text x="40" y="20">${format(max)}</text><text x="40" y="130">${format(min)}</text></svg><small>纵轴独立缩放 · 横轴为轮次</small></article>`;
+        const upper = max > min ? max : max + Math.max(Math.abs(max) * 0.08, 0.01);
+        const plot = window.sequenceTrainingChart(rows, key, label, min, upper, format);
+        return `<article class="sequence-chart-wrap"><strong>${label}</strong>${plot}<small>纵轴独立缩放 · 横轴为轮次</small></article>`;
       };
       target.innerHTML = `<div class="sequence-training-facts"><div><small>Checkpoint 记录轮数</small><strong>${config.epochs}</strong></div><div><small>Checkpoint 隐藏维度</small><strong>${config.hidden_dim}</strong></div><div><small>Checkpoint 初始化种子</small><strong>${config.seed}</strong></div><div><small>训练 / 验证样本 · 脚本设定</small><strong>${recipe.train_rows} / ${recipe.valid_rows}</strong></div><div><small>优化器 / 学习率 · 脚本设定</small><strong>${recipe.optimizer} · ${Number(recipe.learning_rate).toFixed(3)}</strong></div><div><small>Batch size · 脚本设定</small><strong>${recipe.batch_size}</strong></div><div><small>损失函数 · 脚本设定</small><strong>${recipe.loss}</strong></div><div><small>最大词元 · 脚本设定</small><strong>${recipe.max_tokens}</strong></div></div>
-        <div class="sequence-chart-grid">${chart('train_loss','训练损失','#d9873e',value=>Number(value).toFixed(3))}${chart('valid_accuracy','验证准确率','#347d80',value=>pct(value))}</div>
+        <div class="sequence-chart-grid">${chart('train_loss','训练损失',value=>Number(value).toFixed(3))}${chart('valid_accuracy','验证准确率',value=>pct(value))}</div>
         <div class="sequence-table-wrap"><table><thead><tr><th>轮次</th><th>训练损失</th><th>验证准确率</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${row.epoch}</td><td>${Number(row.train_loss).toFixed(4)}</td><td>${pct(row.valid_accuracy)}</td></tr>`).join('')}</tbody></table></div>
         <p class="sequence-checkpoint-note">以上是当前 checkpoint 的历史记录。页面推理继续使用当前权重；表格不是由刚才的输入对照重新训练得到。</p>`;
       status.textContent = `当前模型 checkpoint 的真实训练曲线 · ${rows.length} 轮；其余设置来自重训脚本`;

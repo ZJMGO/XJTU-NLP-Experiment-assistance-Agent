@@ -21,7 +21,7 @@
     if (container.querySelector('.session-control')) return;
     const control = document.createElement('div');
     control.className = 'session-control';
-    if (result.user.role === 'admin' || result.user.role === 'teacher') {
+    if (location.pathname !== '/admin.html' && (result.user.role === 'admin' || result.user.role === 'teacher')) {
       const dashboard = document.createElement('a');
       dashboard.href = '/admin.html';
       dashboard.className = 'session-dashboard-link';
