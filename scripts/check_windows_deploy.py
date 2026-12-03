@@ -89,11 +89,23 @@ def exercise(checkout, env, invite):
         verify(stage["stage"] == 1, "Student prediction was not saved")
         baseline = api(student, "/api/lesson/ngram", {"action": "baseline"})
         verify(baseline["baseline"]["trace"]["zero_probability_steps"] > 0, "Missing corpus evidence")
+        task = api(teacher, "/api/experiment-pages", {"action": "create", "scope": "class", "title": "未见词对",
+                                                      "body": "比较平滑前后的概率。", "course": "ngram"})["page"]
+        custom_title = "我的平滑实验"
+        api(student, "/api/course-catalog", {"scope": "personal", "course": "ngram", "title": custom_title,
+                                             "body": "", "hidden": False, "version": 0})
         start("-Restart")
         second = health()
         verify(second["instance"] == identity and second["pid"] != first["pid"], "Restart not observed")
         saved = api(student, "/api/lesson/ngram")
         verify(saved["stage"] == 2 and saved["prediction"] == prediction, "Progress lost at restart")
+        shared = api(student, "/api/experiment-pages")["pages"]
+        verify(any(row["id"] == task["id"] and not row["editable"] for row in shared),
+               "Published task unavailable to student after restart")
+        settings = api(student, "/api/course-catalog")["personal_settings"]
+        verify(settings["ngram"]["title"] == custom_title, "Personal course title lost at restart")
+        api(teacher, "/api/experiment-pages", {"action": "delete", "id": task["id"], "version": task["version"]})
+        verify(api(student, "/api/lesson/ngram")["stage"] == 2, "Task deletion affected course progress")
         students = api(teacher, "/api/admin/students")["students"]
         record = next(s for s in students if s["username"] == "demo_student")
         detail = api(teacher, "/api/admin/students/" + record["id"])

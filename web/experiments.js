@@ -49,42 +49,84 @@
     next.textContent = [state.storage_warning || '', current, uncertain, blocked].filter(Boolean).join(' ');
   }
 
-  Promise.allSettled(courses.map(async course => {
+  // Task pages link to the existing labs and have no separate completion count.
+  async function showTaskPages() {
+    const section = document.getElementById('course-task-pages');
+    const response = await fetch('/api/experiment-pages');
+    if (!response.ok) return;
+    const {pages} = await response.json();
+    if (!Array.isArray(pages)) return;
+    const list = document.getElementById('course-task-links');
+    const items = pages.slice(0, 4).map(page => {
+      const item = document.createElement('li');
+      const scope = document.createElement('span');
+      scope.textContent = page.scope === 'class' ? '班级' : '个人';
+      const link = document.createElement('a');
+      link.href = '/experiment-pages.html?id=' + encodeURIComponent(page.id);
+      link.textContent = page.title;
+      item.append(scope, link);
+      return item;
+    });
+    list.replaceChildren(...items);
+    section.hidden = pages.length === 0;
+    document.getElementById('course-task-all').hidden = pages.length <= items.length;
+  }
+  showTaskPages().catch(() => {});
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) showTaskPages().catch(() => {});
+  });
+
+  const lessonStates = Promise.allSettled(courses.map(async course => {
     const response = await fetch(`/api/lesson/${course.id}`);
     if (!response.ok) throw new Error(`读取 ${course.id} 进度失败`);
     return response.json();
-  })).then(results => {
-    const states = results.map(result => result.status === 'fulfilled' ? result.value : null);
-    courses.forEach((course, index) => updateCard(course, states[index]));
-    const known = states.filter(state => state && Number.isInteger(state.stage));
+  }));
+
+  Promise.all([lessonStates, window.WHYLAB_COURSE_CATALOG?.ready]).then(([results, hiddenIds]) => {
+    const hidden = new Set(hiddenIds);
+    const visible = [];
+    courses.forEach((course, index) => {
+      const result = results[index];
+      const state = result.status === 'fulfilled' ? result.value : null;
+      updateCard(course, state);
+      if (!hidden.has(course.id)) visible.push({course, state});
+    });
     const summary = document.getElementById('learning-route-summary');
     const next = document.getElementById('learning-route-next');
     const link = document.getElementById('learning-route-link');
-    if (!known.length) {
-      summary.textContent = '暂时无法读取实验进度，请检查登录状态或稍后刷新。';
+    if (!visible.length) {
+      summary.textContent = '当前目录没有正式实验。可在“编辑课程目录”中查看已移除的课程。';
+      link.hidden = true;
       return;
     }
-    const complete = courses.filter((course, index) => states[index]?.stage === course.final).length;
-    const active = courses.filter((course, index) => states[index]?.stage > 0 && states[index]?.stage < course.final);
-    const unavailable = courses.length - known.length;
-    summary.textContent = `已读取 ${known.length} / ${courses.length} 节进度：${complete} 节流程完成，${active.length} 节正在进行。${unavailable ? `另有 ${unavailable} 节暂时无法读取。` : ''}`;
-    const candidate = active[0] || courses.find((course, index) => states[index]?.stage === 0)
-      || courses.find((course, index) => states[index]?.stage < course.final) || courses[0];
-    const candidateState = states[courses.indexOf(candidate)];
-    if (complete === known.length) {
-      next.textContent = unavailable ? '已读取的课程都完成了；其余进度暂不可用，请稍后刷新。' : '可回看各节报告与自己提出的下一次实验方案。';
-      const lastKnown = [...courses].reverse().find((course, index) => states[courses.length - 1 - index]?.stage === course.final);
-      link.href = document.querySelector(`[data-course="${lastKnown.id}"]`).href;
+    const known = visible.filter(({state}) => Number.isInteger(state?.stage));
+    if (!known.length) {
+      summary.textContent = '暂时无法读取实验进度，请检查登录状态或稍后刷新。';
+      link.hidden = true;
+      return;
+    }
+    const complete = known.filter(({course, state}) => state.stage === course.final);
+    const active = known.filter(({course, state}) => state.stage > 0 && state.stage < course.final);
+    const unavailable = visible.length - known.length;
+    summary.textContent = `已读取 ${known.length} / ${visible.length} 节进度：${complete.length} 节流程完成，${active.length} 节正在进行。${unavailable ? `另有 ${unavailable} 节暂时无法读取。` : ''}`;
+    if (complete.length === known.length) {
+      next.textContent = unavailable ? '已读取的课程都完成了，其余进度暂不可用，请稍后刷新。' : '可回看各节报告与自己提出的下一次实验方案。';
+      const last = complete.at(-1).course;
+      link.href = document.querySelector(`[data-course="${last.id}"]`).href;
       link.textContent = '回看实验报告 →';
-    } else if (active.length > 1) {
-      next.textContent = `有 ${active.length} 节正在进行；可从下方选择一节，先完成它当前的取证或解释步骤。`;
-      link.href = document.querySelector(`[data-course="${candidate.id}"]`).href;
-      link.textContent = `继续 ${candidate.title} →`;
     } else {
-      const action = candidateState?.stage > 0 ? candidate.steps[candidateState.stage] : '先读清研究问题与唯一变量，再记录运行前预测';
-      next.textContent = `${candidate.title}：${action || '进入本节查看当前任务'}。`;
-      link.href = document.querySelector(`[data-course="${candidate.id}"]`).href;
-      link.textContent = candidateState?.stage > 0 ? '继续当前任务 →' : '开始第一步 →';
+      const {course, state} = active[0] || known.find(item => item.state.stage === 0) || known[0];
+      const card = document.querySelector(`[data-course="${course.id}"]`);
+      const title = card.querySelector?.('h2')?.textContent || course.title;
+      link.href = card.href;
+      if (active.length > 1) {
+        next.textContent = `有 ${active.length} 节正在进行，可从目录选择一节继续。`;
+        link.textContent = `继续 ${title} →`;
+      } else {
+        const action = state.stage > 0 ? course.steps[state.stage] : '先读清研究问题与唯一变量，再记录运行前预测';
+        next.textContent = `${title}　${action || '进入本节查看当前任务'}。`;
+        link.textContent = state.stage > 0 ? '继续当前任务 →' : '开始第一步 →';
+      }
     }
     link.hidden = false;
   });

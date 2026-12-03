@@ -1,6 +1,27 @@
 (() => {
   const withReturn = window.WHYLAB_NAVIGATION?.withReturn;
   if (!withReturn) return;
+  // A task opens an existing course. Keep its brief within reach while using that course.
+  const current = new URL(location.href);
+  const model = window.WHYLAB_NAVIGATION.model;
+  const course = ['rnn', 'lstm', 'gru'].includes(model) ? 'recurrent' : model;
+  const definition = window.YUZHENG_MODELS?.find(item => item.id === model);
+  const hasCourse = definition && (definition.coursePage || definition.guidePage.includes('experiment.html'));
+  const navigation = document.querySelector('.model-page-links');
+  if (navigation && hasCourse) {
+    const pageId = current.searchParams.get('page');
+    const link = document.createElement('a');
+    link.className = 'model-version-link';
+    if (pageId) {
+      link.href = '/experiment-pages.html?id=' + encodeURIComponent(pageId);
+      link.textContent = '返回任务页';
+    } else {
+      link.href = '/experiment-pages.html?new=1&course=' + encodeURIComponent(course);
+      link.textContent = '用此实验建页';
+    }
+    navigation.append(link);
+  }
+
   function updateLink(link) {
     if (!link || link.hasAttribute('download')) return;
     const destination = withReturn(link.href);

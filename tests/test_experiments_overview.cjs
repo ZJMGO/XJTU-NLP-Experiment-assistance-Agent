@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '..', 'web', 'experiments.js'), 'utf8');
 const courseIds = ['ngram', 'bpe', 'word2vec', 'recurrent', 'transformer', 'hmm', 'text-classifier', 'decoder', 'pcfg'];
 
-async function render(states) {
+async function render(states, hiddenCourses = []) {
   const cards = Object.fromEntries([...courseIds, 'bert'].map(id => [id, {href: ''}]));
   const elements = {};
   const document = {
@@ -15,7 +15,7 @@ async function render(states) {
     getElementById: id => elements[id] ||= {textContent: '', href: '', hidden: true},
   };
   const fetch = async url => ({ok: true, json: async () => states[url.split('/').at(-1)]});
-  vm.runInNewContext(source, {document, fetch, Promise});
+  vm.runInNewContext(source, {document, fetch, Promise, window:{addEventListener(){}, WHYLAB_COURSE_CATALOG: {ready: Promise.resolve(hiddenCourses)}}});
   await new Promise(resolve => setImmediate(resolve));
   return {cards, elements};
 }
@@ -50,6 +50,14 @@ async function render(states) {
   assert.equal(done.elements['learning-route-link'].href, '/applied-experiment.html?model=pcfg#/report');
   assert.match(done.elements['bert-preview-status'].textContent, /预测已保存/);
   assert.equal(done.cards.bert.href, '/bert-experiment.html#/inlab');
+  const filtered = await render({...completedStages, ngram:{stage:3}, bpe:{stage:2}}, ['ngram', 'pcfg']);
+  assert.match(filtered.elements['learning-route-summary'].textContent, /7 \/ 7/);
+  assert.equal(filtered.elements['learning-route-link'].href, '/bpe-experiment.html#/inlab');
+  const filteredReports = await render(completedStages, ['pcfg']);
+  assert.equal(filteredReports.elements['learning-route-link'].href, '/applied-experiment.html?model=decoder#/report');
+  const empty = await render(completedStages, courseIds);
+  assert.equal(empty.elements['learning-route-link'].hidden, true);
+  assert.match(empty.elements['learning-route-summary'].textContent, /当前目录没有正式实验/);
   const previewDone = await render({bert:{stage:8}});
   assert.equal(previewDone.cards.bert.href, '/bert-experiment.html#/report');
   console.log('experiment overview scenarios passed');

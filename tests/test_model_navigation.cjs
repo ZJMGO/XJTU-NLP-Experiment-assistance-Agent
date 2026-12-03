@@ -195,7 +195,7 @@ for (const [id, ...urls] of models) {
   }
 }
 
-for (const url of ['/models.html','/experiments.html','/portfolio.html']) {
+for (const url of ['/models.html','/experiments.html','/portfolio.html','/experiment-pages.html']) {
   const {header, document} = page(url);
   assert.deepEqual(links(header, '.model-global-links a'), globalLinks);
   assert.ok(document.getElementById('course-picker-toggle'), `${url}: selector also available from catalogs`);

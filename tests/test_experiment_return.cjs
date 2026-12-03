@@ -11,6 +11,7 @@ const link = {
   set href(value) { this.target = new URL(value, origin).href; this.changes++; }
 };
 const document = {
+  querySelector: () => null,
   querySelectorAll: () => [link],
   addEventListener(type, handler) { documentEvents[type] = handler; }
 };
@@ -41,4 +42,22 @@ const changes = link.changes;
 documentEvents.pointerdown({target:{closest:()=>link}});
 windowEvents.pageshow();
 assert.equal(link.changes, changes, 'an up-to-date URL is left untouched');
+// The same navigation script also runs on free workbenches that have no course.
+function taskLink(model, url) {
+  const location = new URL(url, origin);
+  let added = null;
+  const document = {
+    querySelector: () => ({append(anchor) {added = anchor;}}),
+    querySelectorAll: () => [], createElement: () => ({}), addEventListener() {},
+  };
+  const window = {WHYLAB_NAVIGATION:{model,withReturn:href=>href},addEventListener() {}};
+  const context = {location, document, window, URL};
+  vm.runInNewContext(fs.readFileSync('web/model-registry.js','utf8'), context);
+  vm.runInNewContext(fs.readFileSync('web/experiment-return.js','utf8'), context);
+  return added?.href;
+}
+assert.equal(taskLink('ngram', '/experiment.html?page=abc123#/report'), '/experiment-pages.html?id=abc123');
+assert.equal(taskLink('gru', '/recurrent-experiment.html?model=gru'), '/experiment-pages.html?new=1&course=recurrent');
+assert.equal(taskLink('hmm', '/applied-experiment.html?model=hmm'), '/experiment-pages.html?new=1&course=hmm');
+assert.equal(taskLink('embedding', '/workbench.html?model=embedding'), undefined);
 console.log('Experiment links follow the active view for clicks, context menus, copied URLs and history returns.');

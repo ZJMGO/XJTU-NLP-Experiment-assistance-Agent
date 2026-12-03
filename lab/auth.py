@@ -53,6 +53,23 @@ class AuthStore:
             db.execute("CREATE TABLE IF NOT EXISTS agent_usage (user_id TEXT NOT NULL, day TEXT NOT NULL, requests INTEGER NOT NULL, PRIMARY KEY(user_id, day), FOREIGN KEY(user_id) REFERENCES users(id))")
             db.execute("CREATE TABLE IF NOT EXISTS audit_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, event TEXT NOT NULL, occurred_at INTEGER NOT NULL, metadata TEXT, FOREIGN KEY(user_id) REFERENCES users(id))")
             db.execute("CREATE INDEX IF NOT EXISTS audit_events_time_idx ON audit_events(occurred_at)")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS experiment_pages (
+                    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES users(id),
+                    scope TEXT NOT NULL CHECK(scope IN ('personal', 'class')),
+                    title TEXT NOT NULL, body TEXT NOT NULL, course TEXT NOT NULL,
+                    version INTEGER NOT NULL DEFAULT 1
+                )
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS course_catalog_settings (
+                    audience TEXT NOT NULL, course TEXT NOT NULL,
+                    title TEXT NOT NULL, body TEXT NOT NULL,
+                    hidden INTEGER NOT NULL CHECK(hidden IN (0, 1)),
+                    version INTEGER NOT NULL,
+                    PRIMARY KEY(audience, course)
+                )
+            """)
             # Existing classroom databases predate account administration fields.
             columns = {row["name"] for row in db.execute("PRAGMA table_info(users)")}
             if "role" not in columns:

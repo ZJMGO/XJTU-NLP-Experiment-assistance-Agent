@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <link rel="stylesheet" href="/agent-settings.css?v=3">
   <link rel="stylesheet" href="/models.css?v=6">
-  <link rel="stylesheet" href="/experiments.css?v=8">
+  <link rel="stylesheet" href="/experiments.css?v=9">
   <script src="/theme.js?v=1"></script>
   <script src="/model-registry.js?v=7"></script>
 </head>
@@ -19,10 +19,37 @@
     <header class="catalog-heading">
       <div>
         <h1>课程实验</h1>
-        <p>9 节正式实验，另附 BERT 预览。</p>
+        <p>共收录 9 节正式实验和 BERT 预览。</p>
       </div>
-      <a class="catalog-link" href="/">Transformer 入门讲解 <span aria-hidden="true">→</span></a>
+      <div class="task-page-actions" aria-label="实验页操作">
+        <a class="catalog-link" href="#catalog-settings">编辑课程目录</a>
+        <a class="catalog-link" href="/experiment-pages.html">管理实验页</a>
+        <a class="catalog-link task-page-create" href="/experiment-pages.html?new=1">新建实验页</a>
+      </div>
     </header>
+    <section id="catalog-settings" class="catalog-settings" aria-labelledby="settings-heading" hidden>
+      <header><h2 id="settings-heading" tabindex="-1">编辑课程目录</h2><button id="settings-close" type="button">收起</button></header>
+      <p>调整课程在目录中的题目、说明和显示状态。实验记录仍保存在实验档案中。</p>
+      <form id="settings-form">
+        <fieldset id="settings-fields" disabled>
+          <div class="settings-selects">
+            <label>编辑范围<select id="settings-scope"><option value="personal">我的目录</option></select></label>
+            <label>课程<select id="settings-course"></select></label>
+          </div>
+          <p id="settings-scope-note"></p>
+          <label>展示标题<input id="settings-title" type="text" autocomplete="off"></label>
+          <label>目录说明<textarea id="settings-body" rows="3"></textarea></label>
+          <label class="settings-hide"><input id="settings-hidden" type="checkbox">从此目录移除这门课程</label>
+          <p id="settings-inheritance"></p>
+          <div class="settings-buttons">
+            <button type="submit" id="settings-save">保存设置</button>
+            <button type="button" id="settings-reset">恢复本范围默认设置</button>
+          </div>
+        </fieldset>
+      </form>
+      <p id="settings-status" role="status" aria-live="polite"></p>
+      <button type="button" id="settings-retry" hidden>重新读取设置</button>
+    </section>
     <div class="catalog-layout">
       <aside class="catalog-aside course-sidebar">
         <section class="course-progress" aria-labelledby="learning-route-title" aria-live="polite">
@@ -31,6 +58,11 @@
           <p id="learning-route-next"></p>
           <a class="resume-link" id="learning-route-link" href="/experiment.html#/guide" hidden>继续实验 →</a>
           <a class="catalog-link" href="/portfolio.html">查看实验档案 <span aria-hidden="true">→</span></a>
+        </section>
+        <section class="course-task-pages" id="course-task-pages" aria-labelledby="course-task-title" hidden>
+          <h2 id="course-task-title">自定义实验页</h2>
+          <ul id="course-task-links"></ul>
+          <a class="catalog-link" id="course-task-all" href="/experiment-pages.html" hidden>查看全部实验页 →</a>
         </section>
         <details class="course-help">
           <summary>实验记录怎么写？</summary>
@@ -152,13 +184,14 @@
     </div>
     <aside class="catalog-related">
       <img src="/assets/nlp-model-map.webp" width="640" height="215" alt="" loading="lazy">
-      <div><a class="catalog-link" href="/models.html">模型中心 <span aria-hidden="true">→</span></a><p>按主题查看模型讲解、计算图和自由工作台。</p></div>
+      <div><a class="catalog-link" href="/">Transformer 入门讲解 →</a><br><a class="catalog-link" href="/models.html">模型中心 <span aria-hidden="true">→</span></a><p>按主题查看模型讲解、计算图和自由工作台。</p></div>
     </aside>
   </main>
-  <script src="/experiments.js?v=11"></script>
+  <script src="/course-catalog.js?v=1"></script>
+  <script src="/experiments.js?v=12"></script>
   <script src="/session.js?v=8"></script>
   <script src="/agent-settings.js?v=5"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=20"></script>
+  <script src="/model-navigation.js?v=21"></script>
 </body>
 </html>

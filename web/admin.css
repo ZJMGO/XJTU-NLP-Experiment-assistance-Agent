@@ -177,3 +177,10 @@ html[data-theme="dark"] .admin-access.denied { border-color: #73454a; }
   .teacher-training .run-line { grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .teacher-training .admin-panel-heading { flex-wrap: wrap; }
 }
+
+.admin-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.admin-page .admin-page-manager { color: var(--admin-accent); font-size: 14px; font-weight: 650; text-underline-offset: 3px; }
+@media (max-width: 430px) {
+  .admin-toolbar-actions { margin-top: 10px; }
+  .admin-toolbar-actions .admin-refresh { margin: 0; }
+}

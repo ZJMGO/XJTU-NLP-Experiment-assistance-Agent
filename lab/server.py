@@ -17,6 +17,7 @@ from .auth import AUTH_DB, SESSION_SECONDS, USER_ROOT, AuthError, AuthStore, ens
 from .core import EXAMPLES, HEADS, LABELS, ROOT, check_mask_answer, encode, load_checkpoint, trace
 from .code_practice import grade_exercise, trace_student_expression
 from .experiment import compare_encoding_positions, compare_padding, inspect_encoder, inspect_encoding
+from .experiment_pages import change_page, list_pages, read_catalog, update_catalog
 from .train import train
 from .checkpoint_store import resolve_transformer_checkpoint
 from .resources import TRAINING_SLOT, TrainingBusy
@@ -89,6 +90,7 @@ STATIC.update({"/experiments.css", "/experiments.js", "/portfolio.css", "/portfo
                "/experiment-visual-refresh.css", "/guide-unified.css", "/lesson-unified.css"})
 STATIC.update({"/agent-settings.css", "/agent-settings.js"})
 STATIC.add("/learning-state.js")
+STATIC.update({"/experiment-pages.css", "/experiment-pages.js", "/course-catalog.js"})
 STATIC.update({"/workbench.css", "/workbench.js"})
 STATIC.update({"/applied-experiment.css", "/applied-experiment.js"})
 STATIC.update({"/admin.css", "/admin.js"})
@@ -100,7 +102,7 @@ STATIC.update({"/bpe-experiment.css", "/bpe-experiment.js",
 MODEL_PAGES = model_pages()
 SITE_PAGES = MODEL_PAGES | {
     "/", "/index.html", "/models.html", "/model-lab.html", "/experiments.html",
-    "/experiment.html", "/portfolio.html", "/admin.html", "/rnn-explainer.html",
+    "/experiment.html", "/experiment-pages.html", "/portfolio.html", "/admin.html", "/rnn-explainer.html",
     "/workbench.html", "/applied-experiment.html", "/bpe-experiment.html",
     "/word2vec-experiment.html", "/recurrent-experiment.html",
     "/transformer-experiment.html", "/bert-experiment.html",
@@ -942,6 +944,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/login.html")
         if route == "/admin.html" and not AUTH.is_admin_user(user):
             return self.redirect("/experiments.html")
+        if route == "/api/experiment-pages":
+            return self.respond(200, list_pages(AUTH, user))
+        if route == "/api/course-catalog":
+            return self.respond(200, read_catalog(AUTH, user))
         if route in SITE_PAGES:
             if route in ("/", "/index.html"):
                 return self.page(HTML())
@@ -1152,7 +1158,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(403, {"error": "请求来源不匹配。"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 <= length <= 8192:
+            max_length = 65536 if route in ("/api/experiment-pages", "/api/course-catalog") else 8192
+            if not 0 <= length <= max_length:
                 return self.respond(413, {"error": "请求过大"})
             payload = json.loads(self.rfile.read(length) or b"{}")
             if not isinstance(payload, dict):
@@ -1172,6 +1179,11 @@ class Handler(BaseHTTPRequestHandler):
             if route == "/api/auth/logout":
                 AUTH.logout(self.session_token())
                 return self.respond(200, {"ok": True}, {"Set-Cookie": self.cookie("", 0)})
+            if route == "/api/course-catalog":
+                return self.respond(200, update_catalog(AUTH, user, payload))
+            if route == "/api/experiment-pages":
+                result = change_page(AUTH, user, payload)
+                return self.respond(201 if payload.get("action") == "create" else 200, result)
             if route == "/api/agent/config":
                 return self.respond(200, configure_agent_provider(user["id"], payload))
             if route in APPLIED_TRACE_ROUTES:

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/visual-shell.css?v=14">
   <link rel="stylesheet" href="/session.css?v=2">
   <link rel="stylesheet" href="/theme.css?v=4">
-  <link rel="stylesheet" href="/admin.css?v=3">
+  <link rel="stylesheet" href="/admin.css?v=4">
   <script src="/theme.js?v=1"></script>
 </head>
 <body class="admin-page">
@@ -42,7 +42,11 @@
         <strong id="admin-data-status">正在读取看板数据…</strong>
         <small id="admin-updated">数据来自当前服务端</small>
       </div>
-      <button type="button" class="admin-refresh" id="admin-refresh">重新读取</button>
+      <div class="admin-toolbar-actions">
+        <a class="admin-page-manager" href="/experiment-pages.html">管理实验页</a>
+        <a class="admin-page-manager" href="/experiment-pages.html?new=1&amp;scope=class">布置班级实验</a>
+        <button type="button" class="admin-refresh" id="admin-refresh">重新读取</button>
+      </div>
     </section>
 
     <div class="admin-alert" id="admin-alert" role="alert" hidden></div>

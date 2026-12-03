@@ -19,7 +19,7 @@
   const model = resolveModel(path, params);
   const labs = window.YUZHENG_MODEL_LABS;
   const lab = path === '/model-lab.html' && labs.find(item => item.id === params.get('topic'));
-  const catalogLabels = {'/models.html':'模型中心', '/experiments.html':'课程实验', '/portfolio.html':'实验档案'};
+  const catalogLabels = {'/models.html':'模型中心', '/experiments.html':'课程实验', '/portfolio.html':'实验档案', '/experiment-pages.html':'实验任务页'};
   const isCatalog = Object.hasOwn(catalogLabels, path);
   if (!model && !isCatalog && !lab) return;
   const header = document.querySelector('header.model-topbar, header.site-header, header.topbar, header.models-topbar, header.experiments-topbar');
