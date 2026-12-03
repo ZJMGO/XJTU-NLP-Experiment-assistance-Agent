@@ -1044,3 +1044,37 @@ html[data-theme] .portfolio-page .portfolio-card-head h2 { line-height: 1.5; ove
   .shared-navigation .model-page-links { position: relative; }
   .model-related-list { inset-inline: 0; width: auto; max-width: none; }
 }
+
+/* Keep the tutor beside the experiment picker at every viewport width. */
+html[data-theme] header.shared-navigation > .course-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+html[data-theme] .shared-navigation .course-picker-toggle {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+html[data-theme] header #page-mentor-trigger {
+  flex: none;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--learning-line);
+  border-radius: 4px;
+  background: var(--learning-accent-soft);
+  color: var(--learning-accent);
+  font: 600 12px/1.45 Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-theme] header #page-mentor-trigger:is(:hover, :focus-visible) { border-color: var(--learning-accent); }
+@media (min-width: 1240px) {
+  html[data-theme] header.model-topbar.shared-navigation[data-page-role="catalog"]:has(.model-page-links:empty) {
+    grid-template-columns: minmax(140px, 1fr) minmax(250px, 280px) auto minmax(140px, auto);
+  }
+}
+@media (max-width: 640px) {
+  html[data-theme] header #page-mentor-trigger { min-height: 40px; }
+}

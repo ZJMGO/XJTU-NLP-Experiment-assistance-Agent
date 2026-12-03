@@ -1,8 +1,11 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BERT MLM 课程实验 · NLP WhyLab</title><link rel="stylesheet" href="/transformer-experiment.css?v=4"><link rel="stylesheet" href="/bert-experiment.css?v=1"><link rel="stylesheet" href="/session.css?v=2"><script src="/learning-state.js?v=3"></script>
 <script defer src="/bert-experiment.js?v=3"></script><link rel="stylesheet" href="/theme.css?v=4">
   <script src="/theme.js?v=1"></script>
-  <link rel="stylesheet" href="/visual-shell.css?v=14"><link rel="stylesheet" href="/guide-unified.css?v=15">
+  <link rel="stylesheet" href="/visual-shell.css?v=15"><link rel="stylesheet" href="/guide-unified.css?v=15">
   <link rel="stylesheet" href="/model-surface.css?v=1">
+  <link rel="stylesheet" href="/page-mentor.css?v=1">
+  <script defer src="/mentor-context.js?v=1"></script>
+  <script defer src="/page-mentor.js?v=1"></script>
 </head>
 <body class="bert-course whylab-page"><header class="experiment-topbar topbar model-topbar">
     <a class="model-topbar-brand" href="/experiments.html" aria-label="返回课程实验"><span class="brand-mark"><img src="/yuzheng-mark-candidate-02.png" alt=""></span><span>NLP WhyLab <small>/ BERT 课程训练</small></span></a>
@@ -11,7 +14,7 @@
 <div class="layout"><aside><h2>实验路径</h2><ol id="path"></ol><div class="resource"><strong>开始前先知道</strong><p>[MASK] 是被预测的位置。WordPiece 可能把一个输入字或词拆成不同词元；候选必须按词表 ID 对齐，不能直接拿两次不同的 top-1 概率相减。</p><a href="/bert.html">查看 BERT 模型讲解 ↗</a></div></aside><section class="workspace" id="/inlab"><div class="step-head"><span id="step-count"></span><button id="reset" class="quiet" type="button">重新开始</button></div><div id="/report"><h2 id="step-title">读取中…</h2><p id="step-why" class="why"></p><div id="controls"></div></div><div id="evidence"></div><div class="tools"><button id="hint" class="secondary" type="button">给我一条线索</button><span id="hint-text"></span></div><p id="status" role="status"></p><section class="coach"><h3>WhyLab 实验导师 · 从当前证据追问</h3><p>描述你卡住的地方，或先写下解释草稿。实验导师参考已保存的运行、核对错误和当前任务给出下一步线索。</p><label for="question">围绕当前步骤的问题或解释草稿</label><textarea id="question" maxlength="500" placeholder="例如：B 的 top-1 变了，怎样比较 A 的候选概率？"></textarea><button id="ask" class="secondary" type="button">请实验导师追问</button><p id="feedback" role="status"></p></section></section></div></main>
   <script src="/model-registry.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
-  <script src="/model-navigation.js?v=22"></script>
+  <script src="/model-navigation.js?v=23"></script>
   <script src="/session.js?v=8"></script>
   <script src="/experiment-return.js?v=3"></script>
 </body></html>

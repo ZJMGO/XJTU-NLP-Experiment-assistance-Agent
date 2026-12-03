@@ -208,6 +208,18 @@ class VisualNavigationRouteTest(unittest.TestCase):
                 self.assertEqual(context.exception.code, 302)
                 self.assertEqual(context.exception.headers.get("Location"), "/")
 
+    def test_every_classroom_template_loads_the_shared_mentor(self):
+        for page in app.SITE_PAGES:
+            template = (app.ROOT / "web" / (page.lstrip("/") or "index.html")).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                for asset in ("page-mentor.css", "mentor-context.js", "page-mentor.js"):
+                    self.assertEqual(template.count("/" + asset + "?v="), 1)
+                self.assertLess(template.index("/mentor-context.js"), template.index("/page-mentor.js"))
+                if page == "/admin.html":
+                    self.assertEqual(template.count("data-open-page-mentor"), 1)
+                else:
+                    self.assertIn("/model-navigation.js", template)
+
     def test_course_catalog_links_every_guided_experiment(self):
         page = self.request("/experiments.html").decode("utf-8")
         parser = LocalResources()

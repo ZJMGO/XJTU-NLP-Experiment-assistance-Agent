@@ -93,6 +93,13 @@
   const copy = create('span','model-brand-copy',brand.name); copy.append(create('small','',isCatalog || lab ? pageLabel : `${metadata?.name || model} · ${pageLabel}`)); brandLink.append(mark,copy);
   const picker = create('div','course-picker'); const toggle = create('button','course-picker-toggle'); toggle.type='button'; toggle.id='course-picker-toggle'; toggle.setAttribute('aria-haspopup','dialog'); toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-controls','course-picker-panel'); toggle.append(create('span','','实验选择'),create('strong','',lab?.title || metadata?.name || '全部模型'),create('span','','⌄'));
   const panel = create('div','course-picker-panel'); panel.id='course-picker-panel'; panel.hidden=true; panel.setAttribute('aria-labelledby','course-picker-title'); const intro=create('div','course-picker-intro'); const title=create('h2','','选择模型与实验'); title.id='course-picker-title'; intro.append(title,create('span')); const groups=create('div','course-picker-groups'); groups.id='course-picker-groups'; panel.append(intro,groups); picker.append(toggle,panel);
+  const mentor = create('button', 'page-mentor-trigger', 'WhyLab 导师');
+  mentor.type = 'button';
+  mentor.id = 'page-mentor-trigger';
+  mentor.setAttribute('aria-controls', 'page-mentor-dialog');
+  mentor.dataset.openPageMentor = '';
+  mentor.setAttribute('aria-haspopup', 'dialog');
+  picker.append(mentor);
   const nav = create('nav','model-topbar-actions model-version-nav'); nav.setAttribute('aria-label','课程与模型页面导航');
   const globals=create('div','model-global-links'); [{href:'/experiments.html',label:'课程实验'},{href:'/models.html',label:'模型中心'},{href:'/portfolio.html',label:'实验档案'}].forEach(item=>globals.append(makeLink(item,'global')));
   const pages = create('div','model-page-links');
@@ -180,5 +187,5 @@
   let headerHeight=0; const updateHeaderHeight=()=>{const height=Math.ceil(header.getBoundingClientRect().height); if(height>0&&height!==headerHeight){headerHeight=height; document.documentElement.style.setProperty('--visual-header-height',`${height}px`);}}; updateHeaderHeight(); if(typeof ResizeObserver==='function') new ResizeObserver(updateHeaderHeight).observe(header); else new MutationObserver(updateHeaderHeight).observe(header,{childList:true,subtree:true,characterData:true}); window.addEventListener('resize',updateHeaderHeight,{passive:true});
   const loadStyle=(filename,version,dataName)=>{const existing=document.querySelector(`link[href^="/${filename}"]`);if(existing){if(existing.getAttribute('href')!==`/${filename}?v=${version}`)existing.href=`/${filename}?v=${version}`;return;}const style=document.createElement('link');style.rel='stylesheet';style.href=`/${filename}?v=${version}`;style.dataset[dataName]='true';document.head.append(style);};
   const loadScript=(filename,version,dataName)=>{if(document.querySelector(`script[src^="/${filename}"]`))return;const script=document.createElement('script');script.src=`/${filename}?v=${version}`;script.dataset[dataName]='true';document.body.append(script);};
-  loadStyle('course-map.css',5,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',11,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',5,'agentSettings');
+  loadStyle('course-map.css',5,'coursePickerStyle'); if(window.YUZHENG_COURSE_PICKER) window.YUZHENG_COURSE_PICKER.initialize(); else loadScript('course-map.js',12,'coursePicker'); loadStyle('agent-settings.css',3,'agentSettingsStyle'); loadScript('agent-settings.js',5,'agentSettings');
 })();

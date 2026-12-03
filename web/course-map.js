@@ -105,6 +105,7 @@
     window.addEventListener('resize', () => { if (!panel.hidden) positionPanel(); });
     window.addEventListener('scroll', () => { if (!panel.hidden) positionPanel(); }, {passive:true});
     const picker = toggle.closest('.course-picker');
+    picker.querySelector('[data-open-page-mentor]')?.addEventListener('click', () => close());
     picker.addEventListener('focusout', event => {
       if (!panel.hidden && event.relatedTarget && !picker.contains(event.relatedTarget)) close();
     });

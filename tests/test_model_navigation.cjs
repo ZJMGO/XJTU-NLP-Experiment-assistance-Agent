@@ -168,6 +168,14 @@ for (const filename of surfacePages) {
   assert.match(source, /<main\b[^>]*class="[^"]*\bmodel-surface\b/, filename);
   assert.match(source, /href="\/model-surface\.css\?v=\d+"/, filename);
 }
+function checkMentorEntry(document) {
+  const entries = document.querySelectorAll('[data-open-page-mentor]');
+  assert.equal(entries.length, 1, document.baseURI);
+  assert.equal(entries[0].getAttribute('aria-haspopup'), 'dialog');
+  assert.equal(entries[0].getAttribute('aria-controls'), 'page-mentor-dialog');
+  assert.equal(entries[0].textContent, 'WhyLab 导师');
+  assert.ok(entries[0].closest('.course-picker'));
+}
 const subjects = Array.from(registry.YUZHENG_MODEL_SUBJECTS);
 const coreIds = new Set(routeRecords.map(model => model.id));
 assert.equal(labs.length, 19);
@@ -185,6 +193,7 @@ for (const [id, ...urls] of models) {
   let expectedVersions;
   for (const url of urls) {
     const {header, document} = page(url);
+    checkMentorEntry(document);
     assert.deepEqual(links(header, '.model-global-links a'), globalLinks, `${url}: complete global links in stable positions`);
     const subject = subjects.find(group => group.models.includes(id));
     assert.equal(links(document, '.model-location a').at(-1).href, '/models.html#subject-' + subject.id);
@@ -207,6 +216,7 @@ for (const [id, ...urls] of models) {
 
 for (const url of ['/models.html','/experiments.html','/portfolio.html','/experiment-pages.html']) {
   const {header, document} = page(url);
+  checkMentorEntry(document);
   assert.deepEqual(links(header, '.model-global-links a'), globalLinks);
   assert.ok(document.getElementById('course-picker-toggle'), `${url}: selector also available from catalogs`);
   assert.deepEqual(
@@ -218,6 +228,7 @@ for (const url of ['/models.html','/experiments.html','/portfolio.html','/experi
 
 for (const lab of labs) {
   const {header,document} = page(lab.href);
+  checkMentorEntry(document);
   assert.equal(links(document, '.model-location a').at(-1).href, '/models.html#subject-' + lab.subject);
   for (const {href} of links(header, '.model-page-links a')) {
     assert.ok(fs.readFileSync('web/model-lab.html', 'utf8').includes('id="' + href.slice(1) + '"'));
@@ -257,6 +268,9 @@ assert.equal(pickerPage.document.activeElement, pickerToggle, 'closing the curre
 pickerToggle.dispatch('click');
 pickerPanel.querySelector('.course-picker-close').dispatch('click');
 assert.equal(pickerPage.document.activeElement, pickerToggle, 'close button returns focus to the toggle');
+pickerToggle.dispatch('click');
+pickerPage.header.querySelector('[data-open-page-mentor]').dispatch('click');
+assert.equal(pickerPanel.hidden, true, 'opening the tutor dismisses the experiment selector');
 const menu = pickerPage.header.querySelector('.model-menu-toggle');
 const picker = pickerToggle.closest('.course-picker');
 assert.ok(pickerPage.header.children.indexOf(menu) < pickerPage.header.children.indexOf(picker), 'expanded controls follow the mobile menu in tab order');
