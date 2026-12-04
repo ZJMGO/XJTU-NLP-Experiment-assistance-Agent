@@ -137,7 +137,8 @@ def main():
         work = Path(directory)
         archive = work / "submission.zip"
         checkout = work / "课程 提交"
-        subprocess.run(["git", "archive", "-o", str(archive), "HEAD"], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, str(ROOT / "scripts/package_submission.py"), "--output", str(archive)],
+                       cwd=ROOT, check=True)
         with zipfile.ZipFile(archive) as source:
             source.extractall(checkout)
         config = checkout / "config.local.ps1"

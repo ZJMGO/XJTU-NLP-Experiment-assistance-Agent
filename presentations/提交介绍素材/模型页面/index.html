@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型页面截图 · NLP WhyLab</title>
+<style>
+:root { color-scheme: light; --paper:#faf9f5; --ink:#172d31; --muted:#465c62; --accent:#145a73; --rule:#c7d4d0; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:1rem; }
+body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.65 system-ui,"Microsoft YaHei",sans-serif; }
+main { max-width:1200px; margin:auto; padding:1.8rem clamp(1rem,4vw,3.6rem) 4rem; }
+a { color:var(--accent); text-underline-offset:.23em; }
+a:focus-visible { outline:3px solid #a54b21; outline-offset:3px; }
+header { border-bottom:2px solid var(--ink); padding:.3rem 0 1.2rem; }
+h1 { margin:.35em 0 .15em; font-size:clamp(2.1rem,4.8vw,3.7rem); line-height:1.18; letter-spacing:-.035em; }
+h2 { margin:0; font-size:clamp(1.75rem,3vw,2.35rem); line-height:1.3; }
+h3 { margin:1.8rem 0 .85rem; font-size:1.32rem; color:#234843; }
+h4 { margin:.65rem 0 .15rem; font-size:1.05rem; line-height:1.5; }
+p { margin:.22rem 0 .65rem; }
+.intro { color:var(--muted); }
+nav { display:flex; flex-wrap:wrap; gap:.4rem 1.3rem; }
+header nav { margin-top:1rem; font-weight:650; }
+.set { margin-top:2.7rem; }
+.set > nav { margin:.55rem 0 .8rem; font-size:.92rem; }
+.group + .group { margin-top:1.4rem; padding-top:.15rem; border-top:1px solid var(--rule); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr)); gap:1.5rem 1.35rem; }
+figure { margin:0; min-width:0; }
+.picture { display:grid; place-items:center; width:100%; height:clamp(130px,17vw,185px); padding:.45rem; border:1px solid var(--rule); background:#fff; }
+.picture img { width:100%; height:100%; min-height:0; object-fit:contain; }
+figcaption p { margin:0 0 .4rem; }
+code { font:.78rem/1.45 ui-monospace,monospace; color:var(--muted); overflow-wrap:anywhere; }
+.meta { display:flex; align-items:baseline; flex-wrap:wrap; gap:.35rem .8rem; }
+.meta a { font-size:.86rem; }
+footer { margin-top:2.6rem; padding-top:1rem; border-top:1px solid var(--rule); }
+@media print { main { padding:0; } header nav,.set nav,footer { display:none; } .grid { grid-template-columns:1fr 1fr; } figure { break-inside:avoid; } .picture {height:115px;} }
+</style>
+</head>
+<body><main>
+<header id="top"><a href="../index.html">返回提交介绍素材</a>
+<h1>模型页面截图</h1><p class="intro">点击截图打开原尺寸 PNG，可右键另存。每张图下方都列出了项目启动后的页面路径。</p>
+<nav aria-label="截图类型"><a href="#principles">原理讲解（14）</a><a href="#labs">交互实验（19）</a></nav></header>
+<section class="set" aria-labelledby="principles"><h2 id="principles">原理讲解</h2><nav aria-label="原理讲解主题">
+<a href="#p-words">分词与词表示</a>
+<a href="#p-sequence">语言与序列建模</a>
+<a href="#p-attention">注意力与预训练</a>
+<a href="#p-analysis">标注、分类与句法</a>
+</nav>
+<section class="group" aria-labelledby="p-words"><h3 id="p-words">分词与词表示</h3><div class="grid">
+<figure>
+<a class="picture" href="p-bpe.png" aria-label="查看BPE原图"><img src="p-bpe.png" width="2202" height="1244" alt="BPE运行截图" loading="lazy"></a>
+<figcaption><h4>BPE</h4><p>训练顺序第 2 条规则把相邻“，”和“但”合为一个子词。</p><div class="meta"><code>/bpe.html</code><a href="p-bpe.png" aria-label="打开BPE原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-embedding.png" aria-label="查看Embedding原图"><img src="p-embedding.png" width="2202" height="1162" alt="Embedding运行截图" loading="lazy"></a>
+<figcaption><h4>Embedding</h4><p>选中第二个词元“家”，对照同一维度的两个加数与结果。</p><div class="meta"><code>/embedding.html</code><a href="p-embedding.png" aria-label="打开Embedding原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-word2vec.png" aria-label="查看Word2Vec · CBOW / Skip-gram原图"><img src="p-word2vec.png" width="2202" height="700" alt="Word2Vec · CBOW / Skip-gram运行截图" loading="lazy"></a>
+<figcaption><h4>Word2Vec · CBOW / Skip-gram</h4><p>CBOW 用“无语子”和“的”预测“买”，Skip-gram 从“买”分别预测这两个词。</p><div class="meta"><code>/word2vec.html</code><a href="p-word2vec.png" aria-label="打开Word2Vec · CBOW / Skip-gram原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+<section class="group" aria-labelledby="p-sequence"><h3 id="p-sequence">语言与序列建模</h3><div class="grid">
+<figure>
+<a class="picture" href="p-ngram.png" aria-label="查看N-gram / Add-One原图"><img src="p-ngram.png" width="1364" height="516" alt="N-gram / Add-One运行截图" loading="lazy"></a>
+<figcaption><h4>N-gram / Add-One</h4><p>上下文出现过 1647 次，这个组合未见；加一后图中显示约 0.02%。</p><div class="meta"><code>/ngram.html</code><a href="p-ngram.png" aria-label="打开N-gram / Add-One原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-rnn.png" aria-label="查看RNN原图"><img src="p-rnn.png" width="1680" height="1744" alt="RNN运行截图" loading="lazy"></a>
+<figcaption><h4>RNN</h4><p>选中第 3 个字“很”，核对图中这一步的输入和隐藏状态。</p><div class="meta"><code>/rnn-explainer.html</code><a href="p-rnn.png" aria-label="打开RNN原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-lstm.png" aria-label="查看LSTM原图"><img src="p-lstm.png" width="2202" height="970" alt="LSTM运行截图" loading="lazy"></a>
+<figcaption><h4>LSTM</h4><p>选中第 3 个词元“外”，沿连线核对门值与细胞状态。</p><div class="meta"><code>/lstm.html</code><a href="p-lstm.png" aria-label="打开LSTM原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-gru.png" aria-label="查看GRU原图"><img src="p-gru.png" width="2202" height="970" alt="GRU运行截图" loading="lazy"></a>
+<figcaption><h4>GRU</h4><p>同一位置可同时读到重置门均值 0.553 和更新门均值 0.624。</p><div class="meta"><code>/gru.html</code><a href="p-gru.png" aria-label="打开GRU原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+<section class="group" aria-labelledby="p-attention"><h3 id="p-attention">注意力与预训练</h3><div class="grid">
+<figure>
+<a class="picture" href="p-transformer.png" aria-label="查看Transformer Encoder原图"><img src="p-transformer.png" width="2216" height="1058" alt="Transformer Encoder运行截图" loading="lazy"></a>
+<figcaption><h4>Transformer Encoder</h4><p>选择一个位置，查看哪些输入经注意力连到该位置。</p><div class="meta"><code>/</code><a href="p-transformer.png" aria-label="打开Transformer Encoder原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-bert.png" aria-label="查看BERT · 遮盖预测原图"><img src="p-bert.png" width="1364" height="968" alt="BERT · 遮盖预测运行截图" loading="lazy"></a>
+<figcaption><h4>BERT · 遮盖预测</h4><p>这一句中“好”为首位候选，概率 97.51%，词表 ID 为 1962。</p><div class="meta"><code>/bert.html</code><a href="p-bert.png" aria-label="打开BERT · 遮盖预测原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-decoder.png" aria-label="查看Transformer Decoder原图"><img src="p-decoder.png" width="2118" height="906" alt="Transformer Decoder运行截图" loading="lazy"></a>
+<figcaption><h4>Transformer Decoder</h4><p>矩阵中对角线上方全部遮挡，左下方展示实际注意力权重。</p><div class="meta"><code>/decoder.html</code><a href="p-decoder.png" aria-label="打开Transformer Decoder原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+<section class="group" aria-labelledby="p-analysis"><h3 id="p-analysis">标注、分类与句法</h3><div class="grid">
+<figure>
+<a class="picture" href="p-hmm.png" aria-label="查看HMM · Viterbi原图"><img src="p-hmm.png" width="460" height="334" alt="HMM · Viterbi运行截图" loading="lazy"></a>
+<figcaption><h4>HMM · Viterbi</h4><p>同一概率表下，“研究”在两条路径中分别标为名词和动词。</p><div class="meta"><code>/hmm.html</code><a href="p-hmm.png" aria-label="打开HMM · Viterbi原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-text-classifier.png" aria-label="查看TF-IDF / 朴素贝叶斯原图"><img src="p-text-classifier.png" width="2118" height="714" alt="TF-IDF / 朴素贝叶斯运行截图" loading="lazy"></a>
+<figcaption><h4>TF-IDF / 朴素贝叶斯</h4><p>本次准确率 68.75%，Macro-F1 为 68.77%。</p><div class="meta"><code>/text-classifier.html</code><a href="p-text-classifier.png" aria-label="打开TF-IDF / 朴素贝叶斯原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-grammar.png" aria-label="查看CFG / CSG 文法原图"><img src="p-grammar.png" width="1718" height="640" alt="CFG / CSG 文法运行截图" loading="lazy"></a>
+<figcaption><h4>CFG / CSG 文法</h4><p>图中两次使用 S → aSb，最后用 S → ε 收束。</p><div class="meta"><code>/grammar.html</code><a href="p-grammar.png" aria-label="打开CFG / CSG 文法原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="p-pcfg.png" aria-label="查看PCFG / CKY原图"><img src="p-pcfg.png" width="2118" height="1270" alt="PCFG / CKY运行截图" loading="lazy"></a>
+<figcaption><h4>PCFG / CKY</h4><p>NP 附着的候选概率 6.0185×10⁻⁶，VP 附着为 2.6331×10⁻⁶。 两棵树在截图中纵向排列，以保留所有叶节点。</p><div class="meta"><code>/pcfg.html</code><a href="p-pcfg.png" aria-label="打开PCFG / CKY原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+</section>
+<section class="set" aria-labelledby="labs"><h2 id="labs">交互实验</h2><nav aria-label="交互实验主题">
+<a href="#lab-words">分词与词表示</a>
+<a href="#lab-sequence">语言与序列建模</a>
+<a href="#lab-attention">注意力与预训练</a>
+<a href="#lab-analysis">标注、分类与句法</a>
+<a href="#lab-translation">机器翻译</a>
+<a href="#lab-dialogue">对话与决策</a>
+</nav>
+<section class="group" aria-labelledby="lab-words"><h3 id="lab-words">分词与词表示</h3><div class="grid">
+<figure>
+<a class="picture" href="lab-tokenizers.png" aria-label="查看WordPiece 与 Unigram 子词切分原图"><img src="lab-tokenizers.png" width="1848" height="318" alt="WordPiece 与 Unigram 子词切分运行截图" loading="lazy"></a>
+<figcaption><h4>WordPiece 与 Unigram 子词切分</h4><p>Unigram 用子词概率给“计算语音学”的切分路径打分。</p><div class="meta"><code>/model-lab.html?topic=tokenizers</code><a href="lab-tokenizers.png" aria-label="打开WordPiece 与 Unigram 子词切分原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-morphology.png" aria-label="查看有限状态形态分析与双向分词原图"><img src="lab-morphology.png" width="1848" height="318" alt="有限状态形态分析与双向分词运行截图" loading="lazy"></a>
+<figcaption><h4>有限状态形态分析与双向分词</h4><p>同一本词典从两头扫描，把“北京大学生”切成两种结果。</p><div class="meta"><code>/model-lab.html?topic=morphology</code><a href="lab-morphology.png" aria-label="打开有限状态形态分析与双向分词原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-word2vec-objectives.png" aria-label="查看层次 Softmax 与负采样原图"><img src="lab-word2vec-objectives.png" width="1848" height="426" alt="层次 Softmax 与负采样运行截图" loading="lazy"></a>
+<figcaption><h4>层次 Softmax 与负采样</h4><p>沿 Huffman 树逐层选择分支，分支概率相乘即为目标词概率。</p><div class="meta"><code>/model-lab.html?topic=word2vec-objectives</code><a href="lab-word2vec-objectives.png" aria-label="打开层次 Softmax 与负采样原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-glove.png" aria-label="查看GloVe 与共现矩阵原图"><img src="lab-glove.png" width="1848" height="747" alt="GloVe 与共现矩阵运行截图" loading="lazy"></a>
+<figcaption><h4>GloVe 与共现矩阵</h4><p>改变语料里“冰茶”的频数，观察共现矩阵和 GloVe 拟合值。</p><div class="meta"><code>/model-lab.html?topic=glove</code><a href="lab-glove.png" aria-label="打开GloVe 与共现矩阵原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+<section class="group" aria-labelledby="lab-sequence"><h3 id="lab-sequence">语言与序列建模</h3><div class="grid">
+<figure>
+<a class="picture" href="lab-ngram-context.png" aria-label="查看跳词、词类与主题条件模型原图"><img src="lab-ngram-context.png" width="1848" height="381" alt="跳词、词类与主题条件模型运行截图" loading="lazy"></a>
+<figcaption><h4>跳词、词类与主题条件模型</h4><p>给“球队 今天”加上体育主题，续词“训练”的概率变为 0.42857。</p><div class="meta"><code>/model-lab.html?topic=ngram-context</code><a href="lab-ngram-context.png" aria-label="打开跳词、词类与主题条件模型原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-nnlm.png" aria-label="查看Bengio 前馈神经语言模型原图"><img src="lab-nnlm.png" width="1848" height="642" alt="Bengio 前馈神经语言模型运行截图" loading="lazy"></a>
+<figcaption><h4>Bengio 前馈神经语言模型</h4><p>交换历史词的顺序，比较隐藏层和直接连接对下一词的打分。</p><div class="meta"><code>/model-lab.html?topic=nnlm</code><a href="lab-nnlm.png" aria-label="打开Bengio 前馈神经语言模型原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-recurrent-lm.png" aria-label="查看循环语言模型与 ELMo原图"><img src="lab-recurrent-lm.png" width="1848" height="321" alt="循环语言模型与 ELMo运行截图" loading="lazy"></a>
+<figcaption><h4>循环语言模型与 ELMo</h4><p>“苹果”后接“长在树上”或“发布手机”，反向分量随之变化。</p><div class="meta"><code>/model-lab.html?topic=recurrent-lm</code><a href="lab-recurrent-lm.png" aria-label="打开循环语言模型与 ELMo原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+<section class="group" aria-labelledby="lab-attention"><h3 id="lab-attention">注意力与预训练</h3><div class="grid">
+<figure>
+<a class="picture" href="lab-pretraining.png" aria-label="查看预训练架构与目标原图"><img src="lab-pretraining.png" width="1848" height="639" alt="预训练架构与目标运行截图" loading="lazy"></a>
+<figcaption><h4>预训练架构与目标</h4><p>GPT 的可见矩阵呈下三角，每个位置只能读到自己和前文。</p><div class="meta"><code>/model-lab.html?topic=pretraining</code><a href="lab-pretraining.png" aria-label="打开预训练架构与目标原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-knowledge-models.png" aria-label="查看知识增强预训练原图"><img src="lab-knowledge-models.png" width="1848" height="639" alt="知识增强预训练运行截图" loading="lazy"></a>
+<figcaption><h4>知识增强预训练</h4><p>给“苹果”插入“科技公司”分支，查看原句各词能看到哪些知识。</p><div class="meta"><code>/model-lab.html?topic=knowledge-models</code><a href="lab-knowledge-models.png" aria-label="打开知识增强预训练原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-gpt-training.png" aria-label="查看GPT 的提示、偏好与多模态学习原图"><img src="lab-gpt-training.png" width="1848" height="321" alt="GPT 的提示、偏好与多模态学习运行截图" loading="lazy"></a>
+<figcaption><h4>GPT 的提示、偏好与多模态学习</h4><p>标出偏好的退款答复，再读两个回答更新后的选择概率。</p><div class="meta"><code>/model-lab.html?topic=gpt-training</code><a href="lab-gpt-training.png" aria-label="打开GPT 的提示、偏好与多模态学习原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+<section class="group" aria-labelledby="lab-analysis"><h3 id="lab-analysis">标注、分类与句法</h3><div class="grid">
+<figure>
+<a class="picture" href="lab-hmm-posterior.png" aria-label="查看HMM 后验与 Baum–Welch原图"><img src="lab-hmm-posterior.png" width="1848" height="426" alt="HMM 后验与 Baum–Welch运行截图" loading="lazy"></a>
+<figcaption><h4>HMM 后验与 Baum–Welch</h4><p>在“学生／爱／学习”中，“爱”作动词的后验约为 0.895。</p><div class="meta"><code>/model-lab.html?topic=hmm-posterior</code><a href="lab-hmm-posterior.png" aria-label="打开HMM 后验与 Baum–Welch原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-crf.png" aria-label="查看线性链 CRF 与分词路径原图"><img src="lab-crf.png" width="1176" height="444" alt="线性链 CRF 与分词路径运行截图" loading="lazy"></a>
+<figcaption><h4>线性链 CRF 与分词路径</h4><p>调节“生”的词首分数，追踪“研究生命”的最佳分词路径。</p><div class="meta"><code>/model-lab.html?topic=crf</code><a href="lab-crf.png" aria-label="打开线性链 CRF 与分词路径原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-contextual-crf.png" aria-label="查看BiLSTM-CRF 与 BERT 式编码器-CRF原图"><img src="lab-contextual-crf.png" width="1470" height="585" alt="BiLSTM-CRF 与 BERT 式编码器-CRF运行截图" loading="lazy"></a>
+<figcaption><h4>BiLSTM-CRF 与 BERT 式编码器-CRF</h4><p>固定 CRF 输出层，更换上下文编码器，观察词元标签路径。</p><div class="meta"><code>/model-lab.html?topic=contextual-crf</code><a href="lab-contextual-crf.png" aria-label="打开BiLSTM-CRF 与 BERT 式编码器-CRF原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-knn.png" aria-label="查看KNN 与 fastText 文本分类原图"><img src="lab-knn.png" width="1848" height="534" alt="KNN 与 fastText 文本分类运行截图" loading="lazy"></a>
+<figcaption><h4>KNN 与 fastText 文本分类</h4><p>同一条短评，分别用近邻投票、贝叶斯后验和 fastText 打分。</p><div class="meta"><code>/model-lab.html?topic=knn</code><a href="lab-knn.png" aria-label="打开KNN 与 fastText 文本分类原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-linear-classifiers.png" aria-label="查看最大熵与线性 SVM原图"><img src="lab-linear-classifiers.png" width="1848" height="534" alt="最大熵与线性 SVM运行截图" loading="lazy"></a>
+<figcaption><h4>最大熵与线性 SVM</h4><p>增减“好”“坏”的出现次数，在决策图上找到正负分界。</p><div class="meta"><code>/model-lab.html?topic=linear-classifiers</code><a href="lab-linear-classifiers.png" aria-label="打开最大熵与线性 SVM原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-parse-families.png" aria-label="查看Inside / Outside 与句法形式体系原图"><img src="lab-parse-families.png" width="1848" height="219" alt="Inside / Outside 与句法形式体系运行截图" loading="lazy"></a>
+<figcaption><h4>Inside / Outside 与句法形式体系</h4><p>让介词短语修饰 stars 或 saw，比较两种附着的后验概率。</p><div class="meta"><code>/model-lab.html?topic=parse-families</code><a href="lab-parse-families.png" aria-label="打开Inside / Outside 与句法形式体系原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+<section class="group" aria-labelledby="lab-translation"><h3 id="lab-translation">机器翻译</h3><div class="grid">
+<figure>
+<a class="picture" href="lab-ibm.png" aria-label="查看IBM Model 1 / 2 词对齐原图"><img src="lab-ibm.png" width="1302" height="456" alt="IBM Model 1 / 2 词对齐运行截图" loading="lazy"></a>
+<figcaption><h4>IBM Model 1 / 2 词对齐</h4><p>点选词对即可改线，“我／吃”对齐 I／eat 的联合概率为 0.2744。</p><div class="meta"><code>/model-lab.html?topic=ibm</code><a href="lab-ibm.png" aria-label="打开IBM Model 1 / 2 词对齐原图">打开原图</a></div></figcaption>
+</figure>
+<figure>
+<a class="picture" href="lab-translation-channel.png" aria-label="查看噪声信道与短语翻译原图"><img src="lab-translation-channel.png" width="1848" height="534" alt="噪声信道与短语翻译运行截图" loading="lazy"></a>
+<figcaption><h4>噪声信道与短语翻译</h4><p>翻译“红茶”时，用英语先验乘翻译概率给 black tea 等候选排序。</p><div class="meta"><code>/model-lab.html?topic=translation-channel</code><a href="lab-translation-channel.png" aria-label="打开噪声信道与短语翻译原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+<section class="group" aria-labelledby="lab-dialogue"><h3 id="lab-dialogue">对话与决策</h3><div class="grid">
+<figure>
+<a class="picture" href="lab-dialogue.png" aria-label="查看FSA、MDP 与 POMDP 对话策略原图"><img src="lab-dialogue.png" width="1848" height="426" alt="FSA、MDP 与 POMDP 对话策略运行截图" loading="lazy"></a>
+<figcaption><h4>FSA、MDP 与 POMDP 对话策略</h4><p>把“上海”听成“上饶”时，比较直接出票和多问一轮的回报。</p><div class="meta"><code>/model-lab.html?topic=dialogue</code><a href="lab-dialogue.png" aria-label="打开FSA、MDP 与 POMDP 对话策略原图">打开原图</a></div></figcaption>
+</figure>
+</div></section>
+</section>
+<footer><a href="#top">返回页首</a></footer></main></body></html>

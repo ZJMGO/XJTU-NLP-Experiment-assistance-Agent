@@ -6,15 +6,23 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 
 ## 课程作业提交材料
 
-[书面报告（PDF）](docs/课程大作业报告.pdf) 包含系统设计、实验方法、实测结果与局限，另附[可编辑原稿](docs/课程大作业报告.md)和[提交验收记录](docs/开发路线图.md#课程提交验收)。[实验复现脚本](docs/报告附件/复现实验.py) 使用随仓库提供的语料，重新计算报告中的 N-gram 平滑对照和 HMM 解码结果。在项目根目录执行：
+课程要求提交代码和书面报告。提交包把这两项放在一起。若平台分栏收件，可将同一份报告 PDF 单独上传。
+
+| 用途 | 打开哪份材料 |
+| --- | --- |
+| 运行代码 | 按下方[快速启动](#快速启动)配置 Windows 环境，运行 `start.ps1`。包内有教学语料、四个模型权重、依赖清单及测试。 |
+| 评阅报告 | [书面报告 PDF](docs/课程大作业报告.pdf) 第 4、5 节给出 N-gram 和 HMM 的实测结果。另附[可编辑原稿](docs/课程大作业报告.md)、[实验原始结果](docs/报告附件/实验结果.json)和[验收记录](docs/开发路线图.md#课程提交验收)。 |
+| 现场答辩 | 19 页，约 9–10 分钟。从模型目录和课程实验两个入口出发，逐组看 14 个原理模型、19 个交互主题，再演示实验导师、教师记录和报告复现。[带逐页讲稿的 PowerPoint](presentations/NLP_WhyLab_课程大作业答辩.pptx) · [投影版 PDF](presentations/NLP_WhyLab_课程大作业答辩.pdf) · [截图选片页](presentations/提交介绍素材/index.html) |
+
+启动后可从「课程实验」进入 N-gram / Add-One，核对零频位置并归档，再到 Transformer Padding Mask 比较有无 mask 时的 PAD 列。两节实验均在本机计算。开放式导师对话需另行配置模型服务。
+
+**核对报告数据。** 在项目根目录运行[复现实验脚本](docs/报告附件/复现实验.py)，会重新计算 Add-One 平滑概率、枚举 HMM 的全部 64 条标签路径，并写入 `docs/报告附件/实验结果.json`。
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 docs/报告附件/复现实验.py
 ```
 
-评阅时可先从课程实验页进入 **N-gram / Add-One**，提交预测并运行原句和换句对照，核对零概率位置后查看报告。随后进入 **Transformer Padding Mask**，观察有无 mask 时 PAD 键列的注意力变化，再运行无 PAD 负对照。这两节的实验计算和报告归档均可在本机完成。开放式导师对话需要另行配置模型服务。
-
-[课程答辩 PowerPoint（含逐页讲稿）](presentations/NLP_WhyLab_课程大作业答辩.pptx) · [投影版 PDF](presentations/NLP_WhyLab_课程大作业答辩.pdf)。展示约 7 分钟，涵盖学生实验、模型对照和教师看板。[截图与插图选片页](presentations/提交介绍素材/index.html) 提供原尺寸页面截图和实验入口。
+**生成提交包。** 在 Git 仓库根目录运行 `python -X utf8 scripts/package_submission.py`。脚本使用当前提交中的文件，在仓库旁的 `output/` 目录生成 `NLP-WhyLab-课程提交-<短提交号>.zip`。更新幻灯片或截图后，先提交改动，再重新打包。
 
 ## 项目入口
 
@@ -69,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 
 GitHub Actions 在独立 Windows 运行器上安装核心依赖，运行回归，再把当前提交解压到含有空格和中文的临时目录。它通过 `start.ps1` 启动，注册临时学生和教师，执行 Transformer 推理和 N-gram 实验，并在重启后核对进度及教师只读访问。[Windows 部署运行记录](https://github.com/ZJMGO/XJTU-NLP-Experiment-assistance-Agent/actions/workflows/checks.yml) · [部署检查脚本](scripts/check_windows_deploy.py)。默认服务地址是本机回环地址，每台演示机各自在浏览器中访问。Linux、macOS 和多机共用一个服务需另外配置及验收。
 
-登录后可从任意模型页顶部打开“AI 设置”：填写个人 API key、Base URL 和模型名称即可使用任意 OpenAI-compatible 服务。个人 key 只提交给当前服务进程并保存在内存中，不写入浏览器、数据库或报告；使用个人 key 时不扣课程服务的每日次数。点击“清除个人 key”即可恢复服务端配置及其每日额度。教师看板当前为只读页面；它不会显示密码、会话令牌、服务端密钥或学生的 BYOK 密钥。正式公网部署前仍需 HTTPS 反向代理、登录限速、CSRF 防护、数据库备份和多进程会话存储。后端代码修改后可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart`。本地配置、账号数据和运行日志不会提交到 Git。
+登录后可从任意模型页顶部打开“AI 设置”：填写个人 API key、Base URL 和模型名称即可使用任意 OpenAI-compatible 服务。个人 key 只提交给当前服务进程并保存在内存中，不写入浏览器、数据库或报告；使用个人 key 时不扣课程服务的每日次数。点击“清除个人 key”即可恢复服务端配置及其每日额度。教师可布置班级任务，学生的实验进度与证据供教师只读查阅。看板不会显示密码、会话令牌、服务端密钥或学生的 BYOK 密钥。正式公网部署前仍需 HTTPS 反向代理、登录限速、CSRF 防护、数据库备份和多进程会话存储。后端代码修改后可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Restart`。本地配置、账号数据和运行日志不会提交到 Git。
 
 ## 测试
 
