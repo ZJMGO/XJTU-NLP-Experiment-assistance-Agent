@@ -12,7 +12,7 @@ NLP WhyLab 是一个面向 NLP 课程的实验引导平台。学生可以运行�
 | --- | --- |
 | 运行代码 | 按下方[快速启动](#快速启动)配置 Windows 环境，运行 `start.ps1`。包内有教学语料、四个模型权重、依赖清单及测试。 |
 | 评阅报告 | [书面报告 PDF](docs/课程大作业报告.pdf) 第 4、5 节给出 N-gram 和 HMM 的实测结果。另附[可编辑原稿](docs/课程大作业报告.md)、[实验原始结果](docs/报告附件/实验结果.json)和[验收记录](docs/开发路线图.md#课程提交验收)。 |
-| 现场答辩 | 19 页，约 9–10 分钟。从模型目录和课程实验两个入口出发，逐组看 14 个原理模型、19 个交互主题，再演示实验导师、教师记录和报告复现。[带逐页讲稿的 PowerPoint](presentations/NLP_WhyLab_课程大作业答辩.pptx) · [投影版 PDF](presentations/NLP_WhyLab_课程大作业答辩.pdf) · [截图选片页](presentations/提交介绍素材/index.html) |
+| 现场答辩 | 前 10 页主讲，约 7 分钟。从模型目录和课程入口开始，跟随一个演示账号，看概率纠错、教师记录和换句归档，再看 HMM 解码与注意力掩码。第 11–27 页备查，逐项附有 14 个原理讲解页与 19 个自由交互主题的实拍和观察点。[带逐页讲稿的 PowerPoint](presentations/NLP_WhyLab_课程大作业答辩.pptx) · [投影版 PDF](presentations/NLP_WhyLab_课程大作业答辩.pdf) · [截图选片页](presentations/提交介绍素材/index.html) |
 
 启动后可从「课程实验」进入 N-gram / Add-One，核对零频位置并归档，再到 Transformer Padding Mask 比较有无 mask 时的 PAD 列。两节实验均在本机计算。开放式导师对话需另行配置模型服务。
 

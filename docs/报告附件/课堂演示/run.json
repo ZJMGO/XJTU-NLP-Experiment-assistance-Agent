@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-04",
+  "commit": "89a66e3",
+  "source": "隔离实例，Chrome 浏览器。一次从空账号开始的连续演示，同一模拟学生完成整节课，另一模拟教师查看该学生的记录。学生预测、解释与下一次计划均为演示者撰写。",
+  "model_service_connected": false,
+  "external_model_requests": 0,
+  "fixed": {
+    "model": "Bigram",
+    "training_comments": 2400,
+    "vocabulary_size": 2640,
+    "variable": "Add-One 开关",
+    "input": "这家店的服务很贴心，菜也很好吃。"
+  },
+  "prediction": "我猜加一后每个组合的概率都变大，想查两个字连续出现了几次。",
+  "step_4": {
+    "rejected_input": 0.2,
+    "program_message": "概率与本次计数不符。请用 1 / (上下文计数 + 词表大小) 核对，至少保留 6 位小数",
+    "offline_context": "本步骤已记录 1 类程序提示，最近一次：概率与本次计数不符。请用 1 / (上下文计数 + 词表大小) 核对，至少保留 6 位小数。你选的索引 4（的 → 服）组合计数 0、上下文计数 1647。你可以把疑问发给下方实验导师。",
+    "accepted": {
+      "unseen_index": 4,
+      "seen_index": 0,
+      "unseen": {
+        "context": [
+          "的"
+        ],
+        "token": "服",
+        "count": 0,
+        "context_count": 1647,
+        "before": 0,
+        "after": 0.000233
+      },
+      "seen": {
+        "context": [
+          "<BOS>"
+        ],
+        "token": "这",
+        "count": 181,
+        "context_count": 2400,
+        "before": 0.075417,
+        "after": 0.036111
+      },
+      "vocabulary_size": 2640,
+      "student_probability": 0.000233
+    }
+  },
+  "step_5": {
+    "local_hint": "第 1 级 · 观察线索\n先分别写你选的未见和已见组合发生了什么。",
+    "explanation": {
+      "unseen": "“的”出现过 1647 次，却没一次接“服”。加一后这个位置分到了 1/4287 的概率。",
+      "seen": "我原先猜每个组合都会涨。句首接“这”原来有 181 次，加一后分母变大，它的概率反而从 0.075417 降到 0.036111。",
+      "limit": "想判断平滑对新评论有没有帮助，还要用同一词表和未参与计数的评论再比较。"
+    }
+  },
+  "original_zeros": [
+    2,
+    0
+  ],
+  "original_perplexity": [
+    null,
+    348.1939
+  ],
+  "transfer": {
+    "text": "外观好看但是电池不耐用",
+    "zeros": [
+      3,
+      0
+    ],
+    "perplexity": [
+      null,
+      510.2787
+    ],
+    "observation": {
+      "index": 2,
+      "context": [
+        "观"
+      ],
+      "token": "好",
+      "count": 0,
+      "context_count": 28,
+      "before": 0,
+      "after": 0.000375
+    }
+  },
+  "archive": {
+    "final_stage": 8,
+    "student_reflection": "我起初以为加一会把每个组合的概率都提高，句首“这”的结果推翻了这一点。换句后，“观”接“好”的计数也是零，平滑后这个位置的概率为 0.000375。",
+    "downloaded_json_stage_and_evidence_checked": true,
+    "teacher_status_in_order": [
+      "第 4 步取证待更正",
+      "第 4 步概率已核对",
+      "流程已归档"
+    ],
+    "teacher_verified_value": 0.000233
+  },
+  "perplexity_note": "数组按未平滑、Add-One 的顺序排列。null 表示该句包含零概率位置，困惑度为正无穷。"
+}
