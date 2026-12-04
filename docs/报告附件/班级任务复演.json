@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-04",
+  "commit": "9ac28b8b989979f280093c844a598b92d6bbcdaf",
+  "source": "开发者用隔离的本地服务和两个演示身份，在 Chrome 中操作教师看板、任务页、HMM 实验和学生实验档案。引号内的预测为演示者实际输入。",
+  "task": {
+    "course": "HMM / Viterbi",
+    "class_task": "“研究”为什么会改变词性？",
+    "student_view": [
+      "打开实验",
+      "复制为个人任务页"
+    ],
+    "personal_copy": "我想核对“研究”的两种标签",
+    "personal_copy_controls": [
+      "编辑任务页",
+      "删除任务页"
+    ]
+  },
+  "experiment": {
+    "input": "学生 研究 模型",
+    "student_prediction": "我猜两种方法会在“研究”这个词给出不同词性。",
+    "target": "第 2 个词“研究”的词性",
+    "submitted": {
+      "贪心": "名词",
+      "Viterbi": "动词"
+    },
+    "portfolio_reading": "NOUN → VERB",
+    "reached": "第 5 / 8 步 · 解释结果"
+  },
+  "teacher_review": {
+    "student_list_result": "“近期活跃”有此学生，“需跟进的学生”为空。",
+    "course_filter_counts": [
+      "全部课程（10）",
+      "有步骤提示或记录异常（0）",
+      "有学生核对记录（1）",
+      "有学生自述（1）",
+      "有复验计划（0）",
+      "正式课程 · 进行中（1）",
+      "正式课程 · 已完成（0）",
+      "正式课程 · 未开始（8）",
+      "正式课程 · 不可读（0）",
+      "BERT 指导预览（1）"
+    ],
+    "prediction_visible_in_student_detail": true,
+    "HMM_visible_under": [
+      "有学生自述",
+      "有学生核对记录",
+      "正式课程 · 进行中"
+    ]
+  },
+  "after_class_task_deletion": {
+    "personal_copy_still_visible": true,
+    "portfolio_groups": {
+      "进行中": 1,
+      "已完成": 0,
+      "未开始": 8
+    },
+    "HMM_card_fields": [
+      "我的预测",
+      "程序核对的读数"
+    ],
+    "resume_button": "继续实验",
+    "resumed_at": "第 5 / 8 步 · 解释结果"
+  }
+}

@@ -50,6 +50,7 @@ styles = {
     "subtitle": style("subtitle", "Hei", 12, 19, TEAL, spaceAfter=8),
     "h2": style("h2", "Hei", 16.5, 24, NAVY, spaceAfter=11, keepWithNext=True),
     "h3": style("h3", "Hei", 12, 19, TEAL, spaceBefore=5, spaceAfter=6, keepWithNext=True),
+    "section-opening": style("section-opening", "Hei", 15, 23, NAVY, spaceAfter=10, keepWithNext=True),
     "body": style("body", "Song", 11, 18.2, spaceAfter=8),
     "meta": style("meta", "Song", 9.3, 15, MUTED, spaceAfter=8),
     "cell": style("cell", "Song", 9.5, 14),
@@ -77,7 +78,7 @@ def para(text, kind="body"):
 def figure(caption: str, target: str) -> KeepTogether:
     path = SOURCE.parent / target
     w, h = ImageReader(str(path)).getSize()
-    scale = min(WIDTH / w, 160 / h)
+    scale = min(WIDTH / w, 225 / h)
     picture = Image(str(path), width=w * scale, height=h * scale, hAlign="CENTER")
     return KeepTogether([Spacer(1, 2), picture, Spacer(1, 4),
                          para(caption, "caption"), Spacer(1, 10)])
@@ -91,6 +92,7 @@ def make_table(rows):
         "本次运行的观测量": [.54, .23, .23],
         "句组": [.10, .53, .15, .22],
         "读到“研究”时的自然对数得分": [.56, .22, .22],
+        "训练设置": [.40, .30, .30],
         "日期及记录": [.24, .40, .36], "想核对什么": [.29, .71],
     }
     n = len(rows[0])
@@ -126,6 +128,22 @@ def page_decoration(canvas, doc):
     canvas.setFont("Song", 8.5)
     canvas.drawRightString(width-20*mm, 11*mm, str(doc.page))
     canvas.restoreState()
+
+
+class ReportTemplate(BaseDocTemplate):
+    def afterFlowable(self, flowable):
+        if not isinstance(flowable, Paragraph):
+            return
+        title = flowable.getPlainText()
+        if flowable.style.name == "h2":
+            level = 0
+        elif flowable.style.name in {"h3", "section-opening"} and re.match(r"\d+\.\d+", title):
+            level = 1
+        else:
+            return
+        anchor = f"section-{self.seq.nextf('report-heading')}"
+        self.canv.bookmarkHorizontalAbsolute(anchor, self.frame._y + flowable.height)
+        self.canv.addOutlineEntry(title, anchor, level=level, closed=False)
 
 
 def main():
@@ -168,11 +186,12 @@ def main():
         elif line.startswith("## "):
             story.append(para(line[3:], "subtitle" if "书面报告" in line else "h2"))
         elif line.startswith("### "):
-            story.append(para(line[4:], "h3"))
+            kind = "section-opening" if story and isinstance(story[-1], PageBreak) else "h3"
+            story.append(para(line[4:], kind))
         else:
             kind = "ref" if re.match(r"\[\d+\]", line) else "meta" if line.startswith("**实验记录**") else "body"
             story.append(para(line, kind))
-    doc = BaseDocTemplate(str(OUTPUT), pagesize=A4, leftMargin=20*mm, rightMargin=20*mm,
+    doc = ReportTemplate(str(OUTPUT), pagesize=A4, leftMargin=20*mm, rightMargin=20*mm,
                           topMargin=23*mm, bottomMargin=22*mm, title=lines[0][2:],
                           author="NLP WhyLab", subject="自然语言处理课程大作业书面报告")
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height,

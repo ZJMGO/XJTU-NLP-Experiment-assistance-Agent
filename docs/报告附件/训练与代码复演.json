@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-04",
+  "commit": "9ac28b8b989979f280093c844a598b92d6bbcdaf",
+  "source": "开发者在隔离的本地服务用模拟学生账号复演。训练、版本回放和程序判题分别取自对应 HTTP 接口，分类概率按四位小数记录。",
+  "environment": {
+    "python": "3.12.14",
+    "pytorch": "2.15.0+cpu",
+    "device": "CPU",
+    "torch_threads": 2,
+    "external_model_requests": 0
+  },
+  "training": {
+    "model": "一层双头 Transformer 编码器，中文评论三分类",
+    "dataset": "data/chinese_sentiment_2400.jsonl",
+    "dataset_sha256": "f0734cfe9e867636087749d92382a0551d0d72543decf20507ce0c602ff1aebf",
+    "samples": {
+      "train": 1920,
+      "validation": 480,
+      "validation_per_class": 160
+    },
+    "controls": {
+      "split_seed": 2026,
+      "init_seed": 2026,
+      "epochs": 1,
+      "batch_size": 64,
+      "optimizer": "AdamW"
+    },
+    "variables": [
+      "learning_rate"
+    ],
+    "matrix_order": "行是真实类别，列是预测类别。顺序均为正向、中性、负向。",
+    "a": {
+      "learning_rate": 0.001,
+      "train_loss": 1.091,
+      "train_accuracy": 0.4125,
+      "valid_accuracy": 0.4271,
+      "macro_f1": 0.377,
+      "mean_qkv_gradient_norm": 0.0316,
+      "class_f1": {
+        "正向": 0.3049,
+        "中性": 0.5582,
+        "负向": 0.2678
+      },
+      "confusion_matrix": [
+        [
+          34,
+          92,
+          34
+        ],
+        [
+          8,
+          139,
+          13
+        ],
+        [
+          21,
+          107,
+          32
+        ]
+      ]
+    },
+    "b": {
+      "learning_rate": 0.004,
+      "train_loss": 1.0542,
+      "train_accuracy": 0.5297,
+      "valid_accuracy": 0.4938,
+      "macro_f1": 0.4685,
+      "mean_qkv_gradient_norm": 0.0639,
+      "class_f1": {
+        "正向": 0.2883,
+        "中性": 0.5804,
+        "负向": 0.5368
+      },
+      "confusion_matrix": [
+        [
+          32,
+          30,
+          98
+        ],
+        [
+          18,
+          92,
+          50
+        ],
+        [
+          12,
+          35,
+          113
+        ]
+      ]
+    },
+    "paired_init_seeds": [
+      2026
+    ],
+    "dataset_sha256_lf": "c88ca96df9d770b2004dbf5b83e6f27d799699110bb794901e1ff2aafcf2f73a"
+  },
+  "saved_version_replay": {
+    "text": "外观很好看，但是用了两天就坏了。",
+    "query_index": 0,
+    "query_token": "外",
+    "head_index": 0,
+    "a": {
+      "label": "中性",
+      "class_probabilities": {
+        "正向": 0.2554,
+        "中性": 0.4968,
+        "负向": 0.2479
+      }
+    },
+    "b": {
+      "label": "中性",
+      "class_probabilities": {
+        "正向": 0.1093,
+        "中性": 0.7731,
+        "负向": 0.1176
+      }
+    },
+    "max_absolute_attention_change": 0.2479,
+    "encoder_output_l2_distance": 2.7661
+  },
+  "expression_exercise": {
+    "module": "embedding",
+    "checkpoint": "artifacts/chinese_transformer.pt",
+    "checkpoint_sha256": "75be920ac8bc56f7ab7d623d5ab485254584383844fb248014bb905f3e14fbed",
+    "text": "这家店的服务很贴心，菜也很好吃。",
+    "query_index": 0,
+    "head_index": 0,
+    "reference": {
+      "label": "中性",
+      "class_probabilities": {
+        "正向": 0.0055,
+        "中性": 0.9136,
+        "负向": 0.0809
+      }
+    },
+    "omitted_position": {
+      "expression": "token_vectors",
+      "passed": false,
+      "error_kind": "value",
+      "diagnostic": "第 1 组输入，位置 [0, 0, 0]：你的值 1，参考值 1.5。",
+      "substituted_forward_pass": {
+        "label": "中性",
+        "class_probabilities": {
+          "正向": 0.284,
+          "中性": 0.53,
+          "负向": 0.186
+        }
+      },
+      "input_tensor": {
+        "shape": [
+          1,
+          48,
+          32
+        ],
+        "mean_abs_delta": 0.77678,
+        "max_abs_delta": 2.99285,
+        "sample_index": [
+          0,
+          0,
+          0
+        ],
+        "reference_sample": 0.70014,
+        "student_sample": 0.99722
+      },
+      "pooled_l2_distance": 3.2376
+    },
+    "corrected": {
+      "expression": "token_vectors + position_vectors",
+      "passed": true,
+      "cases": [
+        {
+          "case": 1,
+          "shape": [
+            1,
+            2,
+            4
+          ],
+          "matched": true
+        },
+        {
+          "case": 2,
+          "shape": [
+            1,
+            2,
+            4
+          ],
+          "matched": true
+        }
+      ],
+      "substituted_forward_pass": {
+        "label": "中性",
+        "class_probabilities": {
+          "正向": 0.0055,
+          "中性": 0.9136,
+          "负向": 0.0809
+        }
+      },
+      "pooled_l2_distance": 0.0
+    }
+  }
+}
