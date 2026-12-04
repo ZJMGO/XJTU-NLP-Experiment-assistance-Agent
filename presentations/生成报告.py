@@ -86,6 +86,7 @@ def figure(caption: str, target: str) -> KeepTogether:
 
 def make_table(rows):
     widths_by_header = {
+        "入口": [.23, .77], "想观察的现象": [.34, .66],
         "学生操作": [.23, .36, .41], "指导课程": [.245, .40, .355],
         "上下文和下一字": [.26, .29, .225, .225],
         "本句观测量": [.50, .25, .25], "解码方法": [.20, .38, .42],
@@ -121,7 +122,7 @@ def page_decoration(canvas, doc):
     canvas.rect(20*mm, height-14*mm, 16*mm, 1.2*mm, fill=1, stroke=0)
     canvas.setFillColor(MUTED)
     canvas.setFont("Hei", 8)
-    canvas.drawString(39*mm, height-14*mm+1, "NLP WhyLab　自然语言处理课程大作业")
+    canvas.drawString(39*mm, height-14*mm+1, "NLP WhyLab　/　平台功能介绍")
     canvas.setStrokeColor(RULE)
     canvas.setLineWidth(.5)
     canvas.line(20*mm, 16*mm, width-20*mm, 16*mm)
@@ -135,7 +136,7 @@ class ReportTemplate(BaseDocTemplate):
         if not isinstance(flowable, Paragraph):
             return
         title = flowable.getPlainText()
-        if flowable.style.name == "h2":
+        if flowable.style.name in {"title", "h2"}:
             level = 0
         elif flowable.style.name in {"h3", "section-opening"} and re.match(r"\d+\.\d+", title):
             level = 1
@@ -193,7 +194,7 @@ def main():
             story.append(para(line, kind))
     doc = ReportTemplate(str(OUTPUT), pagesize=A4, leftMargin=20*mm, rightMargin=20*mm,
                           topMargin=23*mm, bottomMargin=22*mm, title=lines[0][2:],
-                          author="NLP WhyLab", subject="自然语言处理课程大作业书面报告")
+                          author="NLP WhyLab", subject="自然语言处理实验平台功能介绍")
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height,
                   leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
     doc.addPageTemplates([PageTemplate(id="report", frames=[frame], onPage=page_decoration)])
