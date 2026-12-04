@@ -28,11 +28,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install CPU classroom dependencies
+      - name: Install core CPU dependencies
         run: python -m pip install -r requirements-core.lock.txt
       - name: Run unit, interface and frontend regressions
         run: python -X utf8 scripts/check.py
-      - name: Deploy submission ZIP on the Windows runner
+      - name: Deploy the project ZIP on Windows
         run: python -X utf8 scripts/check_windows_deploy.py
       - name: Check whitespace
         run: git diff --check

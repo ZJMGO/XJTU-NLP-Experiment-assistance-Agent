@@ -87,6 +87,7 @@ if ($existing) {
     }
     if (-not $Restart) {
         Write-Host "Server is healthy: http://127.0.0.1:8000 (PID $($existing.OwningProcess))"
+        Write-Host "Open experiments: http://127.0.0.1:8000/experiments.html"
         Write-Host "After backend code changes, run this script with -Restart."
         exit 0
     }
@@ -143,4 +144,5 @@ if (-not $ready) {
 }
 
 Write-Host "Server is healthy: http://127.0.0.1:8000"
+Write-Host "Open experiments: http://127.0.0.1:8000/experiments.html"
 Write-Host "Process ID: $serviceProcessId"

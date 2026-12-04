@@ -1,4 +1,4 @@
-"""Install-free smoke check of the submission ZIP using the Windows launcher.
+"""Install-free smoke check of the project ZIP using the Windows launcher.
 
 Run with a Python environment containing requirements-core.lock.txt. The check
 uses a temporary copy of Git HEAD, fresh accounts and an unoccupied port 8000.
@@ -135,9 +135,9 @@ def main():
         raise RuntimeError("Port 8000 is occupied. Run this check on an idle machine.")
     with tempfile.TemporaryDirectory(prefix="WhyLab ZIP ") as directory:
         work = Path(directory)
-        archive = work / "submission.zip"
-        checkout = work / "课程 提交"
-        subprocess.run([sys.executable, str(ROOT / "scripts/package_submission.py"), "--output", str(archive)],
+        archive = work / "project.zip"
+        checkout = work / "实验 平台"
+        subprocess.run([sys.executable, str(ROOT / "scripts/package_project.py"), "--output", str(archive)],
                        cwd=ROOT, check=True)
         with zipfile.ZipFile(archive) as source:
             source.extractall(checkout)

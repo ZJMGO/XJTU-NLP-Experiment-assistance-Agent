@@ -30,7 +30,7 @@
         <button type="button" data-card="guide"><span>01 · 实验指导</span><small>问题、变量、证据</small></button>
         <button type="button" data-card="preview"><span>02 · 实验准备</span><small>先认清两种次数</small></button>
         <button type="button" data-card="inlab"><span>03 · 动手实践</span><small>预测、对照、复验</small></button>
-        <button type="button" data-card="acceptance"><span>04 · 验收与反思</span><small>回看真实证据</small></button>
+        <button type="button" data-card="acceptance"><span>04 · 核对与反思</span><small>回看真实证据</small></button>
         <button type="button" data-card="report"><span>05 · 实验报告</span><small>保存个人结论</small></button>
       </nav>
       <div class="experiment-panels">
@@ -54,12 +54,12 @@
           <div id="bpe-course-flow" class="experiment-dataflow" aria-label="本次实验的证据路径"></div>
           <div class="bpe-course-layout"><div class="bpe-course-task"><div class="bpe-course-task-head"><span id="bpe-course-stage">正在读取任务…</span><button type="button" id="bpe-course-reset">重新开始本节</button></div><div class="guide-progress"><i id="bpe-course-progress-bar"></i></div><p id="bpe-course-goal" class="guide-stage-goal"></p><div id="bpe-course-support" class="guide-stage-support"></div><div id="bpe-course-content"></div><div id="bpe-course-error" class="guide-error" role="alert" hidden></div><button type="button" id="bpe-course-hint" class="experiment-secondary">给我一条观察线索</button><p id="bpe-course-hint-text" class="bpe-course-hint-text" role="status"></p><section class="guide-coach-panel" id="bpe-course-coach"><h3>WhyLab 实验导师 · 根据这次运行追问</h3><p>写下你卡在哪里、已经核对了什么。解释步骤可以先填写上方草稿，再请求反馈。实验导师会参考当前步骤、真实规则和最近的程序提示。</p><p id="bpe-course-coach-context"></p><p id="bpe-course-coach-previous" class="guide-coach-previous" hidden></p><label for="bpe-course-coach-question">我的问题或对上次追问的回答</label><textarea id="bpe-course-coach-question" rows="3" maxlength="500" placeholder="例如：为什么第 3 条训练频次不低，却没有让这句话变短？"></textarea><button type="button" class="experiment-secondary" id="bpe-course-coach-button">请实验导师结合本次实验追问</button><p id="bpe-course-coach-reply" class="guide-coach-reply" role="status" aria-live="polite" hidden></p><small>实验导师只给线索和追问；数值由程序核对，文字解释不自动判定正误。</small></section></div><aside class="bpe-course-rail"><small>本次运行的条件</small><b>语料、文本、算法固定</b><p>原句只改变规则上限：2 → 6。</p><small>我的预测</small><p id="bpe-course-prediction">先保存运行前预测。</p><small>运行证据</small><div id="bpe-course-rail-evidence">运行后显示真实长度和规则。</div></aside></div>
         </section>
-        <section class="experiment-panel" data-panel="acceptance" hidden><div class="panel-kicker">04 / 验收与反思</div><h2>结论能走多远？</h2><p class="panel-lead">请回看你自己选的两条规则，以及换句后的长度。平台核对规则编号和数值；开放解释由你写，仍需要老师或同伴审阅。</p><div id="bpe-course-review"></div><button type="button" class="experiment-primary" data-open-card="inlab">返回当前步骤 →</button></section>
+        <section class="experiment-panel" data-panel="acceptance" hidden><div class="panel-kicker">04 / 核对与反思</div><h2>结论能走多远？</h2><p class="panel-lead">请回看你自己选的两条规则，以及换句后的长度。平台核对规则编号和数值；开放解释由你写，仍需要老师或同伴审阅。</p><div id="bpe-course-review"></div><button type="button" class="experiment-primary" data-open-card="inlab">返回当前步骤 →</button></section>
         <section class="experiment-panel" data-panel="report" hidden><div class="panel-kicker">05 / 实验报告</div><h2>把一次切分对照留成证据链</h2><p class="panel-lead">记录原预测、唯一变量、命中与跳过的规则、换句复验和结论边界。</p><div id="bpe-course-report"></div><button type="button" class="experiment-primary" data-open-card="inlab">返回动手实践 →</button></section>
       </div>
     </div>
   </main>
-  <script src="/bpe-experiment.js?v=8"></script>
+  <script src="/bpe-experiment.js?v=9"></script>
   <script src="/model-registry.js?v=8"></script>
   <script src="/brand-config.js?v=1"></script>
   <script src="/model-navigation.js?v=26"></script>

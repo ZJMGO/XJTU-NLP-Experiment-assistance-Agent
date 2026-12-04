@@ -14,7 +14,7 @@
   }
   $('login-tab').addEventListener('click', () => switchTab('login'));
   $('register-tab').addEventListener('click', () => {
-    if (!registrationOpen) {$('auth-status').textContent = '当前未开放新账号注册，请联系课程团队。'; return}
+    if (!registrationOpen) return;
     switchTab('register');
   });
   async function submit(path, form) {
@@ -39,7 +39,8 @@
   fetch('/api/auth/config').then(response=>response.json()).then(config=>{
     registrationOpen = Boolean(config.registration_open);
     $('register-tab').disabled = !registrationOpen;
-    $('registration-note').textContent = registrationOpen ? `剩余 ${config.remaining_slots} 个注册名额。` : '注册暂未开放或名额已满。';
+    $('registration-note').textContent = registrationOpen ? `剩余 ${config.remaining_slots} 个注册名额。` : '注册暂未开放或名额已满，已有账号可直接登录。';
+    if (!registrationOpen) $('auth-status').textContent = $('registration-note').textContent;
     if (registrationOpen && config.registered_users === 0) switchTab('register');
   }).catch(()=>{});
 })();
