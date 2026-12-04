@@ -21,6 +21,7 @@ PATHS = (
     "presentations/README.md", "presentations/课程大作业报告.md", "presentations/课程大作业报告.pdf",
     "presentations/生成报告.py", "presentations/开题汇报提纲.md",
     "presentations/NLP_WhyLab_课程大作业答辩.pptx", "presentations/NLP_WhyLab_课程大作业答辩.pdf",
+    "presentations/NLP_WhyLab_课程大作业答辩_优化版.pptx", "presentations/NLP_WhyLab_课程大作业答辩_优化版.pdf",
     "presentations/提交介绍素材",
 )
 
