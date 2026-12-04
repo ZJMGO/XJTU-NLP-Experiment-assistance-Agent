@@ -20,8 +20,7 @@ PATHS = (
     "docs/Word2Vec课程实验指导书.md", "docs/经典实验指导书设计.md",
     "presentations/README.md", "presentations/课程大作业报告.md", "presentations/课程大作业报告.pdf",
     "presentations/生成报告.py", "presentations/开题汇报提纲.md",
-    "presentations/NLP_WhyLab_课程大作业答辩.pptx", "presentations/NLP_WhyLab_课程大作业答辩.pdf",
-    "presentations/NLP_WhyLab_课程大作业答辩_优化版.pptx", "presentations/NLP_WhyLab_课程大作业答辩_优化版.pdf",
+    "presentations/NLP_WhyLab_课程大作业展示.pptx", "presentations/NLP_WhyLab_课程大作业展示.pdf",
     "presentations/提交介绍素材",
 )
 

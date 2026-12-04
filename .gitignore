@@ -230,6 +230,7 @@ config.local.ps1
 .env
 presentations/.build/
 presentations/.preview/
+presentations/~$*.pptx
 # Local preview files left at the former presentation path after the move.
 PPT制作/
 artifacts/auth.sqlite3
