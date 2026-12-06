@@ -18,9 +18,9 @@ PATHS = (
     "docs/交付与密钥方案.md", "docs/可视化视觉规范.md", "docs/BERT课程实验指导书.md",
     "docs/循环模型课程实验指导书.md", "docs/Transformer课程实验指导书.md",
     "docs/Word2Vec课程实验指导书.md", "docs/经典实验指导书设计.md",
-    "presentations/README.md", "presentations/课程大作业报告.md", "presentations/课程大作业报告.pdf",
-    "presentations/生成报告.py", "presentations/开题汇报提纲.md",
-    "presentations/NLP_WhyLab_课程大作业展示.pptx", "presentations/NLP_WhyLab_课程大作业展示.pdf",
+    "presentations/README.md", "presentations/课程大作业报告.pdf", "presentations/报告源文件",
+    "presentations/开题归档/开题汇报提纲.md",
+    "presentations/NLP_WhyLab_课程大作业展示.pptx", "presentations/投影预览",
     "presentations/提交介绍素材",
 )
 

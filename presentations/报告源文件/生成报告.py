@@ -2,7 +2,7 @@
 
 PDF regeneration requires ReportLab (tested with 4.4.9). Install it with
 python -m pip install reportlab==4.4.9 in the document-building environment.
-From the repository root, run python -X utf8 presentations/生成报告.py.
+From the repository root, run python -X utf8 presentations/报告源文件/生成报告.py.
 The Markdown is the source of the printed text, tables, references and figures.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ from reportlab.platypus import (
 )
 
 SOURCE = Path(__file__).resolve().with_name("课程大作业报告.md")
-OUTPUT = SOURCE.with_suffix(".pdf")
+OUTPUT = SOURCE.parent.parent / SOURCE.with_suffix(".pdf").name
 FONT_DIR = Path("C:/Windows/Fonts")
 pdfmetrics.registerFont(TTFont("Song", str(FONT_DIR / "simsun.ttc"), subfontIndex=0))
 pdfmetrics.registerFont(TTFont("Hei", str(FONT_DIR / "simhei.ttf")))
